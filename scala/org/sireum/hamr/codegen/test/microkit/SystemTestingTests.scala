@@ -593,7 +593,7 @@ class SystemTestingTests extends TestSuite with TestScratch {
       val app = ops.StringOps((crates / m / "src" / "component" / s"${m}_process_${m}_thread_app.rs").read)
       assert(app.contains("pub fn sys_assert_monitor<"), s"$m has no sys_assert_monitor")
       assert(!app.contains("gumbo_monitor"), s"$m refers to the GUMBO layer, which the model does not have")
-      assert(app.contains("begin_monitor_run(api);\n    self.sys_assert_monitor(api);"), s"$m's timeTriggered does not start the run and check")
+      assert(app.contains("let run = self.sync.begin(api);\n    self.sys_assert_monitor(api, &run);"), s"$m's timeTriggered does not start the run and check")
     }
     // no thread contracts: no GUMBO monitor, and an observers crate with the system layer only
     assert(!(crates / "gumbo_monitor").exists, "a GUMBO monitor for a model without thread contracts")
