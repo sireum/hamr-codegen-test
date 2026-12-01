@@ -2,7 +2,6 @@ package org.sireum.hamr.codegen.test.ros2
 
 import org.sireum._
 import org.sireum.hamr.codegen.CodeGen
-import org.sireum.hamr.codegen.common.containers.FileResource
 import org.sireum.hamr.codegen.common.util.HamrCli.{CodegenLaunchCodeLanguage, CodegenNodesCodeLanguage, CodegenOption}
 import org.sireum.hamr.codegen.test.util.{TestMode, TestModeHelper, TestUtil}
 import org.sireum.message.Reporter
@@ -52,6 +51,11 @@ trait  Ros2TestUtil {
     val srcDir = expectedRoot / testName / strictModeString
     val resultDir = getExpectedDir(testName, strictModeString)
     resultDir.removeAll()
+
+    // a case without an accepted expected tree yet (see testRos) has nothing to copy
+    if (!srcDir.exists) {
+      return resultDir
+    }
 
     for (r <- Os.Path.walk(srcDir, F, F, filter)) {
       val dest = resultDir / srcDir.relativize(r).value
@@ -167,6 +171,12 @@ trait  Ros2TestUtil {
         expectedDir.removeAll()
         getResultsDir(testName, strictModeString).copyOverTo(expectedDir)
         println(s"Replaced: $expectedDir")
+      } else if (!(this.expectedRoot / testName / strictModeString).exists) {
+        // A new case's output is reviewed before it becomes the expected tree, and accepting it
+        // is an explicit step (HAMR_REGEN_EXPECTED), so a missing tree fails rather than passes
+        // and points at what to review.
+        failureReasons = failureReasons :+
+          s"No expected output yet; review the actual output in ${destDir.toUri} and, once accepted, regenerate with HAMR_REGEN_EXPECTED set"
       } else {
         if (!compare(testName, filter, strictModeString)) {
           failureReasons = failureReasons :+ "Results did not match expected"
@@ -179,20 +189,28 @@ trait  Ros2TestUtil {
       // For an unknown reason, the compare() method halts and does not complete when run after building.
       // Additionally, some details of the building process appear to be version dependent, so comparing before
       // building is probably preferable - Clint
-      val longResourcePath = ops.StringOps(results._1.resources(0).asInstanceOf[FileResource].dstPath)
-      val resourcePath = longResourcePath.replaceAllLiterally((resultsRoot / testName / "results" / strictModeString / "src").value, "")
-      val pkgName = ops.StringOps(resourcePath).split(c => c.toString == "/").apply(0)
+      // The workspace's packages, found by role rather than derived from one another's names: the
+      // interfaces and bringup packages keep their C++-derived names whatever the node language, so
+      // <node package>_interfaces does not exist for Python nodes (doc/Ros2PythonNodes-design.md,
+      // design decision 1).
+      val srcPkgs: Seq[Predef.String] = (destDir / "src").list.elements.filter(_.isDir).map(_.name.value)
+      def pkgWithSuffix(suffix: Predef.String): Predef.String =
+        srcPkgs.find(_.endsWith(suffix)).getOrElse(s"<no *$suffix package>")
+      val interfacesPkgName: Predef.String = pkgWithSuffix("_interfaces")
+      val bringupPkgName: Predef.String = pkgWithSuffix("_bringup")
+      val pkgName: Predef.String =
+        srcPkgs.find(n => !n.endsWith("_interfaces") && !n.endsWith("_bringup")).getOrElse("<no node package>")
       val microrosAppsDir = destDir / "microros_apps"
       val hasMicroros = microrosAppsDir.exists && microrosAppsDir.isDir
       if (ros2SetupPath.nonEmpty) {
         // Building all three packages at the same time seems to be significantly more resource-intensive (my VM just stops halfway through),
         // so I split it up - Clint
         val interfacesResults = Os.proc(ISZ("bash", "-c",
-            s"source ${ros2SetupPath.get.value}; colcon build --cmake-args -DCMAKE_CXX_FLAGS=\"-w\" --packages-select ${pkgName}_interfaces"))
+            s"source ${ros2SetupPath.get.value}; colcon build --cmake-args -DCMAKE_CXX_FLAGS=\"-w\" --packages-select ${interfacesPkgName}"))
           .at(resultsRoot / testName / "results" / strictModeString).echo.run()
         if (interfacesResults.ok) {
           val bringUpResults = Os.proc(ISZ("bash", "-c",
-              s"source ${ros2SetupPath.get.value}; colcon build --cmake-args -DCMAKE_CXX_FLAGS=\"-w\" --packages-select $pkgName ${pkgName}_bringup"))
+              s"source ${ros2SetupPath.get.value}; colcon build --cmake-args -DCMAKE_CXX_FLAGS=\"-w\" --packages-select $pkgName ${bringupPkgName}"))
             .at(resultsRoot / testName / "results" / strictModeString).echo.run()
 
           if (!bringUpResults.ok) {
@@ -207,7 +225,7 @@ trait  Ros2TestUtil {
           if (hasMicroros) {
             microrosWsOpt match {
               case Some(microrosWs) =>
-                val interfacesPkg = s"${pkgName}_interfaces"
+                val interfacesPkg = interfacesPkgName
                 val microrosPkgs = microrosAppsDir.list.filter(p => p.isDir)
                 (destDir / "src" / interfacesPkg).copyOverTo(microrosWs / "src" / interfacesPkg)
                 for (pkg <- microrosPkgs) {

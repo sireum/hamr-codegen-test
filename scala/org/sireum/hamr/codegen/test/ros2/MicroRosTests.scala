@@ -102,4 +102,37 @@ class MicroRosTests extends TestSuite with Ros2TestUtil {
 
     testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
   }
+
+  // Python twins of the cases above: the same models with --ros2-nodes-language Python
+  // (doc/Ros2PythonNodes-design.md).  Their micro-ROS nodes stay C, so these exercise Python
+  // nodes alongside micro-ROS ones, and turtle-control-naming and -logging cover namespaces,
+  // model-level topic names, platform-provided types and components, and rosout.
+  def testPython(testName: String, modelName: String, strict: B): Unit = {
+    val root = ros_base / modelName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = strict, invertTopicBinding = false,
+      ros2NodesLanguage = org.sireum.hamr.codegen.common.util.HamrCli.CodegenNodesCodeLanguage.Python), T, verbose)
+  }
+
+  "python-sysml_temp_control_mixed_microros_lax" in {
+    testPython("python-sysml-temp-control-mixed-microros", "sysml-temp-control-mixed-microros", F)
+  }
+
+  "python-sysml_temp_control_mixed_microros_strict" in {
+    testPython("python-sysml-temp-control-mixed-microros", "sysml-temp-control-mixed-microros", T)
+  }
+
+  "python-turtle_control_structure_lax" in {
+    testPython("python-turtle-control-structure", "turtle-control-structure", F)
+  }
+
+  "python-turtle_control_naming_lax" in {
+    testPython("python-turtle-control-naming", "turtle-control-naming", F)
+  }
+
+  "python-turtle_control_logging_lax" in {
+    testPython("python-turtle-control-logging", "turtle-control-logging", F)
+  }
 }

@@ -181,6 +181,77 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
   }
 
   // ----------------------------------
+  // Python Node Tests
+  // ----------------------------------
+
+  // Each is the Python twin of the C++ case of the same name above: same model, same options,
+  // with --ros2-nodes-language Python (doc/Ros2PythonNodes-design.md).  ros2LaunchLanguage is not
+  // set, since both launch formats are generated whatever it says.
+  def testPython(testName: String, modelRoot: Os.Path, strict: B, inverted: B): Unit = {
+    val airFile = getAir(modelRoot)
+    assert (modelRoot.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = strict, invertTopicBinding = inverted,
+      ros2NodesLanguage = HamrCli.CodegenNodesCodeLanguage.Python), T, verbose)
+  }
+
+  "python-building_control_gen_mixed_lax" in {
+    testPython("python-building_control_gen_mixed", codegen_base / "building_control_gen_mixed", F, F)
+  }
+
+  "python-building_control_gen_mixed_strict" in {
+    testPython("python-building_control_gen_mixed", codegen_base / "building_control_gen_mixed", T, F)
+  }
+
+  "python-isolette_lax" in {
+    testPython("python-isolette", codegen_base / "isolette", F, F)
+  }
+
+  "python-isolette_strict" in {
+    testPython("python-isolette", codegen_base / "isolette", T, F)
+  }
+
+  "python-datatype-examples_lax" in {
+    testPython("python-datatype-examples", ros_base / "datatype-examples", F, F)
+  }
+
+  "python-datatype-examples_strict" in {
+    testPython("python-datatype-examples", ros_base / "datatype-examples", T, F)
+  }
+
+  "python-fan_in_fan_out_lax" in {
+    testPython("python-fan_in_fan_out", codegen_base / "fan_in_fan_out", F, F)
+  }
+
+  "python-fan_in_fan_out_strict" in {
+    testPython("python-fan_in_fan_out", codegen_base / "fan_in_fan_out", T, F)
+  }
+
+  "python-building_control_gen_mixed_lax_inverted_topics" in {
+    testPython("python-building_control_gen_mixed_inverted_topics", codegen_base / "building_control_gen_mixed", F, T)
+  }
+
+  "python-building_control_gen_mixed_strict_inverted_topics" in {
+    testPython("python-building_control_gen_mixed_inverted_topics", codegen_base / "building_control_gen_mixed", T, T)
+  }
+
+  "python-isolette_lax_inverted_topics" in {
+    testPython("python-isolette_inverted_topics", codegen_base / "isolette", F, T)
+  }
+
+  "python-isolette_strict_inverted_topics" in {
+    testPython("python-isolette_inverted_topics", codegen_base / "isolette", T, T)
+  }
+
+  "python-fan_in_fan_out_lax_inverted_topics" in {
+    testPython("python-fan_in_fan_out_inverted_topics", codegen_base / "fan_in_fan_out", F, T)
+  }
+
+  "python-fan_in_fan_out_strict_inverted_topics" in {
+    testPython("python-fan_in_fan_out_inverted_topics", codegen_base / "fan_in_fan_out", T, T)
+  }
+
+  // ----------------------------------
   // File Change Persistence Tests
   // ----------------------------------
 
