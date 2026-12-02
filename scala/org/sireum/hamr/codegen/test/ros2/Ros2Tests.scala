@@ -195,6 +195,34 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
       ros2NodesLanguage = HamrCli.CodegenNodesCodeLanguage.Python), T, verbose)
   }
 
+  // A periodic thread with no ports, beside an ordinary connected pair: the user stub's compute
+  // entry point has nothing to read or publish (doc/Ros2PythonNodes-design.md, milestone 2)
+  "periodic-portless_lax" in {
+    val testName = "periodic-portless"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "periodic-portless_strict" in {
+    val testName = "periodic-portless"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "python-periodic-portless_lax" in {
+    testPython("python-periodic-portless", ros_base / "periodic-portless", F, F)
+  }
+
+  "python-periodic-portless_strict" in {
+    testPython("python-periodic-portless", ros_base / "periodic-portless", T, F)
+  }
+
   "python-building_control_gen_mixed_lax" in {
     testPython("python-building_control_gen_mixed", codegen_base / "building_control_gen_mixed", F, F)
   }

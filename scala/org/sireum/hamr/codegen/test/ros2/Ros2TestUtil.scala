@@ -200,6 +200,12 @@ trait  Ros2TestUtil {
       val bringupPkgName: Predef.String = pkgWithSuffix("_bringup")
       val pkgName: Predef.String =
         srcPkgs.find(n => !n.endsWith("_interfaces") && !n.endsWith("_bringup")).getOrElse("<no node package>")
+
+      // A Python node package is checked after it is built: every module imports on its own, every
+      // node instantiates, every entry point resolves, and the enum converter labels every value
+      // (doc/Ros2PythonNodes-design.md, milestone 2).  A C++ package is checked by its compiler.
+      val hasPyNodePkg: B = B(srcPkgs.exists(_.endsWith("_py_pkg")))
+      val ros2ToolsDir: Os.Path = expectedRoot.up.up / "ros2-tools"
       val microrosAppsDir = destDir / "microros_apps"
       val hasMicroros = microrosAppsDir.exists && microrosAppsDir.isDir
       if (ros2SetupPath.nonEmpty) {
@@ -220,6 +226,15 @@ trait  Ros2TestUtil {
             cprintln(T, bringUpResults.err)
 
             failureReasons = failureReasons :+ "Bringup colcon build failed"
+          } else if (hasPyNodePkg) {
+            val validateResults = Os.proc(ISZ("bash", "-c",
+                s"source ${ros2SetupPath.get.value} && source install/setup.bash && python3 ${(ros2ToolsDir / "validate_python_workspace.py").value} ."))
+              .at(resultsRoot / testName / "results" / strictModeString).echo.run()
+            cprintln(F, validateResults.out)
+            if (!validateResults.ok) {
+              cprintln(T, validateResults.err)
+              failureReasons = failureReasons :+ "Python node package validation failed"
+            }
           }
 
           if (hasMicroros) {
@@ -255,13 +270,23 @@ trait  Ros2TestUtil {
           failureReasons = failureReasons :+ "Interfaces colcon build failed"
         }
       } else if (dockerAvailable) {
+        // only src/: microros_apps/ holds the micro-ROS packages, which need the rclc toolchain the
+        // ros:jazzy image does not have (they are built in MICROROS_WS on the local-ROS path above)
         val platform: String =
           if (Os.isMacArm || Os.isLinuxArm || Os.isWinArm) "linux/arm64/v8"
           else "linux/amd64"
 
         val args = ISZ[String](
-          "docker", "run", "--platform", platform, "--rm", "-v", s"${resultsRoot / testName / "results" / strictModeString}:/root/results", "ros:jazzy", "bash", "-c",
-          s"cd /root/results && colcon build --cmake-args -DCMAKE_CXX_FLAGS=-w"
+          "docker", "run", "--platform", platform, "--rm", "-v", s"${resultsRoot / testName / "results" / strictModeString}:/root/results",
+          "-v", s"${ros2ToolsDir}:/root/tools:ro", "ros:jazzy", "bash", "-c",
+          // the workspace's own dependencies first (e.g. turtlesim for a platform-provided payload),
+          // installed the way a user would, with rosdep -- without recommended packages, which pull in
+          // desktop components (dbus, gtk) whose post-install scripts fail in a container
+          s"echo 'APT::Install-Recommends \"0\";' > /etc/apt/apt.conf.d/99-no-recommends && " +
+            s"cd /root/results && apt-get update -qq && rosdep update -q && " +
+            s"rosdep install -q -y --from-paths src --ignore-src && " +
+            s"colcon build --base-paths src --cmake-args -DCMAKE_CXX_FLAGS=-w" +
+            (if (hasPyNodePkg) " && . install/setup.bash && python3 /root/tools/validate_python_workspace.py /root/results" else "")
           //s"cd /root/results && colcon build --cmake-args -DCMAKE_CXX_FLAGS=-w --packages-select ${pkgName}_interfaces && colcon build --cmake-args -DCMAKE_CXX_FLAGS=-w --packages-select ${pkgName} ${pkgName}_bringup"
         )
         val buildResults = Os.proc(args).echo.run()
