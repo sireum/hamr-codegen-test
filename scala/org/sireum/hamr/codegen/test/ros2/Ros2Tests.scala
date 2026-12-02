@@ -223,6 +223,51 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     testPython("python-periodic-portless", ros_base / "periodic-portless", T, F)
   }
 
+  // Every input kind on both dispatch protocols: a periodic node consumes an event or event-data input
+  // in the dispatch that sees it, a sporadic node dispatches on one (doc/Ros2PythonNodes-design.md,
+  // milestone 3)
+  "periodic-events_lax" in {
+    val testName = "periodic-events"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "periodic-events_strict" in {
+    val testName = "periodic-events"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "python-periodic-events_lax" in {
+    testPython("python-periodic-events", ros_base / "periodic-events", F, F)
+  }
+
+  "python-periodic-events_strict" in {
+    testPython("python-periodic-events", ros_base / "periodic-events", T, F)
+  }
+
+  // A Queue_Size larger than one is refused for every node language (RosLinter.checkQueueSize)
+  "queue-size-rejected" in {
+    val root = ros_base / "queue-size-rejected"
+    val airFile = getAir(root)
+    testRosRejected("queue-size-rejected", airFile, airFile.up, baseOptions,
+      "declares Queue_Size 2, but the ROS 2 backend", verbose)
+  }
+
+  "python-queue-size-rejected" in {
+    val root = ros_base / "queue-size-rejected"
+    val airFile = getAir(root)
+    testRosRejected("python-queue-size-rejected", airFile, airFile.up,
+      baseOptions.apply(ros2NodesLanguage = HamrCli.CodegenNodesCodeLanguage.Python),
+      "declares Queue_Size 2, but the ROS 2 backend", verbose)
+  }
+
   "python-building_control_gen_mixed_lax" in {
     testPython("python-building_control_gen_mixed", codegen_base / "building_control_gen_mixed", F, F)
   }

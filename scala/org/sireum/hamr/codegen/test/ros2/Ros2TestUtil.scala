@@ -114,6 +114,32 @@ trait  Ros2TestUtil {
     return sameContent
   }
 
+  // A model the ROS 2 backend must refuse: generation reports an error containing expectedError and
+  // writes nothing.  The output goes to the results directory, which stays empty.
+  def testRosRejected(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption,
+                      expectedError: String, verbose: B): Unit = {
+    val reporter = Reporter.create
+    val destDir = getResultsDir(testName, if (config.strictAadlMode) "strict" else "lax")
+    destDir.removeAll()
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = modelDir, testModes = ISZ(), testName = testName, verbose = verbose)
+    val testOps = config(
+      workspaceRootDir = Some(modelDir.canon.value),
+      ros2OutputWorkspaceDir = Some(destDir.value))
+    CodeGen.codeGen(
+      model = model, shouldWriteOutResources = T, options = testOps,
+      plugins = ISZ(), store = Map.empty, reporter = reporter,
+      transpilerCallback = (_, _) => 0,
+      proyekIveCallback = _ => 0,
+      sergenCallback = (_, _) => 0,
+      slangCheckCallback = (_, _) => 0)
+    if (verbose) {
+      reporter.printMessages()
+    }
+    val matching = reporter.errors.filter(e => ops.StringOps(e.text).contains(expectedError))
+    assert(matching.nonEmpty, s"expected an error containing: $expectedError; got: ${reporter.errors.map(_.text)}")
+    assert(!(destDir / "src").exists, s"files were generated for a rejected model under $destDir")
+  }
+
   def testRos(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption, clearDestDir: B, verbose: B): Unit = {
     val reporter = Reporter.create
 
@@ -205,6 +231,8 @@ trait  Ros2TestUtil {
       // node instantiates, every entry point resolves, and the enum converter labels every value
       // (doc/Ros2PythonNodes-design.md, milestone 2).  A C++ package is checked by its compiler.
       val hasPyNodePkg: B = B(srcPkgs.exists(_.endsWith("_py_pkg")))
+      // the Ros2/periodic-events model also has focused dispatch-semantics tests (milestone 3)
+      val hasDispatchTests: B = B(srcPkgs.exists(_.endsWith("periodic_events_py_pkg")))
       val ros2ToolsDir: Os.Path = expectedRoot.up.up / "ros2-tools"
       val microrosAppsDir = destDir / "microros_apps"
       val hasMicroros = microrosAppsDir.exists && microrosAppsDir.isDir
@@ -228,7 +256,8 @@ trait  Ros2TestUtil {
             failureReasons = failureReasons :+ "Bringup colcon build failed"
           } else if (hasPyNodePkg) {
             val validateResults = Os.proc(ISZ("bash", "-c",
-                s"source ${ros2SetupPath.get.value} && source install/setup.bash && python3 ${(ros2ToolsDir / "validate_python_workspace.py").value} ."))
+                s"source ${ros2SetupPath.get.value} && source install/setup.bash && python3 ${(ros2ToolsDir / "validate_python_workspace.py").value} ." +
+                  (if (hasDispatchTests) s" && python3 ${(ros2ToolsDir / "dispatch_semantics_test.py").value} ." else "")))
               .at(resultsRoot / testName / "results" / strictModeString).echo.run()
             cprintln(F, validateResults.out)
             if (!validateResults.ok) {
@@ -286,7 +315,8 @@ trait  Ros2TestUtil {
             s"cd /root/results && apt-get update -qq && rosdep update -q && " +
             s"rosdep install -q -y --from-paths src --ignore-src && " +
             s"colcon build --base-paths src --cmake-args -DCMAKE_CXX_FLAGS=-w" +
-            (if (hasPyNodePkg) " && . install/setup.bash && python3 /root/tools/validate_python_workspace.py /root/results" else "")
+            (if (hasPyNodePkg) " && . install/setup.bash && python3 /root/tools/validate_python_workspace.py /root/results" else "") +
+            (if (hasDispatchTests) " && python3 /root/tools/dispatch_semantics_test.py /root/results" else "")
           //s"cd /root/results && colcon build --cmake-args -DCMAKE_CXX_FLAGS=-w --packages-select ${pkgName}_interfaces && colcon build --cmake-args -DCMAKE_CXX_FLAGS=-w --packages-select ${pkgName} ${pkgName}_bringup"
         )
         val buildResults = Os.proc(args).echo.run()
