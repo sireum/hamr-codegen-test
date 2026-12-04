@@ -1,0 +1,41 @@
+<!-- Content between markers will be preserved if codegen is rerun -->
+
+<launch>
+    <!-- LAUNCH ARGUMENTS - additions within these tags will be preserved when re-running Codegen -->
+    <!-- Declare launch arguments here, then reference them from a node's parameters, e.g.
+             <arg name="log_file" default="uros-demo.txt"/>
+         with, inside that node's config block:
+             <param name="log_file_name" value="$(var log_file)"/> -->
+    <!-- LAUNCH ARGUMENTS - additions within these tags will be preserved when re-running Codegen -->
+
+
+    <node pkg="periods_py_pkg" exec="proc_fast_exe">
+        <!-- LAUNCH CONFIG proc_fast - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_fast - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="periods_py_pkg" exec="proc_half_exe">
+        <!-- LAUNCH CONFIG proc_half - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_half - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="periods_py_pkg" exec="proc_odd_exe">
+        <!-- LAUNCH CONFIG proc_odd - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_odd - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="periods_py_pkg" exec="proc_slow_exe">
+        <!-- LAUNCH CONFIG proc_slow - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_slow - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="periods_py_pkg" exec="proc_counter_exe">
+        <!-- LAUNCH CONFIG proc_counter - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_counter - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+</launch>

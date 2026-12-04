@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.8)
+project(periodic_events_cpp_pkg)
+
+# Content between markers will be preserved if codegen is rerun
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(periodic_events_cpp_pkg_interfaces REQUIRED)
+
+# Additions within these tags will be preserved when re-running Codegen
+
+# Additions within these tags will be preserved when re-running Codegen
+
+include_directories(include)
+
+add_executable(proc_source_exe src/base_code/proc_source_runner.cpp src/user_code/proc_source_src.cpp src/base_code/proc_source_base_src.cpp)
+ament_target_dependencies(proc_source_exe rclcpp periodic_events_cpp_pkg_interfaces)
+
+add_executable(proc_psink_exe src/base_code/proc_psink_runner.cpp src/user_code/proc_psink_src.cpp src/base_code/proc_psink_base_src.cpp)
+ament_target_dependencies(proc_psink_exe rclcpp periodic_events_cpp_pkg_interfaces)
+
+add_executable(proc_ssink_exe src/base_code/proc_ssink_runner.cpp src/user_code/proc_ssink_src.cpp src/base_code/proc_ssink_base_src.cpp)
+ament_target_dependencies(proc_ssink_exe rclcpp periodic_events_cpp_pkg_interfaces)
+
+install(TARGETS
+    proc_source_exe
+    proc_psink_exe
+    proc_ssink_exe
+    DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_package()
