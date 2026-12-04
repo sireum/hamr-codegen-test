@@ -12,13 +12,15 @@ Checks, for the whole workspace and for each <model>_py_pkg under <workspace>/sr
     on another having been imported first;
   - every node class can be instantiated, and its node destroyed again;
   - the console entry points are exactly <node>_exe -> <pkg>.base_code.<node>_runner:main, one per
-    node, each resolving to that runner's main, and every executable starts and keeps running;
+    node, plus those the user adds in setup.py's preserved region (extra_console_scripts), each
+    resolving to its function, and every node executable starts and keeps running;
   - enumToString covers every enum message the interfaces packages declare, labels each value
     "<Enum> <value>" with the value matching its constant, reports an undeclared value as unknown,
     and rejects a message that is not an enum.
 Exits nonzero if any check fails.
 """
 import ast
+import json
 import os
 import re
 import signal
@@ -85,6 +87,26 @@ def declared_enums(ws):
     return enums
 
 
+def declared_console_scripts(ws, pkg):
+    # The console scripts the package's setup.py declares -- the generated ones and those the user
+    # adds in its preserved region (extra_console_scripts) -- as name -> target: setup.py run as
+    # setuptools would run it, in a fresh interpreter in the package directory, with setuptools'
+    # own setup() replaced by one that only records what it is given (the rest of setuptools,
+    # find_packages included, works as in a build)
+    rc, out = run_python(textwrap.dedent(f"""
+        import json, os, runpy, setuptools
+        os.chdir({os.path.join(ws, "src", pkg)!r})
+        given = {{}}
+        setuptools.setup = lambda **kw: given.update(kw)
+        runpy.run_path("setup.py", run_name="__main__")
+        scripts = given.get("entry_points", {{}}).get("console_scripts", [])
+        print("DECLARED " + json.dumps(dict((n.strip(), t.strip()) for n, t in (s.split("=", 1) for s in scripts))))
+        """))
+    declared = [line for line in out.splitlines() if line.startswith("DECLARED ")]
+    report(rc == 0 and len(declared) == 1, f"setup.py of {pkg} declares its console scripts", out)
+    return json.loads(declared[0][len("DECLARED "):]) if rc == 0 and len(declared) == 1 else {}
+
+
 def check_package(ws, pkg, enums):
     base_dir = os.path.join(ws, "src", pkg, pkg)
     modules = []
@@ -111,8 +133,13 @@ def check_package(ws, pkg, enums):
             """))
         report(rc == 0, f"instantiate {n}", out)
 
-    # entry points: exactly one per node, named and targeted as the generator promises
+    # entry points: exactly one per node, named and targeted as the generator promises, and the
+    # user's own from setup.py's preserved region
     expected = {f"{n}_exe": f"{pkg}.base_code.{n}_runner:main" for n in nodes}
+    declared = declared_console_scripts(ws, pkg)
+    for exe, target in sorted(expected.items()):
+        report(declared.get(exe) == target, f"setup.py of {pkg} declares {exe} -> {target}",
+               f"declared: {declared.get(exe)}")
     rc, out = run_python(textwrap.dedent(f"""
         import importlib
         from importlib.metadata import entry_points
@@ -121,12 +148,18 @@ def check_package(ws, pkg, enums):
         eps = [ep for ep in entry_points(group="console_scripts")
                if ep.dist is not None and canon(ep.dist.name) == canon({pkg!r})]
         found = {{ep.name: ep.value for ep in eps}}
-        assert found == {expected!r}, f"entry points {{found}}, expected {expected!r}"
+        assert found == {declared!r}, f"entry points {{found}}, expected {declared!r}"
         for ep in eps:
-            module, func = ep.value.split(":")
-            assert ep.load() is getattr(importlib.import_module(module), func), ep.name
+            # the target as the entry point parses it: module and attribute, the attribute possibly
+            # dotted (Class.method), any extras suffix ("main [feature]") left out
+            target = importlib.import_module(ep.module)
+            for a in ep.attr.split("."):
+                target = getattr(target, a)
+            # equal, not identical: a bound method (a classmethod's) is a new object per lookup
+            assert ep.load() == target, ep.name
+            assert callable(target), f"{{ep.name}}: {{ep.value}} is not callable"
         """))
-    report(rc == 0, f"console entry points of {pkg}: {' '.join(sorted(expected))}", out)
+    report(rc == 0, f"console entry points of {pkg}: {' '.join(sorted(declared))}", out)
 
     # every executable starts and is still running after RUN_SECONDS
     lib = os.path.join(ws, "install", pkg, "lib", pkg)

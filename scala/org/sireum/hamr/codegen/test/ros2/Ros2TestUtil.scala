@@ -2,6 +2,7 @@ package org.sireum.hamr.codegen.test.ros2
 
 import org.sireum._
 import org.sireum.hamr.codegen.CodeGen
+import org.sireum.hamr.codegen.common.containers.{BlockMarker, IResource}
 import org.sireum.hamr.codegen.common.util.HamrCli.{CodegenLaunchCodeLanguage, CodegenNodesCodeLanguage, CodegenOption}
 import org.sireum.hamr.codegen.test.util.{TestMode, TestModeHelper, TestUtil}
 import org.sireum.message.Reporter
@@ -112,6 +113,201 @@ trait  Ros2TestUtil {
       }
     }
     return sameContent
+  }
+
+  // Regeneration (doc/Ros2PythonNodes-design.md, milestone 5).  The case is generated, then edited
+  // the way a user would edit it, then regenerated with the topic orientation inverted -- which
+  // changes the generated node and launch code but not the user stubs -- and compared with a fresh
+  // generation of that configuration.  What each file does on regeneration comes from the
+  // resources codegen reports, so every file is covered in both node languages:
+  // - a user file (overwrite = F) gets a line appended, which must survive;
+  // - a preserved region -- found in the file's text, from its marker lines, and required to be
+  //   one codegen declares -- gets a line after its begin marker, which must survive while the
+  //   rest of the file is regenerated;
+  // - every regenerated file (overwrite = T) gets a line appended, which regeneration must drop.
+  // The regenerated tree must then be the fresh one with exactly the user's edits.
+  def testRosRegeneration(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption, verbose: B): Unit = {
+    val strictModeString = if (config.strictAadlMode) "strict" else "lax"
+    val root = resultsRoot / testName / "regen" / strictModeString
+    root.removeAll()
+    val edited = root / "edited"
+    val fresh = root / "fresh"
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = modelDir, testModes = ISZ(), testName = testName, verbose = verbose)
+
+    def generate(dest: Os.Path, invert: B): ISZ[IResource] = {
+      val reporter = Reporter.create
+      val testOps = config(
+        workspaceRootDir = Some(modelDir.canon.value),
+        ros2OutputWorkspaceDir = Some(dest.value),
+        invertTopicBinding = invert)
+      val (results, _) = CodeGen.codeGen(
+        model = model, shouldWriteOutResources = T, options = testOps,
+        plugins = ISZ(), store = Map.empty, reporter = reporter,
+        transpilerCallback = (_, _) => 0,
+        proyekIveCallback = _ => 0,
+        sergenCallback = (_, _) => 0,
+        slangCheckCallback = (_, _) => 0)
+      if (verbose || reporter.hasError) {
+        reporter.printMessages()
+      }
+      assert(!reporter.hasError, s"$testName ($strictModeString): generating into $dest reported errors")
+      return for (r <- results.resources if r.isInstanceOf[IResource]) yield r.asInstanceOf[IResource]
+    }
+
+    // a line in the file's own comment syntax, or None for a file without one (left alone)
+    def commentLine(p: Os.Path, text: String): Option[String] = {
+      val name = p.name.value
+      if (name.endsWith(".py") || name.endsWith(".cfg") || name.endsWith(".msg") || name.endsWith(".yaml") ||
+        name.endsWith(".meta") || name == "CMakeLists.txt" || name == "Makefile") return Some(s"# $text")
+      if (name.endsWith(".xml") || name.endsWith(".md")) return Some(s"<!-- $text -->")
+      if (name.endsWith(".cpp") || name.endsWith(".hpp") || name.endsWith(".h") || name.endsWith(".c")) return Some(s"// $text")
+      return None()
+    }
+    val userEdit = "user edit: kept across regeneration"
+    val regionEdit = "user edit in a preserved region: kept across regeneration"
+    val corruption = "stale edit of a generated file: dropped by regeneration"
+
+    def appendLine(text: String, line: String): String = {
+      val t = text.native
+      return String(if (t.endsWith("\n")) s"$t$line\n" else s"$t\n$line\n")
+    }
+    // The preserved regions a file promises in its own text, independently of what codegen
+    // declares: a region is a pair of identical marker lines saying that additions within these
+    // tags will be preserved (begin and end markers read the same); returns each region's marker
+    // line, trimmed, in order, and the lines that do not pair up
+    val regionPromise = "within these tags will be preserved when re-running codegen"
+    def textRegions(text: String): (Seq[Predef.String], Seq[Predef.String]) = {
+      val markers = text.native.split("\n").toSeq.map(_.trim).filter(_.toLowerCase.contains(regionPromise))
+      val counts = markers.groupBy(identity).map { case (m, ms) => (m, ms.size) }
+      (markers.distinct.filter(counts(_) == 2), markers.distinct.filter(counts(_) != 2))
+    }
+    // the region edit, inserted after the begin line of each region the text promises
+    def editRegions(text: String, line: String): String = {
+      var t = text.native
+      for (m <- textRegions(text)._1) {
+        val i = t.indexOf(m)
+        val eol = t.indexOf('\n', i)
+        val indent = t.substring(t.lastIndexOf('\n', i) + 1, i)
+        t = t.substring(0, eol + 1) + indent + line.native + "\n" + t.substring(eol + 1)
+      }
+      return String(t)
+    }
+    def blockMarkers(r: IResource): ISZ[BlockMarker] =
+      for (m <- r.markers if m.isInstanceOf[BlockMarker]) yield m.asInstanceOf[BlockMarker]
+    def rel(base: Os.Path, r: IResource): String = base.relativize(Os.path(r.dstPath)).value
+
+    val first = generate(edited, config.invertTopicBinding)
+    var userFiles = Map.empty[String, String] // relative path -> content as first generated
+    for (r <- first) {
+      val p = Os.path(r.dstPath)
+      if (!r.overwrite) {
+        userFiles = userFiles + rel(edited, r) ~> p.read
+        commentLine(p, userEdit) match {
+          case Some(line) => p.writeOver(appendLine(p.read, line))
+          case _ =>
+        }
+      } else {
+        val withRegions: String = commentLine(p, regionEdit) match {
+          case Some(line) => editRegions(p.read, line)
+          case _ => p.read
+        }
+        commentLine(p, corruption) match {
+          case Some(line) => p.writeOver(appendLine(withRegions, line))
+          case _ => p.writeOver(withRegions)
+        }
+      }
+    }
+
+    val second = generate(edited, !config.invertTopicBinding)
+    generate(fresh, !config.invertTopicBinding)
+
+    var problems = ISZ[String]()
+    // The contract itself: user code is the user's; a node package's manifest and build file, the
+    // bringup package's manifest, the rclcpp user headers and the launch files keep the user's
+    // additions (micro-ROS user headers only declare the user's functions and are regenerated) (the interfaces package, generated from the model's types, and the bringup
+    // package's build file are regenerated whole); the Python base code is regenerated whole; and
+    // every region a regenerated file's text promises is one codegen preserves
+    for (r <- second) {
+      val path = rel(edited, r)
+      val name = Os.path(r.dstPath).name.value
+      val p = path.native
+      val pkgOf = p.split('/') match {
+        case Array("src", pkg, _*) => pkg
+        case _ => ""
+      }
+      val nodePackage = pkgOf.endsWith("_py_pkg") || pkgOf.endsWith("_cpp_pkg")
+      if (p.contains("/user_code/") && name != "__init__.py" && r.overwrite) {
+        problems = problems :+ s"$path: user code, but regeneration overwrites it"
+      }
+      if (((nodePackage && (name == "package.xml" || name == "setup.py" || name == "CMakeLists.txt")) ||
+        (pkgOf.endsWith("_bringup") && name == "package.xml") ||
+        (nodePackage && p.contains("/user_headers/") && r.overwrite) ||
+        name.endsWith(".launch.py") || name.endsWith(".launch.xml")) && !r.invertMarkers) {
+        problems = problems :+ s"$path: has no preserved region for the user's additions"
+      }
+      if (r.overwrite) {
+        val (regions, unpaired) = textRegions((fresh / path).read)
+        val declared = (for (m <- blockMarkers(r)) yield m.beginMarker.native.trim).elements.toSet
+        for (m <- regions if !r.invertMarkers || !declared.contains(m)) {
+          problems = problems :+ s"$path: its text promises the preserved region '$m', which codegen does not preserve"
+        }
+        for (m <- unpaired) {
+          problems = problems :+ s"$path: the region marker '$m' does not appear exactly twice"
+        }
+        if (regions.nonEmpty && commentLine(fresh / path, regionEdit).isEmpty) {
+          problems = problems :+ s"$path: has preserved regions, but the test knows no comment syntax to edit them with"
+        }
+      }
+      if (p.contains("_py_pkg/") && (p.contains("/base_code/")) && !(r.overwrite && r.markers.isEmpty)) {
+        problems = problems :+ s"$path: generated Python base code, but not regenerated whole"
+      }
+    }
+    var expectedFiles = Set.empty[String]
+    for (r <- second) {
+      val path = rel(edited, r)
+      expectedFiles = expectedFiles + path
+      val freshText = (fresh / path).read
+      val expectedText: String =
+        if (!r.overwrite) {
+          // a user file is not regenerated: it must still be the first generation's, edited, which
+          // is only the fresh one when the configuration change leaves user stubs alone
+          if (userFiles.get(path) != Some(freshText)) {
+            problems = problems :+ s"$path: the user stub differs between the two configurations, so the test cannot compare it"
+          }
+          commentLine(fresh / path, userEdit) match {
+            case Some(line) => appendLine(freshText, line)
+            case _ => freshText
+          }
+        } else commentLine(fresh / path, regionEdit) match {
+          case Some(line) => editRegions(freshText, line)
+          case _ => freshText
+        }
+      val actual = edited / path
+      if (!actual.exists) {
+        problems = problems :+ s"$path: missing after regeneration"
+      } else if (actual.read != expectedText) {
+        val dmp = new DiffMatchPatch()
+        problems = problems :+ s"$path: differs from the fresh generation with the user's edits:\n${dmp.patch_toText(dmp.patch_make(expectedText.native, actual.read.native))}"
+      }
+    }
+    // files the first configuration generated and the second does not stay behind, as in a user's
+    // workspace (inverting the topics removes none); anything else extra is a problem
+    val firstFiles = Set.empty[String] ++ (for (r <- first) yield rel(edited, r))
+    for (path <- (firstFiles -- expectedFiles.elements).elements if !(edited / path).exists) {
+      problems = problems :+ s"$path: generated by the first configuration only, and gone after regeneration"
+    }
+    for (p <- Os.Path.walk(edited, F, F, _ => T)) {
+      val path = edited.relativize(p).value
+      if (!expectedFiles.contains(path) && !firstFiles.contains(path)) {
+        problems = problems :+ s"$path: in the regenerated tree, but neither configuration generates it"
+      }
+    }
+    for (p <- problems) {
+      cprintln(T, s"$testName ($strictModeString): $p")
+    }
+    assert(problems.isEmpty, s"$testName ($strictModeString): regeneration kept ${problems.size} difference(s)")
+    println(s"$testName ($strictModeString): ${userFiles.size} user file(s) and the preserved regions of " +
+      s"${second.filter(_.invertMarkers).size} file(s) kept across regeneration, ${second.filter(r => r.overwrite && !r.invertMarkers).size} regenerated file(s) restored")
   }
 
   // A model the ROS 2 backend must refuse: generation reports an error containing expectedError and

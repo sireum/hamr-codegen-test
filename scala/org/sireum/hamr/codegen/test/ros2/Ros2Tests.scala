@@ -384,26 +384,48 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
   // File Change Persistence Tests
   // ----------------------------------
 
-  // TODO: This test currently relies on modifying the 'results' directory, which is not included in the git repo.
-  "marker_test_building_control_lax" ignore {
-    val testName = "marker_test_building_control"
-    val rootName = "building_control_gen_mixed"
-    val root = codegen_base / rootName
-    val airFile = getAir(root)
-    assert (root.exists)
-
-    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false), F, verbose)
+  // Regeneration (doc/Ros2PythonNodes-design.md, milestone 5; Ros2TestUtil.testRosRegeneration):
+  // user files and preserved regions edited, the case regenerated with the topic orientation
+  // inverted, and the result compared with a fresh generation -- in both node languages and modes,
+  // with per-process launch files (isolette) and micro-ROS nodes (temp control)
+  def testRegeneration(testName: String, modelRoot: Os.Path, strict: B, language: HamrCli.CodegenNodesCodeLanguage.Type): Unit = {
+    val airFile = getAir(modelRoot)
+    testRosRegeneration(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = strict, invertTopicBinding = F,
+      ros2NodesLanguage = language), verbose)
   }
 
-  // TODO: This test currently relies on modifying the 'results' directory, which is not included in the git repo.
-  "marker_test_building_control_strict" ignore {
-    val testName = "marker_test_building_control"
-    val rootName = "building_control_gen_mixed"
-    val root = codegen_base / rootName
-    val airFile = getAir(root)
-    assert (root.exists)
+  "regeneration_fan_in_fan_out_lax" in {
+    testRegeneration("regeneration_fan_in_fan_out", codegen_base / "fan_in_fan_out", F, HamrCli.CodegenNodesCodeLanguage.Cpp)
+  }
 
-    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true), F, verbose)
+  "regeneration_fan_in_fan_out_strict" in {
+    testRegeneration("regeneration_fan_in_fan_out", codegen_base / "fan_in_fan_out", T, HamrCli.CodegenNodesCodeLanguage.Cpp)
+  }
+
+  "python-regeneration_fan_in_fan_out_lax" in {
+    testRegeneration("python-regeneration_fan_in_fan_out", codegen_base / "fan_in_fan_out", F, HamrCli.CodegenNodesCodeLanguage.Python)
+  }
+
+  "python-regeneration_fan_in_fan_out_strict" in {
+    testRegeneration("python-regeneration_fan_in_fan_out", codegen_base / "fan_in_fan_out", T, HamrCli.CodegenNodesCodeLanguage.Python)
+  }
+
+  "regeneration_isolette_strict" in {
+    testRegeneration("regeneration_isolette", codegen_base / "isolette", T, HamrCli.CodegenNodesCodeLanguage.Cpp)
+  }
+
+  "python-regeneration_isolette_strict" in {
+    testRegeneration("python-regeneration_isolette", codegen_base / "isolette", T, HamrCli.CodegenNodesCodeLanguage.Python)
+  }
+
+  "regeneration_temp_control_mixed_microros_lax" in {
+    testRegeneration("regeneration_temp_control_mixed_microros", ros_base / "sysml-temp-control-mixed-microros", F,
+      HamrCli.CodegenNodesCodeLanguage.Cpp)
+  }
+
+  "python-regeneration_temp_control_mixed_microros_lax" in {
+    testRegeneration("python-regeneration_temp_control_mixed_microros", ros_base / "sysml-temp-control-mixed-microros", F,
+      HamrCli.CodegenNodesCodeLanguage.Python)
   }
 }
 
