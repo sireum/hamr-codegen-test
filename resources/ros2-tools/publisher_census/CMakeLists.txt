@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(publisher_census)
+find_package(rclcpp REQUIRED)
+add_executable(publisher_census publisher_census.cpp)
+target_compile_features(publisher_census PUBLIC cxx_std_17)
+target_link_libraries(publisher_census rclcpp::rclcpp)

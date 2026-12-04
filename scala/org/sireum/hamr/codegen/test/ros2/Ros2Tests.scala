@@ -252,6 +252,62 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     testPython("python-periodic-events", ros_base / "periodic-events", T, F)
   }
 
+  // Timer periods of 5, 500, 1001 and 1500 ms, which the generated timers must keep exactly, in integer
+  // nanoseconds, on a steady clock (doc/Ros2PythonNodes-design.md, milestone 4)
+  "periods_lax" in {
+    val testName = "periods"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "periods_strict" in {
+    val testName = "periods"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "python-periods_lax" in {
+    testPython("python-periods", ros_base / "periods", F, F)
+  }
+
+  "python-periods_strict" in {
+    testPython("python-periods", ros_base / "periods", T, F)
+  }
+
+  // Three message types named Pose: turtlesim's and geometry_msgs' (platform-provided) and one the model
+  // generates (doc/Ros2PythonNodes-design.md, milestone 4)
+  "native-names_lax" in {
+    val testName = "native-names"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "native-names_strict" in {
+    val testName = "native-names"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "python-native-names_lax" in {
+    testPython("python-native-names", ros_base / "native-names", F, F)
+  }
+
+  "python-native-names_strict" in {
+    testPython("python-native-names", ros_base / "native-names", T, F)
+  }
+
   // A Queue_Size larger than one is refused for every node language (RosLinter.checkQueueSize)
   "queue-size-rejected" in {
     val root = ros_base / "queue-size-rejected"

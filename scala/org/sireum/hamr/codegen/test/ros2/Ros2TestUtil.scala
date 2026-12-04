@@ -233,6 +233,47 @@ trait  Ros2TestUtil {
       val hasPyNodePkg: B = B(srcPkgs.exists(_.endsWith("_py_pkg")))
       // the Ros2/periodic-events model also has focused dispatch-semantics tests (milestone 3)
       val hasDispatchTests: B = B(srcPkgs.exists(_.endsWith("periodic_events_py_pkg")))
+      // the Ros2/periods model has timer-period tests, for either node language (milestone 4)
+      val hasTimingTests: B = B(srcPkgs.exists(n => n == "periods_py_pkg" || n == "periods_cpp_pkg"))
+      // A Python case is also compared, in a running graph, with its C++ twin: the same model and
+      // options generated with C++ nodes (milestone 4).  The twin is generated here, by the current
+      // generator, beside the results (not in them, so it is not compared with the expected tree).
+      val cppTwinDir: scala.Option[Os.Path] =
+        if (config.ros2NodesLanguage != CodegenNodesCodeLanguage.Python) scala.None
+        else {
+          val d = resultsRoot / testName / "twin" / strictModeString
+          d.removeAll()
+          val twinReporter = Reporter.create
+          CodeGen.codeGen(
+            model = model, shouldWriteOutResources = T,
+            options = testOps(ros2NodesLanguage = CodegenNodesCodeLanguage.Cpp, ros2OutputWorkspaceDir = Some(d.value)),
+            plugins = ISZ(), store = Map.empty, reporter = twinReporter,
+            transpilerCallback = (_, _) => 0,
+            proyekIveCallback = _ => 0,
+            sergenCallback = (_, _) => 0,
+            slangCheckCallback = (_, _) => 0)
+          if (twinReporter.hasError) {
+            twinReporter.printMessages()
+            failureReasons = failureReasons :+ "Generating the C++ twin failed"
+            scala.None
+          } else scala.Some(d)
+        }
+      // The checks run on a built and sourced workspace ws, with the tools in tools.  They run the
+      // nodes on Cyclone DDS: on Jazzy's default Fast DDS (rmw_fastrtps 8.4.5) rclpy's
+      // MultiThreadedExecutor, which lax Python nodes use, busy-loops while a sample is untaken
+      // (ros2/rmw_fastrtps#929; the Jazzy backport, ros2/rmw_fastrtps#972, is pending) and a busy
+      // lax node drops most of its messages
+      val checkRmw: Predef.String = "rmw_cyclonedds_cpp"
+      def checkCommands(ws: Predef.String, tools: Predef.String, twin: scala.Option[Predef.String]): Seq[Predef.String] = {
+        val checks = (if (hasPyNodePkg) Seq(s"python3 $tools/validate_python_workspace.py $ws") else Seq()) ++
+          (if (hasDispatchTests) Seq(s"python3 $tools/dispatch_semantics_test.py $ws") else Seq()) ++
+          (if (hasTimingTests) Seq(s"python3 $tools/timing_test.py $ws") else Seq()) ++
+          twin.toSeq.map(t => s"python3 $tools/topic_parity_test.py $ws $t")
+        if (checks.isEmpty) checks
+        else Seq(s"export RMW_IMPLEMENTATION=$checkRmw",
+          s"{ ros2 pkg prefix $checkRmw > /dev/null || { echo 'the checks need $checkRmw (ros-jazzy-rmw-cyclonedds-cpp)'; false; }; }") ++
+          checks
+      }
       val ros2ToolsDir: Os.Path = expectedRoot.up.up / "ros2-tools"
       val microrosAppsDir = destDir / "microros_apps"
       val hasMicroros = microrosAppsDir.exists && microrosAppsDir.isDir
@@ -254,15 +295,30 @@ trait  Ros2TestUtil {
             cprintln(T, bringUpResults.err)
 
             failureReasons = failureReasons :+ "Bringup colcon build failed"
-          } else if (hasPyNodePkg) {
-            val validateResults = Os.proc(ISZ("bash", "-c",
-                s"source ${ros2SetupPath.get.value} && source install/setup.bash && python3 ${(ros2ToolsDir / "validate_python_workspace.py").value} ." +
-                  (if (hasDispatchTests) s" && python3 ${(ros2ToolsDir / "dispatch_semantics_test.py").value} ." else "")))
-              .at(resultsRoot / testName / "results" / strictModeString).echo.run()
-            cprintln(F, validateResults.out)
-            if (!validateResults.ok) {
-              cprintln(T, validateResults.err)
-              failureReasons = failureReasons :+ "Python node package validation failed"
+          } else {
+            val builtTwin: scala.Option[Predef.String] = cppTwinDir match {
+              case scala.Some(d) =>
+                val twinBuild = Os.proc(ISZ("bash", "-c",
+                    s"source ${ros2SetupPath.get.value}; colcon build --cmake-args -DCMAKE_CXX_FLAGS=\"-w\""))
+                  .at(d).echo.run()
+                if (twinBuild.ok) scala.Some(d.value.value)
+                else {
+                  cprintln(T, twinBuild.err)
+                  failureReasons = failureReasons :+ "C++ twin colcon build failed"
+                  scala.None
+                }
+              case _ => scala.None
+            }
+            val checks = checkCommands(".", ros2ToolsDir.value.value, builtTwin)
+            if (checks.nonEmpty) {
+              val checkResults = Os.proc(ISZ("bash", "-c",
+                  s"source ${ros2SetupPath.get.value} && source install/setup.bash && ${checks.mkString(" && ")}"))
+                .at(resultsRoot / testName / "results" / strictModeString).echo.run()
+              cprintln(F, checkResults.out)
+              if (!checkResults.ok) {
+                cprintln(T, checkResults.err)
+                failureReasons = failureReasons :+ "Post-build checks failed"
+              }
             }
           }
 
@@ -305,21 +361,37 @@ trait  Ros2TestUtil {
           if (Os.isMacArm || Os.isLinuxArm || Os.isWinArm) "linux/arm64/v8"
           else "linux/amd64"
 
+        // the C++ twin is built in the container too, from its sources: a build made elsewhere has
+        // that place's paths in its setup scripts
+        val twinMount: ISZ[String] = cppTwinDir match {
+          case scala.Some(d) => ISZ[String]("-v", s"${d / "src"}:/root/twin-src:ro")
+          case _ => ISZ[String]()
+        }
+        val twinBuild: Predef.String =
+          if (cppTwinDir.isEmpty) ""
+          else " && mkdir -p /root/twin && cp -r /root/twin-src /root/twin/src && (cd /root/twin && " +
+            "rosdep install -q -y --from-paths src --ignore-src && " +
+            "colcon build --base-paths src --cmake-args -DCMAKE_CXX_FLAGS=-w)"
+        val checks = checkCommands("/root/results", "/root/tools", cppTwinDir.map(_ => "/root/twin"))
         val args = ISZ[String](
           "docker", "run", "--platform", platform, "--rm", "-v", s"${resultsRoot / testName / "results" / strictModeString}:/root/results",
-          "-v", s"${ros2ToolsDir}:/root/tools:ro", "ros:jazzy", "bash", "-c",
+          "-v", s"${ros2ToolsDir}:/root/tools:ro") ++ twinMount ++ ISZ[String]("ros:jazzy", "bash", "-c",
           // the workspace's own dependencies first (e.g. turtlesim for a platform-provided payload),
           // installed the way a user would, with rosdep -- without recommended packages, which pull in
           // desktop components (dbus, gtk) whose post-install scripts fail in a container
           s"echo 'APT::Install-Recommends \"0\";' > /etc/apt/apt.conf.d/99-no-recommends && " +
             s"cd /root/results && apt-get update -qq && rosdep update -q && " +
             s"rosdep install -q -y --from-paths src --ignore-src && " +
-            s"colcon build --base-paths src --cmake-args -DCMAKE_CXX_FLAGS=-w" +
-            (if (hasPyNodePkg) " && . install/setup.bash && python3 /root/tools/validate_python_workspace.py /root/results" else "") +
-            (if (hasDispatchTests) " && python3 /root/tools/dispatch_semantics_test.py /root/results" else "")
+            s"colcon build --base-paths src --cmake-args -DCMAKE_CXX_FLAGS=-w" + twinBuild +
+            (if (checks.nonEmpty) s" && apt-get install -y -qq ros-jazzy-rmw-cyclonedds-cpp > /dev/null && " +
+              s". install/setup.bash && ${checks.mkString(" && ")}" else "")
           //s"cd /root/results && colcon build --cmake-args -DCMAKE_CXX_FLAGS=-w --packages-select ${pkgName}_interfaces && colcon build --cmake-args -DCMAKE_CXX_FLAGS=-w --packages-select ${pkgName} ${pkgName}_bringup"
         )
         val buildResults = Os.proc(args).echo.run()
+        // the checks' own reports (which tests ran and passed), whether or not they failed
+        if (buildResults.ok && checks.nonEmpty) {
+          cprintln(F, buildResults.out)
+        }
         if (!buildResults.ok) {
           println("--std out--")
           cprintln(F, buildResults.out)
@@ -331,6 +403,9 @@ trait  Ros2TestUtil {
           cprintln(T, "Warning: project has microROS nodes but MICROROS_WS is not set or initialized; skipping microROS build")
         }
       }
+    }
+    for (reason <- failureReasons) {
+      cprintln(T, s"$testName ($strictModeString): $reason")
     }
     assert(failureReasons.size == 0)
   }

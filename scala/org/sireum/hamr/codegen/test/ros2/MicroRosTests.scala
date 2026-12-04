@@ -103,6 +103,36 @@ class MicroRosTests extends TestSuite with Ros2TestUtil {
     testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
   }
 
+  // The turtle-control models in strict mode as well, so the rosout path, namespaces and the
+  // platform-provided turtlesim component are covered in both modes (doc/Ros2PythonNodes-design.md,
+  // milestone 4)
+  "turtle_control_structure_strict" in {
+    val testName = "turtle-control-structure"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "turtle_control_naming_strict" in {
+    val testName = "turtle-control-naming"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "turtle_control_logging_strict" in {
+    val testName = "turtle-control-logging"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
   // Python twins of the cases above: the same models with --ros2-nodes-language Python
   // (doc/Ros2PythonNodes-design.md).  Their micro-ROS nodes stay C, so these exercise Python
   // nodes alongside micro-ROS ones, and turtle-control-naming and -logging cover namespaces,
@@ -134,5 +164,17 @@ class MicroRosTests extends TestSuite with Ros2TestUtil {
 
   "python-turtle_control_logging_lax" in {
     testPython("python-turtle-control-logging", "turtle-control-logging", F)
+  }
+
+  "python-turtle_control_structure_strict" in {
+    testPython("python-turtle-control-structure", "turtle-control-structure", T)
+  }
+
+  "python-turtle_control_naming_strict" in {
+    testPython("python-turtle-control-naming", "turtle-control-naming", T)
+  }
+
+  "python-turtle_control_logging_strict" in {
+    testPython("python-turtle-control-logging", "turtle-control-logging", T)
   }
 }
