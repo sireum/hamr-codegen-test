@@ -460,8 +460,18 @@ trait  Ros2TestUtil {
       // (ros2/rmw_fastrtps#929; the Jazzy backport, ros2/rmw_fastrtps#972, is pending) and a busy
       // lax node drops most of its messages
       val checkRmw: Predef.String = "rmw_cyclonedds_cpp"
+      // The Python node package's own tests (its generated flake8, pep257 and copyright tests,
+      // milestone 6): colcon test runs them and fails if a test fails or cannot run; colcon
+      // test-result reports each failure (and fails on one); the check fails if either did
+      val pyPkgName: Predef.String = pkgWithSuffix("_py_pkg")
+      def colconTest(ws: Predef.String): Seq[Predef.String] =
+        if (!hasPyNodePkg) Seq()
+        else Seq(s"(cd $ws && { colcon test --base-paths src --packages-select $pyPkgName --return-code-on-test-failure " +
+          s"> colcon-test.log 2>&1; tested=$$?; colcon test-result --verbose --test-result-base build/$pyPkgName; " +
+          s"reported=$$?; [ $$tested -eq 0 ] && [ $$reported -eq 0 ] || { tail -40 colcon-test.log; false; }; })")
       def checkCommands(ws: Predef.String, tools: Predef.String, twin: scala.Option[Predef.String]): Seq[Predef.String] = {
         val checks = (if (hasPyNodePkg) Seq(s"python3 $tools/validate_python_workspace.py $ws") else Seq()) ++
+          colconTest(ws) ++
           (if (hasDispatchTests) Seq(s"python3 $tools/dispatch_semantics_test.py $ws") else Seq()) ++
           (if (hasTimingTests) Seq(s"python3 $tools/timing_test.py $ws") else Seq()) ++
           twin.toSeq.map(t => s"python3 $tools/topic_parity_test.py $ws $t")
@@ -473,7 +483,13 @@ trait  Ros2TestUtil {
       val ros2ToolsDir: Os.Path = expectedRoot.up.up / "ros2-tools"
       val microrosAppsDir = destDir / "microros_apps"
       val hasMicroros = microrosAppsDir.exists && microrosAppsDir.isDir
-      if (ros2SetupPath.nonEmpty) {
+      // The generated Python targets Jazzy (Python 3.12, rclpy's Jazzy API; doc/Ros2PythonNodes-design.md,
+      // design decision 3), so a local ROS 2 installation of another distribution (CI's micro-ROS
+      // job uses Humble) builds and checks only the C++ and micro-ROS cases
+      val localDistro: Predef.String = if (ros2SetupPath.nonEmpty) ros2SetupPath.get.up.name.value else ""
+      if (hasPyNodePkg && ros2SetupPath.nonEmpty && localDistro != "jazzy") {
+        println(s"$testName ($strictModeString): not built or checked: Python nodes target ROS 2 Jazzy, the local installation is $localDistro")
+      } else if (ros2SetupPath.nonEmpty) {
         // Building all three packages at the same time seems to be significantly more resource-intensive (my VM just stops halfway through),
         // so I split it up - Clint
         val interfacesResults = Os.proc(ISZ("bash", "-c",

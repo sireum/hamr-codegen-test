@@ -8,9 +8,9 @@ def enumToString(value):
     if isinstance(value, MyEnum):
         match value.my_enum:
             case MyEnum.MY_ENUM_ON:
-                return "MyEnum On"
+                return 'MyEnum On'
             case MyEnum.MY_ENUM_OFF:
-                return "MyEnum Off"
+                return 'MyEnum Off'
             case _:
-                return "Unknown value for MyEnum"
-    raise TypeError(f"enumToString: {type(value).__name__} is not an enum message")
+                return 'Unknown value for MyEnum'
+    raise TypeError(f'enumToString: {type(value).__name__} is not an enum message')

@@ -694,11 +694,11 @@ def lax():
     def lax_periodic_event_absence():
         n = PSink()
         # through the subscriptions' own callbacks, as the executor would call them
-        n.proc_psink_reading_subscription_.callback(i32(5))
-        n.proc_psink_tick_subscription_.callback(Empty())
+        n.reading_subscription_.callback(i32(5))
+        n.tick_subscription_.callback(Empty())
         n.timeTriggeredCaller()
         n.timeTriggeredCaller()
-        n.proc_psink_reading_subscription_.callback(i32(6))
+        n.reading_subscription_.callback(i32(6))
         n.timeTriggeredCaller()
         check(n.record == [(True, 5), (False, None), (False, 6)], f"record {n.record}")
         check(n.periodTimer_.callback == n.timeTriggeredCaller, "timer is not bound to timeTriggeredCaller")
@@ -709,11 +709,11 @@ def lax():
         # the timer's callback group is reentrant, so a tick can come while a dispatch still runs
         n = PSink()
         n.gate = threading.Event()
-        n.proc_psink_reading_subscription_.callback(i32(5))
+        n.reading_subscription_.callback(i32(5))
         first = threading.Thread(target=n.timeTriggeredCaller)
         first.start()
         check(n.running.wait(5), "first dispatch did not start")
-        n.proc_psink_reading_subscription_.callback(i32(6))
+        n.reading_subscription_.callback(i32(6))
         n.timeTriggeredCaller()          # a tick during the dispatch: skipped
         n.gate.set()
         first.join(5)
@@ -729,14 +729,14 @@ def lax():
         # lax mode keeps the C++ lax contract: get_<port> returns the stored message itself
         n = PSink()
         m = i32(3)
-        n.proc_psink_level_subscription_.callback(m)
+        n.level_subscription_.callback(m)
         check(n.get_level() is m, "lax get_level did not return the stored message")
         n.destroy_node()
 
     @test
     def lax_sporadic_event_port():
         n = SSink()
-        n.proc_ssink_tick_subscription_.callback(Empty())
+        n.tick_subscription_.callback(Empty())
         check(n.ticks == 1, f"handle_tick ran {n.ticks} times")
         n.destroy_node()
 

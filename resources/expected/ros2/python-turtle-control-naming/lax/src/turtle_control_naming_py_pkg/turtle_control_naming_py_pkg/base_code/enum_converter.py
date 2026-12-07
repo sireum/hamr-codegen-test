@@ -8,11 +8,11 @@ def enumToString(value):
     if isinstance(value, OperatingMode):
         match value.operating_mode:
             case OperatingMode.OPERATING_MODE_IDLE:
-                return "OperatingMode Idle"
+                return 'OperatingMode Idle'
             case OperatingMode.OPERATING_MODE_RUN:
-                return "OperatingMode Run"
+                return 'OperatingMode Run'
             case OperatingMode.OPERATING_MODE_FAULT:
-                return "OperatingMode Fault"
+                return 'OperatingMode Fault'
             case _:
-                return "Unknown value for OperatingMode"
-    raise TypeError(f"enumToString: {type(value).__name__} is not an enum message")
+                return 'Unknown value for OperatingMode'
+    raise TypeError(f'enumToString: {type(value).__name__} is not an enum message')

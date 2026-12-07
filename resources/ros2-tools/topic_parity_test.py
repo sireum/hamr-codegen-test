@@ -334,24 +334,25 @@ def python_ports(ws, meta=None):
             if executable.endswith("_exe") else []
         init = None
         if found:
+            # read with Python's own parser: the generated code's layout (quotes, lines split for a
+            # long name, # noqa comments) does not matter
             with open(found[0]) as f:
                 code = f.read()
-            init = re.search(r'super\(\).__init__\("(\w+)"(?:,\s*namespace="([^"]*)")?', code)
+            init, subscriptions, methods = python_node_structure(code)
         if not init:
             if launched.get("package") in generated:
                 # every launched node of a generated package must have its ports checked
                 raise SystemExit(f"{system_launch_file(ws)}: launches {launched.get('package')} "
                                  f"{executable}, which the test cannot map to a generated node")
             continue  # not a generated Python node (a platform-provided one, say)
-        name, ns, rules = name_rules(launched, init.group(1), init.group(2) or "", system_launch_file(ws))
+        name, ns, rules = name_rules(launched, init[0], init[1], system_launch_file(ws))
         fqn = ns.rstrip("/") + "/" + name
         periodic = "self.periodTimer_" in code
 
         def body(method):
-            m = re.search(rf"\n    def {method}\(self[^)]*\):\n((?:        .*\n|\s*\n)*)", code)
-            return m.group(1) if m else ""
+            return methods.get(method, "")
         node = {}
-        for (topic, callback) in re.findall(r'create_subscription\(\s*[\w.]+,\s*"([^"]+)",\s*self\.(\w+)', code):
+        for (topic, callback) in subscriptions:
             port = re.sub(r"^(accept_|event_handle_|handle_)", "", callback)
             if callback.startswith("accept_"):
                 driven = "request_dispatch_" in body(callback)
@@ -377,7 +378,7 @@ def python_ports(ws, meta=None):
                         if d:
                             method = d.group(1)
                         elif method:
-                            for port in re.findall(r'"Received (\w+)', line):
+                            for port in re.findall(r"""['"]Received (\w+)""", line):
                                 logged.setdefault(port, []).append(method)
             in_ports = {b[0] for bs in node.values() for b in bs}
             meta[fqn] = {"period": int(period.group(1)) / 1e9 if periodic and period else None,
@@ -392,6 +393,30 @@ def logs_expected(meta, fqn, port, handled):
     return any(m == "timeTriggered" or m == f"handle_{port}" or
                (m.startswith("handle_") and (fqn, m[len("handle_"):]) in handled)
                for m in meta.get(fqn, {}).get("logged", {}).get(port, []))
+
+
+def python_node_structure(code):
+    # From a generated base class: its node name and namespace (super().__init__'s arguments), its
+    # subscriptions as (topic, callback method) in order, and its methods' source by name
+    tree = ast.parse(code)
+    init = None
+    subscriptions = []
+    methods = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            methods[node.name] = ast.get_source_segment(code, node) or ""
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            continue
+        f = node.func
+        if f.attr == "__init__" and isinstance(f.value, ast.Call) and isinstance(f.value.func, ast.Name) \
+                and f.value.func.id == "super" and node.args and isinstance(node.args[0], ast.Constant):
+            namespace = next((k.value.value for k in node.keywords
+                              if k.arg == "namespace" and isinstance(k.value, ast.Constant)), "")
+            init = (node.args[0].value, namespace)
+        elif f.attr == "create_subscription" and len(node.args) >= 3 and isinstance(node.args[1], ast.Constant) \
+                and isinstance(node.args[2], ast.Attribute):
+            subscriptions.append((node.args[1].value, node.args[2].attr))
+    return init, subscriptions, methods
 
 
 def bindings(ports, fqn, topic):
