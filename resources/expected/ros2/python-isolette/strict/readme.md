@@ -4,7 +4,9 @@
 
 ## Table of Contents
 
+- [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
+- [Application Code](#application-code)
 - [Manual Steps](#manual-steps)
   - [Build](#build)
   - [Run](#run)
@@ -20,6 +22,10 @@
 | `operator_interface_oip_oit_exe` | `isolette_py_pkg` | Periodic |
 | `temperature_sensor_cpi_thermostat_exe` | `isolette_py_pkg` | Periodic |
 | `heat_source_cpi_heat_controller_exe` | `isolette_py_pkg` | Periodic |
+
+## Prerequisites
+
+- [ROS2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (the Python nodes target its Python 3.12)
 
 ## Quick Start
 
@@ -41,6 +47,33 @@ arguments with `LAUNCH_ARGS`:
 ```bash
 make launch LAUNCH_ARGS="log_file:=run1.txt"
 ```
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `thermostat_regulate_temperature_manage_regulator_interface_mrit` | `src/isolette_py_pkg/isolette_py_pkg/user_code/thermostat_regulate_temperature_manage_regulator_interface_mrit_src.py` |
+| `thermostat_regulate_temperature_manage_heat_source_mhst` | `src/isolette_py_pkg/isolette_py_pkg/user_code/thermostat_regulate_temperature_manage_heat_source_mhst_src.py` |
+| `thermostat_regulate_temperature_manage_regulator_mode_mrmt` | `src/isolette_py_pkg/isolette_py_pkg/user_code/thermostat_regulate_temperature_manage_regulator_mode_mrmt_src.py` |
+| `thermostat_monitor_temperature_manage_alarm_mat` | `src/isolette_py_pkg/isolette_py_pkg/user_code/thermostat_monitor_temperature_manage_alarm_mat_src.py` |
+| `thermostat_monitor_temperature_manage_monitor_interface_mmit` | `src/isolette_py_pkg/isolette_py_pkg/user_code/thermostat_monitor_temperature_manage_monitor_interface_mmit_src.py` |
+| `thermostat_monitor_temperature_manage_monitor_mode_mmmt` | `src/isolette_py_pkg/isolette_py_pkg/user_code/thermostat_monitor_temperature_manage_monitor_mode_mmmt_src.py` |
+| `operator_interface_oip_oit` | `src/isolette_py_pkg/isolette_py_pkg/user_code/operator_interface_oip_oit_src.py` |
+| `temperature_sensor_cpi_thermostat` | `src/isolette_py_pkg/isolette_py_pkg/user_code/temperature_sensor_cpi_thermostat_src.py` |
+| `heat_source_cpi_heat_controller` | `src/isolette_py_pkg/isolette_py_pkg/user_code/heat_source_cpi_heat_controller_src.py` |
+
+- Everything under `base_code/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- What the package needs beyond the generated code goes between the markers of its
+  `package.xml` (`<depend>`, `<exec_depend>`) and `setup.py` (`extra_data_files`,
+  `extra_install_requires`, `extra_console_scripts`, which the generated `setup()` call
+  appends to its own); codegen preserves those blocks.
+- `colcon test --packages-select isolette_py_pkg` runs the package's flake8 and pep257
+  tests, and `colcon test-result --verbose` lists what failed.  The generated code passes
+  them; keep your code passing them too.
 
 ## Manual Steps
 

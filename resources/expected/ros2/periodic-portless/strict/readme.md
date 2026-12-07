@@ -5,6 +5,7 @@
 ## Table of Contents
 
 - [Quick Start](#quick-start)
+- [Application Code](#application-code)
 - [Manual Steps](#manual-steps)
   - [Build](#build)
   - [Run](#run)
@@ -35,6 +36,27 @@ arguments with `LAUNCH_ARGS`:
 ```bash
 make launch LAUNCH_ARGS="log_file:=run1.txt"
 ```
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `proc_heartbeat` | `src/periodic_portless_cpp_pkg/src/user_code/proc_heartbeat_src.cpp` |
+| `proc_source` | `src/periodic_portless_cpp_pkg/src/user_code/proc_source_src.cpp` |
+| `proc_sink` | `src/periodic_portless_cpp_pkg/src/user_code/proc_sink_src.cpp` |
+
+- Each rclcpp node's class is declared in
+  `src/periodic_portless_cpp_pkg/include/periodic_portless_cpp_pkg/user_headers/<node>_src.hpp`.  Regenerating
+  rewrites that header except the block between its markers, where your own declarations
+  (fields, helper methods) go.
+- Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- What a node package needs beyond the generated code goes between the markers of its
+  `package.xml` (`<depend>`) and `CMakeLists.txt` (`find_package`, extra sources and
+  libraries); codegen preserves those blocks.
 
 ## Manual Steps
 

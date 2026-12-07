@@ -10,6 +10,14 @@ MICROROS_PKG   := turtle_control_logging_microros_pkg
 # Node parameters must be declared by the node before a value here takes effect.
 ROS_ARGS ?=
 
+# Lax Python nodes run on rclpy's multi-threaded executor, which busy-loops on Jazzy's
+# default Fast DDS (ros2/rmw_fastrtps#929; the fix's Jazzy backport is pending) and then
+# drops most of their inputs, so the nodes here run on Cyclone DDS
+# (ros-jazzy-rmw-cyclonedds-cpp).  An RMW_IMPLEMENTATION in the environment or on the make
+# command line takes precedence.  The micro-ROS nodes keep rmw_microxrcedds, set on their
+# own command lines.
+export RMW_IMPLEMENTATION ?= rmw_cyclonedds_cpp
+
 SOURCE_BASE  := source /opt/ros/$${ROS_DISTRO}/setup.bash && source $(MICROROS_WS)/install/setup.bash
 SOURCE_LOCAL := source $(CURDIR)/install/setup.bash
 

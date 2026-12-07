@@ -4,7 +4,9 @@
 
 ## Table of Contents
 
+- [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
+- [Application Code](#application-code)
 - [Manual Steps](#manual-steps)
   - [Build](#build)
   - [Run](#run)
@@ -13,6 +15,10 @@
 |---|---|---|
 | `producer_producer_exe` | `datatypes_system_py_pkg` | Periodic |
 | `consumer_consumer_exe` | `datatypes_system_py_pkg` | Sporadic |
+
+## Prerequisites
+
+- [ROS2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (the Python nodes target its Python 3.12)
 
 ## Quick Start
 
@@ -34,6 +40,26 @@ arguments with `LAUNCH_ARGS`:
 ```bash
 make launch LAUNCH_ARGS="log_file:=run1.txt"
 ```
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `producer_producer` | `src/datatypes_system_py_pkg/datatypes_system_py_pkg/user_code/producer_producer_src.py` |
+| `consumer_consumer` | `src/datatypes_system_py_pkg/datatypes_system_py_pkg/user_code/consumer_consumer_src.py` |
+
+- Everything under `base_code/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- What the package needs beyond the generated code goes between the markers of its
+  `package.xml` (`<depend>`, `<exec_depend>`) and `setup.py` (`extra_data_files`,
+  `extra_install_requires`, `extra_console_scripts`, which the generated `setup()` call
+  appends to its own); codegen preserves those blocks.
+- `colcon test --packages-select datatypes_system_py_pkg` runs the package's flake8 and pep257
+  tests, and `colcon test-result --verbose` lists what failed.  The generated code passes
+  them; keep your code passing them too.
 
 ## Manual Steps
 

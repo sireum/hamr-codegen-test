@@ -5,6 +5,7 @@
 ## Table of Contents
 
 - [Quick Start](#quick-start)
+- [Application Code](#application-code)
 - [Manual Steps](#manual-steps)
   - [Build](#build)
   - [Run](#run)
@@ -41,6 +42,33 @@ arguments with `LAUNCH_ARGS`:
 ```bash
 make launch LAUNCH_ARGS="log_file:=run1.txt"
 ```
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `thermostat_regulate_temperature_manage_regulator_interface_mrit` | `src/isolette_cpp_pkg/src/user_code/thermostat_regulate_temperature_manage_regulator_interface_mrit_src.cpp` |
+| `thermostat_regulate_temperature_manage_heat_source_mhst` | `src/isolette_cpp_pkg/src/user_code/thermostat_regulate_temperature_manage_heat_source_mhst_src.cpp` |
+| `thermostat_regulate_temperature_manage_regulator_mode_mrmt` | `src/isolette_cpp_pkg/src/user_code/thermostat_regulate_temperature_manage_regulator_mode_mrmt_src.cpp` |
+| `thermostat_monitor_temperature_manage_alarm_mat` | `src/isolette_cpp_pkg/src/user_code/thermostat_monitor_temperature_manage_alarm_mat_src.cpp` |
+| `thermostat_monitor_temperature_manage_monitor_interface_mmit` | `src/isolette_cpp_pkg/src/user_code/thermostat_monitor_temperature_manage_monitor_interface_mmit_src.cpp` |
+| `thermostat_monitor_temperature_manage_monitor_mode_mmmt` | `src/isolette_cpp_pkg/src/user_code/thermostat_monitor_temperature_manage_monitor_mode_mmmt_src.cpp` |
+| `operator_interface_oip_oit` | `src/isolette_cpp_pkg/src/user_code/operator_interface_oip_oit_src.cpp` |
+| `temperature_sensor_cpi_thermostat` | `src/isolette_cpp_pkg/src/user_code/temperature_sensor_cpi_thermostat_src.cpp` |
+| `heat_source_cpi_heat_controller` | `src/isolette_cpp_pkg/src/user_code/heat_source_cpi_heat_controller_src.cpp` |
+
+- Each rclcpp node's class is declared in
+  `src/isolette_cpp_pkg/include/isolette_cpp_pkg/user_headers/<node>_src.hpp`.  Regenerating
+  rewrites that header except the block between its markers, where your own declarations
+  (fields, helper methods) go.
+- Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- What a node package needs beyond the generated code goes between the markers of its
+  `package.xml` (`<depend>`) and `CMakeLists.txt` (`find_package`, extra sources and
+  libraries); codegen preserves those blocks.
 
 ## Manual Steps
 

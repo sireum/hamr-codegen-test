@@ -5,6 +5,7 @@
 ## Table of Contents
 
 - [Quick Start](#quick-start)
+- [Application Code](#application-code)
 - [Manual Steps](#manual-steps)
   - [Build](#build)
   - [Run](#run)
@@ -38,6 +39,30 @@ arguments with `LAUNCH_ARGS`:
 ```bash
 make launch LAUNCH_ARGS="log_file:=run1.txt"
 ```
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `fanIn_producer1` | `src/fan_in_fan_out_system_cpp_pkg/src/user_code/fanIn_producer1_src.cpp` |
+| `fanIn_producer2` | `src/fan_in_fan_out_system_cpp_pkg/src/user_code/fanIn_producer2_src.cpp` |
+| `fanIn_consumer` | `src/fan_in_fan_out_system_cpp_pkg/src/user_code/fanIn_consumer_src.cpp` |
+| `fanOut_producer` | `src/fan_in_fan_out_system_cpp_pkg/src/user_code/fanOut_producer_src.cpp` |
+| `fanOut_consumer1` | `src/fan_in_fan_out_system_cpp_pkg/src/user_code/fanOut_consumer1_src.cpp` |
+| `fanOut_consumer2` | `src/fan_in_fan_out_system_cpp_pkg/src/user_code/fanOut_consumer2_src.cpp` |
+
+- Each rclcpp node's class is declared in
+  `src/fan_in_fan_out_system_cpp_pkg/include/fan_in_fan_out_system_cpp_pkg/user_headers/<node>_src.hpp`.  Regenerating
+  rewrites that header except the block between its markers, where your own declarations
+  (fields, helper methods) go.
+- Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- What a node package needs beyond the generated code goes between the markers of its
+  `package.xml` (`<depend>`) and `CMakeLists.txt` (`find_package`, extra sources and
+  libraries); codegen preserves those blocks.
 
 ## Manual Steps
 

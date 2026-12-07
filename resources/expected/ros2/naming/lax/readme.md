@@ -4,6 +4,7 @@
 
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
+- [Application Code](#application-code)
 - [Manual Steps](#manual-steps)
   - [Build](#build)
   - [Run](#run)
@@ -156,6 +157,32 @@ configuration matters there, and an embedded workspace
 One setting to revisit when moving off host: `RCL_LOGGING_IMPLEMENTATION` is emitted
 as `rcl_logging_spdlog`, which suits a host build.  Embedded targets generally want
 `rcl_logging_noop`.
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `proc_logger` | `src/uros_demo_naming_cpp_pkg/src/user_code/proc_logger_src.cpp` |
+| `proc_ttj` | `microros_apps/uros_demo_naming_microros_pkg/src/user_code/proc_ttj_src.c` |
+
+- Each rclcpp node's class is declared in
+  `src/uros_demo_naming_cpp_pkg/include/uros_demo_naming_cpp_pkg/user_headers/<node>_src.hpp`.  Regenerating
+  rewrites that header except the block between its markers, where your own declarations
+  (fields, helper methods) go.
+- A micro-ROS node's header, `microros_apps/uros_demo_naming_microros_pkg/include/uros_demo_naming_microros_pkg/user_headers/<node>_src.h`,
+  is regenerated whole: keep your own declarations in the `.c` file.
+- Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- The exceptions are the marked blocks in a micro-ROS node's `base_code/<node>_base_src.c`,
+  which codegen preserves: NODE OPTIONS (rcl arguments, such as remap rules), and USER
+  DECLARATIONS and USER INIT (storage for message fields codegen cannot size from the
+  model, and attaching it).
+- What a node package needs beyond the generated code goes between the markers of its
+  `package.xml` (`<depend>`) and `CMakeLists.txt` (`find_package`, extra sources and
+  libraries); codegen preserves those blocks.
 
 ## Manual Steps
 

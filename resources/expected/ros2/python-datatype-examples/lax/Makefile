@@ -9,6 +9,13 @@ SOURCE_LOCAL := source $(CURDIR)/install/setup.bash
 # Node parameters must be declared by the node before a value here takes effect.
 ROS_ARGS ?=
 
+# Lax Python nodes run on rclpy's multi-threaded executor, which busy-loops on Jazzy's
+# default Fast DDS (ros2/rmw_fastrtps#929; the fix's Jazzy backport is pending) and then
+# drops most of their inputs, so the nodes here run on Cyclone DDS
+# (ros-jazzy-rmw-cyclonedds-cpp).  An RMW_IMPLEMENTATION in the environment or on the make
+# command line takes precedence.
+export RMW_IMPLEMENTATION ?= rmw_cyclonedds_cpp
+
 .PHONY: all build run launch launch-py launch-xml stop clean check-ros2
 
 all: run

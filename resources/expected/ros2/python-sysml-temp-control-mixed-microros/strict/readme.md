@@ -4,6 +4,7 @@
 
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
+- [Application Code](#application-code)
 - [Manual Steps](#manual-steps)
   - [Build](#build)
   - [Run](#run)
@@ -19,7 +20,7 @@ The microROS node(s) communicate via a micro-XRCE-DDS agent that bridges them to
 
 ## Prerequisites
 
-- [ROS2 Humble](https://docs.ros.org/en/humble/Installation.html)
+- [ROS2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (the Python nodes target its Python 3.12)
 - micro-ROS Firmware Workspace (one-time setup)
 
   microROS nodes require a firmware workspace containing the micro-ROS client stack and agent.
@@ -158,6 +159,35 @@ configuration matters there, and an embedded workspace
 One setting to revisit when moving off host: `RCL_LOGGING_IMPLEMENTATION` is emitted
 as `rcl_logging_spdlog`, which suits a host build.  Embedded targets generally want
 `rcl_logging_noop`.
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `tcp_fan` | `src/temp_control_mixed_u_ros_py_pkg/temp_control_mixed_u_ros_py_pkg/user_code/tcp_fan_src.py` |
+| `tcp_opInterface` | `src/temp_control_mixed_u_ros_py_pkg/temp_control_mixed_u_ros_py_pkg/user_code/tcp_opInterface_src.py` |
+| `tcp_tempSensor` | `microros_apps/temp_control_mixed_u_ros_microros_pkg/src/user_code/tcp_tempSensor_src.c` |
+| `tcp_tempControl` | `microros_apps/temp_control_mixed_u_ros_microros_pkg/src/user_code/tcp_tempControl_src.c` |
+
+- A micro-ROS node's header, `microros_apps/temp_control_mixed_u_ros_microros_pkg/include/temp_control_mixed_u_ros_microros_pkg/user_headers/<node>_src.h`,
+  is regenerated whole: keep your own declarations in the `.c` file.
+- Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- The exceptions are the marked blocks in a micro-ROS node's `base_code/<node>_base_src.c`,
+  which codegen preserves: NODE OPTIONS (rcl arguments, such as remap rules), and USER
+  DECLARATIONS and USER INIT (storage for message fields codegen cannot size from the
+  model, and attaching it).
+- What the Python package needs beyond the generated code goes between the markers of
+  its `package.xml` (`<depend>`, `<exec_depend>`) and `setup.py` (`extra_data_files`,
+  `extra_install_requires`, `extra_console_scripts`, which the generated `setup()` call
+  appends to its own), and what the micro-ROS package needs between those of its
+  `package.xml` and `CMakeLists.txt`; codegen preserves those blocks.
+- `colcon test --packages-select temp_control_mixed_u_ros_py_pkg` runs the package's flake8 and pep257
+  tests, and `colcon test-result --verbose` lists what failed.  The generated code passes
+  them; keep your code passing them too.
 
 ## Manual Steps
 
