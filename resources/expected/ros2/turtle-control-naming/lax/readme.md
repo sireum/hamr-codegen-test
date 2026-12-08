@@ -177,6 +177,14 @@ overwrites:
   `src/turtle_control_naming_cpp_pkg/include/turtle_control_naming_cpp_pkg/user_headers/<node>_src.hpp`.  Regenerating
   rewrites that header except the block between its markers, where your own declarations
   (fields, helper methods) go.
+- Editors find the include paths, including those of the generated message headers under
+  `install/`, in the compile commands that the package exports by default and colcon
+  collects in `build/compile_commands.json` (with colcon's default build folder; build
+  once before opening the code).  clangd finds that file by itself.  For the VS Code
+  C/C++ extension, with this folder open, set
+  `"C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json"`
+  in `.vscode/settings.json` (a folder above it opened instead: adjust the path).  To turn
+  the export off, build with `--cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=OFF`.
 - A micro-ROS node's header, `microros_apps/turtle_control_naming_microros_pkg/include/turtle_control_naming_microros_pkg/user_headers/<node>_src.h`,
   is regenerated whole: keep your own declarations in the `.c` file.
 - Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and

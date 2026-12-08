@@ -5,17 +5,31 @@ ROS2_PKG       := uros_demo_gumbo_cpp_pkg
 INTERFACES_PKG := uros_demo_gumbo_cpp_pkg_interfaces
 MICROROS_PKG   := uros_demo_gumbo_microros_pkg
 
-# Extra rcl arguments appended to every `ros2 run` below, e.g.
-#   make run ROS_ARGS="--ros-args -p log_file_name:=uros-demo.txt"
+# Extra rcl arguments appended to every `ros2 run` of launch-terminals, e.g.
+#   make launch-terminals ROS_ARGS="--ros-args -p log_file_name:=uros-demo.txt"
 # Node parameters must be declared by the node before a value here takes effect.
 ROS_ARGS ?=
 
-SOURCE_BASE  := source /opt/ros/$${ROS_DISTRO}/setup.bash && source $(MICROROS_WS)/install/setup.bash
-SOURCE_LOCAL := source $(CURDIR)/install/setup.bash
+# The workspace paths are single-quoted, since these lines run inside bash -c "...": a path
+# with spaces must reach the inner shell as one word.
+SOURCE_BASE  := source /opt/ros/$${ROS_DISTRO}/setup.bash && source '$(MICROROS_WS)/install/setup.bash'
+SOURCE_LOCAL := source '$(CURDIR)/install/setup.bash'
 
-.PHONY: all build build-microros build-ros2 microros-config run launch launch-py launch-xml stop clean check-ros2
+# The terminal program `make launch-terminals` opens one window per node in:
+# gnome-terminal (the default) or terminator, e.g.
+#   make launch-terminals NODE_TERMINAL=terminator
+# `make launch` needs no terminal program.
+NODE_TERMINAL ?= gnome-terminal
+TERMINAL_EXEC_gnome-terminal := --
+TERMINAL_EXEC_terminator     := --no-dbus -x
+TERMINAL_BG_terminator       := &
+TERMINAL_EXEC = $(TERMINAL_EXEC_$(NODE_TERMINAL))
+TERMINAL_BG   = $(TERMINAL_BG_$(NODE_TERMINAL))
 
-all: run
+.PHONY: all build build-microros build-ros2 microros-config launch launch-py launch-xml launch-terminals run stop clean check-ros2 check-terminal
+
+# `make` only builds; `make launch` or `make launch-terminals` brings the system up
+all: build
 
 build: check-ros2 build-microros build-ros2
 
@@ -50,11 +64,11 @@ build: check-ros2 build-microros build-ros2
 # getopts rejects --cmake-force-configure as an illegal option.
 microros-config: check-ros2
 	@if [ -f "$(MICROROS_WS)/src/colcon.meta" ] && ! cmp -s "$(MICROROS_WS)/src/colcon.meta" microros_apps/colcon.meta; then \
-	  cp "$(MICROROS_WS)/src/colcon.meta" "$(MICROROS_WS)/src/colcon.meta.bak"; \
+	  cp "$(MICROROS_WS)/src/colcon.meta" "$(MICROROS_WS)/src/colcon.meta.bak" && \
 	  echo "Backed up existing src/colcon.meta to src/colcon.meta.bak"; \
 	fi
-	cp microros_apps/colcon.meta $(MICROROS_WS)/src/colcon.meta
-	cd $(MICROROS_WS) && bash -c "$(SOURCE_BASE); ros2 run micro_ros_setup build_firmware.sh -- -- --cmake-force-configure"
+	cp microros_apps/colcon.meta "$(MICROROS_WS)/src/colcon.meta"
+	cd "$(MICROROS_WS)" && bash -c "$(SOURCE_BASE) && ros2 run micro_ros_setup build_firmware.sh -- -- --cmake-force-configure"
 	@echo "Firmware rebuilt with microros_apps/colcon.meta. Re-run 'make build' to rebuild the app packages against it."
 
 check-ros2:
@@ -68,20 +82,30 @@ check-ros2:
 # that workspace chained into MICROROS_WS permanently, for every project that uses it
 # afterwards.  Clearing just one of the two variables is not enough; both seed the chain.
 build-microros:
-	cp -r src/$(INTERFACES_PKG) $(MICROROS_WS)/src/
-	cp -r microros_apps/$(MICROROS_PKG) $(MICROROS_WS)/src/
-	cd $(MICROROS_WS) && env -i HOME="$$HOME" PATH="$$PATH" ROS_DISTRO="$${ROS_DISTRO}" \
-	  bash --noprofile --norc -c "$(SOURCE_BASE); colcon build --packages-select $(INTERFACES_PKG) $(MICROROS_PKG)"
+	cp -r src/$(INTERFACES_PKG) "$(MICROROS_WS)/src/"
+	cp -r microros_apps/$(MICROROS_PKG) "$(MICROROS_WS)/src/"
+	cd "$(MICROROS_WS)" && env -i HOME="$$HOME" PATH="$$PATH" ROS_DISTRO="$${ROS_DISTRO}" \
+	  bash --noprofile --norc -c "$(SOURCE_BASE) && colcon build --packages-select $(INTERFACES_PKG) $(MICROROS_PKG)"
 
 build-ros2:
-	bash -c "$(SOURCE_BASE); colcon build; $(SOURCE_LOCAL)"
+	bash -c "$(SOURCE_BASE) && colcon build && $(SOURCE_LOCAL)"
 
-run: build
-	gnome-terminal --title="[agent] micro-XRCE-DDS" -- bash -c "$(SOURCE_BASE); ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888; exec bash"
+check-terminal:
+	@test -n "$(TERMINAL_EXEC)" || { echo "ERROR: NODE_TERMINAL=$(NODE_TERMINAL) is not supported; use gnome-terminal or terminator, or run 'make launch', which needs no terminal program."; exit 1; }
+	@command -v $(NODE_TERMINAL) >/dev/null 2>&1 || { echo "ERROR: $(NODE_TERMINAL) is not installed.  Run 'make launch', which starts all nodes in this terminal, or set NODE_TERMINAL to gnome-terminal or terminator."; exit 1; }
+
+# Starts the agent and every node in a terminal window of its own; `make stop` sends SIGTERM to
+# processes matching their command lines (see the readme)
+launch-terminals: check-terminal build
+	$(NODE_TERMINAL) --title="[agent] micro-XRCE-DDS" $(TERMINAL_EXEC) bash -c "$(SOURCE_BASE) && ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888; exec bash" $(TERMINAL_BG)
 	sleep 2
-	gnome-terminal --title="[microROS] proc_ttj_exe" -- bash -c "$(SOURCE_BASE); RMW_IMPLEMENTATION=rmw_microxrcedds ros2 run $(MICROROS_PKG) proc_ttj_exe $(ROS_ARGS); exec bash"
-	gnome-terminal --title="[ROS2] proc_logger_exe" -- bash -c "$(SOURCE_BASE); $(SOURCE_LOCAL); ros2 run $(ROS2_PKG) proc_logger_exe $(ROS_ARGS); exec bash"
-	@echo "Nodes launched. Run 'make stop' to kill them."
+	$(NODE_TERMINAL) --title="[microROS] proc_ttj_exe" $(TERMINAL_EXEC) bash -c "$(SOURCE_BASE) && RMW_IMPLEMENTATION=rmw_microxrcedds ros2 run $(MICROROS_PKG) proc_ttj_exe $(ROS_ARGS); exec bash" $(TERMINAL_BG)
+	$(NODE_TERMINAL) --title="[ROS2] proc_logger_exe" $(TERMINAL_EXEC) bash -c "$(SOURCE_BASE) && $(SOURCE_LOCAL) && ros2 run $(ROS2_PKG) proc_logger_exe $(ROS_ARGS); exec bash" $(TERMINAL_BG)
+	@echo "Nodes launched. 'make stop' sends SIGTERM to processes matching their command lines."
+
+# Deprecated: the former name of launch-terminals
+run: launch-terminals
+	@echo "Note: 'make run' is deprecated; use 'make launch-terminals'."
 
 # Arguments passed to `ros2 launch`, e.g.
 #   make launch LAUNCH_ARGS="log_file:=run1.txt joystick_dev:=/dev/input/by-id/<pad>-joystick"
@@ -103,14 +127,16 @@ LAUNCH_FILE ?= UrosDemoSystem_Instance
 BRINGUP_PKG := $(ROS2_PKG)_bringup
 
 # Both formats are generated from the same model and launch the same system; pick
-# whichever you prefer to hand-edit.
-launch: launch-py
+# whichever you prefer to hand-edit.  Either runs every node from one launch file in
+# this terminal, with all nodes' output here; Ctrl-C stops them.
+launch: build
+	bash -c "$(SOURCE_BASE) && $(SOURCE_LOCAL) && ros2 launch $(BRINGUP_PKG) $(LAUNCH_FILE).launch.py $(LAUNCH_ARGS)"
 
-launch-py: build
-	bash -c "$(SOURCE_BASE); $(SOURCE_LOCAL); ros2 launch $(BRINGUP_PKG) $(LAUNCH_FILE).launch.py $(LAUNCH_ARGS)"
+# Alias of launch
+launch-py: launch
 
 launch-xml: build
-	bash -c "$(SOURCE_BASE); $(SOURCE_LOCAL); ros2 launch $(BRINGUP_PKG) $(LAUNCH_FILE).launch.xml $(LAUNCH_ARGS)"
+	bash -c "$(SOURCE_BASE) && $(SOURCE_LOCAL) && ros2 launch $(BRINGUP_PKG) $(LAUNCH_FILE).launch.xml $(LAUNCH_ARGS)"
 
 stop:
 	-pkill -f 'micro_ros_agent udp4' 2>/dev/null || true
@@ -119,6 +145,6 @@ stop:
 
 clean:
 	rm -rf build install log
-	rm -rf $(MICROROS_WS)/src/$(INTERFACES_PKG) $(MICROROS_WS)/src/$(MICROROS_PKG)
-	rm -rf $(MICROROS_WS)/build/$(INTERFACES_PKG) $(MICROROS_WS)/build/$(MICROROS_PKG)
-	rm -rf $(MICROROS_WS)/install/$(INTERFACES_PKG) $(MICROROS_WS)/install/$(MICROROS_PKG)
+	rm -rf "$(MICROROS_WS)/src/$(INTERFACES_PKG)" "$(MICROROS_WS)/src/$(MICROROS_PKG)"
+	rm -rf "$(MICROROS_WS)/build/$(INTERFACES_PKG)" "$(MICROROS_WS)/build/$(MICROROS_PKG)"
+	rm -rf "$(MICROROS_WS)/install/$(INTERFACES_PKG)" "$(MICROROS_WS)/install/$(MICROROS_PKG)"
