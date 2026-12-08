@@ -24,7 +24,8 @@ class tcp_tempControl(tcp_tempControl_base):
 
         # Initialize the node
 
-        # Initialize the node's incoming data port values here
+        # Optional: override the default-constructed values of the node's incoming data ports.
+        # The generated base __init__ already gives every incoming data port a default value.
         currentTemp = Temperatureimpl()
         self.init_currentTemp(currentTemp)
 

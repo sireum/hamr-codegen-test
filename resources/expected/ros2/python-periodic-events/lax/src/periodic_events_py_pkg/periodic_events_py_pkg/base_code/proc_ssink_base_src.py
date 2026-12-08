@@ -46,6 +46,9 @@ class proc_ssink_base(Node):
 
         self.level_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        proc_ssink_base.init_level(self, Integer32())
+
     def init_level(self, val):
         self.level_msg_holder = val
 

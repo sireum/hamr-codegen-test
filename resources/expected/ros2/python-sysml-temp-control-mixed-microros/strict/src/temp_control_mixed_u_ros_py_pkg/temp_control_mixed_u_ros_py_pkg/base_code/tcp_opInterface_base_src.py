@@ -87,6 +87,9 @@ class tcp_opInterface_base(Node):
              self.sendOut_setPoint]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        tcp_opInterface_base.init_currentTemp(self, Temperature())
+
     def init_currentTemp(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

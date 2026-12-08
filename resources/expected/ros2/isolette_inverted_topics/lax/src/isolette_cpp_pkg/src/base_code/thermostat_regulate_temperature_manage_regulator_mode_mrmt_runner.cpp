@@ -4,6 +4,11 @@
 
 thermostat_regulate_temperature_manage_regulator_mode_mrmt::thermostat_regulate_temperature_manage_regulator_mode_mrmt() : thermostat_regulate_temperature_manage_regulator_mode_mrmt_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_current_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl());
+    init_interface_failure(isolette_cpp_pkg_interfaces::msg::FailureFlagimpl());
+    init_internal_failure(isolette_cpp_pkg_interfaces::msg::FailureFlagimpl());
+
     // Invoke initialize entry point
     initialize();
 

@@ -62,6 +62,20 @@ class thermostat_regulate_temperature_manage_heat_source_mhst_base(Node):
         self.upper_desired_temp_msg_holder = None
         self.regulator_mode_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        thermostat_regulate_temperature_manage_heat_source_mhst_base.init_current_tempWstatus(
+            self, TempWstatusimpl()
+        )
+        thermostat_regulate_temperature_manage_heat_source_mhst_base.init_lower_desired_temp(
+            self, Tempimpl()
+        )
+        thermostat_regulate_temperature_manage_heat_source_mhst_base.init_upper_desired_temp(
+            self, Tempimpl()
+        )
+        thermostat_regulate_temperature_manage_heat_source_mhst_base.init_regulator_mode(
+            self, RegulatorMode()
+        )
+
     def init_current_tempWstatus(self, val):
         self.current_tempWstatus_msg_holder = val
 

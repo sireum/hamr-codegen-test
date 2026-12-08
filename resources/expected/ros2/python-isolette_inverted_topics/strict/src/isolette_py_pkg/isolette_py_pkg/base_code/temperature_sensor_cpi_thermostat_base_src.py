@@ -87,6 +87,9 @@ class temperature_sensor_cpi_thermostat_base(Node):
              self.sendOut_current_tempWstatus]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        temperature_sensor_cpi_thermostat_base.init_air(self, PhysicalTempimpl())
+
     def init_air(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

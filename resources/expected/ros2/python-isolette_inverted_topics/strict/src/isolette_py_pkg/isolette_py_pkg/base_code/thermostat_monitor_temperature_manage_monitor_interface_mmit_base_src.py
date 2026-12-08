@@ -156,6 +156,20 @@ class thermostat_monitor_temperature_manage_monitor_interface_mmit_base(Node):
              self.sendOut_interface_failure]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        thermostat_monitor_temperature_manage_monitor_interface_mmit_base.init_upper_alarm_tempWstatus(  # noqa: E501
+            self, TempWstatusimpl()
+        )
+        thermostat_monitor_temperature_manage_monitor_interface_mmit_base.init_lower_alarm_tempWstatus(  # noqa: E501
+            self, TempWstatusimpl()
+        )
+        thermostat_monitor_temperature_manage_monitor_interface_mmit_base.init_current_tempWstatus(
+            self, TempWstatusimpl()
+        )
+        thermostat_monitor_temperature_manage_monitor_interface_mmit_base.init_monitor_mode(
+            self, MonitorMode()
+        )
+
     def init_upper_alarm_tempWstatus(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

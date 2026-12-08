@@ -4,6 +4,9 @@
 
 proc_ssink::proc_ssink() : proc_ssink_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_level(periodic_events_cpp_pkg_interfaces::msg::Integer32());
+
     // Invoke initialize entry point
     initialize();
 

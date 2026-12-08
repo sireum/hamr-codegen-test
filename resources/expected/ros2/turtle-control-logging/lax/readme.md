@@ -35,7 +35,7 @@ The microROS node(s) communicate via a micro-XRCE-DDS agent that bridges them to
   **Step 2 — build the firmware workspace** (copy-paste as-is once `MICROROS_WS` is set):
 
   ```bash
-  mkdir -p $MICROROS_WS && cd $MICROROS_WS
+  mkdir -p "$MICROROS_WS" && cd "$MICROROS_WS"
   source /opt/ros/$ROS_DISTRO/setup.bash
 
   # 1. Add micro_ros_setup and build it
@@ -67,22 +67,27 @@ Run from this directory with `MICROROS_WS` set.
 | Target | Description |
 |---|---|
 | `make build` | Build the micro-ROS app in `MICROROS_WS` and the ROS2 packages here |
-| `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) |
-| `make launch-py` | Same as `make launch` |
-| `make launch-xml` | Build, then bring the system up using the XML launch file instead |
-| `make` | Build everything and launch all nodes in separate terminals |
-| `make run` | Same as `make` |
-| `make stop` | Kill all running nodes |
+| `make` | Same as `make build` |
+| `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) in this terminal |
+| `make launch-xml` | Same as `make launch`, using the XML launch file |
+| `make launch-terminals` | Build, then start the agent and each node in a terminal window of its own |
+| `make stop` | Send SIGTERM to processes whose command line matches the micro-ROS agent (`micro_ros_agent udp4`) or the nodes' `ros2 run` commands; the match is not limited to this workspace or ROS domain |
 | `make clean` | Remove local build artifacts and copied packages from `MICROROS_WS` |
 | `make microros-config` | Apply `microros_apps/colcon.meta` to `MICROROS_WS` and rebuild the micro-ROS stack (see below) |
 
-`make launch` and `make run` are alternatives: the launch targets start everything from
-one launch file in the foreground, `run` opens a terminal per node.  Set launch
-arguments with `LAUNCH_ARGS`, and pick a different launch file with `LAUNCH_FILE`:
+`make launch` and `make launch-terminals` both bring up the whole system.  `launch` runs
+one launch file in the foreground, with every node's output in this terminal; Ctrl-C
+stops it.  `launch-terminals` opens a window per node in `NODE_TERMINAL`
+(`gnome-terminal`, the default, or `terminator`); `make stop` sends SIGTERM to
+processes whose command line matches the agent or the nodes (see the table), and child
+processes whose own command line does not match can keep running.  `make run`, its
+former name, still works.  Set launch arguments with `LAUNCH_ARGS`, and pick a different
+launch file with `LAUNCH_FILE`:
 
 ```bash
 make launch LAUNCH_ARGS="log_file:=run1.txt"
 make launch LAUNCH_FILE=TurtleControlSystem_Instance_ros2
+make launch-terminals NODE_TERMINAL=terminator
 ```
 
 ## Firmware Configuration
@@ -127,13 +132,13 @@ preserved.  To override a derived value, restate its `-D` flag inside a marked b
 colcon passes `cmake-args` through in order and CMake takes the last occurrence.
 
 `create_firmware_ws.sh` seeds that same path with micro-ROS's stock profile, and
-`MICROROS_WS` is shared across projects, so `make microros-config` renames any
-`colcon.meta` already there to `colcon.meta.bak` rather than discarding it.  The stock
-profile it displaces sizes the `RMW_UXRCE_MAX_*` pools generously and enables
-`UCLIENT_PROFILE_MULTITHREAD`; the generated one sizes the pools from your model and
-turns multithreading off, since a generated node drives its XRCE session from a single
-thread.  If you maintain your own firmware configuration, merge the two rather than
-letting one replace the other.
+`MICROROS_WS` is shared across projects, so when a different `colcon.meta` is already
+there, `make microros-config` first copies it to `colcon.meta.bak` (and stops if that
+copy fails), then replaces it.  The stock profile it displaces sizes the
+`RMW_UXRCE_MAX_*` pools generously and enables `UCLIENT_PROFILE_MULTITHREAD`; the
+generated one sizes the pools from your model and turns multithreading off, since a
+generated node drives its XRCE session from a single thread.  If you maintain your own
+firmware configuration, merge the two rather than letting one replace the other.
 
 ### On a host workspace the `rcl` entry is inert
 
@@ -195,12 +200,12 @@ The Makefile targets automate the following steps.
 Run from this directory. Requires `MICROROS_WS` to be set to the firmware workspace above.
 
 ```bash
-source /opt/ros/$ROS_DISTRO/setup.bash && source $MICROROS_WS/install/setup.bash
+source /opt/ros/$ROS_DISTRO/setup.bash && source "$MICROROS_WS/install/setup.bash"
 
 # Copy the interfaces and microROS app into the firmware workspace and build them
-cp -r src/turtle_control_logging_cpp_pkg_interfaces $MICROROS_WS/src/
-cp -r microros_apps/turtle_control_logging_microros_pkg $MICROROS_WS/src/
-cd $MICROROS_WS && colcon build --packages-select turtle_control_logging_cpp_pkg_interfaces turtle_control_logging_microros_pkg
+cp -r src/turtle_control_logging_cpp_pkg_interfaces "$MICROROS_WS/src/"
+cp -r microros_apps/turtle_control_logging_microros_pkg "$MICROROS_WS/src/"
+cd "$MICROROS_WS" && colcon build --packages-select turtle_control_logging_cpp_pkg_interfaces turtle_control_logging_microros_pkg
 
 # Build the ROS2 packages from this workspace
 cd - && colcon build
@@ -212,13 +217,13 @@ source install/setup.bash
 Each terminal requires:
 
 ```bash
-source /opt/ros/$ROS_DISTRO/setup.bash && source $MICROROS_WS/install/setup.bash
+source /opt/ros/$ROS_DISTRO/setup.bash && source "$MICROROS_WS/install/setup.bash"
 ```
 
 Terminals running ROS2 nodes also need:
 
 ```bash
-source <path-to-this-workspace>/install/setup.bash
+source "<path-to-this-workspace>/install/setup.bash"
 ```
 
 Start the agent before the microROS node(s).

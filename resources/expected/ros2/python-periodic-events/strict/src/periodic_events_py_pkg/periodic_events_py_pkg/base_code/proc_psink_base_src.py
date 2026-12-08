@@ -109,6 +109,9 @@ class proc_psink_base(Node):
              self.sendOut_echo]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        proc_psink_base.init_level(self, Integer32())
+
     def init_level(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

@@ -4,6 +4,9 @@
 
 tcp_opInterface::tcp_opInterface() : tcp_opInterface_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_currentTemp(temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature());
+
     // Invoke initialize entry point
     initialize();
 

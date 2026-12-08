@@ -38,6 +38,9 @@ class heat_source_cpi_heat_controller_base(Node):
 
         self.heat_control_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        heat_source_cpi_heat_controller_base.init_heat_control(self, OnOff())
+
     def init_heat_control(self, val):
         self.heat_control_msg_holder = val
 

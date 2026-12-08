@@ -150,6 +150,12 @@ class operator_interface_oip_oit_base(Node):
              self.sendOut_upper_alarm_tempWstatus]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        operator_interface_oip_oit_base.init_regulator_status(self, Status())
+        operator_interface_oip_oit_base.init_monitor_status(self, Status())
+        operator_interface_oip_oit_base.init_display_temperature(self, Tempimpl())
+        operator_interface_oip_oit_base.init_alarm_control(self, OnOff())
+
     def init_regulator_status(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

@@ -87,6 +87,9 @@ class heat_source_cpi_heat_controller_base(Node):
              self.sendOut_heat_out]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        heat_source_cpi_heat_controller_base.init_heat_control(self, OnOff())
+
     def init_heat_control(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

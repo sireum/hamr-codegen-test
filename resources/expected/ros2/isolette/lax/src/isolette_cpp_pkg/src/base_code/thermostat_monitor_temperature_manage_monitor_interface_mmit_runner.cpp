@@ -4,6 +4,12 @@
 
 thermostat_monitor_temperature_manage_monitor_interface_mmit::thermostat_monitor_temperature_manage_monitor_interface_mmit() : thermostat_monitor_temperature_manage_monitor_interface_mmit_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_upper_alarm_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl());
+    init_lower_alarm_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl());
+    init_current_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl());
+    init_monitor_mode(isolette_cpp_pkg_interfaces::msg::MonitorMode());
+
     // Invoke initialize entry point
     initialize();
 

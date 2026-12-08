@@ -38,6 +38,9 @@ class temperature_sensor_cpi_thermostat_base(Node):
 
         self.air_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        temperature_sensor_cpi_thermostat_base.init_air(self, PhysicalTempimpl())
+
     def init_air(self, val):
         self.air_msg_holder = val
 

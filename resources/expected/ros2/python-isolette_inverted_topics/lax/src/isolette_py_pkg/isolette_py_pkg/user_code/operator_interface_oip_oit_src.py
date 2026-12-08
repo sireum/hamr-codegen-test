@@ -26,7 +26,8 @@ class operator_interface_oip_oit(operator_interface_oip_oit_base):
 
         # Initialize the node
 
-        # Initialize the node's incoming data port values here
+        # Optional: override the default-constructed values of the node's incoming data ports.
+        # The generated base __init__ already gives every incoming data port a default value.
         regulator_status = Status()
         self.init_regulator_status(regulator_status)
 

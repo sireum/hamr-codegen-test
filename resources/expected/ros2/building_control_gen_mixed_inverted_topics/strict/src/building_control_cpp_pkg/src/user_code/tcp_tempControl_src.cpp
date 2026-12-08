@@ -11,7 +11,8 @@ void tcp_tempControl::initialize()
     LOG_INFO("Initialize Entry Point invoked");
 
     // Initialize the node
-    // Initialize the node's incoming data port values here
+    // Optional: override the default-constructed values of the node's incoming data ports.
+    // The generated constructor already gives every incoming data port a default value.
     building_control_cpp_pkg_interfaces::msg::Temperatureimpl currentTemp = example_Temperatureimpl();
     init_currentTemp(currentTemp);
 

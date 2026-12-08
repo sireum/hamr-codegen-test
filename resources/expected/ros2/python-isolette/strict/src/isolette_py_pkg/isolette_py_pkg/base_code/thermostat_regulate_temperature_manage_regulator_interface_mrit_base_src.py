@@ -166,6 +166,20 @@ class thermostat_regulate_temperature_manage_regulator_interface_mrit_base(Node)
              self.sendOut_interface_failure]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        thermostat_regulate_temperature_manage_regulator_interface_mrit_base.init_current_tempWstatus(  # noqa: E501
+            self, TempWstatusimpl()
+        )
+        thermostat_regulate_temperature_manage_regulator_interface_mrit_base.init_lower_desired_tempWstatus(  # noqa: E501
+            self, TempWstatusimpl()
+        )
+        thermostat_regulate_temperature_manage_regulator_interface_mrit_base.init_upper_desired_tempWstatus(  # noqa: E501
+            self, TempWstatusimpl()
+        )
+        thermostat_regulate_temperature_manage_regulator_interface_mrit_base.init_regulator_mode(
+            self, RegulatorMode()
+        )
+
     def init_current_tempWstatus(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

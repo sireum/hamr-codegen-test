@@ -4,6 +4,9 @@
 
 temperature_sensor_cpi_thermostat::temperature_sensor_cpi_thermostat() : temperature_sensor_cpi_thermostat_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_air(isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl());
+
     // Invoke initialize entry point
     initialize();
 

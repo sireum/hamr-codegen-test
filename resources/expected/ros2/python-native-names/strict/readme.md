@@ -25,20 +25,24 @@
 | Target | Description |
 |---|---|
 | `make build` | Build the ROS2 packages |
-| `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) |
-| `make launch-py` | Same as `make launch` |
-| `make launch-xml` | Build, then bring the system up using the XML launch file instead |
-| `make` | Build and launch all nodes in separate terminals |
-| `make run` | Same as `make` |
-| `make stop` | Kill all running nodes |
+| `make` | Same as `make build` |
+| `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) in this terminal |
+| `make launch-xml` | Same as `make launch`, using the XML launch file |
+| `make launch-terminals` | Build, then start each node in a terminal window of its own |
+| `make stop` | Send SIGTERM to processes whose command line matches the nodes' `ros2 run` commands; the match is not limited to this workspace or ROS domain |
 | `make clean` | Remove build artifacts |
 
-`make launch` and `make run` are alternatives: the launch targets start everything from
-one launch file in the foreground, `run` opens a terminal per node.  Set launch
-arguments with `LAUNCH_ARGS`:
+`make launch` and `make launch-terminals` both bring up the whole system.  `launch` runs
+one launch file in the foreground, with every node's output in this terminal; Ctrl-C
+stops it.  `launch-terminals` opens a window per node in `NODE_TERMINAL`
+(`gnome-terminal`, the default, or `terminator`); `make stop` sends SIGTERM to
+processes whose command line matches the nodes (see the table), and child processes
+whose own command line does not match can keep running.  `make run`, its former name,
+still works.  Set launch arguments with `LAUNCH_ARGS`:
 
 ```bash
 make launch LAUNCH_ARGS="log_file:=run1.txt"
+make launch-terminals NODE_TERMINAL=terminator
 ```
 
 ## Application Code

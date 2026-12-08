@@ -54,6 +54,17 @@ class thermostat_regulate_temperature_manage_regulator_mode_mrmt_base(Node):
         self.interface_failure_msg_holder = None
         self.internal_failure_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        thermostat_regulate_temperature_manage_regulator_mode_mrmt_base.init_current_tempWstatus(
+            self, TempWstatusimpl()
+        )
+        thermostat_regulate_temperature_manage_regulator_mode_mrmt_base.init_interface_failure(
+            self, FailureFlagimpl()
+        )
+        thermostat_regulate_temperature_manage_regulator_mode_mrmt_base.init_internal_failure(
+            self, FailureFlagimpl()
+        )
+
     def init_current_tempWstatus(self, val):
         self.current_tempWstatus_msg_holder = val
 

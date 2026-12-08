@@ -114,6 +114,17 @@ class thermostat_regulate_temperature_manage_regulator_mode_mrmt_base(Node):
              self.sendOut_regulator_mode]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        thermostat_regulate_temperature_manage_regulator_mode_mrmt_base.init_current_tempWstatus(
+            self, TempWstatusimpl()
+        )
+        thermostat_regulate_temperature_manage_regulator_mode_mrmt_base.init_interface_failure(
+            self, FailureFlagimpl()
+        )
+        thermostat_regulate_temperature_manage_regulator_mode_mrmt_base.init_internal_failure(
+            self, FailureFlagimpl()
+        )
+
     def init_current_tempWstatus(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

@@ -58,6 +58,9 @@ class proc_pilot_base(Node):
 
         self.pose_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        proc_pilot_base.init_pose(self, Pose())
+
     def init_pose(self, val):
         self.pose_msg_holder = val
 

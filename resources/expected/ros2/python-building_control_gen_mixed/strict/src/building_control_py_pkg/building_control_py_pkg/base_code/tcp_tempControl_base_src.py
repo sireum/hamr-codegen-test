@@ -105,6 +105,9 @@ class tcp_tempControl_base(Node):
              self.sendOut_fanCmd]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        tcp_tempControl_base.init_currentTemp(self, Temperatureimpl())
+
     def init_currentTemp(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

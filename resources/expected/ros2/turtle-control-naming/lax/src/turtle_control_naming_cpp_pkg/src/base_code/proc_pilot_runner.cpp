@@ -4,6 +4,9 @@
 
 proc_pilot::proc_pilot() : proc_pilot_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_pose(turtlesim::msg::Pose());
+
     // Invoke initialize entry point
     initialize();
 

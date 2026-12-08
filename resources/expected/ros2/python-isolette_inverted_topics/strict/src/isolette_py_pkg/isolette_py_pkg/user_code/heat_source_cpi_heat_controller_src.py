@@ -26,7 +26,8 @@ class heat_source_cpi_heat_controller(heat_source_cpi_heat_controller_base):
 
         # Initialize the node
 
-        # Initialize the node's incoming data port values here
+        # Optional: override the default-constructed values of the node's incoming data ports.
+        # The generated base __init__ already gives every incoming data port a default value.
         heat_control = OnOff()
         self.init_heat_control(heat_control)
 

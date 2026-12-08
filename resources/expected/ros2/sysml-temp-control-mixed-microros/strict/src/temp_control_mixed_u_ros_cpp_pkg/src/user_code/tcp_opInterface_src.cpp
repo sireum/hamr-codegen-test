@@ -11,7 +11,8 @@ void tcp_opInterface::initialize()
     LOG_INFO("Initialize Entry Point invoked");
 
     // Initialize the node
-    // Initialize the node's incoming data port values here
+    // Optional: override the default-constructed values of the node's incoming data ports.
+    // The generated constructor already gives every incoming data port a default value.
     temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature currentTemp = example_Temperature();
     init_currentTemp(currentTemp);
 

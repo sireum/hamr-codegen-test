@@ -11,7 +11,8 @@ void heat_source_cpi_heat_controller::initialize()
     LOG_INFO("Initialize Entry Point invoked");
 
     // Initialize the node
-    // Initialize the node's incoming data port values here
+    // Optional: override the default-constructed values of the node's incoming data ports.
+    // The generated constructor already gives every incoming data port a default value.
     isolette_cpp_pkg_interfaces::msg::OnOff heat_control = isolette_cpp_pkg_interfaces::msg::OnOff();
     init_heat_control(heat_control);
 

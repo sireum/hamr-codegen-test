@@ -4,6 +4,12 @@
 
 operator_interface_oip_oit::operator_interface_oip_oit() : operator_interface_oip_oit_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_regulator_status(isolette_cpp_pkg_interfaces::msg::Status());
+    init_monitor_status(isolette_cpp_pkg_interfaces::msg::Status());
+    init_display_temperature(isolette_cpp_pkg_interfaces::msg::Tempimpl());
+    init_alarm_control(isolette_cpp_pkg_interfaces::msg::OnOff());
+
     // Invoke initialize entry point
     initialize();
 

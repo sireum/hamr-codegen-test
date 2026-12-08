@@ -4,6 +4,9 @@
 
 tcp_tempControl::tcp_tempControl() : tcp_tempControl_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_currentTemp(building_control_cpp_pkg_interfaces::msg::Temperatureimpl());
+
     // Invoke initialize entry point
     initialize();
 

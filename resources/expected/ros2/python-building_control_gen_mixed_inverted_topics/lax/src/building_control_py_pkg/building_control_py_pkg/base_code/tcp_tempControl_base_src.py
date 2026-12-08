@@ -54,6 +54,9 @@ class tcp_tempControl_base(Node):
 
         self.currentTemp_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        tcp_tempControl_base.init_currentTemp(self, Temperatureimpl())
+
     def init_currentTemp(self, val):
         self.currentTemp_msg_holder = val
 

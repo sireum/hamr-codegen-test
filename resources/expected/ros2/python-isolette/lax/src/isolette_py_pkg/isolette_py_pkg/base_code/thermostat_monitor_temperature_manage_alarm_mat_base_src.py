@@ -62,6 +62,18 @@ class thermostat_monitor_temperature_manage_alarm_mat_base(Node):
         self.upper_alarm_temp_msg_holder = None
         self.monitor_mode_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        thermostat_monitor_temperature_manage_alarm_mat_base.init_current_tempWstatus(
+            self, TempWstatusimpl()
+        )
+        thermostat_monitor_temperature_manage_alarm_mat_base.init_lower_alarm_temp(
+            self, Tempimpl()
+        )
+        thermostat_monitor_temperature_manage_alarm_mat_base.init_upper_alarm_temp(
+            self, Tempimpl()
+        )
+        thermostat_monitor_temperature_manage_alarm_mat_base.init_monitor_mode(self, MonitorMode())
+
     def init_current_tempWstatus(self, val):
         self.current_tempWstatus_msg_holder = val
 

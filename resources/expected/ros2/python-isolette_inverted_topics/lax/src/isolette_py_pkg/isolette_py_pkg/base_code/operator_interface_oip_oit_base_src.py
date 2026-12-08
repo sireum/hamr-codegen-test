@@ -77,6 +77,12 @@ class operator_interface_oip_oit_base(Node):
         self.display_temperature_msg_holder = None
         self.alarm_control_msg_holder = None
 
+        # Default values for incoming data ports; initialize() may override them
+        operator_interface_oip_oit_base.init_regulator_status(self, Status())
+        operator_interface_oip_oit_base.init_monitor_status(self, Status())
+        operator_interface_oip_oit_base.init_display_temperature(self, Tempimpl())
+        operator_interface_oip_oit_base.init_alarm_control(self, OnOff())
+
     def init_regulator_status(self, val):
         self.regulator_status_msg_holder = val
 

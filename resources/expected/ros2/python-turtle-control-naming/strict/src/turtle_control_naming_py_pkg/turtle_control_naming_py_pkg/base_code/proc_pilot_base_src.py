@@ -117,6 +117,9 @@ class proc_pilot_base(Node):
              self.sendOut_trim]
         ]
 
+        # Default values for incoming data ports; initialize() may override them
+        proc_pilot_base.init_pose(self, Pose())
+
     def init_pose(self, val):
         # Reachable from the initialize entry point, before the executor spins, so there is no
         # contention -- the lock is taken anyway to keep one rule: anything user code can call

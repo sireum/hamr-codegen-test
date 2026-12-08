@@ -4,6 +4,9 @@
 
 heat_source_cpi_heat_controller::heat_source_cpi_heat_controller() : heat_source_cpi_heat_controller_base()
 {
+    // Default values for incoming data ports; initialize() may override them
+    init_heat_control(isolette_cpp_pkg_interfaces::msg::OnOff());
+
     // Invoke initialize entry point
     initialize();
 

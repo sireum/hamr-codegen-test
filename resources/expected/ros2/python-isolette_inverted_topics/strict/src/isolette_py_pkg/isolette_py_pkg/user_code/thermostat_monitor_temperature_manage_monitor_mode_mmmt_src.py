@@ -28,7 +28,8 @@ class thermostat_monitor_temperature_manage_monitor_mode_mmmt(
 
         # Initialize the node
 
-        # Initialize the node's incoming data port values here
+        # Optional: override the default-constructed values of the node's incoming data ports.
+        # The generated base __init__ already gives every incoming data port a default value.
         current_tempWstatus = TempWstatusimpl()
         self.init_current_tempWstatus(current_tempWstatus)
 
