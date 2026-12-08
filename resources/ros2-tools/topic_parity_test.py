@@ -574,10 +574,14 @@ def snapshot(ws, out_path, ports_path):
         # instance handle as its publisher gid, not the publisher's GUID, which the graph's endpoint
         # gids are; Fast DDS reports the GUID, also of a publisher on another DDS implementation
         # (DDS interoperates on the wire)
-        census = subprocess.Popen([os.environ["HAMR_PUBLISHER_CENSUS"], str(DELIVERY_SECONDS)] +
-                                  [f"{t}={type_of[t]}" for t in sorted(traffic)],
+        # Its stderr goes to a file, not a pipe: nothing reads the pipes until it ends, and Fast DDS
+        # can log enough to fill one and stall it.  It is shown only if the census fails.
+        census_err = tempfile.TemporaryFile(mode="w+")
+        census_cmd = ([os.environ["HAMR_PUBLISHER_CENSUS"], str(DELIVERY_SECONDS)] +
+                      [f"{t}={type_of[t]}" for t in sorted(traffic)])
+        census = subprocess.Popen(census_cmd,
                                   env=dict(os.environ, RMW_IMPLEMENTATION="rmw_fastrtps_cpp"),
-                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+                                  stdout=subprocess.PIPE, stderr=census_err, text=True)
         stimuli = [(observer.create_publisher(get_message(subscribed[t]), t, 10), get_message(subscribed[t]))
                    for t in boundary]
         rosout_pub = observer.create_publisher(Log, "/rosout", 10)
@@ -594,7 +598,13 @@ def snapshot(ws, out_path, ports_path):
         delivered = sorted(t for (t, n) in traffic.items() if n > 0)
         census_out, _ = census.communicate(timeout=60)
         if census.returncode != 0:
-            raise SystemExit(f"{ws}: the publisher census failed ({census.returncode})")
+            census_err.seek(0)
+            err_tail = census_err.read()[-3000:].rstrip() or "(no stderr)"
+            raise SystemExit(f"{ws}: the publisher census failed ({census.returncode})\n"
+                             f"  command: {' '.join(census_cmd)}\n"
+                             f"  stdout: {census_out[-1000:].rstrip() or '(none)'}\n"
+                             f"  stderr:\n{err_tail}")
+        census_err.close()
         heard_gids = {}
         for line in census_out.splitlines():
             fields = line.split()
