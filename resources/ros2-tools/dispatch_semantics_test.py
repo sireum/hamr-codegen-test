@@ -530,9 +530,11 @@ def strict_periodic():
         n.destroy_node()
 
     @test
-    def strict_periodic_data_before_first_value():
+    def strict_periodic_data_default_before_first_value():
         n = PSink.__new__(PSink)
-        # a node whose initialize entry point does not initialize the data port
+        # a node whose initialize entry point does not initialize the data port still reads a
+        # value: the base class seeds every incoming data port with a default (value-initialized)
+        # message before initialize, so the level is Integer32's 0, not None
         PSink.initialize = lambda self: None
         try:
             n.__init__()
@@ -540,7 +542,7 @@ def strict_periodic():
             del PSink.initialize
         n.start_dispatching()
         tick(n)
-        check(n.record == [(False, None, None)], f"record {n.record}")
+        check(n.record == [(False, None, 0)], f"record {n.record}")
         n.stop_dispatching()
         n.destroy_node()
 
