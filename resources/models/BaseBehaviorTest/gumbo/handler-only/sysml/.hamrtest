@@ -1,0 +1,21 @@
+testName = handler-only-behavior
+
+# ignore is optional, false by default
+ignore = F
+
+# A sporadic thread whose only compute contracts are handler guarantees, with behaviour code that
+# satisfies them and whose initialise sends an event.  The generated GumboX unit tests check that
+# the handler guarantees are enforced (arsit used to emit no CEP-Post for such a thread) and that
+# an event released by an earlier entry point is not observed in a later dispatch (ART's
+# manuallyClearOutput used to leave it in the infrastructure port).  Built with runtime monitoring:
+# MonitorAttributionTest checks that the monitor attributes each event output to the handler of a
+# sporadic dispatch that put it, without disturbing release (delivery, overwrite, a throwing
+# handler, the original put timestamp).
+testModes = generated_unit_tests, sergen, slangcheck
+
+airFile = .slang/top_Instance.json
+
+hamrArgs = --package-name handler_only__JVM \
+           --runtime-monitoring \
+           --no-proyek-ive \
+           --slang-output-dir ../hamr/slang

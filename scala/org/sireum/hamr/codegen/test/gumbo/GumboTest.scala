@@ -64,6 +64,30 @@ class GumboTest extends CodegenTest with BeforeAndAfterAll {
       None(), None(), ISZ())
   }
 
+  "handler-only" in {
+    // a sporadic thread whose only compute contracts are handler guarantees still gets a CEP-Post
+    val name = "handler-only"
+    val modelDir = testResources.modelsDir / name
+    val model = Some(getJson(modelDir))
+    var platform: CodegenHamrPlatform.Type = CodegenHamrPlatform.JVM
+    testAir(s"$name--${platform}", modelDir, model, None(),
+      baseOptions(platform = platform),
+      None(), None(), ISZ())
+  }
+
+  "handler-only--runtime-monitoring" in {
+    // the runtime monitor observes each handler of a sporadic dispatch separately; its hooks record
+    // each outgoing event port's put count before a handler, so each post-state shows only the
+    // event outputs that handler put
+    val name = "handler-only"
+    val modelDir = testResources.modelsDir / name
+    val model = Some(getJson(modelDir))
+    var platform: CodegenHamrPlatform.Type = CodegenHamrPlatform.JVM
+    testAir(s"$name--${platform}--runtime-monitoring", modelDir, model, None(),
+      baseOptions(platform = platform, runtimeMonitoring = T),
+      None(), None(), ISZ())
+  }
+
   "enum-test" in {
     val name = "enum-test"
     val modelDir = testResources.modelsDir / name
