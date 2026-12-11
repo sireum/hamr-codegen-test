@@ -324,6 +324,23 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
       "declares Queue_Size 2, but the ROS 2 backend", verbose)
   }
 
+  // A platform-provided type as a field of a generated type is refused with an error
+  // (RosUtil.getTouchedTypes); it used to crash with "Infeasible" while ordering the types
+  "platform-provided-field-rejected" in {
+    val root = ros_base / "platform-provided-field-rejected"
+    val airFile = getAir(root)
+    testRosRejected("platform-provided-field-rejected", airFile, airFile.up, baseOptions,
+      "is used as a field of the generated type", verbose)
+  }
+
+  "python-platform-provided-field-rejected" in {
+    val root = ros_base / "platform-provided-field-rejected"
+    val airFile = getAir(root)
+    testRosRejected("python-platform-provided-field-rejected", airFile, airFile.up,
+      baseOptions.apply(ros2NodesLanguage = HamrCli.CodegenNodesCodeLanguage.Python),
+      "is used as a field of the generated type", verbose)
+  }
+
   "python-building_control_gen_mixed_lax" in {
     testPython("python-building_control_gen_mixed", codegen_base / "building_control_gen_mixed", F, F)
   }
