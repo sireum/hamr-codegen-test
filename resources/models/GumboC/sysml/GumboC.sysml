@@ -72,6 +72,12 @@ package GumboC {
         part b: Div_i;
     }
 
+    // fields named like Option's methods: selecting them is a field read, not a port operation
+    part def Odd_i :> Struct {
+        part get: Base_Types::Integer_8;
+        part nonEmpty: Base_Types::Boolean;
+    }
+
     part def Periodic_Thread :> Thread {
         attribute :>> Period = 1[s];
         attribute :>> Dispatch_Protocol = Periodic;
@@ -94,11 +100,22 @@ package GumboC {
         port rr: DataPort { in :>> type : RecArrArr; }
         port pair: DataPort { in :>> type : Pair_i; }
         port divs: DataPort { in :>> type : DivArr; }
+        port odd: DataPort { in :>> type : Odd_i; }
+        port arr: DataPort { in :>> type : Arr; }
+        // a port named like Rec_i's field: a parameter named api is not the resolver's api.  (A port
+        // named like an array field that is indexed, e.g. `vals`, crashes the GUMBO resolver:
+        // "Can only produce object of type Exp.Ident", GclResolver SymbolFinder.)
+        port mode: DataPort { in :>> type : Base_Types::Integer_8; }
+        port ea: EventDataPort { in :>> type : Arr; }
+        port oa: DataPort { out :>> type : Arr; }
+        out port pe: EventPort;
         language "GUMBO" /*{
             state
                 cnt: Base_Types::Integer_32;
+                sa: Arr;
             functions
                 def twice(x: Base_Types::Integer_8): Base_Types::Integer_8 := x + x;
+                def isRun(api: Rec_i): Base_Types::Boolean := api.mode == GumboC::Mode.Run;
             integration
                 assume aSmall "a is small":
                     (a >= -10 [i8]) & (a <= 10 [i8]);
@@ -124,6 +141,31 @@ package GumboC {
                     (0 .. 3) -> forAll {in i; r.vals#(i) >= -128 [i8]};
                 guarantee enumerated "the mode is a mode":
                     (r.mode == GumboC::Mode.Idle) | (r.mode == GumboC::Mode.Run);
+                // == on floats observes their bits: a site only where an operand is computed
+                guarantee floatBits "a computed float, and a given one":
+                    (((r.t + 1.0 [f32]) == r.t) | true) & ((r.t == r.t) | true);
+                guarantee oddFields "fields named get and nonEmpty":
+                    odd.nonEmpty | (odd.get >= 0 [i8]);
+                guarantee portArray "an array port, indexed":
+                    arr#(0) >= -128 [i8];
+                guarantee stateArray "an array state variable, before and after":
+                    (In(sa)#(0) == sa#(0)) | true;
+                guarantee implications "eager and conditional implication":
+                    '->:'(a >= 0 [i8], a > -1 [i8]) & ((a >= 0 [i8]) implies (a > -1 [i8]));
+                guarantee apiParam "a parameter named api":
+                    isRun(r) | (r.mode == GumboC::Mode.Idle);
+                guarantee eventArray "an event-data array payload, indexed":
+                    HasEvent(ea) implies (ea#(0) >= -128 [i8]);
+                guarantee outArray "an out array port":
+                    (oa#(1) == arr#(1)) | true;
+                guarantee conditional "an if expression":
+                    (if a >= 0 [i8] ? a else 0 [i8]) >= 0 [i8];
+                guarantee typedQuant "a quantifier over a typed range":
+                    ((0 [i8] .. 3 [i8]) -> exists {in j; j == a}) | true;
+                guarantee wrappedLits "literals of wrapped types wrap":
+                    ((a != 200 [i8]) & (b != -1 [u16])) | true;
+                guarantee noSend "a pure event port":
+                    NoSend(pe) | MustSend(pe);
                 compute_cases
                     case nonNeg "a not negative":
                         assume a >= 0 [i8];
@@ -148,12 +190,20 @@ package GumboC {
         language "GUMBO" /*{
             state
                 last: Base_Types::Integer_32;
+            integration
+                assume eSmall "what arrives on e is not negative":
+                    e >= 0 [i32];
             compute
                 modifies last;
                 handle e:
                     modifies last;
+                    assume hA "handler assume": last >= 0 [i32];
                     guarantee latched "last is what arrived":
                         last == e;
+                    compute_cases
+                        case hc "handler case":
+                            assume last > 0 [i32];
+                            guarantee last == In(last) | true;
         }*/
     }
 
