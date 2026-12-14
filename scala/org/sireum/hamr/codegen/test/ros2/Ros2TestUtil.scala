@@ -336,6 +336,104 @@ trait  Ros2TestUtil {
     assert(!(destDir / "src").exists, s"files were generated for a rejected model under $destDir")
   }
 
+  // A platform-provided node's generated remap rules against a user's conflicting rule in the
+  // node's preserved launch block (Generator.genXmlFormatPlatformProvidedNodeDecl and
+  // genPyFormatPlatformProvidedNodeDecl).  The case is generated, the user's rule is added to the node's preserved block in
+  // both launch files, and the case is regenerated.  Then, in each file: the user's rule survives,
+  // the generated rule is still there and comes first (rcl applies the first rule that matches, and
+  // launch_ros puts ros_arguments before remappings, so the model wins), and the Python launch file
+  // still parses -- a generated remappings= would have made the user's a repeated keyword argument.
+  def testRemapRegenerationWithUserRule(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption,
+                                        launchDir: Predef.String, launchName: Predef.String, nodeMarker: Predef.String,
+                                        generatedXml: Predef.String, userXml: Predef.String,
+                                        generatedPy: Predef.String, userPy: Predef.String, verbose: B): Unit = {
+    val dest = resultsRoot / testName / "regen"
+    dest.removeAll()
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = modelDir, testModes = ISZ(), testName = testName, verbose = verbose)
+    def generate(): Unit = {
+      val reporter = Reporter.create
+      CodeGen.codeGen(
+        model = model, shouldWriteOutResources = T,
+        options = config(workspaceRootDir = Some(modelDir.canon.value), ros2OutputWorkspaceDir = Some(dest.value)),
+        plugins = ISZ(), store = Map.empty, reporter = reporter,
+        transpilerCallback = (_, _) => 0,
+        proyekIveCallback = _ => 0,
+        sergenCallback = (_, _) => 0,
+        slangCheckCallback = (_, _) => 0)
+      if (verbose || reporter.hasError) {
+        reporter.printMessages()
+      }
+      assert(!reporter.hasError, s"$testName: generating into $dest reported errors")
+    }
+    // the user's line, right after the node's preserved-block begin marker
+    def addAfterMarker(p: Os.Path, line: Predef.String): Unit = {
+      val t = p.read.value
+      val i = t.indexOf(nodeMarker)
+      assert(i >= 0, s"$p has no '$nodeMarker'")
+      val eol = t.indexOf('\n', i)
+      val indent = t.substring(t.lastIndexOf('\n', i) + 1, i)
+      p.writeOver(String(t.substring(0, eol + 1) + indent + line + "\n" + t.substring(eol + 1)))
+    }
+    def check(p: Os.Path, generated: Predef.String, user: Predef.String): Unit = {
+      val t = p.read.value
+      val g = t.indexOf(generated)
+      val u = t.indexOf(user)
+      assert(u >= 0, s"$p: the user's rule did not survive regeneration: $user")
+      assert(g >= 0, s"$p: the generated rule is missing: $generated")
+      assert(g < u, s"$p: the generated rule must come before the user's, so that it applies first")
+    }
+
+    generate()
+    val xml = dest / "src" / launchDir / "launch" / s"$launchName.launch.xml"
+    val py = dest / "src" / launchDir / "launch" / s"$launchName.launch.py"
+    addAfterMarker(xml, userXml)
+    addAfterMarker(py, userPy)
+    generate()
+    check(xml, generatedXml, userXml)
+    check(py, generatedPy, userPy)
+    val parsed = Os.proc(ISZ("python3", "-c", "import ast, sys; ast.parse(open(sys.argv[1]).read())", py.value)).run()
+    assert(parsed.ok, s"$py does not parse: ${parsed.err}")
+  }
+
+  // A model the ROS 2 backend must refuse with exactly the given errors, from one generation run.
+  // Each entry lists fragments that one error must all contain, and each error may satisfy only
+  // one entry, so fragments that happen to overlap cannot be met by a single diagnostic.  The
+  // error count must equal the number of entries, so a model meant to have one violation shows
+  // that it has only that one.  Nothing may be written.
+  def testRosRejectedExactly(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption,
+                             expectedErrors: Seq[Seq[Predef.String]], verbose: B): Unit = {
+    val reporter = Reporter.create
+    val destDir = getResultsDir(testName, if (config.strictAadlMode) "strict" else "lax")
+    destDir.removeAll()
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = modelDir, testModes = ISZ(), testName = testName, verbose = verbose)
+    val testOps = config(
+      workspaceRootDir = Some(modelDir.canon.value),
+      ros2OutputWorkspaceDir = Some(destDir.value))
+    CodeGen.codeGen(
+      model = model, shouldWriteOutResources = T, options = testOps,
+      plugins = ISZ(), store = Map.empty, reporter = reporter,
+      transpilerCallback = (_, _) => 0,
+      proyekIveCallback = _ => 0,
+      sergenCallback = (_, _) => 0,
+      slangCheckCallback = (_, _) => 0)
+    if (verbose) {
+      reporter.printMessages()
+    }
+    val texts: Seq[Predef.String] = reporter.errors.elements.map(_.text.value)
+    var unmatched: Seq[Predef.String] = texts
+    for (fragments <- expectedErrors) {
+      unmatched.indexWhere(t => fragments.forall(f => t.contains(f))) match {
+        case -1 =>
+          assert(false, s"no remaining error contains all of ${fragments.mkString("[", " | ", "]")}; unmatched errors: ${unmatched.mkString("\n---\n")}")
+        case i =>
+          unmatched = unmatched.patch(i, Nil, 1)
+      }
+    }
+    assert(texts.size == expectedErrors.size,
+      s"expected exactly ${expectedErrors.size} error(s) but got ${texts.size}; unexpected: ${unmatched.mkString("\n---\n")}")
+    assert(!(destDir / "src").exists, s"files were generated for a rejected model under $destDir")
+  }
+
   def testRos(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption, clearDestDir: B, verbose: B): Unit = {
     val reporter = Reporter.create
 

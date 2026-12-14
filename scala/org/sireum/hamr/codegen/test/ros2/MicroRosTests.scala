@@ -115,6 +115,28 @@ class MicroRosTests extends TestSuite with Ros2TestUtil {
     testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
   }
 
+  // Remap rules for a stock node in more graph shapes: a remapped topic fanning out to an rclcpp
+  // and a micro-ROS node, a Ros_Topic_Name resolving to the native topic (no rule), and a stock
+  // node in a nested system (its rule in that system's launch file).  With inverted topic
+  // binding every binding must be the same, since explicit names govern both ends of an edge.
+  "platform_provided_remap_topology_lax" in {
+    val testName = "platform-provided-remap-topology"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "platform_provided_remap_topology_lax_inverted_topics" in {
+    val testName = "platform-provided-remap-topology_inverted_topics"
+    val root = ros_base / "platform-provided-remap-topology"
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = true), T, verbose)
+  }
+
   "turtle_control_naming_strict" in {
     val testName = "turtle-control-naming"
     val root = ros_base / testName

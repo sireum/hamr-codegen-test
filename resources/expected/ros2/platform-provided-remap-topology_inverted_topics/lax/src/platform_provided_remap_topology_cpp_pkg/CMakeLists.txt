@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.8)
+project(platform_provided_remap_topology_cpp_pkg)
+
+# Content between markers will be preserved if codegen is rerun
+
+# Export compile commands (build/platform_provided_remap_topology_cpp_pkg/compile_commands.json with colcon's default
+# layout) for editors' include paths, unless the build sets CMAKE_EXPORT_COMPILE_COMMANDS itself
+if("${CMAKE_EXPORT_COMPILE_COMMANDS}" STREQUAL "")
+    set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+endif()
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(platform_provided_remap_topology_cpp_pkg_interfaces REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(turtlesim REQUIRED)
+
+# Additions within these tags will be preserved when re-running Codegen
+
+# Additions within these tags will be preserved when re-running Codegen
+
+include_directories(include)
+
+add_executable(proc_pilot_exe src/base_code/proc_pilot_runner.cpp src/user_code/proc_pilot_src.cpp src/base_code/proc_pilot_base_src.cpp)
+ament_target_dependencies(proc_pilot_exe rclcpp platform_provided_remap_topology_cpp_pkg_interfaces geometry_msgs turtlesim)
+
+install(TARGETS
+    proc_pilot_exe
+    DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_package()

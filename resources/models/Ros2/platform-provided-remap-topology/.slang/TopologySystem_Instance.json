@@ -1,0 +1,4300 @@
+{
+  "type" : "Aadl",
+  "components" : [
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["TopologySystem_Instance"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/PlatformProvidedRemapTopology.sysml"
+            },
+            "beginLine" : 31,
+            "beginColumn" : 4,
+            "endLine" : 34,
+            "endColumn" : 4,
+            "offset" : 1329,
+            "length" : 115
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "System"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "PlatformProvidedRemapTopology::TopologySystem"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["TopologySystem_Instance", "proc"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/PlatformProvidedRemapTopology.sysml"
+                },
+                "beginLine" : 32,
+                "beginColumn" : 8,
+                "endLine" : 32,
+                "endColumn" : 37,
+                "offset" : 1373,
+                "length" : 29
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Process"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "PlatformProvidedRemapTopology::TopologyProcess"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 37,
+                    "beginColumn" : 8,
+                    "endLine" : 47,
+                    "endColumn" : 8,
+                    "offset" : 1497,
+                    "length" : 323
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "turtlesim::turtlesim_node"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle", "cmdVel"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/Turtlesim.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 8,
+                        "endLine" : 36,
+                        "endColumn" : 8,
+                        "offset" : 1224,
+                        "length" : 143
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "geometry_msgs::Twist"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 33,
+                            "beginColumn" : 8,
+                            "endLine" : 36,
+                            "endColumn" : 8,
+                            "offset" : 1224,
+                            "length" : 143
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["HAMR::Native_Name"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 35,
+                            "beginColumn" : 12,
+                            "endLine" : 35,
+                            "endColumn" : 57,
+                            "offset" : 1312,
+                            "length" : 45
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "turtle1\/cmd_vel"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle", "pose"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/Turtlesim.sysml"
+                        },
+                        "beginLine" : 38,
+                        "beginColumn" : 8,
+                        "endLine" : 41,
+                        "endColumn" : 8,
+                        "offset" : 1378,
+                        "length" : 124
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "turtlesim::Pose"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 38,
+                            "beginColumn" : 8,
+                            "endLine" : 41,
+                            "endColumn" : 8,
+                            "offset" : 1378,
+                            "length" : 124
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["HAMR::Native_Name"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 40,
+                            "beginColumn" : 12,
+                            "endLine" : 40,
+                            "endColumn" : 54,
+                            "offset" : 1450,
+                            "length" : 42
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "turtle1\/pose"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["HAMR_ROS::Ros_Topic_Name"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/PlatformProvidedRemapTopology.sysml"
+                            },
+                            "beginLine" : 41,
+                            "beginColumn" : 16,
+                            "endLine" : 41,
+                            "endColumn" : 53,
+                            "offset" : 1633,
+                            "length" : 37
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "pose"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle", "colorSensor"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/Turtlesim.sysml"
+                        },
+                        "beginLine" : 43,
+                        "beginColumn" : 8,
+                        "endLine" : 46,
+                        "endColumn" : 8,
+                        "offset" : 1513,
+                        "length" : 140
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "turtlesim::Color"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 43,
+                            "beginColumn" : 8,
+                            "endLine" : 46,
+                            "endColumn" : 8,
+                            "offset" : 1513,
+                            "length" : 140
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["HAMR::Native_Name"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 45,
+                            "beginColumn" : 12,
+                            "endLine" : 45,
+                            "endColumn" : 62,
+                            "offset" : 1593,
+                            "length" : 50
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "turtle1\/color_sensor"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["HAMR_ROS::Ros_Topic_Name"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/PlatformProvidedRemapTopology.sysml"
+                            },
+                            "beginLine" : 45,
+                            "beginColumn" : 16,
+                            "endLine" : 45,
+                            "endColumn" : 74,
+                            "offset" : 1738,
+                            "length" : 58
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "\/sim\/turtle1\/color_sensor"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR::Component_Provenance"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/Turtlesim.sysml"
+                        },
+                        "beginLine" : 29,
+                        "beginColumn" : 8,
+                        "endLine" : 29,
+                        "endColumn" : 75,
+                        "offset" : 1054,
+                        "length" : 67
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Platform_Provided"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/Turtlesim.sysml"
+                        },
+                        "beginLine" : 30,
+                        "beginColumn" : 8,
+                        "endLine" : 30,
+                        "endColumn" : 50,
+                        "offset" : 1131,
+                        "length" : 42
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Periodic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/Turtlesim.sysml"
+                        },
+                        "beginLine" : 31,
+                        "beginColumn" : 8,
+                        "endLine" : 31,
+                        "endColumn" : 38,
+                        "offset" : 1183,
+                        "length" : 30
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1.60E+10",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR_ROS::Ros_Namespace"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 38,
+                        "beginColumn" : 12,
+                        "endLine" : 38,
+                        "endColumn" : 47,
+                        "offset" : 1551,
+                        "length" : 35
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "sim"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "proc", "pilot"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 49,
+                    "beginColumn" : 8,
+                    "endLine" : 51,
+                    "endColumn" : 8,
+                    "offset" : 1831,
+                    "length" : 80
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "PlatformProvidedRemapTopology::Pilot"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot", "cmdVel"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 78,
+                        "beginColumn" : 8,
+                        "endLine" : 78,
+                        "endColumn" : 74,
+                        "offset" : 2760,
+                        "length" : 66
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "geometry_msgs::Twist"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/PlatformProvidedRemapTopology.sysml"
+                            },
+                            "beginLine" : 78,
+                            "beginColumn" : 8,
+                            "endLine" : 78,
+                            "endColumn" : 74,
+                            "offset" : 2760,
+                            "length" : 66
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot", "pose"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 79,
+                        "beginColumn" : 8,
+                        "endLine" : 79,
+                        "endColumn" : 69,
+                        "offset" : 2836,
+                        "length" : 61
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "turtlesim::Pose"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/PlatformProvidedRemapTopology.sysml"
+                            },
+                            "beginLine" : 79,
+                            "beginColumn" : 8,
+                            "endLine" : 79,
+                            "endColumn" : 69,
+                            "offset" : 2836,
+                            "length" : 61
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot", "color"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 80,
+                        "beginColumn" : 8,
+                        "endLine" : 80,
+                        "endColumn" : 70,
+                        "offset" : 2907,
+                        "length" : 62
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "turtlesim::Color"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/PlatformProvidedRemapTopology.sysml"
+                            },
+                            "beginLine" : 80,
+                            "beginColumn" : 8,
+                            "endLine" : 80,
+                            "endColumn" : 70,
+                            "offset" : 2907,
+                            "length" : 62
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR_ROS::Ros_Node_Kind"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 84,
+                        "beginColumn" : 8,
+                        "endLine" : 84,
+                        "endColumn" : 42,
+                        "offset" : 3073,
+                        "length" : 34
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "ros2"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 82,
+                        "beginColumn" : 8,
+                        "endLine" : 82,
+                        "endColumn" : 50,
+                        "offset" : 2980,
+                        "length" : 42
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Periodic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 83,
+                        "beginColumn" : 8,
+                        "endLine" : 83,
+                        "endColumn" : 39,
+                        "offset" : 3032,
+                        "length" : 31
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1.000E+11",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR_ROS::Ros_Namespace"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 50,
+                        "beginColumn" : 12,
+                        "endLine" : 50,
+                        "endColumn" : 49,
+                        "offset" : 1864,
+                        "length" : 37
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "rover"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "proc", "mon"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 53,
+                    "beginColumn" : 8,
+                    "endLine" : 55,
+                    "endColumn" : 8,
+                    "offset" : 1922,
+                    "length" : 80
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "PlatformProvidedRemapTopology::Monitor"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "mon", "pose"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 88,
+                        "beginColumn" : 8,
+                        "endLine" : 88,
+                        "endColumn" : 65,
+                        "offset" : 3157,
+                        "length" : 57
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "turtlesim::Pose"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/PlatformProvidedRemapTopology.sysml"
+                            },
+                            "beginLine" : 88,
+                            "beginColumn" : 8,
+                            "endLine" : 88,
+                            "endColumn" : 65,
+                            "offset" : 3157,
+                            "length" : 57
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR_ROS::Ros_Node_Kind"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 92,
+                        "beginColumn" : 8,
+                        "endLine" : 92,
+                        "endColumn" : 46,
+                        "offset" : 3318,
+                        "length" : 38
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "microRos"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 90,
+                        "beginColumn" : 8,
+                        "endLine" : 90,
+                        "endColumn" : 50,
+                        "offset" : 3225,
+                        "length" : 42
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Periodic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 91,
+                        "beginColumn" : 8,
+                        "endLine" : 91,
+                        "endColumn" : 39,
+                        "offset" : 3277,
+                        "length" : 31
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1.000E+11",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR_ROS::Ros_Namespace"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 54,
+                        "beginColumn" : 12,
+                        "endLine" : 54,
+                        "endColumn" : 49,
+                        "offset" : 1955,
+                        "length" : 37
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "rover"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "proc", "cPosePilot"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 57,
+                    "beginColumn" : 8,
+                    "endLine" : 57,
+                    "endColumn" : 87,
+                    "offset" : 2013,
+                    "length" : 79
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 57,
+                        "beginColumn" : 55,
+                        "endLine" : 57,
+                        "endColumn" : 60,
+                        "offset" : 2060,
+                        "length" : 6
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "turtle", "pose"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 57,
+                          "beginColumn" : 55,
+                          "endLine" : 57,
+                          "endColumn" : 60,
+                          "offset" : 2060,
+                          "length" : 6
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 57,
+                        "beginColumn" : 77,
+                        "endLine" : 57,
+                        "endColumn" : 81,
+                        "offset" : 2082,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "pilot", "pose"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 57,
+                          "beginColumn" : 77,
+                          "endLine" : 57,
+                          "endColumn" : 81,
+                          "offset" : 2082,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "proc", "cPoseMon"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 58,
+                    "beginColumn" : 8,
+                    "endLine" : 58,
+                    "endColumn" : 85,
+                    "offset" : 2102,
+                    "length" : 77
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 58,
+                        "beginColumn" : 55,
+                        "endLine" : 58,
+                        "endColumn" : 60,
+                        "offset" : 2149,
+                        "length" : 6
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "turtle", "pose"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 58,
+                          "beginColumn" : 55,
+                          "endLine" : 58,
+                          "endColumn" : 60,
+                          "offset" : 2149,
+                          "length" : 6
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "mon"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 58,
+                        "beginColumn" : 77,
+                        "endLine" : 58,
+                        "endColumn" : 79,
+                        "offset" : 2171,
+                        "length" : 3
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "mon", "pose"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 58,
+                          "beginColumn" : 77,
+                          "endLine" : 58,
+                          "endColumn" : 79,
+                          "offset" : 2171,
+                          "length" : 3
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "proc", "cColor"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 59,
+                    "beginColumn" : 8,
+                    "endLine" : 59,
+                    "endColumn" : 88,
+                    "offset" : 2189,
+                    "length" : 80
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 59,
+                        "beginColumn" : 55,
+                        "endLine" : 59,
+                        "endColumn" : 60,
+                        "offset" : 2236,
+                        "length" : 6
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "turtle", "colorSensor"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 59,
+                          "beginColumn" : 55,
+                          "endLine" : 59,
+                          "endColumn" : 60,
+                          "offset" : 2236,
+                          "length" : 6
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 59,
+                        "beginColumn" : 77,
+                        "endLine" : 59,
+                        "endColumn" : 81,
+                        "offset" : 2258,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "pilot", "color"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 59,
+                          "beginColumn" : 77,
+                          "endLine" : 59,
+                          "endColumn" : 81,
+                          "offset" : 2258,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "proc", "cVel"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 60,
+                    "beginColumn" : 8,
+                    "endLine" : 60,
+                    "endColumn" : 90,
+                    "offset" : 2279,
+                    "length" : 82
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 60,
+                        "beginColumn" : 55,
+                        "endLine" : 60,
+                        "endColumn" : 59,
+                        "offset" : 2326,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "pilot", "cmdVel"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 60,
+                          "beginColumn" : 55,
+                          "endLine" : 60,
+                          "endColumn" : 59,
+                          "offset" : 2326,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 60,
+                        "beginColumn" : 77,
+                        "endLine" : 60,
+                        "endColumn" : 82,
+                        "offset" : 2348,
+                        "length" : 6
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["TopologySystem_Instance", "proc", "turtle", "cmdVel"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/PlatformProvidedRemapTopology.sysml"
+                          },
+                          "beginLine" : 60,
+                          "beginColumn" : 77,
+                          "endLine" : 60,
+                          "endColumn" : 82,
+                          "offset" : 2348,
+                          "length" : 6
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connectionInstances" : [
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance.proc.turtle.pose -> TopologySystem_Instance.proc.pilot.pose"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 57,
+                      "beginColumn" : 55,
+                      "endLine" : 57,
+                      "endColumn" : 60,
+                      "offset" : 2060,
+                      "length" : 6
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle", "pose"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 57,
+                        "beginColumn" : 55,
+                        "endLine" : 57,
+                        "endColumn" : 60,
+                        "offset" : 2060,
+                        "length" : 6
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "pilot"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 57,
+                      "beginColumn" : 77,
+                      "endLine" : 57,
+                      "endColumn" : 81,
+                      "offset" : 2082,
+                      "length" : 5
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot", "pose"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 57,
+                        "beginColumn" : 77,
+                        "endLine" : 57,
+                        "endColumn" : 81,
+                        "offset" : 2082,
+                        "length" : 5
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "cPosePilot"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 57,
+                        "beginColumn" : 8,
+                        "endLine" : 57,
+                        "endColumn" : 87,
+                        "offset" : 2013,
+                        "length" : 79
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 8,
+                        "endLine" : 32,
+                        "endColumn" : 37,
+                        "offset" : 1373,
+                        "length" : 29
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance.proc.turtle.pose -> TopologySystem_Instance.proc.mon.pose"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 58,
+                      "beginColumn" : 55,
+                      "endLine" : 58,
+                      "endColumn" : 60,
+                      "offset" : 2149,
+                      "length" : 6
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle", "pose"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 58,
+                        "beginColumn" : 55,
+                        "endLine" : 58,
+                        "endColumn" : 60,
+                        "offset" : 2149,
+                        "length" : 6
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "mon"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 58,
+                      "beginColumn" : 77,
+                      "endLine" : 58,
+                      "endColumn" : 79,
+                      "offset" : 2171,
+                      "length" : 3
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "mon", "pose"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 58,
+                        "beginColumn" : 77,
+                        "endLine" : 58,
+                        "endColumn" : 79,
+                        "offset" : 2171,
+                        "length" : 3
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "cPoseMon"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 58,
+                        "beginColumn" : 8,
+                        "endLine" : 58,
+                        "endColumn" : 85,
+                        "offset" : 2102,
+                        "length" : 77
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 8,
+                        "endLine" : 32,
+                        "endColumn" : 37,
+                        "offset" : 1373,
+                        "length" : 29
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance.proc.turtle.colorSensor -> TopologySystem_Instance.proc.pilot.color"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 59,
+                      "beginColumn" : 55,
+                      "endLine" : 59,
+                      "endColumn" : 60,
+                      "offset" : 2236,
+                      "length" : 6
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle", "colorSensor"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 59,
+                        "beginColumn" : 55,
+                        "endLine" : 59,
+                        "endColumn" : 60,
+                        "offset" : 2236,
+                        "length" : 6
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "pilot"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 59,
+                      "beginColumn" : 77,
+                      "endLine" : 59,
+                      "endColumn" : 81,
+                      "offset" : 2258,
+                      "length" : 5
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot", "color"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 59,
+                        "beginColumn" : 77,
+                        "endLine" : 59,
+                        "endColumn" : 81,
+                        "offset" : 2258,
+                        "length" : 5
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "cColor"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 59,
+                        "beginColumn" : 8,
+                        "endLine" : 59,
+                        "endColumn" : 88,
+                        "offset" : 2189,
+                        "length" : 80
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 8,
+                        "endLine" : 32,
+                        "endColumn" : 37,
+                        "offset" : 1373,
+                        "length" : 29
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance.proc.pilot.cmdVel -> TopologySystem_Instance.proc.turtle.cmdVel"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "pilot"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 60,
+                      "beginColumn" : 55,
+                      "endLine" : 60,
+                      "endColumn" : 59,
+                      "offset" : 2326,
+                      "length" : 5
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "pilot", "cmdVel"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 60,
+                        "beginColumn" : 55,
+                        "endLine" : 60,
+                        "endColumn" : 59,
+                        "offset" : 2326,
+                        "length" : 5
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["TopologySystem_Instance", "proc", "turtle"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/PlatformProvidedRemapTopology.sysml"
+                      },
+                      "beginLine" : 60,
+                      "beginColumn" : 77,
+                      "endLine" : 60,
+                      "endColumn" : 82,
+                      "offset" : 2348,
+                      "length" : 6
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "turtle", "cmdVel"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 60,
+                        "beginColumn" : 77,
+                        "endLine" : 60,
+                        "endColumn" : 82,
+                        "offset" : 2348,
+                        "length" : 6
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc", "cVel"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 60,
+                        "beginColumn" : 8,
+                        "endLine" : 60,
+                        "endColumn" : 90,
+                        "offset" : 2279,
+                        "length" : 82
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 8,
+                        "endLine" : 32,
+                        "endColumn" : 37,
+                        "offset" : 1373,
+                        "length" : 29
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            }
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["TopologySystem_Instance", "remote"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/PlatformProvidedRemapTopology.sysml"
+                },
+                "beginLine" : 33,
+                "beginColumn" : 8,
+                "endLine" : 33,
+                "endColumn" : 34,
+                "offset" : 1412,
+                "length" : 26
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "System"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "PlatformProvidedRemapTopology::RemoteSystem"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["TopologySystem_Instance", "remote", "proc"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/PlatformProvidedRemapTopology.sysml"
+                    },
+                    "beginLine" : 64,
+                    "beginColumn" : 8,
+                    "endLine" : 64,
+                    "endColumn" : 33,
+                    "offset" : 2416,
+                    "length" : 25
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Process"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "PlatformProvidedRemapTopology::RemoteProcess"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+                {
+                  "type" : "Component",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["TopologySystem_Instance", "remote", "proc", "turtle2"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/PlatformProvidedRemapTopology.sysml"
+                        },
+                        "beginLine" : 68,
+                        "beginColumn" : 8,
+                        "endLine" : 74,
+                        "endColumn" : 8,
+                        "offset" : 2498,
+                        "length" : 214
+                      }
+                    }
+                  },
+                  "category" : {
+                    "type" : "ComponentCategory",
+                    "value" : "Thread"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "turtlesim::turtlesim_node"
+                    }
+                  },
+                  "features" : [
+                    {
+                      "type" : "FeatureEnd",
+                      "identifier" : {
+                        "type" : "Name",
+                        "name" : ["TopologySystem_Instance", "remote", "proc", "turtle2", "cmdVel"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 33,
+                            "beginColumn" : 8,
+                            "endLine" : 36,
+                            "endColumn" : 8,
+                            "offset" : 1224,
+                            "length" : 143
+                          }
+                        }
+                      },
+                      "direction" : {
+                        "type" : "Direction",
+                        "value" : "In"
+                      },
+                      "category" : {
+                        "type" : "FeatureCategory",
+                        "value" : "DataPort"
+                      },
+                      "classifier" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Classifier",
+                          "name" : "geometry_msgs::Twist"
+                        }
+                      },
+                      "properties" : [
+                        {
+                          "type" : "Property",
+                          "name" : {
+                            "type" : "Name",
+                            "name" : ["Communication_Properties::Queue_Size"],
+                            "pos" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/Turtlesim.sysml"
+                                },
+                                "beginLine" : 33,
+                                "beginColumn" : 8,
+                                "endLine" : 36,
+                                "endColumn" : 8,
+                                "offset" : 1224,
+                                "length" : 143
+                              }
+                            }
+                          },
+                          "propertyValues" : [
+                            {
+                              "type" : "UnitProp",
+                              "value" : "1",
+                              "unit" : {
+                                "type" : "None"
+                              }
+                            }
+                          ],
+                          "appliesTo" : [
+                          ]
+                        },
+                        {
+                          "type" : "Property",
+                          "name" : {
+                            "type" : "Name",
+                            "name" : ["HAMR::Native_Name"],
+                            "pos" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/Turtlesim.sysml"
+                                },
+                                "beginLine" : 35,
+                                "beginColumn" : 12,
+                                "endLine" : 35,
+                                "endColumn" : 57,
+                                "offset" : 1312,
+                                "length" : 45
+                              }
+                            }
+                          },
+                          "propertyValues" : [
+                            {
+                              "type" : "ValueProp",
+                              "value" : "turtle1\/cmd_vel"
+                            }
+                          ],
+                          "appliesTo" : [
+                          ]
+                        },
+                        {
+                          "type" : "Property",
+                          "name" : {
+                            "type" : "Name",
+                            "name" : ["HAMR_ROS::Ros_Topic_Name"],
+                            "pos" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/PlatformProvidedRemapTopology.sysml"
+                                },
+                                "beginLine" : 72,
+                                "beginColumn" : 16,
+                                "endLine" : 72,
+                                "endColumn" : 64,
+                                "offset" : 2640,
+                                "length" : 48
+                              }
+                            }
+                          },
+                          "propertyValues" : [
+                            {
+                              "type" : "ValueProp",
+                              "value" : "\/remote_cmd_vel"
+                            }
+                          ],
+                          "appliesTo" : [
+                          ]
+                        }
+                      ],
+                      "uriFrag" : ""
+                    },
+                    {
+                      "type" : "FeatureEnd",
+                      "identifier" : {
+                        "type" : "Name",
+                        "name" : ["TopologySystem_Instance", "remote", "proc", "turtle2", "pose"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 38,
+                            "beginColumn" : 8,
+                            "endLine" : 41,
+                            "endColumn" : 8,
+                            "offset" : 1378,
+                            "length" : 124
+                          }
+                        }
+                      },
+                      "direction" : {
+                        "type" : "Direction",
+                        "value" : "Out"
+                      },
+                      "category" : {
+                        "type" : "FeatureCategory",
+                        "value" : "DataPort"
+                      },
+                      "classifier" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Classifier",
+                          "name" : "turtlesim::Pose"
+                        }
+                      },
+                      "properties" : [
+                        {
+                          "type" : "Property",
+                          "name" : {
+                            "type" : "Name",
+                            "name" : ["Communication_Properties::Queue_Size"],
+                            "pos" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/Turtlesim.sysml"
+                                },
+                                "beginLine" : 38,
+                                "beginColumn" : 8,
+                                "endLine" : 41,
+                                "endColumn" : 8,
+                                "offset" : 1378,
+                                "length" : 124
+                              }
+                            }
+                          },
+                          "propertyValues" : [
+                            {
+                              "type" : "UnitProp",
+                              "value" : "1",
+                              "unit" : {
+                                "type" : "None"
+                              }
+                            }
+                          ],
+                          "appliesTo" : [
+                          ]
+                        },
+                        {
+                          "type" : "Property",
+                          "name" : {
+                            "type" : "Name",
+                            "name" : ["HAMR::Native_Name"],
+                            "pos" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/Turtlesim.sysml"
+                                },
+                                "beginLine" : 40,
+                                "beginColumn" : 12,
+                                "endLine" : 40,
+                                "endColumn" : 54,
+                                "offset" : 1450,
+                                "length" : 42
+                              }
+                            }
+                          },
+                          "propertyValues" : [
+                            {
+                              "type" : "ValueProp",
+                              "value" : "turtle1\/pose"
+                            }
+                          ],
+                          "appliesTo" : [
+                          ]
+                        }
+                      ],
+                      "uriFrag" : ""
+                    },
+                    {
+                      "type" : "FeatureEnd",
+                      "identifier" : {
+                        "type" : "Name",
+                        "name" : ["TopologySystem_Instance", "remote", "proc", "turtle2", "colorSensor"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 43,
+                            "beginColumn" : 8,
+                            "endLine" : 46,
+                            "endColumn" : 8,
+                            "offset" : 1513,
+                            "length" : 140
+                          }
+                        }
+                      },
+                      "direction" : {
+                        "type" : "Direction",
+                        "value" : "Out"
+                      },
+                      "category" : {
+                        "type" : "FeatureCategory",
+                        "value" : "DataPort"
+                      },
+                      "classifier" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Classifier",
+                          "name" : "turtlesim::Color"
+                        }
+                      },
+                      "properties" : [
+                        {
+                          "type" : "Property",
+                          "name" : {
+                            "type" : "Name",
+                            "name" : ["Communication_Properties::Queue_Size"],
+                            "pos" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/Turtlesim.sysml"
+                                },
+                                "beginLine" : 43,
+                                "beginColumn" : 8,
+                                "endLine" : 46,
+                                "endColumn" : 8,
+                                "offset" : 1513,
+                                "length" : 140
+                              }
+                            }
+                          },
+                          "propertyValues" : [
+                            {
+                              "type" : "UnitProp",
+                              "value" : "1",
+                              "unit" : {
+                                "type" : "None"
+                              }
+                            }
+                          ],
+                          "appliesTo" : [
+                          ]
+                        },
+                        {
+                          "type" : "Property",
+                          "name" : {
+                            "type" : "Name",
+                            "name" : ["HAMR::Native_Name"],
+                            "pos" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/Turtlesim.sysml"
+                                },
+                                "beginLine" : 45,
+                                "beginColumn" : 12,
+                                "endLine" : 45,
+                                "endColumn" : 62,
+                                "offset" : 1593,
+                                "length" : 50
+                              }
+                            }
+                          },
+                          "propertyValues" : [
+                            {
+                              "type" : "ValueProp",
+                              "value" : "turtle1\/color_sensor"
+                            }
+                          ],
+                          "appliesTo" : [
+                          ]
+                        }
+                      ],
+                      "uriFrag" : ""
+                    }
+                  ],
+                  "subComponents" : [
+                  ],
+                  "connections" : [
+                  ],
+                  "connectionInstances" : [
+                  ],
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["HAMR::Component_Provenance"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 29,
+                            "beginColumn" : 8,
+                            "endLine" : 29,
+                            "endColumn" : 75,
+                            "offset" : 1054,
+                            "length" : 67
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "Platform_Provided"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Thread_Properties::Dispatch_Protocol"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 30,
+                            "beginColumn" : 8,
+                            "endLine" : 30,
+                            "endColumn" : 50,
+                            "offset" : 1131,
+                            "length" : 42
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "Periodic"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Timing_Properties::Period"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Turtlesim.sysml"
+                            },
+                            "beginLine" : 31,
+                            "beginColumn" : 8,
+                            "endLine" : 31,
+                            "endColumn" : 38,
+                            "offset" : 1183,
+                            "length" : 30
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1.60E+10",
+                          "unit" : {
+                            "type" : "Some",
+                            "value" : "ps"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["HAMR_ROS::Ros_Namespace"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/PlatformProvidedRemapTopology.sysml"
+                            },
+                            "beginLine" : 69,
+                            "beginColumn" : 12,
+                            "endLine" : 69,
+                            "endColumn" : 50,
+                            "offset" : 2553,
+                            "length" : 38
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "remote"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "flows" : [
+                  ],
+                  "modes" : [
+                  ],
+                  "annexes" : [
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    }
+  ],
+  "annexLib" : [
+  ],
+  "dataComponents" : [
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["cmdVel"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/RosMessages.sysml"
+            },
+            "beginLine" : 11,
+            "beginColumn" : 4,
+            "endLine" : 13,
+            "endColumn" : 4,
+            "offset" : 367,
+            "length" : 101
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "geometry_msgs::Twist"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["HAMR::Type_Provenance"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/RosMessages.sysml"
+                },
+                "beginLine" : 12,
+                "beginColumn" : 8,
+                "endLine" : 12,
+                "endColumn" : 70,
+                "offset" : 400,
+                "length" : 62
+              }
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Platform_Provided"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        }
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["IEEE754_Precisiion"],
+        "pos" : {
+          "type" : "None"
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Data_Model::IEEE754_Precision"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Data_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Enum"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        },
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Enumerators"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Simple"
+            },
+            {
+              "type" : "ValueProp",
+              "value" : "Double"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        }
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["x"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 119,
+            "beginColumn" : 2,
+            "endLine" : 122,
+            "endColumn" : 2,
+            "offset" : 2851,
+            "length" : 141
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Float_32"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["IEEE754_Precisiion"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::IEEE754_Precision"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Simple"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Double"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["pose"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/Turtlesim.sysml"
+            },
+            "beginLine" : 13,
+            "beginColumn" : 4,
+            "endLine" : 21,
+            "endColumn" : 4,
+            "offset" : 489,
+            "length" : 371
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "turtlesim::Pose"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["x"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/Turtlesim.sysml"
+                },
+                "beginLine" : 16,
+                "beginColumn" : 8,
+                "endLine" : 16,
+                "endColumn" : 52,
+                "offset" : 594,
+                "length" : 44
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Base_Types::Float_32"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["IEEE754_Precisiion"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Data"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Data_Model::IEEE754_Precision"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Data_Representation"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Enum"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Enumerators"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Simple"
+                    },
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Double"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["y"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/Turtlesim.sysml"
+                },
+                "beginLine" : 17,
+                "beginColumn" : 8,
+                "endLine" : 17,
+                "endColumn" : 52,
+                "offset" : 648,
+                "length" : 44
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Base_Types::Float_32"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["IEEE754_Precisiion"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Data"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Data_Model::IEEE754_Precision"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Data_Representation"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Enum"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Enumerators"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Simple"
+                    },
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Double"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["theta"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/Turtlesim.sysml"
+                },
+                "beginLine" : 18,
+                "beginColumn" : 8,
+                "endLine" : 18,
+                "endColumn" : 52,
+                "offset" : 702,
+                "length" : 44
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Base_Types::Float_32"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["IEEE754_Precisiion"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Data"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Data_Model::IEEE754_Precision"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Data_Representation"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Enum"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Enumerators"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Simple"
+                    },
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Double"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["linear_velocity"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/Turtlesim.sysml"
+                },
+                "beginLine" : 19,
+                "beginColumn" : 8,
+                "endLine" : 19,
+                "endColumn" : 52,
+                "offset" : 756,
+                "length" : 44
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Base_Types::Float_32"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["IEEE754_Precisiion"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Data"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Data_Model::IEEE754_Precision"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Data_Representation"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Enum"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Enumerators"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Simple"
+                    },
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Double"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["angular_velocity"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/Turtlesim.sysml"
+                },
+                "beginLine" : 20,
+                "beginColumn" : 8,
+                "endLine" : 20,
+                "endColumn" : 52,
+                "offset" : 810,
+                "length" : 44
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Base_Types::Float_32"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["IEEE754_Precisiion"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Data"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Data_Model::IEEE754_Precision"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Data_Representation"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Enum"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Enumerators"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Simple"
+                    },
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Double"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["HAMR::Type_Provenance"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/Turtlesim.sysml"
+                },
+                "beginLine" : 14,
+                "beginColumn" : 8,
+                "endLine" : 14,
+                "endColumn" : 70,
+                "offset" : 521,
+                "length" : 62
+              }
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Platform_Provided"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        }
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["colorSensor"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/Turtlesim.sysml"
+            },
+            "beginLine" : 24,
+            "beginColumn" : 4,
+            "endLine" : 26,
+            "endColumn" : 4,
+            "offset" : 902,
+            "length" : 101
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "turtlesim::Color"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["HAMR::Type_Provenance"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/Turtlesim.sysml"
+                },
+                "beginLine" : 25,
+                "beginColumn" : 8,
+                "endLine" : 25,
+                "endColumn" : 70,
+                "offset" : 935,
+                "length" : 62
+              }
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Platform_Provided"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        }
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    }
+  ]
+}

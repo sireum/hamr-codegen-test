@@ -5,6 +5,7 @@ import org.sireum.hamr.codegen.test.util.TestMode
 import org.sireum.test.TestSuite
 import Ros2Tests._
 import org.sireum.hamr.codegen.common.util.HamrCli
+import org.sireum.hamr.codegen.ros2.RosUtil
 
 class Ros2Tests extends TestSuite with Ros2TestUtil {
 
@@ -308,6 +309,109 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     testPython("python-native-names", ros_base / "native-names", T, F)
   }
 
+  // A stock node's topics moved at launch: Native_Name on its ports states the executable's own
+  // topic names, Ros_Topic_Name at the usage site says where the deployment puts them, and the
+  // launch entry carries a topic-only remap rule where the two differ (RosUtil.platformProvidedRemaps)
+  "platform-provided-remap_lax" in {
+    val testName = "platform-provided-remap"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "platform-provided-remap_strict" in {
+    val testName = "platform-provided-remap"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "python-platform-provided-remap_lax" in {
+    testPython("python-platform-provided-remap", ros_base / "platform-provided-remap", F, F)
+  }
+
+  "python-platform-provided-remap_strict" in {
+    testPython("python-platform-provided-remap", ros_base / "platform-provided-remap", T, F)
+  }
+
+  // A Native_Name on a port, or the remap rule it gives rise to, that codegen must refuse
+  // (RosUtil.validatePortNativeNames).  Each model has exactly one violation and is otherwise
+  // valid; testRosRejectedExactly requires that violation's error and no other, so it alone is
+  // what stops generation.  Each error is identified by its port and its reason.  Validation
+  // runs before any node-language-specific generation, so these run with C++ nodes only.
+  val remapRejected: Seq[(Predef.String, Seq[Predef.String])] = Seq(
+    ("generated-port", Seq("HAMR::Native_Name on port gen.out2 names a stock executable's")),
+    ("rosout", Seq("HAMR::Native_Name on the reserved port node.rosout")),
+    ("lexical", Seq("'turtle1//pose' of port node.lex cannot be used: it contains '//'")),
+    ("private", Seq("'~/pose' of port node.priv cannot be used: private names (~) are not supported")),
+    ("reserved", Seq("'__node' of port node.res cannot be used: its token '__node' begins with '__'")),
+    ("length", Seq("of port node.len cannot be used: it resolves to", "248 characters, more than the 247 ROS allows")),
+    ("target", Seq("'/x//y' of port node.tgt cannot be the target of a remap rule: it contains '//'")),
+    ("alias", Seq("Ports node.a and node.b of the platform-provided component", "cannot be remapped to two")),
+    ("legacy-alias", Seq("Ports node.la and node.lb of the platform-provided component", "cannot be remapped to two",
+      "node.lb has only HAMR_ROS::Ros_Topic_Name")))
+
+  for ((c, fragments) <- remapRejected) {
+    s"platform-provided-remap-rejected-$c" in {
+      val root = ros_base / "platform-provided-remap-rejected" / c
+      val airFile = getAir(root)
+      testRosRejectedExactly(s"platform-provided-remap-rejected-$c", airFile, airFile.up, baseOptions, Seq(fragments), verbose)
+    }
+  }
+
+  // Every violation above in one model, generated once: each must be reported, each by its own
+  // error, i.e. the validation collects the errors rather than stopping at the first
+  "platform-provided-remap-rejected-all" in {
+    val root = ros_base / "platform-provided-remap-rejected" / "all"
+    val airFile = getAir(root)
+    testRosRejectedExactly("platform-provided-remap-rejected-all", airFile, airFile.up, baseOptions,
+      remapRejected.map(_._2), verbose)
+  }
+
+  "python-platform-provided-remap-rejected-all" in {
+    val root = ros_base / "platform-provided-remap-rejected" / "all"
+    val airFile = getAir(root)
+    testRosRejectedExactly("python-platform-provided-remap-rejected-all", airFile, airFile.up,
+      baseOptions.apply(ros2NodesLanguage = HamrCli.CodegenNodesCodeLanguage.Python), remapRejected.map(_._2), verbose)
+  }
+
+  // The rules a name must meet to appear in a generated remap rule (RosUtil.remapTopicNameProblem),
+  // at their edges.  Under namespace "sim", "/sim/" plus 242 characters is 247, the most ROS allows.
+  "remap-topic-name-rules" in {
+    val accepted: Seq[Predef.String] = Seq("pose", "/pose", "turtle1/cmd_vel", "/a/b_c/D9", "_hidden", "a" * 242, "/" + "a" * 246)
+    for (n <- accepted) {
+      val problem = RosUtil.remapTopicNameProblem(String(n), String("sim"))
+      assert(problem.isEmpty, s"'$n' should be accepted but: $problem")
+    }
+    val rejected: Seq[(Predef.String, Predef.String)] = Seq(
+      ("", "it is empty"),
+      ("/", "it ends with '/'"),
+      ("pose/", "it ends with '/'"),
+      ("//pose", "it contains '//'"),
+      ("pose//x", "it contains '//'"),
+      ("9pose", "its token '9pose' begins with a digit"),
+      ("x/9pose", "its token '9pose' begins with a digit"),
+      ("__node", "its token '__node' begins with '__'"),
+      ("x/__ns", "its token '__ns' begins with '__'"),
+      ("~/pose", "private names (~) are not supported"),
+      ("{node}/x", "substitutions ({...}) are not supported"),
+      ("a-b", "it contains '-'"),
+      ("a:b", "it contains ':'"),
+      ("a b", "it contains ' '"),
+      ("a" * 243, "248 characters, more than the 247"),
+      ("/" + "a" * 247, "248 characters, more than the 247"))
+    for ((n, why) <- rejected) {
+      RosUtil.remapTopicNameProblem(String(n), String("sim")) match {
+        case Some(w) => assert(w.value.contains(why), s"'$n' rejected, but for '$w' rather than '$why'")
+        case _ => assert(false, s"'$n' should be rejected: $why")
+      }
+    }
+  }
+
   // A Queue_Size larger than one is refused for every node language (RosLinter.checkQueueSize)
   "queue-size-rejected" in {
     val root = ros_base / "queue-size-rejected"
@@ -443,6 +547,31 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
   "python-regeneration_temp_control_mixed_microros_lax" in {
     testRegeneration("python-regeneration_temp_control_mixed_microros", ros_base / "sysml-temp-control-mixed-microros", F,
       HamrCli.CodegenNodesCodeLanguage.Python)
+  }
+
+  // A stock node whose launch entries carry generated remap rules
+  "regeneration_platform_provided_remap_lax" in {
+    testRegeneration("regeneration_platform_provided_remap", ros_base / "platform-provided-remap", F,
+      HamrCli.CodegenNodesCodeLanguage.Cpp)
+  }
+
+  "python-regeneration_platform_provided_remap_lax" in {
+    testRegeneration("python-regeneration_platform_provided_remap", ros_base / "platform-provided-remap", F,
+      HamrCli.CodegenNodesCodeLanguage.Python)
+  }
+
+  // A user's rule for the same native topic in the stock node's preserved block: it survives, the
+  // generated rule comes first in both launch formats, and the Python launch file still parses
+  "regeneration_platform_provided_remap_user_rule" in {
+    val airFile = getAir(ros_base / "platform-provided-remap")
+    testRemapRegenerationWithUserRule("regeneration_platform_provided_remap_user_rule", airFile, airFile.up, baseOptions,
+      launchDir = "platform_provided_remap_cpp_pkg_bringup", launchName = "RemapSystem_Instance",
+      nodeMarker = "LAUNCH CONFIG proc_turtle - additions within these tags will be preserved when re-running Codegen",
+      generatedXml = """<remap from="rostopic://turtle1/cmd_vel" to="/rover/cmd_vel"/>""",
+      userXml = """<remap from="turtle1/cmd_vel" to="/hand/cmd_vel"/>""",
+      generatedPy = """"-r", "rostopic://turtle1/cmd_vel:=/rover/cmd_vel"""",
+      userPy = """remappings=[("turtle1/cmd_vel", "/hand/cmd_vel")],""",
+      verbose = verbose)
   }
 }
 
