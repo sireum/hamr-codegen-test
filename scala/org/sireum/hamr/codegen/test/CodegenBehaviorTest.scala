@@ -218,7 +218,14 @@ trait CodegenBehaviorTest extends CodegenTestSuite {
       unitTestModes = unitTestModes - TestMode.phantom
     }
 
-    val airFile = CodegenBehaviorTest.getAirFileEntry(props.get("airFile"), hamrTestFile.up.canon)
+    // Phantom runs OSATE, which reads only AADL: a SysML model's AIR comes from its 'airFile' entry
+    // (CI enables the phantom mode for every test through the testmodes environment variable)
+    if (ops.ISZOps(unitTestModes).contains(TestMode.phantom) &&
+      ops.ISZOps(hamrTestFile.up.list).exists(f => ops.StringOps(f.name).endsWith(".sysml"))) {
+      unitTestModes = unitTestModes - TestMode.phantom
+    }
+
+    val airFile =CodegenBehaviorTest.getAirFileEntry(props.get("airFile"), hamrTestFile.up.canon)
 
     val cleanCmd =
       if ((hamrTestFile.up / "bin" / "clean.cmd").exists) hamrTestFile.up / "bin" / "clean.cmd"
