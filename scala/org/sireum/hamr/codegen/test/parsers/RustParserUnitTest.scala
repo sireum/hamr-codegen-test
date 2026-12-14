@@ -209,5 +209,78 @@ class RustParserUnitTest extends TestSuite {
       assert(f.qualifiers == ISZ(String("open"), String("spec")) && f.inVerus)
       assert(idx.fnsByPath(String("m::T::g")).size == 1)
     }
+
+    * - {
+      // unclosed `{`: diagnosed, later items marked uncertain (review P1-1)
+      val (idx, reporter) = parse("impl X {\n  fn a() {}\n\nfn b() {}\n")
+      assert(reporter.hasError)
+      assert(idx.functions.elements.forall(_.uncertain))
+      assert(idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Uncertain))
+      val (idx2, rep2) = parse("fn a() {\n  let x = 1;\n\nfn b() {}\n")
+      assert(rep2.hasError && fn(idx2, "a").uncertain)
+    }
+
+    * - {
+      // `#[verus_spec(` missing its `)` stays inside the attribute (review P1-2)
+      val src =
+        """#[verus_spec(requires x > 0]
+          |fn f() {}
+          |#[verus_spec(ensures
+          |    // guarantee G1
+          |    r == 1,
+          |)]
+          |fn h() -> u8 { 1 }
+          |""".stripMargin
+      val (idx, reporter) = parse(src)
+      assert(reporter.hasError)
+      assert(gumboIds(fn(idx, "f"), "requires").isEmpty)
+      assert(gumboIds(fn(idx, "h"), "ensures") == Vector("G1"))
+    }
+
+    * - {
+      // indented description lines are not ids or markers (review P1-3)
+      val src =
+        """verus! {
+          |  fn f()
+          |    requires
+          |      // assume a1
+          |      //   assume nothing
+          |      //   END state is latched
+          |      x > 0,
+          |  { }
+          |}
+          |""".stripMargin
+      val (idx, reporter) = parse(src)
+      assert(reporter.warnings.isEmpty && idx.markers.isEmpty)
+      val e = fn(idx, "f").clauses(0).entries(0)
+      assert(e.gumboOpt.get.id == String("a1"))
+      assert(e.gumboOpt.get.description == ISZ(String("assume nothing"), String("END state is latched")))
+    }
+
+    * - {
+      // a where clause with `Fn(u8)` is not a tuple struct; nesting limit; byte-order mark
+      val (idx, reporter) = parse("struct S<T> where T: Fn(u8) { a: T }\nfn after() {}\n")
+      assert(!reporter.hasError && idx.functions.size == 1)
+      assert(idx.allItems.elements.find(_.kind == RustItemKind.Struct).get.fields.size == 1)
+      val deep = ("mod m {" * 200) + ("}" * 200)
+      val (_, rep2) = parse(deep)
+      assert(rep2.hasError)
+      val (idx3, rep3) = parse("\uFEFFfn bom() {}\n")
+      assert(!rep3.hasError && idx3.functions.size == 1)
+    }
+
+    * - {
+      // a doc comment after an attribute still owns the function's doc ids (review P3)
+      val src =
+        """#[verifier::external_body]
+          |/** I-Assm: integration
+          |  *
+          |  * assume p1
+          |  */
+          |pub fn I_Assm_p(p: u8) -> bool { true }
+          |""".stripMargin
+      val (idx, _) = parse(src)
+      assert(idx.docIds.size == 1 && idx.docIds(0).id == String("p1"))
+    }
   }
 }

@@ -40,17 +40,10 @@ class CParserSpikeTest extends TestSuite {
 
   def lex(f: Os.Path): CTokens = CLexer.lex(SourceText.create(Some(f.name), f.read), Reporter.create)
 
-  def roundTrips(toks: CTokens): Boolean = {
-    val pieces: Vector[(Long, Long)] = (toks.tokens.elements.map(t => (t.span.offset.toLong, t.span.length.toLong)) ++
-      toks.trivia.elements.map(t => (t.span.offset.toLong, t.span.length.toLong))).filter(_._2 > 0L).toVector.sortBy(_._1)
-    var expected = 0L
-    var ok = true
-    for ((o, l) <- pieces if ok) {
-      if (o != expected) ok = false
-      expected = o + l
-    }
-    ok && expected == toks.source.cis.size.toLong
-  }
+  def roundTrips(toks: CTokens): Boolean =
+    ParserCorpus.lossless(
+      toks.tokens.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong, t.triviaStart.toLong, t.triviaEnd.toLong)),
+      toks.trivia.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong)), toks.source.cis.size.toLong).isEmpty
 
   val tests = Tests {
 
@@ -78,10 +71,12 @@ class CParserSpikeTest extends TestSuite {
     }
 
     * - {
-      // what the current reporting parser finds (methods, fields) must be found by the scan
+      // what the current reporting parser finds (methods, fields) must be found by the scan;
+      // every difference is classified
       var compared = 0
       var oldFailed = 0
-      val misses = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      val cats = scala.collection.mutable.Map[Predef.String, Int]().withDefaultValue(0)
+      val unexplained = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for (f <- corpus) {
         val oldOpt: Option[CContainers.CFile] =
           try {
@@ -95,20 +90,73 @@ class CParserSpikeTest extends TestSuite {
         oldOpt match {
           case Some(old) =>
             compared += 1
-            val decls = CTopLevel.scan(lex(f)).elements
+            val toks = lex(f)
+            val decls = CTopLevel.scan(toks).elements
             val fns = decls.filter(_.isFunction).map(_.name.value).toSet
             val objs = decls.filter(!_.isFunction).map(_.name.value).toSet
+            // brace depth at the start of each line, from the tokens
+            val src = toks.source
+            val depthAtLine = scala.collection.mutable.Map[Long, Int]()
+            var depth = 0
+            for (t <- toks.tokens.elements) {
+              val line = src.lineOf(t.span.offset).toLong
+              if (!depthAtLine.contains(line)) depthAtLine(line) = depth
+              if (t.isPunct("{") || t.isPunct("<%")) depth += 1
+              else if ((t.isPunct("}") || t.isPunct("%>")) && depth > 0) depth -= 1
+            }
+            val lines = f.read.value.split("\n", -1)
+            val directiveLines = scala.collection.mutable.Set[Long]()
+            for (tr <- toks.trivia.elements if tr.kind == CTriviaKind.Directive) {
+              val last: Z = if (tr.span.length > Z(0)) tr.span.offset + tr.span.length - Z(1) else tr.span.offset
+              val a: Long = src.lineOf(tr.span.offset).toLong
+              val b: Long = src.lineOf(last).toLong
+              var l: Long = a
+              while (l <= b) { directiveLines += l; l += 1L }
+            }
+            def classify(name: Predef.String, line: Long): Predef.String = {
+              val text = if (line >= 1 && line <= lines.length) lines((line - 1).toInt) else ""
+              if (name.isEmpty) "old: empty name"
+              else if (depthAtLine.getOrElse(line, 0) > 0) "old: inside braces (local variable or member)"
+              else if (text.contains("typedef")) "old: typedef name"
+              else if (directiveLines.contains(line)) "old: inside a directive (e.g. a multi-line #define)"
+              else if (text.indexOf('(') >= 0 && text.indexOf(name) > text.indexOf('(')) "old: function parameter"
+              else { unexplained += s"$f:$line: $name: ${text.trim}"; "unexplained" }
+            }
             for (i <- old.items.elements) i match {
-              case m: CContainers.CMethod if !fns.contains(m.identifier.value) => misses += s"$f: method ${m.identifier}"
-              case v: CContainers.CField if !objs.contains(v.identifier.value) => misses += s"$f: global ${v.identifier}"
+              case m: CContainers.CMethod if !fns.contains(m.identifier.value) =>
+                cats(classify(m.identifier.value, m.pos.beginLine.toLong)) += 1
+              case v: CContainers.CField if !objs.contains(v.identifier.value) =>
+                cats(classify(v.identifier.value, v.pos.beginLine.toLong)) += 1
               case _ =>
             }
           case _ => oldFailed += 1
         }
       }
-      println(s"[cspike] parity: compared=$compared oldParserFailed=$oldFailed misses=${misses.size}")
-      for (m <- misses.take(30)) println(s"[cspike] MISS $m")
+      println(s"[cspike] parity: compared=$compared oldParserFailed=$oldFailed differences=${cats.values.sum}")
+      for ((k, v) <- cats.toList.sorted) println(s"[cspike]   $k: $v")
+      for (u <- unexplained) println(s"[cspike] UNEXPLAINED $u")
       assert(compared > 0)
+    }
+
+    * - {
+      // generated C inside the expected-result bundles: no crash, round trip
+      val entries = ParserCorpus.bundleEntries(testRoot, Vector(".c", ".h"))
+      var lexErr = 0
+      var decls = 0L
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      for ((label, content) <- entries) {
+        try {
+          val toks = CLexer.lex(SourceText.create(Some(String(label)), String(content)), Reporter.create)
+          if (toks.errorCount > 0) lexErr += 1
+          if (!roundTrips(toks)) failures += s"round trip: $label"
+          decls += CTopLevel.scan(toks).size.toLong
+        } catch {
+          case scala.util.control.NonFatal(e) => failures += s"crash: $label: $e"
+        }
+      }
+      println(s"[cspike] bundles: cEntries=${entries.size} topLevelDecls=$decls lexErrorEntries=$lexErr failures=${failures.size}")
+      for (x <- failures.take(20)) println(s"[cspike] $x")
+      assert(entries.nonEmpty && failures.isEmpty)
     }
 
     * - {
@@ -147,6 +195,19 @@ class CParserSpikeTest extends TestSuite {
       val bs = (0 until 9).map(_ => once()).sorted
       println(s"[cspike] largest file ${big.name} (${text.value.count(_ == '\n')} lines): median ${bs(4) / 1000} us")
       assert(true)
+    }
+
+    * - {
+      // inline fixtures (review findings): no crash on `= x;`/`[0] y;`; strings in directives;
+      // extern "C" transparent; a bare macro statement; a byte-order mark
+      def names(src: Predef.String): Vector[Predef.String] =
+        CTopLevel.scan(CLexer.lex(SourceText.create(None(), String(src)), Reporter.create)).elements.toVector.map(_.name.value)
+      assert(names("= x;\n[0] y;\nint z;\n") == Vector("z"))
+      assert(names("#define X \"*/*\"\nint after;\n") == Vector("after"))
+      assert(names("#ifdef __cplusplus\nextern \"C\" {\n#endif\nint f(void);\n#ifdef __cplusplus\n}\n#endif\n") == Vector("f"))
+      assert(names("CHECK(a, b)\nstatic void g(void) { }\n") == Vector("g"))
+      val bom = CLexer.lex(SourceText.create(None(), String("\uFEFFint w;\n")), Reporter.create)
+      assert(bom.errorCount == 0 && bom.tokens(0).text == String("int"))
     }
   }
 }

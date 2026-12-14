@@ -53,15 +53,10 @@ class RustParserSpikeTest extends TestSuite {
         try {
           val toks = lexNew(f, reporter)
           tokenCount += toks.tokens.size.toLong
-          val pieces: Vector[(Long, Long)] = (toks.tokens.elements.map(t => (t.span.offset.toLong, t.span.length.toLong)) ++
-            toks.trivia.elements.map(t => (t.span.offset.toLong, t.span.length.toLong))).filter(_._2 > 0L).toVector.sortBy(_._1)
-          var expected = 0L
-          var ok = true
-          for ((o, l) <- pieces if ok) {
-            if (o != expected) ok = false
-            expected = o + l
-          }
-          if (!ok || expected != toks.source.cis.size.toLong) failures += s"round trip: $f"
+          val err = ParserCorpus.lossless(
+            toks.tokens.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong, t.triviaStart.toLong, t.triviaEnd.toLong)),
+            toks.trivia.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong)), toks.source.cis.size.toLong)
+          if (err.nonEmpty) failures += s"lossless: $f: $err"
           val idx = RustItemParser.parse(toks, reporter)
           if (idx.lexErrors > 0) withLexErrors += 1
           if (idx.parseErrors > 0) {
@@ -78,6 +73,7 @@ class RustParserSpikeTest extends TestSuite {
       for (x <- failuresInfo) println(s"[spike] $x")
       assert(files > 0)
       assert(failures.isEmpty)
+      assert(withLexErrors == 0 && withParseErrors == 0)
     }
 
     * - {
@@ -88,6 +84,7 @@ class RustParserSpikeTest extends TestSuite {
       var oldFailed = 0
       val diffs = scala.collection.mutable.ArrayBuffer[Predef.String]()
       val missing = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      val multiplicity = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for (f <- corpus) {
         val userModifiable = f.name.value.endsWith("_app.rs")
         val oldReporter = Reporter.create
@@ -125,6 +122,26 @@ class RustParserSpikeTest extends TestSuite {
                 })
               }
             }.toSet
+            // multiplicity of non-synthetic ids per function and clause kind must match exactly
+            // (catches an id attached to a second entry); synthetic ids label several entries by design
+            def counts(v: Vector[(Predef.String, Predef.String, Predef.String)]) =
+              v.filter(x => x._3 != "AADL_Requirement" && x._3 != "Monitor_Requirement").groupBy(identity).view.mapValues(_.size).toMap
+            val oldCounts = counts(oldFns.flatMap { fn =>
+              def ids(bo: Option[RustContainers.VerusBlock], k: Predef.String): Vector[(Predef.String, Predef.String, Predef.String)] = bo match {
+                case Some(b) => b.gumboClauses.elements.toVector.map(c => (fn.name.value, k, c.id.value.trim))
+                case _ => Vector()
+              }
+              ids(fn.requires, "requires") ++ ids(fn.ensures, "ensures")
+            })
+            val newCounts = counts(idx.functions.elements.toVector.flatMap { fn =>
+              fn.clauses.elements.toVector.filter(c => c.keyword.value == "requires" || c.keyword.value == "ensures").flatMap { c =>
+                c.entries.elements.toVector.filter(e => !userModifiable || e.markerOpt.nonEmpty).flatMap(e => e.gumboOpt match {
+                  case Some(g) => Vector((fn.name.value, c.keyword.value, g.id.value.trim))
+                  case _ => Vector()
+                })
+              }
+            })
+            for ((k, n) <- oldCounts if newCounts.getOrElse(k, 0) != n) multiplicity += s"$f: $k old=$n new=${newCounts.getOrElse(k, 0)}"
             if (oldIds != newIds) {
               if ((oldIds -- newIds).nonEmpty) {
                 missing += s"$f\n    only old: ${(oldIds -- newIds).toList.sorted.take(8)}\n    only new: ${(newIds -- oldIds).toList.sorted.take(8)}"
@@ -137,7 +154,9 @@ class RustParserSpikeTest extends TestSuite {
       println(s"[spike] GUMBO parity: compared=$compared oldParserFailed=$oldFailed differing=${diffs.size} newMissesOldIds=${missing.size}")
       for (d <- missing) println(s"[spike] MISSING $d")
       for (d <- diffs) println(s"[spike] EXTRA $d")
+      for (d <- multiplicity) println(s"[spike] MULTIPLICITY $d")
       assert(compared > 0)
+      assert(missing.isEmpty && multiplicity.isEmpty)
     }
 
     * - {
@@ -192,6 +211,109 @@ class RustParserSpikeTest extends TestSuite {
       val lines = text.value.count(_ == '\n')
       println(s"[spike] largest file ${big.name} ($lines lines, ${big.size} bytes): median ${bs(4) / 1000} us, max ${bs.last / 1000} us")
       assert(true)
+    }
+
+    * - {
+      // generated Rust inside the expected-result bundles: no crash, round trip, error counts
+      val entries = ParserCorpus.bundleEntries(testRoot, Vector(".rs"))
+      var lexErr = 0
+      var parseErr = 0
+      var tokens = 0L
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      for ((label, content) <- entries) {
+        try {
+          val reporter = Reporter.create
+          val toks = RustLexer.lex(SourceText.create(Some(String(label)), String(content)), reporter)
+          tokens += toks.tokens.size.toLong
+          val err = ParserCorpus.lossless(
+            toks.tokens.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong, t.triviaStart.toLong, t.triviaEnd.toLong)),
+            toks.trivia.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong)), toks.source.cis.size.toLong)
+          if (err.nonEmpty) failures += s"round trip: $label: $err"
+          val idx = RustItemParser.parse(toks, reporter)
+          if (idx.lexErrors > 0) lexErr += 1
+          if (idx.parseErrors > 0) {
+            parseErr += 1
+            failures += s"parse errors: $label: ${reporter.errors.elements.take(2).map(_.text.value).mkString("; ")}"
+          }
+        } catch {
+          case scala.util.control.NonFatal(e) => failures += s"crash: $label: $e"
+        }
+      }
+      println(s"[spike] bundles: rsEntries=${entries.size} tokens=$tokens lexErrorEntries=$lexErr parseErrorEntries=$parseErr")
+      for (x <- failures.take(20)) println(s"[spike] $x")
+      assert(entries.nonEmpty)
+      assert(failures.isEmpty && lexErr == 0 && parseErr == 0)
+    }
+
+    * - {
+      // scaling: the largest corpus file repeated 1, 2, 4, 8, 16 times (parse + index, no I/O)
+      val big = corpus.maxBy(_.size.toLong)
+      val text = big.read.value
+      for (k <- Vector(1, 2, 4, 8, 16)) {
+        val t = String(Vector.fill(k)(text).mkString("\n"))
+        def once(): Long = {
+          val t0 = System.nanoTime
+          RustItemParser.parseText(None(), t, Reporter.create).functionsByPath
+          System.nanoTime - t0
+        }
+        for (_ <- 0 until 3) once()
+        val ts = (0 until 7).map(_ => once()).sorted
+        val lines = t.value.count(_ == '\n') + 1
+        println(f"[spike] scaling x$k%-2d $lines%6d lines ${t.value.length}%8d chars: median ${ts(3) / 1000}%7d us, max ${ts.last / 1000}%7d us, ${ts(3).toDouble / lines}%.0f ns/line")
+      }
+      // lookup latency on a built index: fnsByPath and gumboClauses, after the first (memoizing) call
+      val idx = RustItemParser.parseText(None(), String(text), Reporter.create)
+      val paths = idx.functions.elements.map(_.pathString).toVector
+      idx.fnsByPath(paths.head)
+      val n = 100000
+      val t0 = System.nanoTime
+      var found = 0L
+      for (i <- 0 until n) found += idx.fnsByPath(paths(i % paths.size)).size.toLong
+      val t1 = System.nanoTime
+      for (i <- 0 until n) idx.gumboClauses(paths(i % paths.size), String("x"))
+      val t2 = System.nanoTime
+      println(f"[spike] lookups over ${paths.size} functions: fnsByPath ${(t1 - t0).toDouble / n}%.0f ns/call, gumboClauses ${(t2 - t1).toDouble / n}%.0f ns/call")
+      assert(found >= n.toLong)
+    }
+
+    * - {
+      // vstd and Verus examples at the pinned commit (d17fbd0), when extracted to the directory in
+      // the `verus.corpus` system property (or VERUS_CORPUS); item level only (Phase 0)
+      val dirOpt = scala.Option(System.getProperty("verus.corpus")).orElse(scala.Option(System.getenv("VERUS_CORPUS")))
+      dirOpt match {
+        case scala.Some(dir) =>
+          val files = {
+            val r = scala.collection.mutable.ArrayBuffer[Os.Path]()
+            def rec(d: java.io.File): Unit = {
+              val es = d.listFiles()
+              if (es != null) for (e <- es.sortBy(_.getName)) {
+                if (e.isDirectory) rec(e) else if (e.getName.endsWith(".rs")) r += Os.path(e.getPath)
+              }
+            }
+            rec(new java.io.File(dir))
+            r.toVector
+          }
+          var errFiles = 0
+          var lossy = 0
+          val errs = scala.collection.mutable.ArrayBuffer[Predef.String]()
+          for (f <- files) {
+            val reporter = Reporter.create
+            val toks = lexNew(f, reporter)
+            val err = ParserCorpus.lossless(
+              toks.tokens.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong, t.triviaStart.toLong, t.triviaEnd.toLong)),
+              toks.trivia.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong)), toks.source.cis.size.toLong)
+            if (err.nonEmpty) lossy += 1
+            val idx = RustItemParser.parse(toks, reporter)
+            if (idx.errorCount > 0) {
+              errFiles += 1
+              errs += s"${f.value.value.substring(dir.length)}: ${reporter.errors.elements.take(2).map(_.text.value).mkString("; ")}"
+            }
+          }
+          println(s"[spike] verus d17fbd0 vstd+examples: files=${files.size} lossy=$lossy filesWithErrors=$errFiles")
+          for (e <- errs.take(40)) println(s"[spike] VERUS $e")
+          assert(files.nonEmpty && lossy == 0)
+        case _ => println("[spike] verus corpus not supplied (verus.corpus / VERUS_CORPUS); skipped")
+      }
     }
   }
 }
