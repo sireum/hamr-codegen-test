@@ -411,6 +411,301 @@ class SystemTestingTests extends TestSuite with TestScratch {
       "the controller does not latch what src receives at its dispatch")
   }
 
+  // Injections the receiving dequeue would drop (CppPythonTestingAndMonitoring-design.md, section
+  // 11, "The FFI interface"; TestScheduler-design.md, the known-defect note), on
+  // models/SystemTesting/injection, whose every injectable value has invalid bit patterns.
+
+  val injectionDir: Os.Path = modelDir / "injection" / "sysml"
+  val injectionFixtures: Os.Path = modelDir / "injection" / "qemu"
+
+  def runInjectionCodegen(out: Os.Path): Reporter = {
+    val model = TestUtil.getModel(Some(injectionDir / ".slang" / "top_impl_Instance.json"), None(), injectionDir, ISZ(), "sti", F)
+    return runCodegenIn(out, injectionDir, F, model)
+  }
+
+  lazy val injectionGenerated: Os.Path = {
+    val out = scratch / "injection-generated"
+    val r = runInjectionCodegen(out)
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/SystemTesting/injection reported errors")
+    out / "microkit"
+  }
+
+  def controllerBridgeC(microkit: Os.Path): ops.StringOps = {
+    val cs = Os.Path.walk(microkit / "components", F, F, (p: Os.Path) => p.ext == String("c"))
+    val bridge = cs.filter((p: Os.Path) => ops.StringOps(p.read).contains("test_put_"))
+    assert(bridge.size == 1, s"expected one controller C file with the accessors, found ${bridge.size}")
+    return ops.StringOps(bridge(0).read)
+  }
+
+  "the controller refuses, before enqueueing, an injection the receiving dequeue would drop" in {
+    val c = controllerBridgeC(injectionGenerated)
+    // one exported validator per C type, over the static inline one the dequeue uses
+    for (t <- ISZ[Predef.String]("SystemTestingInjection_Named_i", "SystemTestingInjection_Tagged_i")) {
+      assert(c.contains(s"bool test_valid_$t(const $t *value) {"), s"no exported validator for $t")
+      assert(c.contains(s"return ${t}_is_valid(value);"), s"test_valid_$t does not use ${t}_is_valid")
+    }
+    // deduplicated: Named_i serves three ports and two state variables
+    val firstValid = c.stringIndexOf("bool test_valid_SystemTestingInjection_Named_i(const")
+    assert(c.stringIndexOfFrom("bool test_valid_SystemTestingInjection_Named_i(const", firstValid + 1) < 0,
+      "test_valid_SystemTestingInjection_Named_i is emitted more than once")
+    // every putter checks first and reports whether it enqueued
+    for (acc <- ISZ[Predef.String]("sndp_snd_msg", "sndp_snd_tagged", "rcvp_rcv_cfg", "rcvp_rcv_note",
+                                   "sndp_snd_sv_name", "rcvp_rcv_sv_got")) {
+      val at = c.stringIndexOf(s"bool test_put_$acc(")
+      assert(at >= 0, s"no bool test_put_$acc")
+      val body = ops.StringOps(c.substring(at, c.stringIndexOfFrom("\n}\n", at)))
+      val guard = body.stringIndexOf("_is_valid(value)) {")
+      val enqueue = body.stringIndexOf("_enqueue(")
+      assert(guard >= 0 && guard < enqueue, s"test_put_$acc does not validate before it enqueues:\n${body.s}")
+      assert(body.contains("return false;") && body.contains("return true;"), s"test_put_$acc does not report the outcome")
+    }
+  }
+
+  // The model with every enum label `from` renamed `to`, in every enum's Enumerators property.
+  def withEnumLabel(model: Aadl, from: Predef.String, to: Predef.String): Aadl = {
+    def prop(p: ir.Property): ir.Property =
+      if (p.name.name.nonEmpty && ops.StringOps(p.name.name(p.name.name.size - 1)).endsWith("Enumerators"))
+        p(propertyValues = p.propertyValues.map((v: ir.PropertyValue) => v match {
+          case ir.ValueProp(x) if x.value == from => ir.ValueProp(String(to))
+          case _ => v
+        }))
+      else p
+    def component(c: ir.Component): ir.Component =
+      c(properties = c.properties.map(prop _), subComponents = c.subComponents.map(component _))
+    return model(components = model.components.map(component _), dataComponents = model.dataComponents.map(component _))
+  }
+
+  // The model with its GUMBO state variables but no contracts: no initialize, compute or
+  // integration clauses and no invariants, so no contract checks are generated, while the state
+  // variables -- and their injection -- remain.
+  def withoutContracts(model: Aadl): Aadl = {
+    def annex(a: ir.Annex): ir.Annex = a.clause match {
+      case g: ir.GclSubclause =>
+        a(clause = g(initializes = None(), compute = None(), integration = None(), invariants = ISZ()))
+      case _ => a
+    }
+    def component(c: ir.Component): ir.Component =
+      c(annexes = c.annexes.map(annex _), subComponents = c.subComponents.map(component _))
+    return model(components = model.components.map(component _))
+  }
+
+  "an enum label equal to a controller function is an error, but only for an enum codegen emits" in {
+    val base = TestUtil.getModel(Some(injectionDir / ".slang" / "top_impl_Instance.json"), None(), injectionDir, ISZ(), "sti", F)
+    val clash = "test_valid_SystemTestingInjection_Named_i"
+    // Mode is a port type's field, so its enumerators are C identifiers
+    val emitted = runCodegenIn(scratch / "enum-clash", injectionDir, F, withEnumLabel(base, "Idle", clash))
+    assert(emitted.hasError && emitted.messages.elements.exists(m => ops.StringOps(m.text).contains(s"named '$clash'")),
+      "a colliding label of an emitted enum was not reported")
+    // Data_Model's IEEE754_Precision is not used by any port, so it is not emitted
+    val unused = runCodegenIn(scratch / "enum-unused", injectionDir, F, withEnumLabel(base, "Simple", clash))
+    assert(!unused.messages.elements.exists(m => ops.StringOps(m.text).contains(s"named '$clash'")),
+      "a label of an enum that is never emitted was reported as a collision")
+  }
+
+  "every inspect setter checks its value before any side effect, and a container checks every field first" in {
+    val rs = ops.StringOps((injectionGenerated / "crates" / "test_controller" / "src" / "system_tests" / "inspect.rs").read)
+    def body(fn: Predef.String): ops.StringOps = {
+      val at = rs.stringIndexOf(s"$fn(")
+      assert(at >= 0, s"no $fn")
+      return ops.StringOps(rs.substring(at, rs.stringIndexOfFrom("\n}\n", at)))
+    }
+    // a port: the check, then the batch end, then the send
+    // each position must exist: a missing call is -1, which would pass a bare comparison
+    def before(b: ops.StringOps, first: Predef.String, second: Predef.String): scala.Boolean = {
+      val i = b.stringIndexOf(first)
+      val j = b.stringIndexOf(second)
+      i >= 0 && j >= 0 && i < j
+    }
+    val put = body("pub fn put_sndp_snd_msg")
+    assert(before(put, "preflight_sndp_snd_msg(&value)", "end_setup_batch_sndp_snd_msg()"),
+      s"put_sndp_snd_msg does not check before it ends the setup batch:\n${put.s}")
+    // a state variable: the check, then the enqueue, and only then the pending value
+    val sv = body("pub fn put_sndp_snd_sv_name")
+    val pre = sv.stringIndexOf("preflight_sndp_snd_sv_name(&value)")
+    val enq = sv.stringIndexOf("test_put_sndp_snd_sv_name(&mut v)")
+    val pending = sv.stringIndexOf("observe::injected_sndp_snd_sv_name(v)")
+    assert(0 <= pre && pre < enq && enq < pending, s"put_sndp_snd_sv_name is out of order:\n${sv.s}")
+    // a setup batch's Some: the check before any of the batch's state
+    val some = body("fn setup_some_rcvp_rcv_msg")
+    assert(before(some, "preflight_sndp_snd_msg(&value)", "SETUP_NONE_rcvp_rcv_msg = false"),
+      s"setup_some_rcvp_rcv_msg does not check before it changes the batch:\n${some.s}")
+    // a container: every field is checked before the first setter runs
+    val set = body("pub fn set_rcvp_rcv")
+    val lastCheck = set.stringIndexOf("if !ok {")
+    for (f <- ISZ[Predef.String]("preflight_sndp_snd_msg(v)", "preflight_sndp_snd_tagged(&s.tagged)",
+                                 "preflight_rcvp_rcv_cfg(&s.cfg)", "preflight_rcvp_rcv_note(v)", "preflight_rcvp_rcv_sv_got(&s.sv_got)")) {
+      val at = set.stringIndexOf(f)
+      assert(0 <= at && at < lastCheck, s"set_rcvp_rcv does not check '$f' first:\n${set.s}")
+    }
+    assert(lastCheck >= 0 && before(set, "if !ok {", "setup_some_rcvp_rcv_msg(v)") && before(set, "if !ok {", "put_rcvp_rcv_cfg(s.cfg)"),
+      s"set_rcvp_rcv applies a field before checking them all:\n${set.s}")
+  }
+
+  // Safe Rust cannot build an invalid Boolean or enum, so the C boundary is tested on the host: the
+  // generated putters and validator wrappers, cut out of the controller's C file and compiled
+  // against the generated queues, with the queues in ordinary memory.
+  "the controller's putters refuse invalid Boolean, enum and String bytes and leave the queue untouched (host C)" in {
+    val cc: scala.Option[Predef.String] = List("clang", "cc", "gcc").find(n => Os.proc(ISZ[String]("which", n)).run().ok)
+    if (cc.isEmpty) cancel("no host C compiler")
+    val c = controllerBridgeC(injectionGenerated)
+    def fn(sig: Predef.String): Predef.String = {
+      val at = c.stringIndexOf(sig)
+      assert(at >= 0, s"no $sig")
+      c.substring(at, c.stringIndexOfFrom("\n}\n", at) + 2).value
+    }
+    val dir = scratch / "injection-host"
+    dir.removeAll()
+    dir.mkdirAll()
+    (dir / "printf.h").writeOver("")
+    val tq = "sb_queue_SystemTestingInjection_Tagged_i_1"
+    val sq = "sb_queue_SystemTestingInjection_Named_i_1"
+    val harness =
+      s"""#include <sb_aadl_types.h>
+         |#include <$tq.h>
+         |#include <$sq.h>
+         |#include <stddef.h>
+         |#include <stdint.h>
+         |#include <stdio.h>
+         |#include <string.h>
+         |
+         |static ${tq}_t tq;
+         |static ${sq}_t sq;
+         |volatile ${tq}_t *tc_sndp_snd_tagged_queue = &tq;
+         |volatile ${sq}_t *tc_inj_sndp_snd_sv_name_queue = &sq;
+         |
+         |${fn("bool test_put_sndp_snd_tagged(")}
+         |${fn("bool test_put_sndp_snd_sv_name(")}
+         |${fn("bool test_valid_SystemTestingInjection_Tagged_i(")}
+         |${fn("bool test_valid_SystemTestingInjection_Named_i(")}
+         |
+         |static int failures = 0;
+         |#define CHECK(cond, what) do { if (!(cond)) { failures++; printf("FAIL %s\\n", what); } } while (0)
+         |
+         |int main(void) {
+         |  ${tq}_init(&tq);
+         |  ${sq}_init(&sq);
+         |  SystemTestingInjection_Tagged_i v;
+         |  memset(&v, 0, sizeof v);
+         |  v.tag[0] = 'a';
+         |  v.n = 1;
+         |  v.on = true;
+         |  v.mode = Run;
+         |  CHECK(test_valid_SystemTestingInjection_Tagged_i(&v), "a valid record is invalid");
+         |  CHECK(test_put_sndp_snd_tagged(&v), "a valid record was refused");
+         |  CHECK(tq.numSent == 1, "a valid record was not enqueued");
+         |
+         |  // a Boolean byte 2 and an enum 5, by byte copy: assigning to a C bool would normalize it
+         |  const unsigned char two = 2;
+         |  const uint32_t five = 5;
+         |  SystemTestingInjection_Tagged_i bad[2];
+         |  bad[0] = v;
+         |  memcpy((unsigned char *) &bad[0] + offsetof(SystemTestingInjection_Tagged_i, on), &two, 1);
+         |  bad[1] = v;
+         |  memcpy((unsigned char *) &bad[1] + offsetof(SystemTestingInjection_Tagged_i, mode), &five, sizeof five);
+         |  for (int i = 0; i < 2; i++) {
+         |    ${tq}_t before = tq;
+         |    CHECK(!test_valid_SystemTestingInjection_Tagged_i(&bad[i]), i == 0 ? "bool 2 is valid" : "enum 5 is valid");
+         |    CHECK(!test_put_sndp_snd_tagged(&bad[i]), i == 0 ? "bool 2 was enqueued" : "enum 5 was enqueued");
+         |    CHECK(memcmp(&before, &tq, sizeof tq) == 0, "a refused record changed the queue");
+         |  }
+         |
+         |  // a String with no NUL in bounds; one whose NUL is the last byte is valid
+         |  SystemTestingInjection_Named_i u;
+         |  memset(u.text, 'x', sizeof u.text);
+         |  ${sq}_t sbefore = sq;
+         |  CHECK(!test_valid_SystemTestingInjection_Named_i(&u), "an unterminated String is valid");
+         |  CHECK(!test_put_sndp_snd_sv_name(&u), "an unterminated String was enqueued");
+         |  CHECK(memcmp(&sbefore, &sq, sizeof sq) == 0, "a refused String changed the queue");
+         |  u.text[sizeof u.text - 1] = 0;
+         |  CHECK(test_put_sndp_snd_sv_name(&u), "a String terminated in its last byte was refused");
+         |  CHECK(sq.numSent == 1, "a String terminated in its last byte was not enqueued");
+         |
+         |  printf("%d failures\\n", failures);
+         |  return failures == 0 ? 0 : 1;
+         |}
+         |""".stripMargin
+    (dir / "harness.c").writeOver(harness)
+    val types = injectionGenerated / "types"
+    val queues = Os.Path.walk(types / "src", F, F, (p: Os.Path) => p.ext == String("c"))
+    val exe = dir / "harness"
+    val build = Os.proc(ISZ[String](cc.get, "-std=c11", "-D_FORTIFY_SOURCE=0", "-Wall", "-Wno-unused-function",
+      s"-I${(types / "include").value}", s"-I${dir.value}", "-o", exe.value, (dir / "harness.c").value) ++
+      (for (q <- queues) yield q.value)).run()
+    assert(build.ok, s"the host harness does not build:\n${build.out}\n${build.err}")
+    val run = Os.proc(ISZ[String](exe.value)).run()
+    assert(run.ok, s"the host harness failed:\n${run.out}\n${run.err}")
+  }
+
+  /** A rejected injection: exactly its one FAIL, the test's own `verified:` marker after its
+    * unchanged-state assertions, and no other failure or violation. */
+  def rejectedOnly(r: Run, test: Predef.String, target: Predef.String): Unit = {
+    failsWith(r, s"injection::$test", s"injection into $target", "rejected: not a valid")
+    val o = r(s"injection::$test")
+    assert(o.has(s"verified: $test"), s"$test: the unchanged-state assertions did not all hold:\n${o.lines.mkString("\n")}")
+    assert(!o.has("also failed") && !o.has("VIOLATION"), s"$test: more than the rejection failed:\n${o.lines.mkString("\n")}")
+  }
+
+  // Opt-in: needs MICROKIT_SDK, sDDF, qemu-system-aarch64 and cargo.
+  "under QEMU: an injection the receiving dequeue would drop fails the test and changes nothing" in {
+    if (Os.env("HAMR_ST_QEMU").isEmpty && Os.prop("HAMR_ST_QEMU").isEmpty)
+      cancel("set the environment variable or system property HAMR_ST_QEMU to run (needs MICROKIT_SDK, sDDF, qemu-system-aarch64 and cargo)")
+    def build(name: Predef.String, model: Aadl): Os.Path = {
+      val out = scratch / name
+      val r = runCodegenIn(out, injectionDir, F, model)
+      r.printMessages()
+      assert(!r.hasError, s"codegen failed ($name)")
+      val microkit = out / "microkit"
+      (injectionFixtures / "sndp_snd_app.rs").copyOverTo(microkit / "crates" / "sndp_snd" / "src" / "component" / "sndp_snd_app.rs")
+      (injectionFixtures / "rcvp_rcv_app.rs").copyOverTo(microkit / "crates" / "rcvp_rcv" / "src" / "component" / "rcvp_rcv_app.rs")
+      (injectionFixtures / "tests.rs").copyOverTo(microkit / "crates" / "test_controller" / "src" / "system_tests" / "tests.rs")
+      microkit
+    }
+    val model = TestUtil.getModel(Some(injectionDir / ".slang" / "top_impl_Instance.json"), None(), injectionDir, ISZ(), "sti", F)
+    val withChecks = build("injection-qemu", model)
+    // rejection does not depend on the contract checks: with them on, switched off at run time
+    // (GUMBO_CHECKS=off), and not generated at all (the model without its GUMBO contracts)
+    val runs = ISZ[(Predef.String, Os.Path, ISZ[(String, String)])](
+      ("checks on", withChecks, ISZ()),
+      ("GUMBO_CHECKS=off", withChecks, ISZ((String("GUMBO_CHECKS"), String("off")))),
+      ("no checks generated", build("injection-qemu-nochecks", withoutContracts(model)), ISZ()))
+    // the state variables keep the observers crate, with an empty component layer: nothing reported
+    val layer = ops.StringOps((runs(2)._2 / "crates" / "observers" / "src" / "components.rs").read)
+    assert(!layer.contains("out.report("), "the model without contracts still has contract checks")
+    for (run <- runs) {
+      println(s"---- ${run._1}")
+      val d = runSystemTests(run._2, ISZ(), run._3)
+      assert(d.has("DONE  matched=9 passed=2 failed=7 init=ok"), s"unexpected totals (${run._1})")
+      rejectedOnly(d, "rejected_state_keeps_the_state", "sndp_snd.name (SystemTestingInjection::Named_i)")
+      rejectedOnly(d, "rejected_event_port_sends_nothing", "sndp_snd_msg (SystemTestingInjection::Named_i)")
+      rejectedOnly(d, "rejected_record_sends_nothing", "sndp_snd_tagged (SystemTestingInjection::Tagged_i)")
+      // two rejections in one test: the second is reported as INFO, and is the only other line allowed
+      val two = d("injection::rejected_unconnected_inputs_send_nothing")
+      failsWith(d, "injection::rejected_unconnected_inputs_send_nothing", "injection into rcvp_rcv_cfg")
+      assert(two.count("also failed") == 1 && two.has("also failed: injection into rcvp_rcv_note") &&
+        !two.has("VIOLATION") && two.has("verified: rejected_unconnected_inputs_send_nothing"),
+        s"rejected_unconnected_inputs_send_nothing: more than its two rejections (${run._1}):\n${two.lines.mkString("\n")}")
+      rejectedOnly(d, "rejected_event_some_in_a_container", "sndp_snd_msg (SystemTestingInjection::Named_i)")
+      rejectedOnly(d, "rejected_while_a_valid_value_is_pending", "sndp_snd.name (SystemTestingInjection::Named_i)")
+      rejectedOnly(d, "rejected_container_applies_nothing", "rcvp_rcv.got (SystemTestingInjection::Named_i)")
+      passes(d, "injection::edge_values_are_accepted")
+      passes(d, "injection::valid_container_applies_everything")
+    }
+  }
+
+  "a generated String strategy always terminates the String" in {
+    val gens = Os.Path.walk(injectionGenerated / "crates", F, F, (p: Os.Path) => p.name == String("generators.rs"))
+    assert(gens.nonEmpty, "no generators.rs")
+    for (g <- gens) {
+      val text = ops.StringOps(g.read)
+      val at = text.stringIndexOf("pub fn Base_Types_String_strategy_default(")
+      if (at >= 0) {
+        val fn = ops.StringOps(text.substring(at, text.stringIndexOfFrom("\n}\n", at)))
+        assert(fn.contains("s[n] = 0;"), s"$g: the default String strategy does not terminate:\n${fn.s}")
+      }
+    }
+  }
+
   "a thread connected directly to itself is rejected" in {
     // reroute the feedback edge dst1.ack -> src.ack to come from src itself
     val src = ISZ[String]("top_impl_Instance", "srcp", "src")
