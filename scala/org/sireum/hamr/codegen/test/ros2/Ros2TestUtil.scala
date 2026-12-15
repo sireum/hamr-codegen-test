@@ -5,6 +5,7 @@ import org.sireum.hamr.codegen.CodeGen
 import org.sireum.hamr.codegen.common.containers.{BlockMarker, IResource}
 import org.sireum.hamr.codegen.common.util.HamrCli.{CodegenLaunchCodeLanguage, CodegenNodesCodeLanguage, CodegenOption}
 import org.sireum.hamr.codegen.test.util.{TestMode, TestModeHelper, TestUtil}
+import org.sireum.hamr.ir
 import org.sireum.message.Reporter
 
 trait  Ros2TestUtil {
@@ -336,6 +337,60 @@ trait  Ros2TestUtil {
     assert(!(destDir / "src").exists, s"files were generated for a rejected model under $destDir")
   }
 
+  // A model that must be refused once alter has changed it, for violations that need no model of their
+  // own or that SysML cannot state.  Generation must report an error containing every fragment, and
+  // write nothing.  With no fragments, it must succeed instead.
+  def testAlteredModel(testName: String, airFile: Os.Path, config: CodegenOption, alter: ir.Aadl => ir.Aadl,
+                       fragments: Seq[Predef.String]): Unit = {
+    val reporter = Reporter.create
+    val destDir = resultsRoot / testName
+    destDir.removeAll()
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = airFile.up, testModes = ISZ(), testName = testName, verbose = F)
+    CodeGen.codeGen(
+      model = alter(model), shouldWriteOutResources = T,
+      options = config(
+        workspaceRootDir = Some(airFile.up.canon.value),
+        outputDir = Some((destDir / "hamr").value),
+        ros2OutputWorkspaceDir = Some((destDir / "ws").value)),
+      plugins = ISZ(), store = Map.empty, reporter = reporter,
+      transpilerCallback = (_, _) => 0,
+      proyekIveCallback = _ => 0,
+      sergenCallback = (_, _) => 0,
+      slangCheckCallback = (_, _) => 0)
+    val texts: Seq[Predef.String] = reporter.errors.elements.map(_.text.value)
+    if (fragments.isEmpty) {
+      assert(texts.isEmpty, s"unexpected errors: ${texts.mkString("\n---\n")}")
+      assert((destDir / "ws" / "src").exists, s"nothing was generated under $destDir")
+    } else {
+      assert(texts.exists(t => fragments.forall(f => t.contains(f))),
+        s"no error contains all of ${fragments.mkString("[", " | ", "]")}; got: ${texts.mkString("\n---\n")}")
+      assert(!(destDir / "ws" / "src").exists && !(destDir / "hamr").exists, s"files were generated for a rejected model under $destDir")
+    }
+  }
+
+  // Applies f to every component whose own name is id
+  def alterComponent(model: ir.Aadl, id: Predef.String)(f: ir.Component => ir.Component): ir.Aadl = {
+    var found = false
+    def visit(c: ir.Component): ir.Component = {
+      val n = c(subComponents = for (s <- c.subComponents) yield visit(s))
+      val names = c.identifier.name
+      if (names.nonEmpty && names(names.size - 1) == String(id)) {
+        found = true
+        f(n)
+      } else n
+    }
+    val ret = model(components = for (c <- model.components) yield visit(c))
+    assert(found, s"no component is named $id")
+    ret
+  }
+
+  def property(name: Predef.String, values: ir.PropertyValue*): ir.Property =
+    ir.Property(name = ir.Name(ISZ(String(name)), None()), propertyValues = ISZ(values: _*), appliesTo = ISZ())
+
+  // Replaces or adds a property
+  def withProperty(properties: ISZ[ir.Property], p: ir.Property): ISZ[ir.Property] =
+    properties.filter(q => q.name.name(q.name.name.size - 1) != p.name.name(0)) :+ p
+
   // A platform-provided node's generated remap rules against a user's conflicting rule in the
   // node's preserved launch block (Generator.genXmlFormatPlatformProvidedNodeDecl and
   // genPyFormatPlatformProvidedNodeDecl).  The case is generated, the user's rule is added to the node's preserved block in
@@ -529,6 +584,8 @@ trait  Ros2TestUtil {
       val hasDispatchTests: B = B(srcPkgs.exists(_.endsWith("periodic_events_py_pkg")))
       // the Ros2/periods model has timer-period tests, for either node language (milestone 4)
       val hasTimingTests: B = B(srcPkgs.exists(n => n == "periods_py_pkg" || n == "periods_cpp_pkg"))
+      // the Ros2/hybrid-dispatch model has live dispatch tests (doc/HybridDispatch-design.md, step 1)
+      val hasHybridTests: B = B(srcPkgs.contains("hybrid_dispatch_cpp_pkg"))
       // A Python case is also compared, in a running graph, with its C++ twin: the same model and
       // options generated with C++ nodes (milestone 4).  The twin is generated here, by the current
       // generator, beside the results (not in them, so it is not compared with the expected tree).
@@ -572,6 +629,7 @@ trait  Ros2TestUtil {
           colconTest(ws) ++
           (if (hasDispatchTests) Seq(s"python3 $tools/dispatch_semantics_test.py $ws") else Seq()) ++
           (if (hasTimingTests) Seq(s"python3 $tools/timing_test.py $ws") else Seq()) ++
+          (if (hasHybridTests) Seq(s"$tools/hybrid_dispatch_test.sh $ws") else Seq()) ++
           twin.toSeq.map(t => s"python3 $tools/topic_parity_test.py $ws $t")
         if (checks.isEmpty) checks
         else Seq(s"export RMW_IMPLEMENTATION=$checkRmw",

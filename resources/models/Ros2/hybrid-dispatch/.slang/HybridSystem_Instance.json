@@ -1,0 +1,3768 @@
+{
+  "type" : "Aadl",
+  "components" : [
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["HybridSystem_Instance"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/HybridDispatch.sysml"
+            },
+            "beginLine" : 20,
+            "beginColumn" : 4,
+            "endLine" : 22,
+            "endColumn" : 4,
+            "offset" : 758,
+            "length" : 73
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "System"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "HybridDispatch::HybridSystem"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["HybridSystem_Instance", "proc"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/HybridDispatch.sysml"
+                },
+                "beginLine" : 21,
+                "beginColumn" : 8,
+                "endLine" : 21,
+                "endColumn" : 33,
+                "offset" : 800,
+                "length" : 25
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Process"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "HybridDispatch::HybridProcess"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "left"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 25,
+                    "beginColumn" : 8,
+                    "endLine" : 25,
+                    "endColumn" : 29,
+                    "offset" : 882,
+                    "length" : 21
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "HybridDispatch::Operator"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "left", "press"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 40,
+                        "beginColumn" : 8,
+                        "endLine" : 40,
+                        "endColumn" : 80,
+                        "offset" : 1564,
+                        "length" : 72
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventDataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 40,
+                            "beginColumn" : 8,
+                            "endLine" : 40,
+                            "endColumn" : 80,
+                            "offset" : 1564,
+                            "length" : 72
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "left", "stop"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 41,
+                        "beginColumn" : 8,
+                        "endLine" : 41,
+                        "endColumn" : 34,
+                        "offset" : 1646,
+                        "length" : 26
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventPort"
+                  },
+                  "classifier" : {
+                    "type" : "None"
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 41,
+                            "beginColumn" : 8,
+                            "endLine" : 41,
+                            "endColumn" : 34,
+                            "offset" : 1646,
+                            "length" : 26
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "left", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 42,
+                        "beginColumn" : 8,
+                        "endLine" : 42,
+                        "endColumn" : 75,
+                        "offset" : 1682,
+                        "length" : 67
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 42,
+                            "beginColumn" : 8,
+                            "endLine" : 42,
+                            "endColumn" : 75,
+                            "offset" : 1682,
+                            "length" : 67
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 44,
+                        "beginColumn" : 8,
+                        "endLine" : 44,
+                        "endColumn" : 50,
+                        "offset" : 1760,
+                        "length" : 42
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Periodic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 45,
+                        "beginColumn" : 8,
+                        "endLine" : 45,
+                        "endColumn" : 39,
+                        "offset" : 1812,
+                        "length" : 31
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1.000E+11",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "right"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 26,
+                    "beginColumn" : 8,
+                    "endLine" : 26,
+                    "endColumn" : 29,
+                    "offset" : 913,
+                    "length" : 21
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "HybridDispatch::Operator"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right", "press"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 40,
+                        "beginColumn" : 8,
+                        "endLine" : 40,
+                        "endColumn" : 80,
+                        "offset" : 1564,
+                        "length" : 72
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventDataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 40,
+                            "beginColumn" : 8,
+                            "endLine" : 40,
+                            "endColumn" : 80,
+                            "offset" : 1564,
+                            "length" : 72
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right", "stop"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 41,
+                        "beginColumn" : 8,
+                        "endLine" : 41,
+                        "endColumn" : 34,
+                        "offset" : 1646,
+                        "length" : 26
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventPort"
+                  },
+                  "classifier" : {
+                    "type" : "None"
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 41,
+                            "beginColumn" : 8,
+                            "endLine" : 41,
+                            "endColumn" : 34,
+                            "offset" : 1646,
+                            "length" : 26
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 42,
+                        "beginColumn" : 8,
+                        "endLine" : 42,
+                        "endColumn" : 75,
+                        "offset" : 1682,
+                        "length" : 67
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 42,
+                            "beginColumn" : 8,
+                            "endLine" : 42,
+                            "endColumn" : 75,
+                            "offset" : 1682,
+                            "length" : 67
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 44,
+                        "beginColumn" : 8,
+                        "endLine" : 44,
+                        "endColumn" : 50,
+                        "offset" : 1760,
+                        "length" : 42
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Periodic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 45,
+                        "beginColumn" : 8,
+                        "endLine" : 45,
+                        "endColumn" : 39,
+                        "offset" : 1812,
+                        "length" : 31
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1.000E+11",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 27,
+                    "beginColumn" : 8,
+                    "endLine" : 27,
+                    "endColumn" : 31,
+                    "offset" : 944,
+                    "length" : 23
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "HybridDispatch::Controller"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "press"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 49,
+                        "beginColumn" : 8,
+                        "endLine" : 49,
+                        "endColumn" : 81,
+                        "offset" : 1896,
+                        "length" : 73
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventDataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 49,
+                            "beginColumn" : 8,
+                            "endLine" : 49,
+                            "endColumn" : 81,
+                            "offset" : 1896,
+                            "length" : 73
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "stop"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 50,
+                        "beginColumn" : 8,
+                        "endLine" : 50,
+                        "endColumn" : 36,
+                        "offset" : 1979,
+                        "length" : 28
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventPort"
+                  },
+                  "classifier" : {
+                    "type" : "None"
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 50,
+                            "beginColumn" : 8,
+                            "endLine" : 50,
+                            "endColumn" : 36,
+                            "offset" : 1979,
+                            "length" : 28
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 51,
+                        "beginColumn" : 8,
+                        "endLine" : 51,
+                        "endColumn" : 76,
+                        "offset" : 2017,
+                        "length" : 68
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 51,
+                            "beginColumn" : 8,
+                            "endLine" : 51,
+                            "endColumn" : 76,
+                            "offset" : 2017,
+                            "length" : 68
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "command"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 52,
+                        "beginColumn" : 8,
+                        "endLine" : 52,
+                        "endColumn" : 82,
+                        "offset" : 2095,
+                        "length" : 74
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventDataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 52,
+                            "beginColumn" : 8,
+                            "endLine" : 52,
+                            "endColumn" : 82,
+                            "offset" : 2095,
+                            "length" : 74
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "stopped"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 53,
+                        "beginColumn" : 8,
+                        "endLine" : 53,
+                        "endColumn" : 36,
+                        "offset" : 2179,
+                        "length" : 28
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventPort"
+                  },
+                  "classifier" : {
+                    "type" : "None"
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 53,
+                            "beginColumn" : 8,
+                            "endLine" : 53,
+                            "endColumn" : 36,
+                            "offset" : 2179,
+                            "length" : 28
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 55,
+                        "beginColumn" : 8,
+                        "endLine" : 55,
+                        "endColumn" : 48,
+                        "offset" : 2218,
+                        "length" : 40
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Hybrid"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 56,
+                        "beginColumn" : 8,
+                        "endLine" : 56,
+                        "endColumn" : 38,
+                        "offset" : 2268,
+                        "length" : 30
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "2.00E+10",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "pacer"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 28,
+                    "beginColumn" : 8,
+                    "endLine" : 28,
+                    "endColumn" : 26,
+                    "offset" : 977,
+                    "length" : 18
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "HybridDispatch::Pacer"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "pacer", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 60,
+                        "beginColumn" : 8,
+                        "endLine" : 60,
+                        "endColumn" : 73,
+                        "offset" : 2346,
+                        "length" : 65
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 60,
+                            "beginColumn" : 8,
+                            "endLine" : 60,
+                            "endColumn" : 73,
+                            "offset" : 2346,
+                            "length" : 65
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "pacer", "pace"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 61,
+                        "beginColumn" : 8,
+                        "endLine" : 61,
+                        "endColumn" : 74,
+                        "offset" : 2421,
+                        "length" : 66
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 61,
+                            "beginColumn" : 8,
+                            "endLine" : 61,
+                            "endColumn" : 74,
+                            "offset" : 2421,
+                            "length" : 66
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 63,
+                        "beginColumn" : 8,
+                        "endLine" : 63,
+                        "endColumn" : 48,
+                        "offset" : 2498,
+                        "length" : 40
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Hybrid"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 64,
+                        "beginColumn" : 8,
+                        "endLine" : 64,
+                        "endColumn" : 38,
+                        "offset" : 2548,
+                        "length" : 30
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "5.00E+10",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "sink"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 29,
+                    "beginColumn" : 8,
+                    "endLine" : 29,
+                    "endColumn" : 29,
+                    "offset" : 1005,
+                    "length" : 21
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "HybridDispatch::Actuator"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "sink", "command"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 68,
+                        "beginColumn" : 8,
+                        "endLine" : 68,
+                        "endColumn" : 80,
+                        "offset" : 2629,
+                        "length" : 72
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventDataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/HybridDispatch.sysml"
+                            },
+                            "beginLine" : 68,
+                            "beginColumn" : 8,
+                            "endLine" : 68,
+                            "endColumn" : 80,
+                            "offset" : 2629,
+                            "length" : 72
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 70,
+                        "beginColumn" : 8,
+                        "endLine" : 70,
+                        "endColumn" : 50,
+                        "offset" : 2712,
+                        "length" : 42
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Sporadic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "cPressL"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 31,
+                    "beginColumn" : 8,
+                    "endLine" : 31,
+                    "endColumn" : 78,
+                    "offset" : 1037,
+                    "length" : 70
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "left"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 31,
+                        "beginColumn" : 54,
+                        "endLine" : 31,
+                        "endColumn" : 57,
+                        "offset" : 1083,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "left", "press"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 31,
+                          "beginColumn" : 54,
+                          "endLine" : 31,
+                          "endColumn" : 57,
+                          "offset" : 1083,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 31,
+                        "beginColumn" : 68,
+                        "endLine" : 31,
+                        "endColumn" : 71,
+                        "offset" : 1097,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "ctrl", "press"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 31,
+                          "beginColumn" : 68,
+                          "endLine" : 31,
+                          "endColumn" : 71,
+                          "offset" : 1097,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "cPressR"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 32,
+                    "beginColumn" : 8,
+                    "endLine" : 32,
+                    "endColumn" : 79,
+                    "offset" : 1117,
+                    "length" : 71
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 54,
+                        "endLine" : 32,
+                        "endColumn" : 58,
+                        "offset" : 1163,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "right", "press"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 32,
+                          "beginColumn" : 54,
+                          "endLine" : 32,
+                          "endColumn" : 58,
+                          "offset" : 1163,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 69,
+                        "endLine" : 32,
+                        "endColumn" : 72,
+                        "offset" : 1178,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "ctrl", "press"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 32,
+                          "beginColumn" : 69,
+                          "endLine" : 32,
+                          "endColumn" : 72,
+                          "offset" : 1178,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "cStop"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 33,
+                    "beginColumn" : 8,
+                    "endLine" : 33,
+                    "endColumn" : 76,
+                    "offset" : 1198,
+                    "length" : 68
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "left"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 54,
+                        "endLine" : 33,
+                        "endColumn" : 57,
+                        "offset" : 1244,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "left", "stop"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 33,
+                          "beginColumn" : 54,
+                          "endLine" : 33,
+                          "endColumn" : 57,
+                          "offset" : 1244,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 67,
+                        "endLine" : 33,
+                        "endColumn" : 70,
+                        "offset" : 1257,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "ctrl", "stop"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 33,
+                          "beginColumn" : 67,
+                          "endLine" : 33,
+                          "endColumn" : 70,
+                          "offset" : 1257,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "cSpeed"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 34,
+                    "beginColumn" : 8,
+                    "endLine" : 34,
+                    "endColumn" : 79,
+                    "offset" : 1276,
+                    "length" : 71
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 34,
+                        "beginColumn" : 54,
+                        "endLine" : 34,
+                        "endColumn" : 58,
+                        "offset" : 1322,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "right", "speed"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 34,
+                          "beginColumn" : 54,
+                          "endLine" : 34,
+                          "endColumn" : 58,
+                          "offset" : 1322,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 34,
+                        "beginColumn" : 69,
+                        "endLine" : 34,
+                        "endColumn" : 72,
+                        "offset" : 1337,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "ctrl", "speed"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 34,
+                          "beginColumn" : 69,
+                          "endLine" : 34,
+                          "endColumn" : 72,
+                          "offset" : 1337,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "cSpeedP"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 35,
+                    "beginColumn" : 8,
+                    "endLine" : 35,
+                    "endColumn" : 80,
+                    "offset" : 1357,
+                    "length" : 72
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 35,
+                        "beginColumn" : 54,
+                        "endLine" : 35,
+                        "endColumn" : 58,
+                        "offset" : 1403,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "right", "speed"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 35,
+                          "beginColumn" : 54,
+                          "endLine" : 35,
+                          "endColumn" : 58,
+                          "offset" : 1403,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "pacer"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 35,
+                        "beginColumn" : 69,
+                        "endLine" : 35,
+                        "endColumn" : 73,
+                        "offset" : 1418,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "pacer", "speed"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 35,
+                          "beginColumn" : 69,
+                          "endLine" : 35,
+                          "endColumn" : 73,
+                          "offset" : 1418,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance", "proc", "cCommand"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/HybridDispatch.sysml"
+                    },
+                    "beginLine" : 36,
+                    "beginColumn" : 8,
+                    "endLine" : 36,
+                    "endColumn" : 82,
+                    "offset" : 1439,
+                    "length" : 74
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 36,
+                        "beginColumn" : 54,
+                        "endLine" : 36,
+                        "endColumn" : 57,
+                        "offset" : 1485,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "ctrl", "command"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 36,
+                          "beginColumn" : 54,
+                          "endLine" : 36,
+                          "endColumn" : 57,
+                          "offset" : 1485,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "sink"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 36,
+                        "beginColumn" : 70,
+                        "endLine" : 36,
+                        "endColumn" : 73,
+                        "offset" : 1501,
+                        "length" : 4
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["HybridSystem_Instance", "proc", "sink", "command"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/HybridDispatch.sysml"
+                          },
+                          "beginLine" : 36,
+                          "beginColumn" : 70,
+                          "endLine" : 36,
+                          "endColumn" : 73,
+                          "offset" : 1501,
+                          "length" : 4
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connectionInstances" : [
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance.proc.left.press -> HybridSystem_Instance.proc.ctrl.press"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "left"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 31,
+                      "beginColumn" : 54,
+                      "endLine" : 31,
+                      "endColumn" : 57,
+                      "offset" : 1083,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "left", "press"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 31,
+                        "beginColumn" : 54,
+                        "endLine" : 31,
+                        "endColumn" : 57,
+                        "offset" : 1083,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 31,
+                      "beginColumn" : 68,
+                      "endLine" : 31,
+                      "endColumn" : 71,
+                      "offset" : 1097,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "press"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 31,
+                        "beginColumn" : 68,
+                        "endLine" : 31,
+                        "endColumn" : 71,
+                        "offset" : 1097,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "cPressL"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 31,
+                        "beginColumn" : 8,
+                        "endLine" : 31,
+                        "endColumn" : 78,
+                        "offset" : 1037,
+                        "length" : 70
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 21,
+                        "beginColumn" : 8,
+                        "endLine" : 21,
+                        "endColumn" : 33,
+                        "offset" : 800,
+                        "length" : 25
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance.proc.right.press -> HybridSystem_Instance.proc.ctrl.press"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "right"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 32,
+                      "beginColumn" : 54,
+                      "endLine" : 32,
+                      "endColumn" : 58,
+                      "offset" : 1163,
+                      "length" : 5
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right", "press"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 54,
+                        "endLine" : 32,
+                        "endColumn" : 58,
+                        "offset" : 1163,
+                        "length" : 5
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 32,
+                      "beginColumn" : 69,
+                      "endLine" : 32,
+                      "endColumn" : 72,
+                      "offset" : 1178,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "press"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 69,
+                        "endLine" : 32,
+                        "endColumn" : 72,
+                        "offset" : 1178,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "cPressR"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 32,
+                        "beginColumn" : 8,
+                        "endLine" : 32,
+                        "endColumn" : 79,
+                        "offset" : 1117,
+                        "length" : 71
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 21,
+                        "beginColumn" : 8,
+                        "endLine" : 21,
+                        "endColumn" : 33,
+                        "offset" : 800,
+                        "length" : 25
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance.proc.left.stop -> HybridSystem_Instance.proc.ctrl.stop"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "left"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 33,
+                      "beginColumn" : 54,
+                      "endLine" : 33,
+                      "endColumn" : 57,
+                      "offset" : 1244,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "left", "stop"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 54,
+                        "endLine" : 33,
+                        "endColumn" : 57,
+                        "offset" : 1244,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 33,
+                      "beginColumn" : 67,
+                      "endLine" : 33,
+                      "endColumn" : 70,
+                      "offset" : 1257,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "stop"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 67,
+                        "endLine" : 33,
+                        "endColumn" : 70,
+                        "offset" : 1257,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "cStop"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 8,
+                        "endLine" : 33,
+                        "endColumn" : 76,
+                        "offset" : 1198,
+                        "length" : 68
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 21,
+                        "beginColumn" : 8,
+                        "endLine" : 21,
+                        "endColumn" : 33,
+                        "offset" : 800,
+                        "length" : 25
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance.proc.right.speed -> HybridSystem_Instance.proc.ctrl.speed"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "right"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 34,
+                      "beginColumn" : 54,
+                      "endLine" : 34,
+                      "endColumn" : 58,
+                      "offset" : 1322,
+                      "length" : 5
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 34,
+                        "beginColumn" : 54,
+                        "endLine" : 34,
+                        "endColumn" : 58,
+                        "offset" : 1322,
+                        "length" : 5
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 34,
+                      "beginColumn" : 69,
+                      "endLine" : 34,
+                      "endColumn" : 72,
+                      "offset" : 1337,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 34,
+                        "beginColumn" : 69,
+                        "endLine" : 34,
+                        "endColumn" : 72,
+                        "offset" : 1337,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "cSpeed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 34,
+                        "beginColumn" : 8,
+                        "endLine" : 34,
+                        "endColumn" : 79,
+                        "offset" : 1276,
+                        "length" : 71
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 21,
+                        "beginColumn" : 8,
+                        "endLine" : 21,
+                        "endColumn" : 33,
+                        "offset" : 800,
+                        "length" : 25
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance.proc.right.speed -> HybridSystem_Instance.proc.pacer.speed"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "right"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 35,
+                      "beginColumn" : 54,
+                      "endLine" : 35,
+                      "endColumn" : 58,
+                      "offset" : 1403,
+                      "length" : 5
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "right", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 35,
+                        "beginColumn" : 54,
+                        "endLine" : 35,
+                        "endColumn" : 58,
+                        "offset" : 1403,
+                        "length" : 5
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "pacer"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 35,
+                      "beginColumn" : 69,
+                      "endLine" : 35,
+                      "endColumn" : 73,
+                      "offset" : 1418,
+                      "length" : 5
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "pacer", "speed"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 35,
+                        "beginColumn" : 69,
+                        "endLine" : 35,
+                        "endColumn" : 73,
+                        "offset" : 1418,
+                        "length" : 5
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "cSpeedP"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 35,
+                        "beginColumn" : 8,
+                        "endLine" : 35,
+                        "endColumn" : 80,
+                        "offset" : 1357,
+                        "length" : 72
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 21,
+                        "beginColumn" : 8,
+                        "endLine" : 21,
+                        "endColumn" : 33,
+                        "offset" : 800,
+                        "length" : 25
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["HybridSystem_Instance.proc.ctrl.command -> HybridSystem_Instance.proc.sink.command"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "ctrl"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 36,
+                      "beginColumn" : 54,
+                      "endLine" : 36,
+                      "endColumn" : 57,
+                      "offset" : 1485,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "ctrl", "command"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 36,
+                        "beginColumn" : 54,
+                        "endLine" : 36,
+                        "endColumn" : 57,
+                        "offset" : 1485,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["HybridSystem_Instance", "proc", "sink"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/HybridDispatch.sysml"
+                      },
+                      "beginLine" : 36,
+                      "beginColumn" : 70,
+                      "endLine" : 36,
+                      "endColumn" : 73,
+                      "offset" : 1501,
+                      "length" : 4
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "sink", "command"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 36,
+                        "beginColumn" : 70,
+                        "endLine" : 36,
+                        "endColumn" : 73,
+                        "offset" : 1501,
+                        "length" : 4
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc", "cCommand"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 36,
+                        "beginColumn" : 8,
+                        "endLine" : 36,
+                        "endColumn" : 82,
+                        "offset" : 1439,
+                        "length" : 74
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["HybridSystem_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/HybridDispatch.sysml"
+                        },
+                        "beginLine" : 21,
+                        "beginColumn" : 8,
+                        "endLine" : 21,
+                        "endColumn" : 33,
+                        "offset" : 800,
+                        "length" : 25
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            }
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    }
+  ],
+  "annexLib" : [
+  ],
+  "dataComponents" : [
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["Number_Representation"],
+        "pos" : {
+          "type" : "None"
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Data_Model::Number_Representation_enum"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Data_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Enum"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        },
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Enumerators"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Signed"
+            },
+            {
+              "type" : "ValueProp",
+              "value" : "Unsigned"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        }
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["press"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 54,
+            "beginColumn" : 2,
+            "endLine" : 56,
+            "endColumn" : 2,
+            "offset" : 1171,
+            "length" : 76
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Integer_32"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    }
+  ]
+}

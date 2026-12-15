@@ -6,6 +6,7 @@ import org.sireum.test.TestSuite
 import Ros2Tests._
 import org.sireum.hamr.codegen.common.util.HamrCli
 import org.sireum.hamr.codegen.ros2.RosUtil
+import org.sireum.hamr.ir
 
 class Ros2Tests extends TestSuite with Ros2TestUtil {
 
@@ -251,6 +252,136 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
 
   "python-periodic-events_strict" in {
     testPython("python-periodic-events", ros_base / "periodic-events", T, F)
+  }
+
+  // Hybrid threads, dispatched by arrivals and by their period, beside periodic and sporadic ones
+  // (doc/HybridDispatch-design.md, step 1).  Only lax C++ nodes support them.  With inverted topics the
+  // Hybrid node's fan-in port has one subscription per publisher.
+  "hybrid-dispatch_lax" in {
+    val airFile = getAir(ros_base / "hybrid-dispatch")
+    testRos("hybrid-dispatch", airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "hybrid-dispatch_lax_inverted_topics" in {
+    val airFile = getAir(ros_base / "hybrid-dispatch")
+    testRos("hybrid-dispatch_inverted_topics", airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = true), T, verbose)
+  }
+
+  // Where Hybrid is not supported it is an error naming the thread, never a node of another protocol
+  val hybridThread: Predef.String = "ctrl has Dispatch_Protocol Hybrid, which is not supported"
+
+  for ((c, config, reason) <- Seq[(Predef.String, HamrCli.CodegenOption, Predef.String)](
+    ("strict", baseOptions.apply(strictAadlMode = T), "in strict AADL mode"),
+    ("python", baseOptions.apply(ros2NodesLanguage = HamrCli.CodegenNodesCodeLanguage.Python), "for Python nodes"),
+    ("jvm", baseOptions.apply(platform = HamrCli.CodegenHamrPlatform.JVM), "on JVM"),
+    ("sel4", baseOptions.apply(platform = HamrCli.CodegenHamrPlatform.SeL4), "on SeL4"),
+    ("microkit", baseOptions.apply(platform = HamrCli.CodegenHamrPlatform.Microkit), "on Microkit"))) {
+    s"hybrid-rejected-$c" in {
+      testAlteredModel(s"hybrid-rejected-$c", getAir(ros_base / "hybrid-dispatch"), config, m => m, Seq(hybridThread, reason))
+    }
+  }
+
+  def onCtrl(f: ir.Component => ir.Component): ir.Aadl => ir.Aadl = m => alterComponent(m, "ctrl")(f)
+
+  def onCtrlPort(port: Predef.String, p: ir.Property): ir.Aadl => ir.Aadl = onCtrl(c =>
+    c(features = for (f <- c.features) yield f match {
+      case e: ir.FeatureEnd if e.identifier.name(e.identifier.name.size - 1) == String(port) => e(properties = withProperty(e.properties, p))
+      case x => x
+    }))
+
+  def onCtrlThread(p: ir.Property): ir.Aadl => ir.Aadl = onCtrl(c => c(properties = withProperty(c.properties, p)))
+
+  def ctrlProvides(category: ir.FeatureCategory.Type, accessCategory: ir.AccessCategory.Type,
+                   accessType: ir.AccessType.Type): ir.Aadl => ir.Aadl = onCtrl(c =>
+    c(features = c.features :+ ir.FeatureAccess(
+      identifier = ir.Name(c.identifier.name :+ String("service"), c.identifier.pos), category = category,
+      classifier = None(), accessType = accessType, accessCategory = accessCategory, properties = ISZ(), uriFrag = String(""))))
+
+  // a GUMBO subclause with only a monitor clause
+  val monitorAnnex: ir.Annex = ir.Annex(String("GUMBO"), ir.GclSubclause(
+    state = ISZ(), methods = ISZ(), invariants = ISZ(), initializes = None(), integration = None(), compute = None(),
+    monitor = Some(ir.GclMonitor(guarantees = ISZ(), alerts = ISZ(), attr = ir.Attr(None()))), compositions = ISZ(), attr = ir.Attr(None())))
+
+  // a Behavior Annex with one transition, taken on the given dispatch condition
+  def behaviorAnnex(condition: ir.BTSDispatchCondition): ir.Aadl => ir.Aadl = onCtrl { c =>
+    val idle = ir.Name(ISZ("idle"), None())
+    c(annexes = c.annexes :+ ir.Annex(String("Behavior_Specification"), ir.BTSBLESSAnnexClause(
+      doNotProve = T, assertions = ISZ(), invariant = None(), variables = ISZ(),
+      states = ISZ(ir.BTSStateDeclaration(id = idle, categories = ISZ(ir.BTSStateCategory.Initial, ir.BTSStateCategory.Complete), assertion = None())),
+      transitions = ISZ(ir.BTSTransition(label = ir.BTSTransitionLabel(id = ir.Name(ISZ("go"), None()), priority = None()),
+        sourceStates = ISZ(idle), destState = idle, transitionCondition = Some(condition), actions = None(), assertion = None())))))
+  }
+
+  // What the generated nodes do not realize of AADL's dispatch semantics, or of GUMBO
+  for ((c, alter, reason) <- Seq[(Predef.String, ir.Aadl => ir.Aadl, Predef.String)](
+    ("micro-ros", onCtrlThread(property("HAMR_ROS::Ros_Node_Kind", ir.ValueProp("microRos"))), "for micro-ROS nodes"),
+    ("dispatch-trigger", onCtrlThread(property("Thread_Properties::Dispatch_Trigger", ir.ReferenceProp(ir.Name(ISZ("press"), None())))), "together with Thread_Properties::Dispatch_Trigger"),
+    ("dispatch-offset", onCtrlThread(property("Timing_Properties::Dispatch_Offset", ir.UnitProp("5", Some("ms")))), "together with Timing_Properties::Dispatch_Offset"),
+    ("urgency", onCtrlPort("stop", property("Thread_Properties::Urgency", ir.UnitProp("5", None()))), "together with Thread_Properties::Urgency (on port stop)"),
+    ("dequeue", onCtrlPort("press", property("Thread_Properties::Dequeue_Protocol", ir.ValueProp("AllItems"))), "together with Thread_Properties::Dequeue_Protocol (on port press)"),
+    ("overflow", onCtrlPort("press", property("Communication_Properties::Overflow_Handling_Protocol", ir.ValueProp("DropNewest"))), "together with Communication_Properties::Overflow_Handling_Protocol (on port press)"),
+    ("subprogram", ctrlProvides(ir.FeatureCategory.SubprogramAccess, ir.AccessCategory.Subprogram, ir.AccessType.Provides), "together with a provided subprogram access"),
+    ("behavior-annex", behaviorAnnex(ir.BTSDispatchCondition(dispatchTriggers = ISZ(ir.BTSDispatchConjunction(ISZ(
+      ir.BTSDispatchTriggerPort(ir.Name(ISZ("press"), None()))))), frozenPorts = ISZ())), "together with a Behavior Annex dispatch condition"),
+    ("behavior-annex-frozen", behaviorAnnex(ir.BTSDispatchCondition(dispatchTriggers = ISZ(), frozenPorts = ISZ(ir.Name(ISZ("press"), None())))),
+      "together with a Behavior Annex dispatch condition"),
+    ("monitor", onCtrl(c => c(annexes = c.annexes :+ monitorAnnex)), "together with a GUMBO monitor clause"))) {
+    s"hybrid-rejected-$c" in {
+      testAlteredModel(s"hybrid-rejected-$c", getAir(ros_base / "hybrid-dispatch"), baseOptions, alter, Seq(hybridThread, reason))
+    }
+  }
+
+  "hybrid-rejected-no-period" in {
+    testAlteredModel("hybrid-rejected-no-period", getAir(ros_base / "hybrid-dispatch"), baseOptions,
+      onCtrl(c => c(properties = c.properties.filter(p => p.name.name(p.name.name.size - 1) != String("Timing_Properties::Period")))),
+      Seq("Must specify Timing_Properties::Period for hybrid thread ctrl"))
+  }
+
+  // GUMBO handlers still need a sporadic component, and compositions count dispatches per slot
+  "hybrid-rejected-handler" in {
+    testAlteredModel("hybrid-rejected-handler", getAir(resourceDir / "models" / "GumboTest" / "handler-only"), baseOptions,
+      m => toHybrid(m, p => p == "Sporadic"), Seq("Compute handlers can only be used with sporadic components"))
+  }
+
+  "hybrid-rejected-composition" in {
+    testAlteredModel("hybrid-rejected-composition", getAir(resourceDir / "models" / "SystemTesting" / "sysml"), baseOptions,
+      m => toHybrid(m, p => p == "Periodic"), Seq("has Dispatch_Protocol Hybrid, which is not supported in a GUMBO composition (nominal)"))
+  }
+
+  // Makes every thread with a matching protocol Hybrid, with a period
+  def toHybrid(model: ir.Aadl, matches: Predef.String => Boolean): ir.Aadl = {
+    val protocol: Predef.String = "Thread_Properties::Dispatch_Protocol"
+    def visit(c: ir.Component): ir.Component = {
+      val n = c(subComponents = for (s <- c.subComponents) yield visit(s))
+      val isMatch = n.category == ir.ComponentCategory.Thread && n.properties.elements.exists(p => p.name.name(p.name.name.size - 1) == String(protocol) &&
+        p.propertyValues.elements.exists { case ir.ValueProp(v) => matches(v.value); case _ => false })
+      if (!isMatch) n
+      else n(properties = withProperty(withProperty(n.properties, property(protocol, ir.ValueProp("Hybrid"))),
+        property("Timing_Properties::Period", ir.UnitProp("1000000000", Some("ps")))))
+    }
+    model(components = for (c <- model.components) yield visit(c))
+  }
+
+  // Accepted: defaults stated explicitly, a subprogram the thread only requires, and a platform-provided
+  // Hybrid thread, from which nothing is generated
+  for ((c, alter) <- Seq[(Predef.String, ir.Aadl => ir.Aadl)](
+    ("defaults", m => onCtrlPort("press", property("Thread_Properties::Dequeue_Protocol", ir.ValueProp("OneItem")))(
+      onCtrlPort("stop", property("Communication_Properties::Overflow_Handling_Protocol", ir.ValueProp("DropOldest")))(m))),
+    ("behavior-annex", behaviorAnnex(ir.BTSDispatchCondition(dispatchTriggers = ISZ(), frozenPorts = ISZ()))),
+    ("requires", ctrlProvides(ir.FeatureCategory.SubprogramAccess, ir.AccessCategory.Subprogram, ir.AccessType.Requires)))) {
+    s"hybrid-accepted-$c" in {
+      testAlteredModel(s"hybrid-accepted-$c", getAir(ros_base / "hybrid-dispatch"), baseOptions, alter, Seq())
+    }
+  }
+
+  "hybrid-accepted-platform-provided" in {
+    // the remap model's stock node, in strict mode and with Python nodes
+    for (config <- Seq(baseOptions.apply(strictAadlMode = T), baseOptions.apply(ros2NodesLanguage = HamrCli.CodegenNodesCodeLanguage.Python))) {
+      testAlteredModel("hybrid-accepted-platform-provided", getAir(ros_base / "platform-provided-remap"), config,
+        m => alterComponent(m, "turtle")(c => c(properties = withProperty(withProperty(c.properties,
+          property("Thread_Properties::Dispatch_Protocol", ir.ValueProp("Hybrid"))),
+          property("Timing_Properties::Period", ir.UnitProp("1000000000", Some("ps")))))), Seq())
+    }
   }
 
   // Timer periods of 5, 500, 1001 and 1500 ms, which the generated timers must keep exactly, in integer

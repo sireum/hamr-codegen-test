@@ -1,0 +1,41 @@
+<!-- Content between markers will be preserved if codegen is rerun -->
+
+<launch>
+    <!-- LAUNCH ARGUMENTS - additions within these tags will be preserved when re-running Codegen -->
+    <!-- Declare launch arguments here, then reference them from a node's parameters, e.g.
+             <arg name="log_file" default="uros-demo.txt"/>
+         with, inside that node's config block:
+             <param name="log_file_name" value="$(var log_file)"/> -->
+    <!-- LAUNCH ARGUMENTS - additions within these tags will be preserved when re-running Codegen -->
+
+
+    <node pkg="hybrid_dispatch_cpp_pkg" exec="proc_left_exe">
+        <!-- LAUNCH CONFIG proc_left - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_left - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="hybrid_dispatch_cpp_pkg" exec="proc_right_exe">
+        <!-- LAUNCH CONFIG proc_right - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_right - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="hybrid_dispatch_cpp_pkg" exec="proc_ctrl_exe">
+        <!-- LAUNCH CONFIG proc_ctrl - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_ctrl - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="hybrid_dispatch_cpp_pkg" exec="proc_pacer_exe">
+        <!-- LAUNCH CONFIG proc_pacer - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_pacer - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="hybrid_dispatch_cpp_pkg" exec="proc_sink_exe">
+        <!-- LAUNCH CONFIG proc_sink - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG proc_sink - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+</launch>
