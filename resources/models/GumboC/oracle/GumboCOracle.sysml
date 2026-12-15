@@ -2,8 +2,12 @@
 // GumboCOracleTest): every error kind, the first error when two parts fail, errors suppressed by
 // short circuits and a quantifier's early exit, function calls (and a failure inside one), Z near
 // int64_t, wrapped and non-wrapped arithmetic, typed quantifier bounds at a type's extremes,
-// Strings, Characters, F64, aggregate equality with floats, NaN across calls. (Shifts: SysML GUMBO
-// has no shift operator.) A model of its own: models/GumboC also feeds arsit's expected outputs.
+// Strings, Characters, F64, aggregate equality with floats, NaN across calls, conversions, xor, if,
+// out ports, an integration constraint, a datatype invariant indexing its array field. Each clause can
+// be true and false, except nonWrapped (always fails), quantForall (never true: its range runs past the
+// array) and quantExists (never false), which test failures and their suppression. (Not here: shifts, which SysML GUMBO has no operator for.) Its AIR comes from this
+// checkout's front end: an earlier resolver could not index an invariant's array field.
+// A model of its own: models/GumboC also feeds arsit's expected outputs.
 package GumboCOracle {
     private import HAMR::*;
 
@@ -18,6 +22,15 @@ package GumboCOracle {
         part s: Base_Types::Integer_8;
     }
 
+    part def AH_i :> Struct {
+        part a: Arr;
+        language "GUMBO" /*{
+            invariants
+                inv nonDecreasing "an invariant that indexes its array field":
+                    a#(0) <= a#(1);
+        }*/
+    }
+
     part def o_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
@@ -26,6 +39,7 @@ package GumboCOracle {
         port w: DataPort { in :>> type : Base_Types::Integer_64; }
         port u: DataPort { in :>> type : Base_Types::Unsigned_64; }
         port v: DataPort { in :>> type : Base_Types::Unsigned_8; }
+        port sb: DataPort { in :>> type : Base_Types::Integer_8; }
         port d: DataPort { in :>> type : Base_Types::Float_64; }
         port f: DataPort { in :>> type : Base_Types::Float_32; }
         port ch: DataPort { in :>> type : Base_Types::Character; }
@@ -34,6 +48,8 @@ package GumboCOracle {
         port p: DataPort { in :>> type : FRec_i; }
         port q: DataPort { in :>> type : FRec_i; }
         port ev: EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port ah: DataPort { in :>> type : AH_i; }
+        port o: EventDataPort { out :>> type : Base_Types::Integer_32; }
         language "GUMBO" /*{
             state
                 k: Base_Types::Integer_32;
@@ -42,33 +58,48 @@ package GumboCOracle {
                 def f2(a: Base_Types::Integer_32, b: Base_Types::Integer_32): Base_Types::Integer_32 := f3(a, b) * 2 [i32];
                 def f1(a: Base_Types::Integer_32, b: Base_Types::Integer_32): Base_Types::Integer_32 := f2(a, b) + 1 [i32];
                 def fnan(t: Base_Types::Float_32): Base_Types::Float_32 := t + 1.0 [f32];
+            integration
+                assume evPos "an integration constraint on an event port":
+                    ev > 0 [i32];
             compute
                 modifies k;
                 // every error kind
-                assume divZero "S32 division, by zero or MIN / -1":
+                assume divZero "S32 division, by zero":
                     x / y >= 0 [i32];
+                assume minDiv "S32 MIN / -1 wraps to MIN (not positive)":
+                    x / (0 [i32] - 1 [i32]) > 0 [i32];
                 assume remZero "S32 remainder":
                     x % y == 0 [i32];
                 assume convRange "S32 to S8":
                     x.toS8 == 0 [i8];
+                assume convU16 "S32 to U16":
+                    x.toU16 > 1 [u16];
+                assume convS8 "U8 to S8":
+                    v.toS8 <= 5 [i8];
+                assume convS64 "U64 to S64":
+                    u.toS64 <= 5 [i64];
+                assume convU32 "S64 to U32":
+                    w.toU32 > 5 [u32];
+                assume convF64 "F32 to F64":
+                    f.toF64 > 0.0 [f64];
                 assume indexRange "an index from a port":
-                    arr#(x.toZ) == 0 [i8];
+                    arr#(x.toZ) >= 0 [i8];
                 assume absent "an event payload without HasEvent":
                     ev > 0 [i32];
                 // (GUMBO reaches a non-wrapped type only through its literals: no conversion yields one)
                 assume nonWrapped "Z8 arithmetic leaves its range":
                     120 [z8] + 10 [z8] > 0 [z8];
                 assume zLimit "Z beyond int64_t":
-                    w.toZ * w.toZ >= 0 [z];
+                    w.toZ * w.toZ > 4294967296 [z];
                 assume zMinDiv "Z MIN / -1":
                     w.toZ / (0 [z] - 1 [z]) >= w.toZ;
                 assume u64toZ "U64 above INT64_MAX to Z":
-                    u.toZ >= 0 [z];
+                    u.toZ > 100 [z];
                 // the first error when two parts fail (eager &), in both orders
                 assume firstDiv "a division, then an index":
-                    (x / y == 0 [i32]) & (arr#(x.toZ) == 0 [i8]);
+                    (x / y <= 5 [i32]) & (arr#(x.toZ) >= 0 [i8]);
                 assume firstIdx "an index, then a division":
-                    (arr#(x.toZ) == 0 [i8]) & (x / y == 0 [i32]);
+                    (arr#(x.toZ) >= 0 [i8]) & (x / y <= 5 [i32]);
                 // errors suppressed by short circuits
                 assume condAnd "no division by zero behind and":
                     (y != 0 [i32]) and (x / y > 0 [i32]);
@@ -81,13 +112,15 @@ package GumboCOracle {
                     (0 .. 4) -> exists {in i; arr#(i) == 0 [i8]};
                 assume quantForall "forAll over 0 .. 4 on a 4-element array":
                     (0 .. 4) -> forAll {in i; arr#(i) != 7 [i8]};
+                assume quantIn "forAll within the array":
+                    (0 .. 3) -> forAll {in i; arr#(i) < 5 [i8]};
                 // typed quantifier bounds at the type's extremes
                 assume quantMax "S8 up to 127":
-                    (126 [i8] .. 127 [i8]) -> forAll {in j; j > 0 [i8]};
+                    (126 [i8] .. 127 [i8]) -> forAll {in j; j > sb};
                 assume quantMin "S8 from -128":
-                    (-128 [i8] .. -127 [i8]) -> exists {in j; j == -128 [i8]};
+                    (-128 [i8] .. -127 [i8]) -> exists {in j; j == sb};
                 assume quantU8 "U8 up to 255":
-                    (254 [u8] .. 255 [u8]) -> forAll {in j; j >= 254 [u8]};
+                    (254 [u8] .. 255 [u8]) -> forAll {in j; j >= v};
                 // function calls, a failure inside the innermost
                 assume calls "three calls deep":
                     f1(x, y) >= 0 [i32];
@@ -98,24 +131,42 @@ package GumboCOracle {
                     (x * x >= 0 [i32]) & (0 [i32] - x == -x);
                 assume u64Ops "U64 wraps":
                     u + u >= u;
+                assume u64Big "U64 above INT64_MAX":
+                    u > 9223372036854775807 [u64];
+                assume xorB "eager exclusive or":
+                    (x > 0 [i32]) xor (y > 0 [i32]);
+                assume ite "an if expression":
+                    (if x > 0 [i32] ? x else y) >= 0 [i32];
                 // Strings, Characters, F64
                 assume strEq "a String literal":
-                    (nm == "abc") | (nm != "");
+                    nm == "abc";
+                assume strNe "the empty String":
+                    nm != "";
                 assume chars "Characters compare as code points":
-                    (ch < "a" [c]) | (ch.toU32 > 127 [u32]);
-                assume f64Ops "F64 arithmetic and comparison":
-                    (d + 1.0 [f64] > d) | (d * 2.0 [f64] == d + d);
+                    ch < "a" [c];
+                assume charToU32 "a Character's code point":
+                    ch.toU32 > 127 [u32];
+                assume charSub "Character arithmetic":
+                    ch - "a" [c] < "z" [c];
+                assume f64Gt "F64 arithmetic and comparison":
+                    d + 1.0 [f64] > d;
+                assume f64Eq "F64 equality is by bits":
+                    d * 0.1 [f64] == d / 10.0 [f64];
                 // aggregate equality with floats; NaN across a call
                 assume recEq "records with a float field":
-                    (p == q) | (p != q);
+                    p == q;
                 assume nanCall "a computed float through a call":
-                    fnan(f) == fnan(f);
+                    fnan(f) > f;
                 assume nanRec "a record field through a call":
-                    fnan(p.t) == p.t + 1.0 [f32];
+                    fnan(p.t) >= 1.0 [f32];
                 assume statePre "state in an assume is the pre-state":
                     k >= 0 [i32];
                 guarantee statePost "the post-state and In(k)":
                     k >= In(k);
+                guarantee sendX "MustSend with a value":
+                    MustSend(o, x);
+                guarantee noSendO "NoSend, or an out payload":
+                    (NoSend(o)) or (o > 0 [i32]);
         }*/
     }
 

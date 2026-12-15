@@ -28,9 +28,10 @@ object GumboCProgram {
 
   /** A program: its C text and portable header; the diagnostics of normalization and of emission;
     * the clauses included that were emitted, that emitted but were dropped (calling a function that
-    * failed), and that did not normalize or emit; the emitter's failure sites (id, kind, position). */
+    * failed), and that did not normalize or emit; the emitter's failure sites and NaN sites (id, kind,
+    * position). */
   case class Program(text: Predef.String, header: Predef.String, normMsgs: Seq[Predef.String], msgs: Seq[Predef.String],
-                     emitted: SSet, dropped: SSet, failed: SSet, sites: Seq[SiteInfo])
+                     emitted: SSet, dropped: SSet, failed: SSet, sites: Seq[SiteInfo], nanSites: Seq[SiteInfo])
 
   /** The C program of a model: its portable types, one input container per thread (every port, its
     * presence, every state variable before and after), every clause that normalizes as a function,
@@ -125,7 +126,7 @@ object GumboCProgram {
     assert(header.stringCapacity == portable.stringCapacity)
     val emitted = emittedDefs.filter(d => !em.callsFailed(d._2.callees, fs0)).map(_._1).toSet
     Program(prog, header.header.render.value, normReporter.messages.elements.map(text), reporter.messages.elements.map(text),
-      emitted, emittedDefs.map(_._1).toSet -- emitted, included.map(_.label).toSet -- emittedDefs.map(_._1), em.sites.elements)
+      emitted, emittedDefs.map(_._1).toSet -- emitted, included.map(_.label).toSet -- emittedDefs.map(_._1), em.sites.elements, em.nanSites.elements)
   }
 
   /** Writes the program and its headers to a fresh directory, builds it three ways (C11 under UBSan,
