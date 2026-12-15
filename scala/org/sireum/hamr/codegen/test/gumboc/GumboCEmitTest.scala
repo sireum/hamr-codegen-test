@@ -35,14 +35,20 @@ class GumboCEmitTest extends TestSuite {
   val threadEnv: Env = Env(inPort = "in->api_", outPort = "in->out_", present = "_present", preState = "in->pre_",
     postState = "in->post_", value = "")
 
+  /** A program: its C text and portable header; the diagnostics of normalization and of emission;
+    * the clauses included that were emitted, that emitted but were dropped (calling a function that
+    * failed), and that did not normalize or emit. */
+  case class Program(text: Predef.String, header: Predef.String, normMsgs: Seq[Predef.String], msgs: Seq[Predef.String],
+                     emitted: SSet, dropped: SSet, failed: SSet)
+
   /** The C program of a model: its portable types, one input container per thread (every port, its
     * presence, every state variable before and after), every clause that normalizes as a function,
-    * the GUMBO functions they call, then `mainBody`; `extra` emits further (synthetic) functions with
-    * the same emitter. A clause calling a function that failed is dropped. Returns the program, the
-    * normalization's diagnostics and the emission's. */
+    * the GUMBO functions they reach, then `mainBody`; `extra` emits further (synthetic) functions with
+    * the same emitter. A clause calling a function that failed is dropped. */
   def program(m: GumboCModel, include: Predef.String => scala.Boolean, mainBody: Predef.String,
-              extra: GumboCEmitter => Seq[CFun] = _ => Seq()): (Predef.String, Seq[Predef.String], Seq[Predef.String]) = {
-    val portable = GumboCTypes.generate(m.types, m.symbolTable, 64, ISZ(), Reporter.create)
+              extra: GumboCEmitter => Seq[CFun] = _ => Seq()): Program = {
+    val portable = GumboCTypes.generate(aadlTypes = m.types, symbolTable = m.symbolTable, maxStringSize = 64, extraTypes = ISZ(),
+      exprTypes = ISZ(), exprString = F, reporter = Reporter.create)
     val normReporter = Reporter.create
     val reporter = Reporter.create
     val nz = GumboCNormalizer(normReporter)
@@ -68,8 +74,9 @@ class GumboCEmitTest extends TestSuite {
       }
       s"typedef struct ${containerName(t.classifier)} {\n${ports.mkString}${states.mkString}  int unused;\n} ${containerName(t.classifier)};\n"
     }
-    val clauses = m.normalizeAll(nz, normReporter).filter(c => c.form.nonEmpty && !c.label.startsWith("fn ") && include(c.label))
-    val defs = for (c <- clauses) yield {
+    val included = m.normalizeAll(nz, normReporter).filter(c => !c.label.startsWith("fn ") && include(c.label))
+    val clauses = included.filter(_.form.nonEmpty)
+    val defs = for (c <- clauses) yield c.label -> {
       val s = c.source
       val (params, env): (ISZ[ST], Env) = s.datatype match {
         case scala.Some(dt) =>
@@ -80,9 +87,12 @@ class GumboCEmitTest extends TestSuite {
       opt(em.function(String(fnName(c.label)), params, c.form.get, env, F, None()))
     }
     val extras = extra(em)
-    val fs = em.functions(m.symbolTable, m.store)
-    // a clause calling a function that failed is dropped
-    val clauseDefs = (defs.flatten ++ extras).filter(f => !em.callsFailed(f.callees, fs)).map(_.defn.render.value)
+    val fs0 = em.functions(m.symbolTable, m.store)
+    // a clause calling a function that failed is dropped; the functions the others reach are kept
+    val emittedDefs = defs.flatMap { case (l, f) => f.map(l -> _) }
+    val surviving = (emittedDefs.map(_._2) ++ extras).filter(f => !em.callsFailed(f.callees, fs0))
+    val fs = fs0.reachable(ISZ(surviving.flatMap(_.callees.elements): _*))
+    val clauseDefs = surviving.map(_.defn.render.value)
     val protos = fs.protos
     val fdefs = fs.defs
     val prog =
@@ -118,14 +128,21 @@ class GumboCEmitTest extends TestSuite {
          |""".stripMargin
     def text(x: org.sireum.message.Message): Predef.String =
       s"${opt(x.posOpt).map(p => s"[${p.beginLine}, ${p.beginColumn}] ").getOrElse("")}${x.text}"
-    (prog, normReporter.messages.elements.map(text), reporter.messages.elements.map(text))
+    // the header defines what the expressions name too (a String or enum literal)
+    val header = GumboCTypes.generate(aadlTypes = m.types, symbolTable = m.symbolTable, maxStringSize = 64, extraTypes = ISZ(),
+      exprTypes = em.exprTypes, exprString = em.usesString, reporter = Reporter.create)
+    assert(header.stringCapacity == portable.stringCapacity)
+    val emitted = emittedDefs.filter(d => !em.callsFailed(d._2.callees, fs0)).map(_._1).toSet
+    Program(prog, header.header.render.value, normReporter.messages.elements.map(text), reporter.messages.elements.map(text),
+      emitted, emittedDefs.map(_._1).toSet -- emitted, included.map(_.label).toSet -- emittedDefs.map(_._1))
   }
 
-  def writeAndBuild(m: GumboCModel, prog: Predef.String, name: Predef.String): Unit = {
+  def writeAndBuild(p: Program, name: Predef.String): Unit = {
+    val prog = p.text
     val dir = Os.tempFix(s"gumbox-c-emit-$name-", "")
     dir.removeAll()
     dir.mkdirAll()
-    (dir / "hamr_gumbox_types.h").writeOver(GumboCTypes.generate(m.types, m.symbolTable, 64, ISZ(), Reporter.create).header.render)
+    (dir / "hamr_gumbox_types.h").writeOver(p.header)
     runtimeHeader.copyOverTo(dir / "hamr_gumbox_rt.h")
     (dir / s"$name.c").writeOver(prog)
     println(s"emitted program in ${dir.value}")
@@ -237,10 +254,13 @@ class GumboCEmitTest extends TestSuite {
       |  HOLDS(clause_invariant_Rec_i_nonNegative, &rec, "-0.0 >= 0.0");""".stripMargin
 
   "every clause of models/GumboC emits, compiles (C11 UBSan, C11 portable, C++17) and runs" in {
-    val (prog, normMsgs, msgs) = program(main, _ => T, mainChecks)
-    assert(normMsgs.isEmpty, normMsgs.mkString("\n"))
-    assert(msgs.isEmpty, msgs.mkString("\n"))
-    writeAndBuild(main, prog, "gumboc")
+    val p = program(main, _ => T, mainChecks)
+    assert(p.normMsgs.isEmpty, p.normMsgs.mkString("\n"))
+    assert(p.msgs.isEmpty, p.msgs.mkString("\n"))
+    // every clause (not a function) is emitted: none lost, none dropped
+    val all = main.clauses.map(_.label).filter(!_.startsWith("fn ")).toSet
+    assert(p.emitted == all && p.dropped.isEmpty && p.failed.isEmpty, s"not emitted: ${(all -- p.emitted).mkString(", ")}")
+    writeAndBuild(p, "gumboc")
   }
 
   "the negative model: a state-indexed assume, a library function, recursion rejected, a failing function isolated" in {
@@ -256,11 +276,20 @@ class GumboCEmitTest extends TestSuite {
         |  /* a library function */
         |  HOLDS(clause_guarantee_usesLib, &in, "libPos(9)");
         |  in.post_k = -9;
-        |  FALSE(clause_guarantee_usesLib, &in, "libPos(-9)");""".stripMargin
+        |  FALSE(clause_guarantee_usesLib, &in, "libPos(-9)");
+        |  /* chained indexing: gr(1)(2) and cs(1).cells(2) */
+        |  in.post_gr.elems[1].elems[2] = 5;
+        |  HOLDS(clause_guarantee_chained, &in, "gr(1)(2) == 5");
+        |  in.post_gr.elems[1].elems[2] = 4; in.post_gr.elems[0].elems[2] = 5; in.post_gr.elems[1].elems[1] = 5; /* a wrong index would hold */
+        |  FALSE(clause_guarantee_chained, &in, "gr(1)(2) == 4");
+        |  in.post_cs.elems[1].cells.elems[2] = 6;
+        |  HOLDS(clause_guarantee_chainedField, &in, "cs(1).cells(2) == 6");
+        |  in.post_cs.elems[1].cells.elems[2] = 5; in.post_cs.elems[0].cells.elems[2] = 6;
+        |  FALSE(clause_guarantee_chainedField, &in, "cs(1).cells(2) == 5");""".stripMargin
     val libReal = ISZ[String]("GumboCNeg", "GUMBO__Library", "libReal")
     val libPos = ISZ[String]("GumboCNeg", "GUMBO__Library", "libPos")
     var calledAfterFailure: scala.Option[Seq[ISZ[String]]] = scala.None
-    val (prog, _, msgs) = program(negative, l => l == "assume aIdxState" || l.startsWith("guarantee uses"), checks, em => {
+    val p = program(negative, l => l == "assume aIdxState" || l.startsWith("guarantee uses") || l.startsWith("guarantee chained"), checks, em => {
       val bool = CTy.Bool()
       val i32 = CTy.Wrapped(32, T)
       // a clause calling a function outside the profile (Base_Types::Float), and one calling libPos:
@@ -279,7 +308,11 @@ class GumboCEmitTest extends TestSuite {
       assert(em.called.elements.map(_.path) == before, "a failed clause's calls must not remain")
       Seq(f1.get, f2.get)
     })
+    val (prog, msgs) = (p.text, p.msgs)
     val texts = msgs.mkString("\n")
+    assert(p.emitted == SSet("assume aIdxState", "guarantee usesLib", "guarantee chained", "guarantee chainedField") &&
+      p.dropped == SSet("guarantee usesRec") && p.failed.isEmpty,
+      s"emitted ${p.emitted}, dropped ${p.dropped}, failed ${p.failed}")
     // libEven/libOdd: recursion rejected with the call's position; usesRec dropped with them
     assert(msgs.exists(_.contains("libEven is recursive")) && msgs.exists(_.contains("libOdd is recursive")), texts)
     assert(msgs.filter(_.contains("recursive")).forall(_.startsWith("[")), s"recursion reported without a position:\n$texts")
@@ -288,7 +321,35 @@ class GumboCEmitTest extends TestSuite {
     assert(msgs.exists(_.contains("over the String capacity")), texts)
     assert(!prog.contains("clause_guarantee_usesRec(") && !prog.contains("syn_real(") && prog.contains("syn_pos("), "dropped clauses")
     assert(prog.contains("gx_fn_GumboCNeg_GUMBO__Library_libPos(") && !prog.contains("gx_fn_GumboCNeg_GUMBO__Library_libEven("))
-    writeAndBuild(negative, prog, "gumboc-neg")
+    writeAndBuild(p, "gumboc-neg")
+  }
+
+  "a function only a dropped clause calls is not emitted; a String literal alone gets hamr_String" in {
+    val bool = CTy.Bool()
+    val i32 = CTy.Wrapped(32, T)
+    val lib = (n: Predef.String) => ISZ[String]("GumboCNeg", "GUMBO__Library", String(n))
+    // usesRec (libEven, recursive) and syn_mix (libPos and libEven) are dropped: libPos is reached only
+    // from syn_mix, so it must not remain (an unused static function, an error under -Werror)
+    val checks =
+      """  hamr_gx_ctx cx; bool br;
+        |  hamr_gx_init(&cx);
+        |  CHECK(syn_lit(&cx, &br) && br, "a String literal equals itself");""".stripMargin
+    val p = program(negative, l => l == "guarantee usesRec", checks, em => {
+      val mix = em.function("syn_mix", ISZ(), NOp(Op.And, ISZ(
+        NCall(lib("libPos"), ISZ(NLitInt(Z(3), i32, None())), bool, None()),
+        NCall(lib("libEven"), ISZ(NLitInt(Z(3), i32, None())), bool, None())), bool, None(), None()), threadEnv, F, None())
+      val lit = em.function("syn_lit", ISZ(), NOp(Op.Eq, ISZ(NLitString(String("a"), CTy.Str(), None()),
+        NLitString(String("a"), CTy.Str(), None())), bool, None(), None()), threadEnv, F, None())
+      Seq(mix.get, lit.get)
+    })
+    assert(p.dropped == SSet("guarantee usesRec"), s"dropped ${p.dropped}")
+    assert(!p.text.contains("syn_mix(") && !p.text.contains("gx_fn_GumboCNeg_GUMBO__Library_libPos("), "libPos must not remain")
+    // the negative model's accepted threads use no String: only the literal brings hamr_String in
+    val modelOnly = GumboCTypes.generate(aadlTypes = negative.types, symbolTable = negative.symbolTable, maxStringSize = 64,
+      extraTypes = ISZ(), exprTypes = ISZ(), exprString = F, reporter = Reporter.create)
+    assert(!modelOnly.header.render.value.contains("} hamr_String;"))
+    assert(p.header.contains("} hamr_String;"))
+    writeAndBuild(p, "gumboc-prune")
   }
 
   "synthetic forms: every error kind, range types, exclusive and shadowing ranges, Strings, Characters, shifts, F64, NaN" in {
@@ -310,6 +371,7 @@ class GumboCEmitTest extends TestSuite {
       ("syn_z64add", Seq("int64_t l_x"), op(Op.Add, z64, loc("x", z64), lit(1, z64)), threadEnv),
       ("syn_z8add", Seq("int64_t l_x"), op(Op.Add, z8, loc("x", z8), loc("x", z8)), threadEnv),
       ("syn_n64add", Seq("int64_t l_x"), op(Op.Add, n64, loc("x", n64), loc("x", n64)), threadEnv),
+      ("syn_n64mul", Seq("int64_t l_x", "int64_t l_y"), op(Op.Mul, n64, loc("x", n64), loc("y", n64)), threadEnv),
       ("syn_zdiv", Seq("int64_t l_x", "int64_t l_y"), op(Op.Div, z, loc("x", z), loc("y", z)), threadEnv),
       ("syn_tos8", Seq("int64_t l_x"), NConv("S64", "toS8", loc("x", CTy.Wrapped(64, T)), CTy.Wrapped(8, T), None(), None()), threadEnv),
       ("syn_u64toz", Seq("uint64_t l_x"), NConv("U64", "toZ", loc("x", CTy.Wrapped(64, F)), z, None(), None()), threadEnv),
@@ -335,6 +397,12 @@ class GumboCEmitTest extends TestSuite {
         |  CHECK(!RUN(syn_z8add(&cx, 100, &zr)) && cx.error == HAMR_GX_ERR_TYPE_RANGE, "Z8 100 + 100: TYPE_RANGE");
         |  CHECK(RUN(syn_z8add(&cx, -64, &zr)) && zr == -128, "Z8 -64 + -64");
         |  CHECK(!RUN(syn_n64add(&cx, INT64_MAX, &zr)) && cx.error == HAMR_GX_ERR_Z_LIMIT, "N64 past INT64_MAX: Z_LIMIT");
+        |  /* N64 products: past INT64_MAX but within 2^64 - 1 Slang holds (Z_LIMIT); past 2^64 - 1 it throws */
+        |  CHECK(!RUN(syn_n64mul(&cx, INT64_C(1) << 62, 3, &zr)) && cx.error == HAMR_GX_ERR_Z_LIMIT, "N64 2^62 * 3: Z_LIMIT");
+        |  CHECK(!RUN(syn_n64mul(&cx, INT64_C(1) << 62, 4, &zr)) && cx.error == HAMR_GX_ERR_TYPE_RANGE, "N64 2^62 * 4 = 2^64: TYPE_RANGE");
+        |  CHECK(!RUN(syn_n64mul(&cx, INT64_MAX, INT64_MAX, &zr)) && cx.error == HAMR_GX_ERR_TYPE_RANGE, "N64 MAX * MAX: TYPE_RANGE");
+        |  CHECK(RUN(syn_n64mul(&cx, 0, INT64_MAX, &zr)) && zr == 0, "N64 0 * MAX");
+        |  CHECK(RUN(syn_n64mul(&cx, 3, 5, &zr)) && zr == 15, "N64 3 * 5");
         |  CHECK(!RUN(syn_zdiv(&cx, 1, 0, &zr)) && cx.error == HAMR_GX_ERR_DIV_BY_ZERO, "Z / 0");
         |  CHECK(!RUN(syn_zdiv(&cx, INT64_MIN, -1, &zr)) && cx.error == HAMR_GX_ERR_Z_LIMIT, "Z MIN / -1: Z_LIMIT");
         |  CHECK(RUN(syn_zdiv(&cx, -7, 2, &zr)) && zr == -3, "Z -7 / 2 truncates");
@@ -363,13 +431,13 @@ class GumboCEmitTest extends TestSuite {
         |  CHECK(RUN(syn_receq(&cx, r, &br)) && br && cx.nan_site == -1, "record == without NaN");
         |  r.t = hamr_f32_of_bits(UINT32_C(0x7fc00000));
         |  CHECK(RUN(syn_receq(&cx, r, &br)) && br && cx.nan_site == 9, "record == with a NaN field: site 9");""".stripMargin
-    val (prog, _, msgs) = program(main, _ => F, checks, em =>
+    val p = program(main, _ => F, checks, em =>
       for ((n, ps, body, env) <- forms) yield {
         val f = em.function(String(n), ISZ(ps.map(p => st"$p"): _*), body, env, F, None())
         assert(f.nonEmpty, s"$n: ${em.reporter.messages.elements.mkString("; ")}")
         f.get
       })
-    assert(msgs.isEmpty, msgs.mkString("\n"))
-    writeAndBuild(main, prog, "gumboc-syn")
+    assert(p.msgs.isEmpty, p.msgs.mkString("\n"))
+    writeAndBuild(p, "gumboc-syn")
   }
 }

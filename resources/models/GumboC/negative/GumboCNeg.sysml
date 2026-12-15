@@ -10,6 +10,22 @@ package GumboCNeg {
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
 
+    part def Grid :> Array {
+        part :>> Base_Type : Arr;
+        attribute :>> Dimensions = 2;
+        attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
+    }
+
+    part def Cell_i :> Struct {
+        part cells: Arr;
+    }
+
+    part def Cells :> Array {
+        part :>> Base_Type : Cell_i;
+        attribute :>> Dimensions = 2;
+        attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
+    }
+
     language "GUMBO" /*{
         library
           functions
@@ -59,8 +75,9 @@ package GumboCNeg {
         attribute :>> Domain = 2;
     }
 
-    // valid, in a thread inside the profile: the resolver leaves k (inside the index) bare; an
-    // assume reads it as the pre-state.  arsit's CEP_Pre cannot compile it, so it is not in GumboC.
+    // valid, in a thread inside the profile: a state variable inside an assume's index is the
+    // pre-state (the resolver once left k bare there, which arsit's CEP_Pre could not compile);
+    // chained indexing (the SysML AST builder once indexed the base expression each time).
     part def idx_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
@@ -69,14 +86,20 @@ package GumboCNeg {
             state
                 k: Base_Types::Integer_32;
                 sa: Arr;
+                gr: Grid;
+                cs: Cells;
             compute
-                modifies k, sa;
+                modifies k, sa, gr, cs;
                 assume aIdxState "a state array indexed by state, in an assume":
                     sa#(k.toZ) >= -128 [i8];
                 guarantee usesLib "a library function":
                     GumboCNeg::GUMBO__Library::libPos(k);
                 guarantee usesRec "a recursive library function":
                     GumboCNeg::GUMBO__Library::libEven(k);
+                guarantee chained "an array of arrays, indexed twice":
+                    gr#(1)#(2) == 5 [i8];
+                guarantee chainedField "a field of an element, indexed":
+                    cs#(1).cells#(2) == 6 [i8];
         }*/
     }
 

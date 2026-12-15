@@ -25,7 +25,8 @@ class GumboCTypesTest extends TestSuite {
     val opts = MicrokitTests.baseOptions(workspaceRootDir = Some(modelDir.canon.value), packageName = Some("gc"))
     val (me, _) = ModelUtil.resolve(model, model.components(0).identifier.pos, "gc", opts, Map.empty, reporter)
     assert(me.nonEmpty, "the model does not resolve")
-    GumboCTypes.generate(me.get.types, me.get.symbolTable, 256, ISZ(), reporter)
+    GumboCTypes.generate(aadlTypes = me.get.types, symbolTable = me.get.symbolTable, maxStringSize = 256, extraTypes = ISZ(),
+      exprTypes = ISZ(), exprString = F, reporter = reporter)
   }
 
   def resolveTypes(model: ir.Aadl): AadlTypes = {
@@ -278,7 +279,8 @@ class GumboCTypesTest extends TestSuite {
     val opts = MicrokitTests.baseOptions(workspaceRootDir = Some(modelDir.canon.value), packageName = Some("gc"))
     val m = loadModel()
     val me = ModelUtil.resolve(m, m.components(0).identifier.pos, "gc", opts, Map.empty, reporter)._1.get
-    val r = GumboCTypes.generate(me.types, me.symbolTable, 256, ISZ(record(ISZ("P", "Big"), "s" -> stringDim(1024))), reporter)
+    val r = GumboCTypes.generate(aadlTypes = me.types, symbolTable = me.symbolTable, maxStringSize = 256,
+      extraTypes = ISZ(record(ISZ("P", "Big"), "s" -> stringDim(1024))), exprTypes = ISZ(), exprString = F, reporter = reporter)
     assert(r.stringCapacity == 1024, s"capacity ${r.stringCapacity}, expected 1024 from the extra type")
   }
 

@@ -20,6 +20,10 @@ import org.sireum.message
 import org.sireum.message.Reporter
 
 object GumboCTestSupport {
+  /** a Scala set of Java strings (`Set` is Slang's under `import org.sireum._`) */
+  type SSet = scala.collection.immutable.Set[Predef.String]
+  def SSet(xs: Predef.String*): SSet = scala.collection.immutable.Set(xs: _*)
+
   def opt[A](o: org.sireum.Option[A]): scala.Option[A] = if (o.nonEmpty) scala.Some(o.get) else scala.None
 
   /** compact text of a normalized form, for the assertions */

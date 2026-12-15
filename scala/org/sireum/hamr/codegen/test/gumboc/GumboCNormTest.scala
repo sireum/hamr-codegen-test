@@ -46,6 +46,9 @@ class GumboCNormTest extends TestSuite {
       "guarantee outArray", "guarantee conditional", "guarantee typedQuant", "guarantee wrappedLits", "guarantee noSend",
       "handler assume hA", "handler case hc assume", "handler case hc guarantee")
     assert(main.clauses.map(_.label).toSet == expected, s"clauses: ${main.clauses.map(_.label).mkString(", ")}")
+    // a clause lost without a diagnostic would pass the checks above
+    val lost = main.clauses.filter(_.form.isEmpty).map(_.label)
+    assert(lost.isEmpty, s"no form: ${lost.mkString(", ")}")
     println(main.clauses.map(c => s"${c.label}: ${c.form.map(show).getOrElse("-")}").mkString("\n"))
   }
 
@@ -111,23 +114,46 @@ class GumboCNormTest extends TestSuite {
     rejected("guarantee realLib", "outside the C GUMBOX profile")
     rejected("guarantee temporal", "not supported")
     rejected("fn fr", "outside the C GUMBOX profile")
-    // valid: a state variable inside an assume's index (the resolver leaves it bare) is the pre-state
+    // exactly those are rejected; every other clause normalizes without a diagnostic
+    val rejections = SSet("initialize initIn", "initialize initPort", "guarantee realEq", "guarantee intEq", "guarantee realFn",
+      "guarantee realLib", "guarantee temporal", "fn fr")
+    assert(negative.clauses.filter(_.form.isEmpty).map(_.label).toSet == rejections,
+      s"rejected: ${negative.clauses.filter(_.form.isEmpty).map(_.label).mkString(", ")}")
+    val noisy = negative.clauses.filter(c => c.form.nonEmpty && c.messages.nonEmpty).map(_.label)
+    assert(noisy.isEmpty, s"normalized with a diagnostic: ${noisy.mkString(", ")}")
+    val valid = SSet("assume aIdxState", "guarantee usesLib", "guarantee usesRec", "guarantee chained", "guarantee chainedField")
+    assert(negative.clauses.map(_.label).toSet == rejections ++ valid, s"clauses: ${negative.clauses.map(_.label).mkString(", ")}")
+    // valid: a state variable inside an assume's index is the pre-state
     val a = negative.clause("assume aIdxState")
     assert(a.messages.isEmpty, a.messages.map(_.text).mkString("; "))
     assert(show(a.form.get) == "Ge(In(sa)[idx[GumboCNeg.Arr](S32.toZ(In(k)))], -128:s8)", show(a.form.get))
+    // chained indexing: x#(i)#(j) is x(i)(j), x#(i).f#(j) is x(i).f(j)
+    assert(show(negative.clause("guarantee chained").form.get) == "Eq(gr[idx[GumboCNeg.Grid](1:z)][idx[GumboCNeg.Arr](2:z)], 5:s8)", show(negative.clause("guarantee chained").form.get))
+    assert(show(negative.clause("guarantee chainedField").form.get) == "Eq(cs[idx[GumboCNeg.Cells](1:z)].cells[idx[GumboCNeg.Arr](2:z)], 6:s8)", show(negative.clause("guarantee chainedField").form.get))
+    // the resolver itself rewrites the index (it once skipped an indexing call's arguments)
+    assert(a.src.prettyST.render.value.contains("In(k)"), a.src.prettyST.render)
   }
 
   "the conversion table is exactly the runtime's conversions between profile types (step 1's 555)" in {
     var accepted = 0
     var rejected = Seq[Predef.String]()
-    for (from <- GumboCNorm.conversionTypes.elements.elements) {
+    var wrong = Seq[Predef.String]()
+    val types = GumboCNorm.conversionTypes.elements.elements
+    for (from <- types) {
       val module = Class.forName(s"org.sireum.conversions.${from}_Ext$$").getField("MODULE$").get(null)
-      for (m <- module.getClass.getMethods.map(_.getName).distinct if m.startsWith("to") &&
-        module.getClass.getMethods.exists(x => x.getName == m && x.getParameterCount == 1)) {
+      val methods = module.getClass.getMethods.filter(_.getParameterCount == 1).map(_.getName).toSet
+      for (m <- methods if m.startsWith("to")) {
         if (GumboCNorm.isSupportedConversion(from, String(m))) accepted += 1 else rejected :+= s"$from.$m"
+      }
+      // and the other way: every to<T>/toRaw<T> between conversion types it accepts exists
+      for (to <- types; m <- Seq(s"to$to", s"toRaw$to") if GumboCNorm.isSupportedConversion(from, String(m)) && !methods.contains(m)) {
+        wrong :+= s"$from.$m"
       }
     }
     assert(accepted == 555, s"accepted $accepted")
+    assert(wrong.isEmpty, s"accepted but not in the runtime: ${wrong.mkString(", ")}")
+    assert(!GumboCNorm.isSupportedConversion("F32", "toZ") && !GumboCNorm.isSupportedConversion("S8", "toRawF64") &&
+      !GumboCNorm.isSupportedConversion("B", "toRawU64"))
     // what is rejected: conversions to types outside the profile (R, strings, sequences)
     assert(rejected.forall(r => r.endsWith(".toR") || r.endsWith(".toCodePoints") || r.contains(".toIS") || r.contains(".toMS") ||
       r.endsWith(".toString") || r.endsWith(".toBinary")), rejected.mkString(", "))
