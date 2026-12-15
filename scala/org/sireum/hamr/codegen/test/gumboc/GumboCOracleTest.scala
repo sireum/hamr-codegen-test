@@ -274,8 +274,10 @@ class GumboCOracleTest extends TestSuite {
       .map(g => g._1 -> g._2.map(e => e._2._1.fold(f => s"fail ${f.kind}", b => b.toString)).toSet)
     val sites: SMap[scala.Int, SiteInfo] = p.sites.map(x => x.id.toInt -> x).toMap
     val nanSites: SMap[scala.Int, SiteInfo] = p.nanSites.map(x => x.id.toInt -> x).toMap
-    // a position by its full range: nodes that start together (an operation and its left operand) differ
-    def range(q: org.sireum.message.Position): Predef.String = s"${q.beginLine}:${q.beginColumn}-${q.endLine}:${q.endColumn}"
+    // a position by its file and full range: nodes that start together (an operation and its left
+    // operand) differ, and so do equal ranges in different files
+    def range(q: org.sireum.message.Position): Predef.String =
+      s"${opt(q.uriOpt).map(_.value).getOrElse("?")}:${q.beginLine}:${q.beginColumn}-${q.endLine}:${q.endColumn}"
     def at(posOpt: org.sireum.Option[org.sireum.message.Position]): Predef.String = opt(posOpt).map(range).getOrElse("?")
     val results = for ((build, out) <- writeAndBuild(p, name)) yield {
       var kinds = SMap[Predef.String, scala.Int]()

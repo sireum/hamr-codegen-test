@@ -96,5 +96,10 @@ package ExpLib {
             def twoQuantifiers(v: GumboExpRendering::Bytes): HAMR_Base_Types::Boolean :=
                 ((0 .. 3) -> forAll {in i; v#(i) == 0 [u8]}) &
                 ((0 .. 3) -> exists {in j; v#(j + 4) == 1 [u8]});
+
+            // Z literals beyond Int (a quantifier's bounds): Slang prints them z"...", which neither
+            // Rust nor Verus reads
+            def bigLit(v: GumboExpRendering::Bytes): HAMR_Base_Types::Boolean :=
+                (4294967295 .. 4294967296) -> forAll {in i; v#(i - 4294967295) == 0 [u8]};
     }*/
 }

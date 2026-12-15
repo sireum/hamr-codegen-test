@@ -12,6 +12,7 @@ package org.sireum.hamr.codegen.test.microkit
 //                        operand (a Verus quantifier's body extends as far right as possible)
 //   twoQuantifiers       only the first quantifier of an expression got a #[trigger]; Verus
 //                        rejected the second ("Could not automatically infer triggers")
+//   bigLit               a Z literal beyond Int was rendered with Slang's printer, z"4294967296"
 //
 // The tests check the generated Rust and Verus text (whitespace-normalized), and verify the
 // generated crates with Verus when cargo-verus is on the PATH (cancelled otherwise).
@@ -109,8 +110,16 @@ class GumboExpRenderingTests extends TestSuite with TestScratch {
     assertRendered(rustText, "Rust", "twoQuantifiers", "(0..=3).all(|i| v[i] == 0u8) & (0..=3).any(|j| v[j + 4] == 1u8)")
   }
 
+  "Rust: a Z literal beyond Int renders as a number, not Slang's z\"...\"" in {
+    assertRendered(rustText, "Rust", "bigLit", "(4294967295..=4294967296).all(|i| v[i - 4294967295] == 0u8)")
+  }
+
   // ------------------------------------------------------------------------------------------
   // Verus
+
+  "Verus: a Z literal beyond Int renders as a number, not Slang's z\"...\"" in {
+    assertRendered(verusText, "Verus", "bigLit", "forall|i:int| 4294967295 <= i <= 4294967296 ==> #[trigger] v[i - 4294967295] == 0u8")
+  }
 
   "Verus: an exists body looser than the range guard is parenthesized" in {
     assertRendered(verusText, "Verus", "existsOr",
