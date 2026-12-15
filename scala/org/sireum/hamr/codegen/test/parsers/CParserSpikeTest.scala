@@ -106,7 +106,7 @@ class CParserSpikeTest extends TestSuite {
             }
             val lines = f.read.value.split("\n", -1)
             val directiveLines = scala.collection.mutable.Set[Long]()
-            for (tr <- toks.trivia.elements if tr.kind == CTriviaKind.Directive) {
+            for (tr <- toks.trivia.elements if tr.kind == org.sireum.hamr.codegen.common.parsers.TriviaKind.Directive) {
               val last: Z = if (tr.span.length > Z(0)) tr.span.offset + tr.span.length - Z(1) else tr.span.offset
               val a: Long = src.lineOf(tr.span.offset).toLong
               val b: Long = src.lineOf(last).toLong

@@ -47,6 +47,7 @@ class RustParserSpikeTest extends TestSuite {
       var tokenCount = 0L
       val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
       val failuresInfo = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      val errorHistogram = scala.collection.mutable.Map[Predef.String, Int]().withDefaultValue(0)
       for (f <- corpus) {
         files += 1
         val reporter = Reporter.create
@@ -61,7 +62,8 @@ class RustParserSpikeTest extends TestSuite {
           if (idx.lexErrors > 0) withLexErrors += 1
           if (idx.parseErrors > 0) {
             withParseErrors += 1
-            failuresInfo += s"parse errors (${idx.parseErrors}): $f: ${reporter.errors.elements.take(2).map(_.text.value).mkString("; ")}"
+            failuresInfo += s"parse errors (${idx.parseErrors}): $f: ${reporter.errors.elements.take(2).map(e => s"${e.posOpt.map(_.beginLine).getOrElse(Z(0))}: ${e.text.value}").mkString("; ")}"
+            for (e <- reporter.errors.elements) errorHistogram(e.text.value.replaceAll("'[^']*'", "'_'")) += 1
           }
           opaque += idx.opaqueMacroCalls.toInt
         } catch {
@@ -70,7 +72,8 @@ class RustParserSpikeTest extends TestSuite {
       }
       println(s"[spike] files=$files tokens=$tokenCount lexErrorFiles=$withLexErrors parseErrorFiles=$withParseErrors opaqueMacroCalls=$opaque")
       for (x <- failures.take(30)) println(s"[spike] $x")
-      for (x <- failuresInfo) println(s"[spike] $x")
+      for (x <- failuresInfo.take(40)) println(s"[spike] $x")
+      for ((m, n) <- errorHistogram.toList.sortBy(-_._2).take(25)) println(s"[spike] ERRORS $n x $m")
       assert(files > 0)
       assert(failures.isEmpty)
       assert(withLexErrors == 0 && withParseErrors == 0)

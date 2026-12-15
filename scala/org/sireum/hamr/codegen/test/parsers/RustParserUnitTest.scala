@@ -282,5 +282,67 @@ class RustParserUnitTest extends TestSuite {
       val (idx, _) = parse(src)
       assert(idx.docIds.size == 1 && idx.docIds(0).id == String("p1"))
     }
+
+    * - {
+      // Phase 1: bindings and scopes in bodies
+      val src =
+        """fn f((a, b): (u8, u8), mut c: Vec<Vec<u8>>, s: &mut S) -> u8 {
+          |  let x = a;
+          |  let x = x + 1;
+          |  let Point { x: px, y: ref py, .. } = p;
+          |  let v = Vec::<Vec<u8>>::new();
+          |  let Some(w) = opt else { return 0; };
+          |  if let Some(z) = opt { z } else { 0 };
+          |  if x == (S { a: 1 }).a { }
+          |  while let Some(q) = it.next() { }
+          |  for (i, e) in v.iter().enumerate() { }
+          |  let cl = |m: u8, n| m + n;
+          |  match t { Ok(k) | Err(k) if k > 0 => k, _ => 0 };
+          |  'outer: loop { break 'outer 1; }
+          |  fn nested() {}
+          |  c.len() as u8
+          |}
+          |""".stripMargin
+      val (idx, reporter) = parse(src)
+      assert(!reporter.hasError, reporter.errors.elements.map(e => s"${e.posOpt.map(_.beginLine).getOrElse(Z(0))}: ${e.text.value}").mkString("; "))
+      val ps = idx.parameters(String("f")).elements.map(_.name.value)
+      assert(ps == Vector("a", "b", "c", "s"))
+      assert(idx.parameters(String("f")).elements.find(_.name == String("c")).get.mutable.value)
+      val ls = idx.locals(String("f")).elements.map(b => (b.name.value, b.kind.string.value))
+      val names = ls.map(_._1)
+      assert(names.count(_ == "x") == 2) // shadowing preserved
+      for (n <- Vector("px", "py", "v", "w", "z", "q", "i", "e", "cl", "m", "n", "k")) assert(names.contains(n), s"missing $n in $names")
+      assert(!names.contains("Point") && !names.contains("y") && !names.contains("u8") && !names.contains("Ok"))
+      assert(ls.contains(("z", "IfLet")) && ls.contains(("q", "WhileLet")) && ls.contains(("i", "For")) && ls.contains(("m", "ClosureParam")))
+      assert(ls.count(_ == (("k", "MatchArm"))) == 2)
+      assert(idx.fnsByPath(String("f::nested")).size == 1)
+      val k = idx.locals(String("f")).elements.find(_.name == String("k")).get
+      val (_, scopeOpt) = idx.symbolAt(k.nameSpan.offset)
+      assert(scopeOpt.nonEmpty && scopeOpt.get.kind == ScopeKind.MatchArm)
+    }
+
+    * - {
+      // Phase 1: Verus body syntax that parses without errors
+      val src =
+        """verus! {
+          |  fn g(v: &Vec<u8>) -> (r: u8)
+          |    ensures r == 0 ==> v@.len() == 0,
+          |  {
+          |    let ghost s = v@;
+          |    proof { assert(s.len() >= 0); }
+          |    assert(forall|i: int| 0 <= i < s.len() ==> s[i] >= 0);
+          |    for x in it: v.iter()
+          |      invariant x >= 0,
+          |    { }
+          |    let b = v.len() > 0 && x is Some && e->Ipv4_0.p == 1 &&& true;
+          |    0
+          |  }
+          |}
+          |""".stripMargin
+      val (idx, reporter) = parse(src)
+      assert(!reporter.hasError, reporter.errors.elements.map(_.text.value).mkString("; "))
+      val s = idx.locals(String("g")).elements.find(_.name == String("s")).get
+      assert(s.mode == String("ghost"))
+    }
   }
 }
