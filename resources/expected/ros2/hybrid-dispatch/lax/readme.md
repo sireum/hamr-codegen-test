@@ -78,7 +78,9 @@ overwrites:
   alone takes a whole period, messages may never be handled.
 - When a thread of an existing workspace becomes Hybrid, or gains an event port, regenerating
   declares the new methods in the node's header but does not add them to your user file: the
-  build fails until you define them there.
+  build fails until you define them there.  A periodic thread that becomes Hybrid also loses
+  `get_<port>` for its event and event data ports: move the code that used it to
+  `handle_<port>`.
 - Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
   the dispatch, and the runners -- is regenerated on every run: do not edit it.
 - What a node package needs beyond the generated code goes between the markers of its

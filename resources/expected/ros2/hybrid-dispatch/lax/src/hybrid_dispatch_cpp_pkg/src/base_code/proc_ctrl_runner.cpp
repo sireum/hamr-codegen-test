@@ -16,7 +16,7 @@ proc_ctrl::proc_ctrl() : proc_ctrl_base()
 int main(int argc, char **argv)
 {
     rclcpp::init(argc, argv);
-    auto executor = rclcpp::executors::MultiThreadedExecutor();
+    auto executor = rclcpp::executors::SingleThreadedExecutor();
     auto node = std::make_shared<proc_ctrl>();
     executor.add_node(node);
     executor.spin();

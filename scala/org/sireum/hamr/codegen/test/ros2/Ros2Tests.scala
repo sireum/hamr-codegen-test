@@ -320,6 +320,11 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     ("urgency", onCtrlPort("stop", property("Thread_Properties::Urgency", ir.UnitProp("5", None()))), "together with Thread_Properties::Urgency (on port stop)"),
     ("dequeue", onCtrlPort("press", property("Thread_Properties::Dequeue_Protocol", ir.ValueProp("AllItems"))), "together with Thread_Properties::Dequeue_Protocol (on port press)"),
     ("overflow", onCtrlPort("press", property("Communication_Properties::Overflow_Handling_Protocol", ir.ValueProp("DropNewest"))), "together with Communication_Properties::Overflow_Handling_Protocol (on port press)"),
+    ("dequeued-items", onCtrlPort("press", property("Thread_Properties::Dequeued_Items", ir.UnitProp("2", None()))), "together with Thread_Properties::Dequeued_Items (on port press)"),
+    ("dispatch-able", onCtrlThread(property("Thread_Properties::Dispatch_Able", ir.ValueProp("false"))), "together with Thread_Properties::Dispatch_Able"),
+    ("first-dispatch-time", onCtrlThread(property("Timing_Properties::First_Dispatch_Time", ir.UnitProp("5", Some("ms")))), "together with Timing_Properties::First_Dispatch_Time"),
+    ("input-time", onCtrlPort("press", property("Communication_Properties::Input_Time", ir.ValueProp("NoIO"))), "together with Communication_Properties::Input_Time (on port press)"),
+    ("queue-processing", onCtrlPort("press", property("Communication_Properties::Queue_Processing_Protocol", ir.ValueProp("LIFO"))), "together with Communication_Properties::Queue_Processing_Protocol (on port press)"),
     ("subprogram", ctrlProvides(ir.FeatureCategory.SubprogramAccess, ir.AccessCategory.Subprogram, ir.AccessType.Provides), "together with a provided subprogram access"),
     ("behavior-annex", behaviorAnnex(ir.BTSDispatchCondition(dispatchTriggers = ISZ(ir.BTSDispatchConjunction(ISZ(
       ir.BTSDispatchTriggerPort(ir.Name(ISZ("press"), None()))))), frozenPorts = ISZ())), "together with a Behavior Annex dispatch condition"),
@@ -348,6 +353,19 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
       m => toHybrid(m, p => p == "Periodic"), Seq("has Dispatch_Protocol Hybrid, which is not supported in a GUMBO composition (nominal)"))
   }
 
+  "hybrid-rejected-composition-process" in {
+    // the same composition, with its component aliases naming the threads' processes
+    def toProcesses(c: ir.Component): ir.Component = c(subComponents = for (s <- c.subComponents) yield toProcesses(s),
+      annexes = for (a <- c.annexes) yield a.clause match {
+        case g: ir.GclSubclause => a(clause = g(compositions = for (x <- g.compositions) yield x(portAliases = ISZ(), stateVarAliases = ISZ(), properties = ISZ(),
+          componentAliases = for (ca <- x.componentAliases) yield ca(componentPath = ca.componentPath(name = ops.ISZOps(ca.componentPath.name).dropRight(1))))))
+        case _ => a
+      })
+    testAlteredModel("hybrid-rejected-composition-process", getAir(resourceDir / "models" / "SystemTesting" / "sysml"), baseOptions,
+      m => { val h = toHybrid(m, p => p == "Periodic"); h(components = for (c <- h.components) yield toProcesses(c)) },
+      Seq("has Dispatch_Protocol Hybrid, which is not supported in a GUMBO composition (nominal)"))
+  }
+
   // Makes every thread with a matching protocol Hybrid, with a period
   def toHybrid(model: ir.Aadl, matches: Predef.String => Boolean): ir.Aadl = {
     val protocol: Predef.String = "Thread_Properties::Dispatch_Protocol"
@@ -362,15 +380,20 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     model(components = for (c <- model.components) yield visit(c))
   }
 
-  // Accepted: defaults stated explicitly, a subprogram the thread only requires, and a platform-provided
+  // Accepted: defaults stated explicitly, a property of an out port, which does not affect the thread's
+  // dispatch, a subprogram the thread only requires, and a platform-provided
   // Hybrid thread, from which nothing is generated
   for ((c, alter) <- Seq[(Predef.String, ir.Aadl => ir.Aadl)](
     ("defaults", m => onCtrlPort("press", property("Thread_Properties::Dequeue_Protocol", ir.ValueProp("OneItem")))(
       onCtrlPort("stop", property("Communication_Properties::Overflow_Handling_Protocol", ir.ValueProp("DropOldest")))(m))),
+    ("fifo", onCtrlPort("press", property("Communication_Properties::Queue_Processing_Protocol", ir.ValueProp("Fifo")))),
     ("behavior-annex", behaviorAnnex(ir.BTSDispatchCondition(dispatchTriggers = ISZ(), frozenPorts = ISZ()))),
+    ("out-port", onCtrlPort("command", property("Thread_Properties::Urgency", ir.UnitProp("5", None())))),
     ("requires", ctrlProvides(ir.FeatureCategory.SubprogramAccess, ir.AccessCategory.Subprogram, ir.AccessType.Requires)))) {
     s"hybrid-accepted-$c" in {
       testAlteredModel(s"hybrid-accepted-$c", getAir(ros_base / "hybrid-dispatch"), baseOptions, alter, Seq())
+      val node = resultsRoot / s"hybrid-accepted-$c" / "ws" / "src" / "hybrid_dispatch_cpp_pkg" / "src" / "base_code" / "proc_ctrl_base_src.cpp"
+      assert(node.read.value.contains("CallbackGroupType::MutuallyExclusive") && node.read.value.contains("create_wall_timer"), s"$node is not a Hybrid node")
     }
   }
 

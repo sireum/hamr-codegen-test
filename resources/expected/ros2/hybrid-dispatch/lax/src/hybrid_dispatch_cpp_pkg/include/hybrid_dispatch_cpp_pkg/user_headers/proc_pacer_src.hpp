@@ -16,6 +16,9 @@ private:
     //=================================================
     //  C o m p u t e    E n t r y    P o i n t
     //=================================================
+    // Hybrid thread: handle_<port> runs for each message on an event or event data port, and
+    // timeTriggered every period, one at a time.  Events have no get_<port>.  Define all of
+    // these in proc_pacer_src.cpp; if this thread was not always Hybrid, some may be missing.
     void timeTriggered();
 
     //=================================================

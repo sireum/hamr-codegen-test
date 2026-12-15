@@ -3,20 +3,48 @@
 # model in lax C++ mode, then checks that the generated Hybrid node exits cleanly when stopped while
 # messages arrive.  The workspace must be built and sourced.
 # Usage: hybrid_dispatch_test.sh <workspace>
-#   HYBRID_TEST_MUTATE=1  compile the node with a Reentrant group instead; the test must then fail
+#   HYBRID_TEST_MUTATE=reentrant  the node with a Reentrant group on a multi-threaded executor
+#   HYBRID_TEST_MUTATE=mutex      the timer in a group of its own and a mutex in every callback, as strict
+#                                 nodes do it.  The test must fail with either.
 set -eo pipefail
 ws=$(cd "$1" && pwd); tools=$(cd "$(dirname "$0")" && pwd)
 pkg=$ws/src/hybrid_dispatch_cpp_pkg
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-87}
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST  # another run on the same network must not be heard
 
 # a tick must have no way to read an event: no getter, and no holder that keeps one
 if grep -nE 'get_(press|stop)|(press|stop)_msg_holder' "$pkg"/include/hybrid_dispatch_cpp_pkg/base_headers/proc_ctrl_base_src.hpp; then
   echo "the Hybrid node's base class gives access to an event port"; exit 1
 fi
 
+# the test spins the node as the generated main() does
+executor=$(sed -n 's/.*rclcpp::executors::\([A-Za-z]*\)().*/\1/p' "$pkg/src/base_code/proc_ctrl_runner.cpp")
+[ "$executor" = SingleThreadedExecutor ] || { echo "the Hybrid node runs on '$executor'"; exit 1; }
+
 cp "$pkg/src/base_code/proc_ctrl_base_src.cpp" "$tmp/base.cpp"
-[ -z "${HYBRID_TEST_MUTATE:-}" ] || sed -i 's/CallbackGroupType::MutuallyExclusive/CallbackGroupType::Reentrant/' "$tmp/base.cpp"
+case "${HYBRID_TEST_MUTATE:-}" in
+  "") ;;
+  reentrant) executor=MultiThreadedExecutor; sed -i 's/CallbackGroupType::MutuallyExclusive/CallbackGroupType::Reentrant/' "$tmp/base.cpp" ;;
+  mutex)
+    executor=MultiThreadedExecutor
+    python3 - "$tmp/base.cpp" <<'PY'
+import re, sys
+s = open(sys.argv[1]).read()
+s = s.replace('\nproc_ctrl_base::proc_ctrl_base()', '\n#include <mutex>\nstatic std::mutex dispatch;\n\nproc_ctrl_base::proc_ctrl_base()', 1)
+s, n = re.subn(r'create_subscription<([\w:]+)>\((.*?)std::bind\(&proc_ctrl_base::(\w+), this, std::placeholders::_1\)',
+               r'create_subscription<\1>(\2[this](const \1::SharedPtr m) { std::lock_guard<std::mutex> l(dispatch); \3(m); }', s, flags=re.S)
+assert n >= 3 and 'placeholders::_1' not in s
+s, n = re.subn(r'(periodTimer_ = .*?)std::bind\(&proc_ctrl_base::timeTriggered, this\), cb_group_',
+               # the node keeps only a weak reference to a group
+               r'static rclcpp::CallbackGroup::SharedPtr timer_group;\n    timer_group = this->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);\n'
+               r'    \1[this] { std::lock_guard<std::mutex> l(dispatch); timeTriggered(); }, timer_group', s, flags=re.S)
+assert n == 1
+open(sys.argv[1], 'w').write(s)
+PY
+    ;;
+  *) echo "unknown mutation"; exit 2 ;;
+esac
 cat > "$tmp/CMakeLists.txt" <<CMAKE
 cmake_minimum_required(VERSION 3.8)
 project(hybrid_dispatch_test)
@@ -25,6 +53,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(hybrid_dispatch_cpp_pkg_interfaces REQUIRED)
 add_executable(t $tools/hybrid_dispatch_test.cpp base.cpp)
+target_compile_definitions(t PRIVATE EXECUTOR=$executor)
 target_include_directories(t PRIVATE $pkg/include)
 ament_target_dependencies(t rclcpp hybrid_dispatch_cpp_pkg_interfaces)
 CMAKE

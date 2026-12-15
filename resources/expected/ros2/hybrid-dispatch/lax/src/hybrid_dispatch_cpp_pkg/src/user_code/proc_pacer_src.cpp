@@ -22,9 +22,7 @@ void proc_pacer::initialize()
 //=================================================
 void proc_pacer::timeTriggered()
 {
-    // Runs every period, never at the same time as a handle_<port> method.  Events are not
-    // readable here: each is delivered to its handler, which can save what is needed here in
-    // a member variable.
+    // Handle communication
 
     // example receiving messages on data ports
     hybrid_dispatch_cpp_pkg_interfaces::msg::Integer32::SharedPtr speed = get_speed();

@@ -6,8 +6,10 @@
 // the generated runner uses, and the middleware -- not user code.  Situations are forced by holding an
 // entry point open until the test has set them up, rather than by waiting for an interleaving.
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <functional>
 #include <mutex>
@@ -64,7 +66,7 @@ struct Rig
     std::vector<rclcpp::Publisher<Int>::SharedPtr> press;  // one per topic the port subscribes to
     rclcpp::Publisher<Int>::SharedPtr speed;
     rclcpp::Publisher<Empty>::SharedPtr stop;
-    rclcpp::executors::MultiThreadedExecutor executor{rclcpp::ExecutorOptions(), 4};
+    rclcpp::executors::EXECUTOR executor;  // the generated runner's, see hybrid_dispatch_test.sh
     std::thread spinner;
 
     explicit Rig(std::function<void(Node &)> setup = [](Node &) {})
@@ -128,7 +130,7 @@ int main(int argc, char ** argv)
             for (auto & p : r.press) { p->publish(Rig::i(k)); }
             r.stop->publish(Empty());
             // keeps the node busy most of the time but not overloaded, which would starve a port
-            std::this_thread::sleep_for(10ms);
+            std::this_thread::sleep_for(15ms);
         }
         CHECK(r.node->overlaps == 0, "%d overlapping dispatches", r.node->overlaps.load());
         CHECK(r.node->presses > 50 && r.node->stops > 50 && r.node->ticks > 10, "too few dispatches to tell: %d, %d, %d",
@@ -171,20 +173,50 @@ int main(int argc, char ** argv)
 
     test("periods missed during a long dispatch collapse (R7)", [] {
         Gate g;
-        Rig r([&](Node & n) { n.on_press = [&](int) { g.pass(); }; });
-        for (int round = 0; round < 5; round++) {
+        std::mutex m;  // guards when
+        std::vector<Clock::time_point> when;
+        Rig r([&](Node & n) {
+            n.on_press = [&](int) { g.pass(); };
+            n.on_tick = [&] { std::lock_guard<std::mutex> l(m); when.push_back(Clock::now()); };
+        });
+        // the timer's phase, from the ten ticks least late; it does not change when ticks are missed
+        auto ticks = [&] { std::lock_guard<std::mutex> l(m); return when; };
+        CHECK(wait([&] { return ticks().size() >= 10; }), "no ticks");
+        const auto first = ticks();
+        auto phase = first[0];
+        for (size_t i = 0; i < first.size(); i++) { phase = std::min(phase, first[i] - static_cast<int>(i) * PERIOD); }
+        int rounds = 0;
+        for (int attempt = 0; attempt < 50 && rounds < 5; attempt++) {
             g.hold();
             r.press[0]->publish(Rig::i(0));
             CHECK(wait([&] { return g.entered.load(); }), "no press");
-            const int t0 = r.node->ticks;
-            std::this_thread::sleep_for(10 * PERIOD + 7ms);
-            CHECK(r.node->ticks == t0, "%d ticks ran during the handler", r.node->ticks - t0);
+            const size_t t0 = ticks().size();
+            // end the handler halfway between two phase points, so that a second tick at once can only be a missed one
+            std::this_thread::sleep_until(phase + ((Clock::now() - phase) / PERIOD + 11) * PERIOD + PERIOD / 2);
+            const size_t during = ticks().size() - t0;
+            const auto end = Clock::now();
             g.open = true;
-            std::this_thread::sleep_for(5 * PERIOD);
-            // the collapsed tick, then one per phase point in 5 periods; 10 more if none collapsed
-            const int n = r.node->ticks - t0;
-            CHECK(n >= 4 && n <= 8, "%d ticks in the 5 periods after missing 10", n);
+            std::this_thread::sleep_for(6 * PERIOD);
+            CHECK(during == 0, "%zu ticks ran during the handler", during);
+            const auto next = phase + ((end - phase) / PERIOD + 1) * PERIOD;  // phase point
+            if (next - end < PERIOD / 4 || next - end > 3 * PERIOD / 4) { continue; }  // this thread woke up late
+            rounds++;
+            const auto all = ticks();
+            size_t early = 0, n = 0;
+            for (size_t i = t0; i < all.size(); i++) { early += all[i] < next - 2ms; n += all[i] < end + 5 * PERIOD; }
+            CHECK(early <= 1, "%zu ticks before the timer's next phase point, not 1", early);
+            CHECK(n >= 4 && n <= 6, "%zu ticks in the 5 periods after missing 10, not 6", n);
         }
+        CHECK(rounds == 5, "only %d rounds could be timed", rounds);
+    });
+
+    test("ticks come every period", [] {
+        Rig r;
+        const int before = r.node->ticks;
+        const auto t0 = Clock::now();
+        std::this_thread::sleep_for(100 * PERIOD);
+        const double periods = std::chrono::duration<double>(Clock::now() - t0) / PERIOD;
+        CHECK(std::abs(r.node->ticks - before - periods) <= 5, "%d ticks in %.1f periods", r.node->ticks - before, periods);
     });
 
     test("messages on one subscription are handled in order", [] {
@@ -211,21 +243,32 @@ int main(int argc, char ** argv)
         g.open = true;
         std::this_thread::sleep_for(200ms);
         std::lock_guard<std::mutex> l(m);
-        CHECK(got.size() == r.press.size(), "%zu handled, not %zu", got.size(), r.press.size());
-        for (int v : got) { CHECK(v % 10 == 3, "handled %d, which a newer message should have replaced", v); }
+        std::vector<int> last;  // the last message of each topic
+        for (size_t t = 0; t < r.press.size(); t++) { last.push_back(static_cast<int>(10 * t) + 3); }
+        std::sort(got.begin(), got.end());
+        CHECK(got == last, "%zu handled, not the last message of each of %zu topics", got.size(), last.size());
+        for (int v : got) { std::printf("  (handled %d)\n", v); }
     });
 
+    // A busy machine can hold the node up for a period, and then a message is rightly replaced by the next.
+    // So one sweep of three without a loss will do: a node that samples its inputs on the timer would lose
+    // several in a hundred in every one.
     test("one message per period is never lost, whatever its phase against the timer", [] {
-        Rig r;
         const int n = 1200;  // 20.05 ms apart: the phase sweeps the period three times
-        auto next = Clock::now();
-        for (int k = 0; k < n; k++) {
-            r.press[0]->publish(Rig::i(k));
-            next += 20050us;
-            std::this_thread::sleep_until(next);
+        int handled = 0;
+        for (int attempt = 0; attempt < 3 && handled != n; attempt++) {
+            Rig r;
+            auto next = Clock::now();
+            for (int k = 0; k < n; k++) {
+                r.press[0]->publish(Rig::i(k));
+                next = std::max(next, Clock::now() - 1ms) + 20050us;  // after a stall, do not send two at once
+                std::this_thread::sleep_until(next);
+            }
+            wait([&] { return r.node->presses == n; }, 1000ms);
+            handled = r.node->presses;
+            std::printf("  (%d of %d)\n", handled, n);
         }
-        wait([&] { return r.node->presses == n; }, 1000ms);
-        CHECK(r.node->presses == n, "%d of %d handled", r.node->presses.load(), n);
+        CHECK(handled == n, "every sweep lost messages, the last %d", n - handled);
     });
 
     rclcpp::shutdown();

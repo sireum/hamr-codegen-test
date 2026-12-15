@@ -16,7 +16,7 @@ proc_pacer::proc_pacer() : proc_pacer_base()
 int main(int argc, char **argv)
 {
     rclcpp::init(argc, argv);
-    auto executor = rclcpp::executors::MultiThreadedExecutor();
+    auto executor = rclcpp::executors::SingleThreadedExecutor();
     auto node = std::make_shared<proc_pacer>();
     executor.add_node(node);
     executor.spin();
