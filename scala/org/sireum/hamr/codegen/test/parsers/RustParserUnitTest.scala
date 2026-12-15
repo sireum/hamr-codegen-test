@@ -525,12 +525,13 @@ class RustParserUnitTest extends TestSuite {
     * - {
       // #2: proof_fn types and `tracked` return modes, nested ones included
       for (ty <- Vector("tracked proof_fn[Copy]() -> u8", "proof_fn<P>() -> u8", "proof_fn() -> tracked T",
-        "proof_fn<F>[Copy, Once](tracked S) -> tracked S", "spec_fn(u8) -> bool", "fn(u8) -> proof_fn() -> tracked T")) {
+        "proof_fn[Copy, Once](tracked s: S) -> tracked S", "proof_fn<'a>[Send](S)", "spec_fn(u8) -> bool", "spec_fn(x: u8, u8) -> bool", "FnSpec(x: u8)", "fn(u8) -> proof_fn() -> tracked T")) {
         val (idx, r) = parse(s"verus! { axiom fn f(tracked g: $ty) -> $ty ensures true; }".replace("g: tracked ", "g: "))
         assert(!r.hasError, s"$ty: ${errs(r)}")
         assert(fn(idx, "f").retText.value == ty && fn(idx, "f").clauses.size == 1, ty)
       }
-      for (bad <- Vector("fn f() -> ;", "fn f(g: fn(u8) -> ) { }", "fn f() -> & { }", "fn f() -> impl { }", "fn f() -> *const { }"))
+      for (bad <- Vector("fn f() -> ;", "fn f(g: fn(u8) -> ) { }", "fn f() -> & { }", "fn f() -> impl { }", "fn f() -> *const { }",
+        "fn f() -> spec_fn { }", "fn f() -> proof_fn<F>[Copy, Once](tracked S) { }", "fn f() -> spec_fn(u8 u8) { }"))
         assert(parse(s"verus! { $bad }")._2.hasError, bad)
     }
 
@@ -568,10 +569,11 @@ class RustParserUnitTest extends TestSuite {
 
     // ---------------------------------------------------------------- Claude review of the p2 fixes
 
-    /** every item with everything recorded about its header, for comparing parses */
-    def sigs(idx: RustIndex): Vector[Predef.String] = idx.allItems.elements.toVector.map(i =>
-      s"${i.kind} ${i.pathString.value} vis=${i.vis.value} quals=${i.qualifiers.elements.map(_.value)} attrs=${i.attrs.elements.map(_.path.value)} " +
-        s"params=${i.params.elements.map(_.patternText.value)} ret=${i.retText.value} fields=${i.fields.elements.map(_.name.value)} " +
+    /** every item with everything recorded about its header, for comparing parses; positions count from
+      * `base`, so that items after an edit compare equal */
+    def sigs(idx: RustIndex, base: Int): Vector[Predef.String] = idx.allItems.elements.toVector.map(i =>
+      s"${i.kind} ${i.pathString.value} at=${i.span.offset.toInt - base}:${i.span.end.toInt - base} name=${i.nameSpanOpt.map(n => (n.offset.toInt - base).toString)} vis=${i.vis.value} quals=${i.qualifiers.elements.map(_.value)} attrs=${i.attrs.elements.map(_.path.value)} " +
+        s"params=${i.params.elements.map(q => (q.patternText.value, q.typeText.value, q.tracked.value, q.nameSpanOpt.map(n => (n.offset.toInt - base).toString)))} ret=${i.retText.value} fields=${i.fields.elements.map(q => text(idx, q.span))} self=${i.selfType.value} trait=${i.traitOpt} " +
         s"clauses=${i.clauses.elements.map(c => (c.keyword.value, c.entries.elements.map(e => text(idx, e.span))))} body=${i.bodySpanOpt.map(b => text(idx, b))}")
 
     // every kind of item, and what may follow it
@@ -601,7 +603,7 @@ class RustParserUnitTest extends TestSuite {
         val tail = s" $next fn last() {}"
         def run(src: Predef.String): (Vector[Predef.String], RustIndex, Reporter) = {
           val (idx, r) = parse(s"verus!{ $pre$src$post }")
-          (sigs(idx).drop(if (pre == "") 0 else 1), idx, r)
+          (sigs(idx, 8 + pre.length + src.length - tail.length).drop(if (pre == "") 0 else 1), idx, r)
         }
         val (ref, _, refR) = run(tail)
         assert(!refR.hasError, s"$ctx: $next: ${errs(refR)}")
@@ -698,9 +700,9 @@ class RustParserUnitTest extends TestSuite {
       for ((ctx, pre, post) <- Vector(("top level", "", ""), ("impl", "impl Q { ", " }"), ("body", "fn o() { ", " }")); next <- nexts) {
         // `last` shows that parsing goes on after the next item
         val tail = s"\n$next\nfn last() {}"
-        def run(src: Predef.String): (Vector[(Predef.String, Boolean)], RustIndex, Reporter) = {
+        def run(src: Predef.String): (Vector[(Predef.String, RustItem)], RustIndex, Reporter) = {
           val (idx, r) = parse(s"verus!{ $pre$src$post }")
-          (sigs(idx).zip(idx.allItems.elements.map(_.uncertain.value)).drop(if (pre == "") 0 else 1), idx, r)
+          (sigs(idx, 8 + pre.length + src.length - tail.length).zip(idx.allItems.elements).drop(if (pre == "") 0 else 1), idx, r)
         }
         val ref = run(tail)._1.map(_._1)
         for (item <- items) {
@@ -718,7 +720,10 @@ class RustParserUnitTest extends TestSuite {
               val at = 8 + pre.length + m.length // where the next item starts, after `verus!{ `
               val covered = idx.regions.elements.exists(g => g.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Uncertain &&
                 g.span.offset.toInt <= at + 1 && at < g.span.end.toInt)
-              if (r.hasError.value && covered) flagged += 1
+              // whatever is there instead, or is now around it, is not presented as exact
+              val exact = got.filter { case (sig, i) => !i.uncertain.value && i.span.end.toInt > at + 1 && !ref.contains(sig) }
+              if (r.hasError.value && covered && exact.isEmpty) flagged += 1
+              else if (exact.nonEmpty) failures += s"$ctx: [$m] [$next] wrong but exact: ${exact.head._1.take(160)}"
               else failures += s"$ctx: [$m] [$next] errors=${errs(r).take(2)} covered=$covered"
             }
           }
@@ -803,6 +808,254 @@ class RustParserUnitTest extends TestSuite {
       // a hopeless file reports a bounded number of errors, and counts all
       val (idx2, r2) = parse("fn f<a " * 20000)
       assert(r2.errors.size <= Z(10001) && idx2.parseErrors > Z(20000))
+    }
+
+    * - {
+      // Damage in a contract: one token of it is deleted, replaced, or inserted, in both forms. An
+      // entry whose GUMBO id is lost is never lost silently, and entries away from the damage survive
+      // (an unbalanced bracket may take some along; the bound keeps that from growing).
+      val entries = Vector("old(api).a.is_some()", "(x ==> y)", "a.b() == 1", "forall|i: int| 0 <= i < n ==> #[trigger] v[i] == 0",
+        "if c { p } else { q }", "!done", "match m { A => b, _ => c }", "final(self).z@ == Some(3)")
+      val contract = entries.zipWithIndex.map { case (e, i) =>
+        (if (i == 0) " requires\n" else if (i == 4) " ensures\n" else "") + s"  // guarantee g$i\n  //   d$i\n  $e,\n"
+      }.mkString
+      /** owner, clause, label with description, text, offset, and marker of every labelled entry, in order */
+      case class Rec(owner: Predef.String, clause: Predef.String, id: Predef.String, desc: Predef.String, txt: Predef.String, at: Int, marker: Boolean, exact: Boolean)
+      def labels(src: Predef.String): (Vector[Rec], scala.Boolean) = {
+        val (idx, r) = parse(src)
+        (for (i <- idx.allItems.elements.toVector; c <- i.clauses.elements; e <- c.entries.elements; g <- e.gumboOpt match { case Some(x) => Vector(x); case _ => Vector() })
+          yield Rec(i.pathString.value, c.keyword.value, g.id.value, g.description.elements.map(_.value).mkString, text(idx, e.span), e.span.offset.toInt, e.markerOpt.nonEmpty.value, !i.uncertain.value),
+          r.hasError.value || r.warnings.nonEmpty.value)
+      }
+      for ((form, src, limit) <- Vector(
+        ("attribute", s"#[verus_spec(\n$contract)]\npub fn f(x: u8) { let a = 1; }\npub fn after() { }\n", 150),
+        ("macro", s"verus! {\npub fn f(x: u8)\n$contract{ let a = 1; }\npub fn after() { }\n}\n", 600))) {
+        val (base, baseErr) = labels(src)
+        assert(base.map(b => (b.owner, b.clause, b.id, b.desc, b.marker)) ==
+          Vector.tabulate(8)(i => ("f", if (i < 4) "requires" else "ensures", s"g$i", s"d$i", false)) && !baseErr, base)
+        val (lo, hi) = (src.indexOf(" requires"), src.indexOf(if (form == "macro") "{ let a" else ")]"))
+        var silent = Vector[Predef.String]()
+        var wrong = Vector[Predef.String]()
+        var othersLost = 0
+        var cases = 0
+        for (t <- RustLexer.lex(org.sireum.hamr.codegen.common.parsers.SourceText.create(None(), String(src)), Reporter.create).tokens.elements
+             if t.kind != RustTokenKind.Eof && t.span.offset.toInt >= lo && t.span.offset.toInt < hi) {
+          val (a, b) = (t.span.offset.toInt, t.span.end.toInt)
+          val edits = Vector(("del", "", b)) ++
+            Vector(",", ";", "{", "}", "(", ")", "==>", "&&", "ident", "|", "<", "fn", "requires", "=").filter(_ != t.text.value).map(w => ("rep", w, b)) ++
+            Vector(",", ";", "{", "}", "(", ")", "ident", "ensures", "|", "let", "<", "==").map(w => ("ins", w + " ", a))
+          for ((op, w, to) <- edits) {
+            cases += 1
+            val (got, reported) = labels(src.substring(0, a) + w + src.substring(to))
+            def edit = s"$op '$w' at '${t.text.value}' ($a)"
+            if (!reported && !base.map(_.id).toSet.subsetOf(got.map(_.id).toSet)) {
+              silent = silent :+ edit
+            }
+            // one entry per label, in source order, and with its function, unless the owner is uncertain
+            // (an extra `]` ends the attribute, so its entries are with a damaged item) or
+            // the edit declares another function (`fn old(api)`)
+            if (got.map(_.id).distinct.size != got.size || got.map(_.at) != got.map(_.at).sorted || (w != "fn" && got.exists(g => g.exact && g.owner != "f"))) {
+              wrong = wrong :+ edit
+            }
+            // Entries of which neither the text nor its label is next to the edit are exactly what they
+            // were. An inserted or removed clause keyword moves the entries after it to another clause.
+            val delta = w.length - (to - a)
+            val moves = Vector(w.trim, if (to > a) t.text.value else "").exists(x => x == "requires" || x == "ensures")
+            val away = base.filter(q => !(a <= q.at + q.txt.length && a >= q.at - 42)).filter { q =>
+              val shifted = if (q.at > a) q.copy(at = q.at + delta) else q
+              !got.exists(g => g.copy(exact = true, clause = if (moves) shifted.clause else g.clause) == shifted)
+            }
+            if (away.nonEmpty) {
+              othersLost += 1
+            }
+          }
+        }
+        println(s"[unit] contract grid ($form): cases=$cases othersLost=$othersLost silent=${silent.size}")
+        assert(silent.isEmpty, silent.take(5))
+        assert(wrong.isEmpty, wrong.take(5))
+        assert(othersLost <= limit)
+      }
+    }
+
+    * - {
+      // typical slips in a contract keep every other entry, in both forms
+      def ids(src: Predef.String): (Vector[Predef.String], Reporter) = {
+        val (idx, r) = parse(src)
+        (gumboIds(fn(idx, "f"), "requires") ++ gumboIds(fn(idx, "f"), "ensures"), r)
+      }
+      def both(c: Predef.String) = Vector(s"#[verus_spec($c)] fn f(x: u8) {}", s"verus! { fn f(x: u8) $c {} }")
+      // a missing comma, also where the two entries together are a call
+      for (src <- both("ensures\n// guarantee a\nold(api).x.is_some()\n// guarantee b\n(y == 1),") ++ both("ensures\n// guarantee a\nx == 1\n// guarantee b\ny == 1,") ++
+        both("ensures\n// guarantee a\nx == 1,,\n// guarantee b\ny == 1,") ++ both("ensures\n// guarantee a\nf(x,\n// guarantee b\ny == 1,") ++
+        both("ensures\n// guarantee a\nx == 1),\n// guarantee b\ny == 1,")) {
+        val (got, r) = ids(src)
+        assert(r.hasError && got == Vector("a", "b"), src + got)
+      }
+      // a misspelled or missing first keyword leaves the next clause
+      for (c <- Vector("require\n// assume a\nx > 0,", "\n// assume a\nx > 0,", "r "); src <- both(s"$c ensures\n// guarantee g\nr == 1,")) {
+        val (got, r) = ids(src)
+        assert(r.hasError && got == Vector("g"), src + got)
+      }
+      // conjuncts with their own comments are one valid entry; the ids it cannot have are warned about
+      for (src <- both("ensures\n// guarantee a\n(x == 1)\n&& // case b\n(y == 1),")) {
+        val (got, r) = ids(src)
+        assert(!r.hasError && r.warnings.size == Z(1) && got == Vector("a"), src + got)
+      }
+      // an entry whose neighbor was deleted without its comment; each comment that labels nothing is named
+      for ((c, want, n) <- Vector(("ensures\n// guarantee a\n// guarantee b\ntrue,", Vector("b"), 1), ("ensures\n// guarantee a\n// guarantee b\n", Vector(), 2),
+        ("ensures\n// guarantee a\nx,\n// guarantee b\n// guarantee c\n", Vector("a"), 2)); src <- both(c)) {
+        val (got, r) = ids(src)
+        assert(!r.hasError && r.warnings.size == Z(n) && got == want, src + got + r.warnings)
+      }
+      for (src <- both("requires\n// assume a\nx > 0,\n// assume b\nensures y,")) {
+        val (got, r) = ids(src)
+        assert(!r.hasError && r.warnings.size == Z(1) && got == Vector("a"), src + got)
+      }
+      // only indented lines directly after the id describe it
+      val (idx, _) = parse("verus! { fn f() ensures\n// guarantee a\n//   one\n//   two\n// a note\n//   three\nx, {} }")
+      assert(fn(idx, "f").clauses(0).entries(0).gumboOpt.get.description.elements.map(_.value) == Vector("one", "two"))
+    }
+
+    * - {
+      // repeated constructs never multiply errors or time: each token is parsed once
+      val words = Vector("fn", "f", "x", ",", ";", ":", "::", "(", ")", "[", "]", "{", "}", "<", ">", "=>", "->", "|", "||", "&&", "=", "==>", "&&&", "#[a]", "!", "..",
+        "'a", "1", "let", "if", "else", "match", "while", "loop", "for", "in", "move", "impl", "const", "requires", "ensures", "invariant", "decreases", "forall", "assert", "by", "proof")
+      val prefixes = Vector("fn f() { ", "verus!{ fn f() { ", "verus!{ fn f() requires ", "#[verus_spec(requires ", "fn f(", "struct S { ", "impl ", "const A: u8 = ", "type T = ")
+      val rnd = new scala.util.Random(20261215)
+      val motifs = Vector("loop invariant ", "|x| requires ", "Vec<", "fn(", "[u8; ", "(a: ") ++
+        Vector.fill(6000)(Vector.fill(1 + rnd.nextInt(5))(words(rnd.nextInt(words.size))).mkString("", " ", " "))
+      for ((m, i) <- motifs.zipWithIndex; p <- if (i < 6) prefixes else Vector(prefixes(rnd.nextInt(prefixes.size)))) {
+        val src = p + m * (if (i < 6) 60 else 14)
+        val (idx, _) = parse(src)
+        assert(idx.errorCount <= Z(4) * idx.tokens.tokens.size + Z(20), src.take(200))
+      }
+    }
+
+    * - {
+      // scopes: for each binding, its name, kind, the text of its scope, and the kind of the parent scope
+      val src = "fn f(a: u8) { let b = a; match b { c if let Some(d) = c => d, _ => 0 }; if let Some(e) = b { e } else { let g = 1; } " +
+        "while let Some(h) = b { let i = h; } for j in b { j } let k = |l| l; const D: u8 = { let m = 1; m }; fn n(o: u8) { o } let Some(p) = b else { return }; }"
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      val scopes = idx.allScopes.elements.map(sc => (sc.id, sc)).toMap
+      val got = idx.allBindings.elements.map { b =>
+        val sc = scopes(b.scope)
+        (b.name.value, b.kind.name.value, text(idx, sc.span).takeWhile(_ != ' '), scopes.get(sc.parent).map(_.kind.name.value).getOrElse("-"))
+      }.toSet
+      val want = Predef.Set(("a", "Param", "(a:", "-"), ("b", "Let", "{", "Function"), ("c", "MatchArm", "c", "Block"), ("d", "IfLet", "c", "Block"),
+        ("e", "IfLet", "if", "Block"), ("g", "Let", "{", "Block"), ("h", "WhileLet", "while", "Block"), ("i", "Let", "{", "Loop"),
+        ("j", "For", "for", "Block"), ("k", "Let", "{", "Function"), ("l", "ClosureParam", "|l|", "Block"), ("m", "Let", "{", "-"),
+        ("o", "Param", "(o:", "-"), ("p", "Let", "{", "Function"))
+      assert(got == want, s"missing ${want.diff(got)} extra ${got.diff(want)}")
+      // the `else` of an `if let` does not see its binding
+      val e = idx.allBindings.elements.find(_.name.value == "e").get
+      assert(!text(idx, scopes(e.scope).span).contains("else"))
+      // an item nested in a function does not see the function's scopes
+      val at = idx.symbolAt(Z(src.indexOf("D: u8"))).get
+      assert(at.item.pathString.value == "f::D" && at.scopeOpt.forall(sc => text(idx, sc.span).startsWith("{ let m")))
+    }
+
+    * - {
+      // damage inside a closed group is diagnosed, and the neighbors of the damage are kept
+      def names(src: Predef.String): Vector[Predef.String] = {
+        val (idx, r) = parse(src)
+        assert(r.hasError, s"accepted silently: $src")
+        val i = idx.items(0)
+        (if (i.kind == RustItemKind.Fn) idx.parameters(i.pathString).elements.map(_.name.value) else i.fields.elements.map(_.name.value)).toVector
+      }
+      for ((src, want) <- Vector(
+        ("fn f(a: u8, b) {}", "a b"), ("fn f(a: , c: u8) {}", "a c"), ("fn f(a:) {}", "a"), ("fn f(,a: u8) {}", "a"), ("fn f(a: u8,, b: u8) {}", "a b"),
+        ("fn f(&mut self x: u8, y: u8) {}", "self x y"), ("fn f(a: u8 mut b: u8) {}", "a b"), ("fn f(a: u8; b: u8) {}", "a b"), ("fn f(a: b: u8) {}", "a b"),
+        ("fn f(a: Vec<u8 u8>, b: u8) {}", "a b"), ("fn f(a: (u8 u8), b: [u8 4]) {}", "a b"), ("fn f(a: fn(u8 u8), b: u8) {}", "a b"),
+        ("fn f(a: impl Tr, b: u8 { let q = 1; }", "a b"), ("fn f<, T>(a: T) {}", "a"),
+        ("struct S { a: u8 = b: Vec<T> }", "a b"), ("struct S { a: u8; b: u8, c: u8 }", "a b c"), ("struct S { a: u8 #[x] pub b: u8 }", "a b"),
+        ("use;", ""), ("use a::;", ""), ("use a::{b::, c};", ""), ("extern crate;", ""), ("fn f<const N>(a: u8) {}", "a"),
+        ("struct S(u8,, u16);", ""), ("enum E { A(u8 u8), B }", ""), ("enum E { A = 1 B }", ""), ("use a::{b c};", ""), ("type X = <A as B C>::D;", ""),
+        ("fn f() { assert!(a) let y = 1; }", ""), ("fn f() { async { } y }", ""), ("fn f() { let c = |x: | x; }", ""))) {
+        assert(names(src).mkString(" ") == want, src)
+      }
+      assert(parse("verus! { fn f() { if x invariant y { } } }")._2.hasError)
+      assert(parse("verus! { fn f() -> (r s: u8) { 1 } }")._2.hasError)
+    }
+
+    * - {
+      // an unclosed group ends with its statement
+      for (s1 <- Vector("foo(1;", "let a = v[1;", "let s = S { a: 1;", "x.m(1, g(2;", "let t = (1;")) {
+        val (idx, r) = parse(s"fn f() { $s1 let y = 2; let z = g(y); if let Some(w) = z { w } }")
+        assert(r.hasError)
+        val ls = idx.locals(String("f")).elements.map(_.name.value)
+        assert(Vector("y", "z", "w").forall(ls.contains), s"$s1: $ls")
+      }
+    }
+
+    * - {
+      // valid syntax the checks inside types, generic lists, and groups must accept
+      val (idx, r) = parse(
+        """use a::{self, b::{c as d, *}, ::e, f as _,};
+          |type A<'a, T: ?Sized + 'a = u8, const N: usize = 3> = Vec<Option<<T as B>::C>, -1, { N + 1 }, 'a, Item = u8, Item: D, dyn E + 'a>;
+          |type F = (for<'a> fn(_: &'a u8, b: [u8; { let q = 1; q }], ...) -> u8, (u8,), (), (dyn G + H), fn(), Fn(u8, impl I) -> !);
+          |enum E { X = 1 + 2, Y(u8, (u8, u8),), Z { a: u8, }, }
+          |const fn k<T: const P + [const] Q + async R()>(self: Box<Self>, (a, b): (u8, u8), &c: &u8, d @ S { .. }: S,) where T:, for<'a> &'a T: U<'a>, {}
+          |fn m() { a.0(1); b.1.0; m! { x } m![y]; unsafe { z } w }
+          |verus! {
+          |  fn t(tracked x: X) -> (tracked r: (A, B)) { let tracked (a, Tracked(b)) = x; let ghost &c = d; let tracked = 1; let ghost: u8 = 2; r }
+          |  fn u() -> (Tracked(s): Tracked<S>) { s }
+          |  broadcast use g, h::i,;
+          |}
+          |vstd::prelude::verus! { fn v() requires w { } }
+          |fn o() { a(); vstd::prelude::verus! { fn p() { verus! { fn q() ensures w { } } } } #[x] ::vstd::verus! { fn s() { } } let y = 1; }
+          |fn bare() -> A + {}
+          |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      assert(idx.locals(String("t")).elements.map(b => (b.name.value, b.mode.value)) ==
+        Vector(("a", "tracked"), ("b", "tracked"), ("c", "ghost"), ("tracked", ""), ("ghost", "")), idx.locals(String("t")))
+      assert(fn(idx, "v").clauses.size == Z(1) && fn(idx, "v").inVerus)
+      assert(Vector("o::p", "o::p::q", "o::s").forall(f => fn(idx, f).inVerus.value) && idx.locals(String("o")).size == Z(1))
+      val call = body(idx, "m").children(0).children(0)
+      assert(call.kind == RustNodeKind.Call && call.children(0).kind == RustNodeKind.Field)
+      // a doc comment's `*/` is not part of an id
+      assert(parse("/** guarantee foo*/\nfn g() {}")._1.docIds.elements.map(_.id.value) == Vector("foo"))
+    }
+
+    * - {
+      // time grows linearly: 16 times the input may take 64 times as long (quadratic would be 256)
+      def ms(src: Predef.String): Double = (0 until 3).map { _ => val t = System.nanoTime; parse(src); (System.nanoTime - t) / 1e6 }.min
+      for ((name, f) <- Vector[(Predef.String, Int => Predef.String)](
+        ("pattern prefixes", n => "fn f(a: u8 " + "mut " * n + "z) {}"), ("attributes", n => "fn f(a: u8 " + "#[a] " * n + "z) {}"),
+        ("label warnings", n => "#[verus_spec(ensures\n// guarantee a\n)]\nfn f() {}\n" * n), ("description", n => "verus! { fn f() ensures\n// guarantee a\n" + "//   d\n" * n + "x {} }"),
+        ("labels", n => "verus! { fn f() ensures\n" + "// guarantee a\n" * n + "x {} }"), ("impl types", n => "fn f(" + "a: impl Tr + " * n + "{}"),
+        ("entries", n => "verus! { fn f() ensures\n" + "f(a,\n// guarantee a\nb),\n" * n + "{} }"), ("literals", n => "fn f() { " + "S { a: " * 100 + "x " * n + " }"))) {
+        val (small, large) = (ms(f(2000)), ms(f(32000)))
+        assert(large < 64 * (small max 5.0), s"$name: $small ms, then $large ms for 16 times the input")
+      }
+      // a file of characters that are no tokens: bounded reports, all counted, in linear time
+      val (idx, r) = parse("\u00a7" * 200000)
+      assert(r.errors.size <= Z(10002) && idx.lexErrors == Z(200000))
+    }
+
+    * - {
+      // nesting to the limit fits the default stack of a JVM thread (1 MB), for every recursive construct:
+      // each is nested 400 times and closed, and must reach the limit
+      val constructs = Vector(("(", ")"), ("[", "]"), ("{", "}"), ("if x {", "}"), ("match x { _ => ", "}"), ("|a| ", ""), ("&", ""), ("-", ""), ("S { a: ", "}"), ("f(", ")"),
+        ("x[", "]"), ("while a { ", "}"), ("loop { ", "}"), ("return ", ""), ("a = ", ""), ("a.b(", ")"), ("let x: ", ";", "Vec<", ">"), ("let x: ", ";", "(", ",)"),
+        ("let x: ", ";", "[", "]"), ("let x: ", ";", "A<B: C<", ">>"), ("let x: ", ";", "fn(", ")"), ("let x: ", ";", "<T as A<u8, ", ">>::B"), ("let x: ", ";", "spec_fn(", ")"),
+        ("&&& ", ""), ("forall|x| ", ""), ("while a invariant (", ") { }"), ("const A: u8 = {", "};"), ("fn f() {", "}"), ("let ", " = y;", "P(", ")"), ("let ", " = y;", "(", ",)"),
+        ("x as ", "", "fn() -> ", ""), ("a ==> ", ""), ("#[a] (", ")"), ("impl S { fn f() {", "} }"), ("const A: u8 = if x { ", "};"), ("use ", ";", "a::{", "}")).map {
+        case (o: Predef.String, c: Predef.String) => ("", "", o, c)
+        case (p: Predef.String, q: Predef.String, o: Predef.String, c: Predef.String) => (p, q, o, c)
+      }
+      for ((p, q, o, c) <- constructs) {
+        var result: Predef.String = "did not finish"
+        val t = new Thread(null, () => {
+          result = try {
+            val (idx, _) = parse(s"verus! { fn f() { $p${o * 400}y${c * 400}$q } }")
+            if (idx.regions.elements.exists(_.reason == String("nesting limit"))) "" else "did not reach the limit"
+          } catch { case e: Throwable => e.toString }
+        }, "nesting", 1024L * 1024L)
+        t.start()
+        t.join()
+        assert(result == "", s"$p$o: $result")
+      }
     }
   }
 }

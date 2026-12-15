@@ -55,8 +55,9 @@ class CMask(text: Predef.String) {
         if (c == '\n') lineStart = true else if (!c.isWhitespace) lineStart = false
         if (c == '}') braces = braces.drop(1)
         if (c == ')') parens -= 1
-        // `int (*fp)(int)`: a parenthesized declarator after `(*`, not a parameter
-        if (c == '(') declarator = parens == 0 && text.substring(i + 1).take(8).trim.startsWith("*")
+        // `int (*fp)(int)`, `int (f)(void)`: a parenthesized declarator, not a parameter
+        if (c == '(' && parens == 0)
+          declarator = text.substring(i + 1).take(8).trim.startsWith("*") || "^\\s*\\w+\\s*\\)\\s*[(\\[]".r.findFirstIn(text.substring(i + 1).take(200)).nonEmpty
         cls(i) =
           if (braces.contains(true)) "inside braces (local variable or member)"
           else if (parens > 0 && !declarator) "function parameter"
@@ -288,6 +289,15 @@ class CParserSpikeTest extends TestSuite {
         val t = CLexer.lex(SourceText.create(None(), String(src)), Reporter.create)
         assert(t.errorCount > Z(0) && roundTrips(t) && CTopLevel.scan(t).elements.exists(_.name.value == "y"), src)
       }
+    }
+
+    * - {
+      // what the parity test excuses is what it says it is
+      val src = "int (f)(void);\nint (*fp)(int p);\nint g(int q);\nint (arr)[3];\nint h(int (cb)(int r)) { int s; }\nint t;"
+      val mask = new CMask(src)
+      for ((name, line, want) <- Vector(("f", 1, ""), ("fp", 2, ""), ("g", 3, ""), ("q", 3, "function parameter"), ("arr", 4, ""), ("h", 5, ""),
+        ("cb", 5, "function parameter"), ("r", 5, "function parameter"), ("s", 5, "inside braces (local variable or member)"), ("t", 6, "")))
+        assert(mask.classes(name, line) == Vector(want), s"$name: ${mask.classes(name, line)}")
     }
   }
 }
