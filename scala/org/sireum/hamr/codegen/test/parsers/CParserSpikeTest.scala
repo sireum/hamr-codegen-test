@@ -26,6 +26,8 @@ class CMask(text: Predef.String) {
     var braces = List[Boolean]() // whether each open brace counts
     var stmt = new scala.collection.mutable.StringBuilder
     var lineStart = true
+    var declarator = false
+    var conds = List[(List[Boolean], Int)]()
     def fill(to: Int, c: Predef.String): Unit = { while (i < to && i < n) { cls(i) = c; i += 1 } }
     def endOf(p: Int, s: Predef.String): Int = { val k = text.indexOf(s, p); if (k < 0) n else k + s.length }
     while (i < n) {
@@ -35,6 +37,13 @@ class CMask(text: Predef.String) {
       else if (c == '#' && lineStart) {
         var e = i
         while (e < n && !(text.charAt(e) == '\n' && text.charAt(e - 1) != '\\')) e += 1
+        // the branches of a conditional start at the same nesting
+        "^#\\s*(if|el|endif)".r.findFirstMatchIn(text.substring(i, e)).map(_.group(1)) match {
+          case scala.Some("if") => conds = (braces, parens) :: conds
+          case scala.Some("el") if conds.nonEmpty => braces = conds.head._1; parens = conds.head._2
+          case scala.Some("endif") => conds = conds.drop(1)
+          case _ =>
+        }
         fill(e, "inside a directive (e.g. a multi-line #define)")
       } else if (c == '"' || c == '\'') {
         var e = i + 1
@@ -46,9 +55,11 @@ class CMask(text: Predef.String) {
         if (c == '\n') lineStart = true else if (!c.isWhitespace) lineStart = false
         if (c == '}') braces = braces.drop(1)
         if (c == ')') parens -= 1
+        // `int (*fp)(int)`: a parenthesized declarator after `(*`, not a parameter
+        if (c == '(') declarator = parens == 0 && text.substring(i + 1).take(8).trim.startsWith("*")
         cls(i) =
           if (braces.contains(true)) "inside braces (local variable or member)"
-          else if (parens > 0) "function parameter"
+          else if (parens > 0 && !declarator) "function parameter"
           else if (stmt.take(60).toString.trim.matches("(?s)typedef\\b.*")) "typedef name"
           else ""
         if (c == '{') braces = !stmt.take(60).toString.trim.matches("(?s)extern\\s*\"C\"") :: braces

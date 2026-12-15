@@ -96,7 +96,7 @@ class RustParserSpikeTest extends TestSuite {
       // the same method names; where the new side has several of one name, the legacy map kept the
       // last, which is the one compared. Per owner and clause kind, the ordered sequence of
       // non-synthetic ids must be equal, and synthetic ids present in the same clauses. Spans: where
-      // the legacy position is calibrated (its function line lies inside the new function), each old
+      // the legacy position is calibrated (the text of its line declares the function), each old
       // id position must lie in the new id comment and the old clause end in the new entry. Legacy
       // positions drift after constructs the old scanner skips (TODO.md): counted as skewed.
       case class Cont(key: Predef.String, hidden: Boolean, fns: Vector[RustItem])
@@ -138,6 +138,8 @@ class RustParserSpikeTest extends TestSuite {
             }
             val idx = RustItemParser.parse(lexNew(f, Reporter.create), Reporter.create)
             val src = idx.source
+            val textLines = f.read.value.split("\n", -1)
+            def fnLine(name: Predef.String) = ("\\bfn\\s+" + java.util.regex.Pattern.quote(name) + "\\b").r
             val news = scala.collection.mutable.ArrayBuffer[Cont]()
             def walk(is: Vector[RustItem], hid: Boolean): Unit = for ((i, at) <- is.zipWithIndex) {
               val kids = i.children.elements.toVector
@@ -172,10 +174,14 @@ class RustParserSpikeTest extends TestSuite {
 
             def compare(ofn: RustContainers.RustFn, nfn: RustItem): Unit = {
               owners += 1
-              val nb = src.lineOf(nfn.span.offset)
-              val ne = src.lineOf(nfn.span.offset + nfn.span.length)
-              val cal = nb <= ofn.pos.beginLine && ofn.pos.beginLine <= ne
-              if (cal) calibrated += 1 else skewed += 1
+              // calibrated by the text alone, so a wrong new span cannot excuse itself
+              val ol = ofn.pos.beginLine.toInt
+              val cal = ol >= 1 && ol <= textLines.length && fnLine(ofn.name.value).findFirstIn(textLines(ol - 1)).nonEmpty
+              if (cal) {
+                calibrated += 1
+                if (src.lineOf(nfn.nameSpanOpt.get.offset) != ofn.pos.beginLine)
+                  failures += s"$f: ${nfn.pathString.value}: name on line ${src.lineOf(nfn.nameSpanOpt.get.offset)}, legacy and text say $ol"
+              } else skewed += 1
               for ((kw, blockOpt) <- Vector(("requires", ofn.requires), ("ensures", ofn.ensures))) {
                 val oldCl: Vector[RustContainers.GumboClause] = blockOpt match {
                   case Some(b) => b.gumboClauses.elements.toVector
@@ -247,6 +253,9 @@ class RustParserSpikeTest extends TestSuite {
       for (d <- failures.take(20)) println(s"[spike] PARITY $d")
       assert(compared > 0 && pairs > 0)
       assert(failures.isEmpty)
+      // the exclusions must stay what they are, so a regression cannot hide by moving owners there
+      assert(oldFailed <= compared * 7 / 100 && skewed <= owners * 2 / 100 && hidden <= owners * 2 / 100 &&
+        attributeFormOnly <= 80 && nonMarkerKeywordRegions <= 1 && collapsed == 0)
     }
 
     * - {
@@ -265,13 +274,16 @@ class RustParserSpikeTest extends TestSuite {
         val text = f.read.value
         val expected: Vector[(Predef.String, Predef.String, Predef.String)] = comment.findAllMatchIn(text).toVector.flatMap { m =>
           val body = m.group(1)
-          val owner = nextFn.findFirstMatchIn(text.substring(m.end)).map(_.group(1)).getOrElse("<none>")
+          // the owner by name and by the code-point offset of that name
+          val owner = nextFn.findFirstMatchIn(text.substring(m.end)).map(x =>
+            s"${x.group(1)}@${text.codePointCount(0, m.end + x.start(1))}").getOrElse("<none>")
           val heads = contract.findFirstMatchIn(body).map(x => (x.group(1), x.group(2)))
             .orElse(title.findFirstMatchIn(body).map(x => ("guarantee", x.group(1)))).toVector
           (heads ++ idLine.findAllMatchIn(body).map(x => (x.group(1), x.group(2)))).map(x => (x._1, x._2, owner))
         }
         val idx = RustItemParser.parse(lexNew(f, Reporter.create), Reporter.create)
-        val actual = idx.docIds.elements.toVector.map(d => (d.kind.value, d.id.value, d.ownerPath.elements.last.value))
+        val actual = idx.docIds.elements.toVector.map(d => (d.kind.value, d.id.value,
+          idx.functions.elements.filter(_.path == d.ownerPath).map(o => s"${o.name.value}@${o.nameSpanOpt.get.offset}").mkString("/")))
         ids += actual.size
         if (actual != expected) failures += s"$f: missing ${expected.diff(actual).take(3)} extra ${actual.diff(expected).take(3)}"
       }

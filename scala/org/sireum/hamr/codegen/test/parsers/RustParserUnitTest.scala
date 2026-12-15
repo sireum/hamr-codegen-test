@@ -339,7 +339,7 @@ class RustParserUnitTest extends TestSuite {
           |    for x in it: v.iter()
           |      invariant x >= 0,
           |    { }
-          |    let b = v.len() > 0 && x is Some && e->Ipv4_0.p == 1 &&& true;
+          |    let b = v.len() > 0 && x is Some && e->Ipv4_0.p == 1;
           |    0
           |  }
           |}
@@ -530,8 +530,8 @@ class RustParserUnitTest extends TestSuite {
         assert(!r.hasError, s"$ty: ${errs(r)}")
         assert(fn(idx, "f").retText.value == ty && fn(idx, "f").clauses.size == 1, ty)
       }
-      val (_, r) = parse("verus! { fn f() -> ; }")
-      assert(r.hasError)
+      for (bad <- Vector("fn f() -> ;", "fn f(g: fn(u8) -> ) { }", "fn f() -> & { }", "fn f() -> impl { }", "fn f() -> *const { }"))
+        assert(parse(s"verus! { $bad }")._2.hasError, bad)
     }
 
     * - {
@@ -564,6 +564,245 @@ class RustParserUnitTest extends TestSuite {
       assert(!limited(s"fn f() { ${blocks(20, s"fn g() { ${blocks(20, "")} }")} }"))
       assert(limited(s"fn f() { ${blocks(40, s"fn g() { ${blocks(40, "")} }")} }"))
       assert(limited("fn f() -> " + "fn() -> " * 129 + "u8 {}"))
+    }
+
+    // ---------------------------------------------------------------- Claude review of the p2 fixes
+
+    /** every item with everything recorded about its header, for comparing parses */
+    def sigs(idx: RustIndex): Vector[Predef.String] = idx.allItems.elements.toVector.map(i =>
+      s"${i.kind} ${i.pathString.value} vis=${i.vis.value} quals=${i.qualifiers.elements.map(_.value)} attrs=${i.attrs.elements.map(_.path.value)} " +
+        s"params=${i.params.elements.map(_.patternText.value)} ret=${i.retText.value} fields=${i.fields.elements.map(_.name.value)} " +
+        s"clauses=${i.clauses.elements.map(c => (c.keyword.value, c.entries.elements.map(e => text(idx, e.span))))} body=${i.bodySpanOpt.map(b => text(idx, b))}")
+
+    // every kind of item, and what may follow it
+    val items = Vector("use a::b;", "extern crate c;", "const A: u8 = 1;", "static B: u8 = 1;", "type T = Vec<u8>;", "struct S1;",
+        "struct S2(u8, Vec<u8>);", "struct S3<T> { a: Vec<u8>, b: u8 }", "enum E<T> { A, B(u8) }", "union U { a: u8 }",
+        "trait Tr: X { fn q(&self) -> u8; }", "impl<T> Tr for S3<T> { fn q(&self) -> u8 { 1 } }", "mod m;", "mod m2 { }",
+        "macro_rules! mm { () => {} }", "foo!(a);", "foo! { a }",
+        "fn f1<T>(x: Vec<u8>, y: u8) -> Vec<u8> where T: X<u8> requires x > 0, y == 1, ensures true, { x }",
+        "pub open spec fn f2(x: u8) -> bool { x > 0 }", "proof fn f3() ensures f(1), decreases 3 { }", "uninterp spec fn f4(x: u8) -> bool;",
+        "fn f5(x: u8) recommends x > 0 decreases x { }", "broadcast use a::b;", "broadcast group gg { a, b }",
+        "assume_specification[ f ](x: u8) -> u8 ensures true;", "exec const K: u8 ensures K == 1 { 1 }",
+        "#[inline] fn f6() -> tracked proof_fn(u8) -> tracked T { }", "const exec fn f7() requires true { }")
+    val nexts = Vector("fn next(p: u8) { 1 }", "#[verus_spec(requires p > 0)] pub fn next(p: u8) { 1 }",
+        "pub open spec fn next(p: u8) -> bool { 1 }", "proof fn next(p: u8) requires p > 0 { 1 }", "unsafe fn next(p: u8) { 1 }",
+        "pub const exec fn next() { 1 }", "extern \"C\" fn next() { 1 }", "impl Z { fn next(p: u8) { 1 } }", "unsafe impl Z for Y { }",
+        "const NX: u8 = 2;", "static NX: u8 = 2;", "struct NX { n: u8 }", "pub struct NX(u8);", "enum NX { A }", "trait NX { }", "type NX = u8;", "use n::x;",
+        "mod nx { }", "extern \"C\" { fn next(); }", "broadcast group nx { a }", "macro_rules! nx { () => {} }")
+
+    * - {
+      // Deletion grid: delete each non-delimiter token of each kind of item, with each kind of item
+      // after it, at the top level, in an impl, and in a function body. The next item must survive
+      // exactly, and losing or changing anything must be diagnosed.
+      var cases = 0
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      for ((ctx, pre, post) <- Vector(("top level", "", ""), ("impl", "impl Q { ", " }"), ("body", "fn o() { ", " }"));
+           next <- nexts) {
+        val tail = s" $next fn last() {}"
+        def run(src: Predef.String): (Vector[Predef.String], RustIndex, Reporter) = {
+          val (idx, r) = parse(s"verus!{ $pre$src$post }")
+          (sigs(idx).drop(if (pre == "") 0 else 1), idx, r)
+        }
+        val (ref, _, refR) = run(tail)
+        assert(!refR.hasError, s"$ctx: $next: ${errs(refR)}")
+        for (item <- items) {
+          val (whole, _, wr) = run(item + tail)
+          assert(!wr.hasError && whole.takeRight(ref.size) == ref, s"$ctx: $item $next: ${errs(wr)}")
+          val toks = RustLexer.lex(org.sireum.hamr.codegen.common.parsers.SourceText.create(None(), String(item)), Reporter.create)
+          for (t <- toks.tokens.elements if t.span.length > Z(0) && !"()[]{}".contains(t.text.value) || t.text.value == "") if (t.span.length > Z(0)) {
+            cases += 1
+            val m = item.substring(0, t.span.offset.toInt) + " " + item.substring(t.span.end.toInt)
+            val (got, idx, r) = run(m + tail)
+            if (got.takeRight(ref.size) != ref) failures += s"$ctx: next item changed: [$m] [$next]"
+            if (r.hasError.value != idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Recovered) && !r.hasError.value)
+              failures += s"$ctx: region without a diagnostic: [$m]"
+            // fewer items than expected, without a diagnostic (`use a::b;` without its `use` is a valid
+            // statement in a body, as is a macro call)
+            val validStmt = item.startsWith("foo") || m.trim.matches("[a-zA-Z0-9_:]+\\s*;")
+            if (!r.hasError.value && got.size < ref.size + (if (ctx == "body" && validStmt) 0 else 1)) failures += s"$ctx: silent loss: [$m] [$next]"
+          }
+        }
+      }
+      println(s"[unit] deletion grid: cases=$cases failures=${failures.size}")
+      assert(cases > 10000 && failures.isEmpty, failures.take(10).mkString("\n"))
+    }
+
+    * - {
+      // unclosed generic lists: diagnosed, and nothing else is lost
+      val (idx, r) = parse("mod m { fn a() -> Vec<u8 { 1 } fn b(x: Vec<u8, y: u8) {} fn c() { g(a::<u8, b); } }")
+      assert(errs(r).count(_ == "Unclosed generic argument list") == 3, errs(r))
+      assert(idx.functions.elements.map(_.name.value).toVector == Vector("a", "b", "c") && fn(idx, "m::a").bodySpanOpt.nonEmpty)
+      assert(idx.parameters(String("m::b")).elements.map(_.name.value) == Vector("x", "y"))
+      val (idx2, r2) = parse("struct S { a: Vec<u8, b: u8 } enum E { A(Vec<u8), B }")
+      assert(errs(r2).size == 2 && idx2.items(0).fields.elements.map(_.name.value) == Vector("a", "b"), errs(r2))
+      // closed ones, with braces, defaults, shifts, and comparisons around them
+      val ok = """impl<const N: usize> T for S<{ N }> { fn f() {} }
+        |struct S<const N: usize = { 1 }> { x: u8 }
+        |fn g<F>() where F: X<{ 1 }, Item = Vec<u8>> { if a < b { c::<u8>(1 << 2, d > e) } }
+        |fn h<A>(x: u8) -> u8 where A: invariant::Alignment { 1 }
+        |""".stripMargin
+      val (idx3, r3) = parse(ok)
+      assert(!r3.hasError, errs(r3))
+      assert(fn(idx3, "<T for S<{ N }>>::f").bodySpanOpt.nonEmpty)
+    }
+
+    * - {
+      // nested items end where top-level ones do, and the statements after them survive
+      val (idx, r) = parse(
+        """verus! { fn o() {
+          |  #![allow(x)]
+          |  fn g() -> Box<dyn I<Item = u8>> { 1 }
+          |  m!(a);
+          |  impl<T> A for B where T: I<Item = u8> { fn q() {} }
+          |  fn f() requires true, { true }, { 1 }
+          |  let z = 1;
+          |} }
+          |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      assert(idx.locals(String("o")).elements.map(_.name.value) == Vector("z"))
+      assert(fn(idx, "o").children.elements.map(_.kind.string.value) == Vector("Fn", "Impl", "Fn"))
+      assert(text(idx, fn(idx, "o::f").bodySpanOpt.get) == "{ 1 }")
+    }
+
+    * - {
+      // valid syntax that was misread: `const exec fn`, `!is`, proof closures, half-open patterns,
+      // attributed arms, inner attributes in a match, destructuring assignment, specifications
+      val (idx, r) = parse(
+        """verus! {
+          |pub const exec fn f(x: u8) -> u8 requires x > 0 { x }
+          |assume_specification<T>[ a::<T>::b ](x: T) -> u8 requires match x { A => true }, ensures y;
+          |fn g() {
+          |  assert(t !is That && u !has w);
+          |  h(proof_fn[Copy] |tracked x: u8| -> tracked u8 { x }, for<'a> |y: &'a u8| y);
+          |  match x { #![allow(x)] ..=-1 => 1, 5.. => 2, ..7 => 3, [a, .., b] => 4, true => #[a] {} (false) => {} }
+          |  S { a, .. } = s;
+          |} }
+          |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      assert(fn(idx, "f").qualifiers.elements.map(_.value) == Vector("const", "exec") && fn(idx, "f").vis.value == "pub")
+      assert(idx.items(1).kind == RustItemKind.AssumeSpecification && idx.items(1).clauses.size == 2)
+    }
+
+    // ---------------------------------------------------------------- Claude review of the header rewrite
+
+    * - {
+      // Edit grid: at every position of every kind of item, insert, delete, or replace a token,
+      // delimiters included, with each kind of item after it. The next item is either exactly what it
+      // was, or the damage is reported and the item is gone or not presented as exact: an item that
+      // is wrong but exact, or lost without an uncertain region, fails.
+      val inserts = Vector("}", "{", ")", "(", "]", "[", ",", ";", "<", ">", "|", "=", "::", "->", ":", "&", "#", "x", "'a", "1")
+      var cases = 0
+      var intact = 0
+      var flagged = 0
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      for ((ctx, pre, post) <- Vector(("top level", "", ""), ("impl", "impl Q { ", " }"), ("body", "fn o() { ", " }")); next <- nexts) {
+        // `last` shows that parsing goes on after the next item
+        val tail = s"\n$next\nfn last() {}"
+        def run(src: Predef.String): (Vector[(Predef.String, Boolean)], RustIndex, Reporter) = {
+          val (idx, r) = parse(s"verus!{ $pre$src$post }")
+          (sigs(idx).zip(idx.allItems.elements.map(_.uncertain.value)).drop(if (pre == "") 0 else 1), idx, r)
+        }
+        val ref = run(tail)._1.map(_._1)
+        for (item <- items) {
+          val toks = RustLexer.lex(org.sireum.hamr.codegen.common.parsers.SourceText.create(None(), String(item)), Reporter.create)
+            .tokens.elements.filter(_.span.length > Z(0)).map(t => (t.span.offset.toInt, t.span.end.toInt)).toVector
+          val edits = toks.map(t => (t._1, t._2, " ")) ++
+            (toks.map(_._1) :+ item.length).flatMap(o => inserts.map(x => (o, o, s" $x "))) ++
+            toks.flatMap(t => Vector(",", "}", ")", "{").map(x => (t._1, t._2, s" $x ")))
+          for ((a, b, x) <- edits) {
+            cases += 1
+            val m = item.substring(0, a) + x + item.substring(b)
+            val (got, idx, r) = run(m + tail)
+            if (got.takeRight(ref.size).map(_._1) == ref) intact += 1
+            else {
+              val at = 8 + pre.length + m.length // where the next item starts, after `verus!{ `
+              val covered = idx.regions.elements.exists(g => g.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Uncertain &&
+                g.span.offset.toInt <= at + 1 && at < g.span.end.toInt)
+              if (r.hasError.value && covered) flagged += 1
+              else failures += s"$ctx: [$m] [$next] errors=${errs(r).take(2)} covered=$covered"
+            }
+          }
+        }
+      }
+      println(s"[unit] edit grid: cases=$cases intact=$intact flaggedUncertain=$flagged failures=${failures.size}")
+      for (f <- failures.groupBy(_.takeWhile(_ != ']')).toVector.sortBy(-_._2.size).take(40)) println(s"[unit] GRID ${f._2.size} x ${f._2.head}")
+      assert(cases > 300000 && failures.isEmpty)
+    }
+
+    * - {
+      // items in constant initializers are indexed, and damage in them is reported
+      val (idx, r) = parse("const _: () = { fn f() { } impl A for B { fn g(x: u8) { let y = x; } } }; static S: fn() = { fn h() {} h };")
+      assert(!r.hasError, errs(r))
+      assert(idx.functions.elements.map(_.pathString.value).toVector == Vector("_::f", "_::<A for B>::g", "S::h"))
+      assert(idx.locals(String("_::<A for B>::g")).elements.map(_.name.value) == Vector("y"))
+      assert(parse("const _: () = { fn f() { let x = ; } };")._2.hasError)
+      // scope ids stay unique across initializers and functions
+      val ids = idx.allScopes.elements.map(_.id)
+      assert(ids.distinct.size == ids.size)
+    }
+
+    * - {
+      // what an incomplete item may not take from the next one
+      for (half <- Vector("pub fn", "uninterp spec fn f() ->", "fn f() requires x ==", "use a::", "mod", "const A: u8 =", "struct", "impl",
+        "trait", "type T =", "static S:", "fn f() -> a::", "fn f() where T: a::", "fn f() { let x =", "fn f() { let x:", "const A:")) {
+        val close = if (half.contains("{")) " }" else ""
+        // (`-> impl Z { … }` is a whole function)
+        for (next <- nexts :+ "#[a] pub proof fn next() { 1 }" if !(half.endsWith("->") && next.startsWith("impl"))) {
+          val (idx, r) = parse(s"verus! { $half\n$next$close\n fn last() { } }")
+          val (ref, _) = parse(s"verus! { $next\n fn last() { } }")
+          assert(r.hasError, half)
+          // names and kinds, qualifiers, visibility, and attributes of the next item, wherever it is nested
+          def head(i: RustItem) = (i.kind, i.name.value, i.vis.value, i.qualifiers.elements.map(_.value), i.attrs.elements.map(_.path.value), i.clauses.size)
+          val (got, want) = (idx.allItems.elements.map(head), ref.allItems.elements.map(head))
+          assert(want.diff(got).isEmpty, s"[$half] [$next]: lost ${want.diff(got)} from $got")
+        }
+      }
+    }
+
+    * - {
+      // valid syntax the second review found misread
+      val (idx, r) = parse(
+        """::a::b! { x }
+          |struct S(pub (crate::Foo, u8), pub(crate) u8);
+          |extern "C" { fn v(x: *const u8, args: ...); }
+          |fn f(tracked: u8, #[case] input: &str) {
+          |  m! { a } *self = 1;
+          |  m! { b }.c()?;
+          |  || -> u8 { 1 }();
+          |  match z { Some(a) if let Some(b) = g(a) => b, Self => 1, Some(box [c, box d]) => 2 }
+          |}
+          |verus! {
+          |  spec fn s() -> bool { &&& forall|x: u8| A &&& exists|y: u8| (&&& B &&& C) }
+          |  fn t() {
+          |    let g = move proof_fn |x: u8| x;
+          |    h(|i| -> (r: bool) requires i == 5 && { true } ensures r == if i { a } else { b }, { i < 10 }, for<'a> async move |q: &'a u8| q);
+          |    while i < n invariant forall|k: int| 0 <= k < i ==> v[k], ({ i <= n }), decreases n - i, { i = i + 1; }
+          |  }
+          |}
+          |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      assert(idx.items(0).kind == RustItemKind.MacroCall && idx.items(0).name.value == "::a::b")
+      assert(fn(idx, "f").params.elements.map(p => (p.patternText.value, p.tracked.value, p.nameSpanOpt.nonEmpty.value)) == Vector(("tracked", false, true), ("input", false, true)))
+      val ls = idx.locals(String("f")).elements.map(_.name.value)
+      assert(ls == Vector("a", "b", "c", "d"), ls)
+      assert(body(idx, "f").children.size == Z(5), kinds(body(idx, "f")))
+      // the two quantifiers are siblings
+      val q = body(idx, "s").children(0).children(0)
+      assert(q.kind == RustNodeKind.BulletList && kinds(q) == Vector("Quantifier", "Quantifier"))
+      assert(idx.locals(String("t")).elements.map(_.name.value) == Vector("x", "g", "i", "q", "k"), idx.locals(String("t")).elements.map(_.name.value))
+    }
+
+    * - {
+      // a missing `let`-statement terminator, comma, or `|` loses nothing after it
+      val (idx, r) = parse("fn f(a: u8 b: u8) { let x = 1\n let y = |p: u8 x + 1; let z = 2, let w = 3; fn g() {} } struct S { pub c: u8 d: u8 }")
+      assert(r.hasError)
+      assert(idx.parameters(String("f")).elements.map(_.name.value) == Vector("a", "b"))
+      val ls = idx.locals(String("f")).elements.map(_.name.value)
+      assert(Vector("x", "y", "z", "w").forall(ls.contains), ls)
+      assert(idx.fnsByPath(String("f::g")).size == 1 && idx.items(1).fields.elements.map(_.name.value) == Vector("c", "d"))
+      // a hopeless file reports a bounded number of errors, and counts all
+      val (idx2, r2) = parse("fn f<a " * 20000)
+      assert(r2.errors.size <= Z(10001) && idx2.parseErrors > Z(20000))
     }
   }
 }
