@@ -33,6 +33,13 @@ class RustParserSpikeTest extends TestSuite {
     r.toVector
   }
 
+  /** write `lines` to `<dir>/<name>.txt` when the `parsers.report` property (or `PARSERS_REPORT`)
+    * names a directory */
+  def report(name: Predef.String, lines: Vector[Predef.String]): Unit =
+    scala.Option(System.getProperty("parsers.report")).orElse(scala.Option(System.getenv("PARSERS_REPORT"))).foreach { d =>
+      java.nio.file.Files.write(java.nio.file.Paths.get(d, s"$name.txt"), lines.mkString("\n").getBytes("UTF-8"))
+    }
+
   def lexNew(f: Os.Path, reporter: Reporter): RustTokens =
     RustLexer.lex(SourceText.create(Some(f.name), f.read), reporter)
 
@@ -80,14 +87,26 @@ class RustParserSpikeTest extends TestSuite {
     }
 
     * - {
-      // GUMBO parity with the current reporting parser, on the fields both produce:
-      // per function name and clause kind, the set of GUMBO ids (the legacy parser keeps only
-      // clauses inside markers in user-modifiable files; synthetic ids label one entry there)
+      // GUMBO parity with the current reporting parser (the legacy parser keeps only clauses inside
+      // markers in user-modifiable files). Owners: old functions are matched to new functions of
+      // the same name in source order (the legacy containers are maps, so same-named methods of
+      // one impl collapse; such owners are counted, not compared). Per owner and clause kind, the
+      // ordered sequence of non-synthetic ids must be equal, and synthetic ids present in the same
+      // clauses. Spans: where the legacy position is calibrated (its function line lies inside the
+      // new function), each old id position must lie in the new id comment and the old clause end
+      // in the new entry's expression span. Legacy positions drift after constructs the old
+      // scanner skips without counting lines (TODO.md); those owners are counted as skewed.
       var compared = 0
       var oldFailed = 0
-      val diffs = scala.collection.mutable.ArrayBuffer[Predef.String]()
-      val missing = scala.collection.mutable.ArrayBuffer[Predef.String]()
-      val multiplicity = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      var owners = 0
+      var calibrated = 0
+      var skewed = 0
+      var collapsed = 0
+      var pairs = 0
+      var attributeFormOnly = 0
+      var nonMarkerKeywordRegions = 0
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      val synthetic = scala.collection.immutable.Set("AADL_Requirement", "Monitor_Requirement")
       for (f <- corpus) {
         val userModifiable = f.name.value.endsWith("_app.rs")
         val oldReporter = Reporter.create
@@ -102,78 +121,100 @@ class RustParserSpikeTest extends TestSuite {
         oldOpt match {
           case Some(old) =>
             compared += 1
-            def oldFns: Vector[RustContainers.RustFn] = old.items.elements.toVector.flatMap {
+            val oldFns: Vector[RustContainers.RustFn] = old.items.elements.toVector.flatMap {
               case fn: RustContainers.RustFn => Vector(fn)
               case i: RustContainers.RustImpl => i.methods.values.elements.toVector
               case t: RustContainers.RustTrait => t.methods.values.elements.toVector
               case e: RustContainers.RustExtern => e.methods.values.elements.toVector
               case _ => Vector()
             }
-            val oldIds: scala.collection.immutable.Set[(Predef.String, Predef.String, Predef.String)] = oldFns.flatMap { fn =>
-              def ids(bo: Option[RustContainers.VerusBlock], k: Predef.String): Vector[(Predef.String, Predef.String, Predef.String)] = bo match {
-                case Some(b) => b.gumboClauses.elements.toVector.map(c => (fn.name.value, k, c.id.value.trim))
-                case _ => Vector()
-              }
-              ids(fn.requires, "requires") ++ ids(fn.ensures, "ensures")
-            }.toSet
             val idx = RustItemParser.parse(lexNew(f, Reporter.create), Reporter.create)
-            val newIds: scala.collection.immutable.Set[(Predef.String, Predef.String, Predef.String)] = idx.functions.elements.flatMap { fn =>
-              fn.clauses.elements.filter(c => c.keyword.value == "requires" || c.keyword.value == "ensures").flatMap { c =>
-                c.entries.elements.filter(e => !userModifiable || e.markerOpt.nonEmpty).flatMap(e => e.gumboOpt match {
-                  case Some(g) => Vector((fn.name.value, c.keyword.value, g.id.value.trim))
-                  case _ => Vector()
-                })
+            val src = idx.source
+            val newByName = idx.functions.elements.toVector.groupBy(_.name.value)
+            for ((name, olds0) <- oldFns.groupBy(_.name.value)) {
+              val olds = olds0.sortBy(_.pos.offset.toLong)
+              val news = newByName.getOrElse(name, Vector()).sortBy(_.span.offset.toLong)
+              if (olds.size != news.size) {
+                if (olds.size < news.size) collapsed += 1
+                else failures += s"$f: $name: ${olds.size} old functions, ${news.size} new"
+              } else for ((ofn, nfn) <- olds.zip(news)) {
+                owners += 1
+                val nb = src.lineOf(nfn.span.offset)
+                val ne = src.lineOf(nfn.span.offset + nfn.span.length)
+                val cal = nb <= ofn.pos.beginLine && ofn.pos.beginLine <= ne
+                if (cal) calibrated += 1 else skewed += 1
+                for ((kw, blockOpt) <- Vector(("requires", ofn.requires), ("ensures", ofn.ensures))) {
+                  val oldCl: Vector[RustContainers.GumboClause] = blockOpt match {
+                    case Some(b) => b.gumboClauses.elements.toVector
+                    case _ => Vector()
+                  }
+                  val newClauses = nfn.clauses.elements.toVector.filter(_.keyword.value == kw)
+                  val newEntries = newClauses
+                    .flatMap(_.entries.elements.toVector).filter(e => !userModifiable || e.markerOpt.nonEmpty)
+                    .flatMap(e => e.gumboOpt match {
+                      case Some(g) => Vector((g, e))
+                      case _ => Vector()
+                    })
+                  // the legacy scanner does not read `#[verus_spec(…)]` clauses (spike report §B)
+                  val attrOnly = oldCl.isEmpty && newEntries.nonEmpty && newClauses.forall(_.form == SpecForm.Attribute)
+                  // nor markers other than `BEGIN MARKER …` (older generated files: `BEGIN COMPUTE ENSURES …`)
+                  val legacyMarker = userModifiable && oldCl.isEmpty && newEntries.nonEmpty &&
+                    newEntries.forall(x => !x._2.markerOpt.map(_.value.startsWith("MARKER ")).getOrElse(true))
+                  val oldReal = oldCl.filter(c => !synthetic.contains(c.id.value.trim))
+                  val newReal = newEntries.filter(x => !synthetic.contains(x._1.id.value.trim))
+                  val where = s"$f: ${nfn.pathString.value} $kw"
+                  if (attrOnly) attributeFormOnly += 1
+                  else if (legacyMarker) nonMarkerKeywordRegions += 1
+                  else if (oldReal.map(_.id.value.trim) != newReal.map(_._1.id.value.trim))
+                    failures += s"$where: ids old=${oldReal.map(_.id.value.trim)} new=${newReal.map(_._1.id.value.trim)}"
+                  else if (cal) for ((oc, (g, e)) <- oldReal.zip(newReal)) {
+                    pairs += 1
+                    val idOff = oc.pos.offset
+                    val endOff = oc.pos.offset + oc.pos.length
+                    if (!(g.idSpan.offset <= idOff && idOff < g.idSpan.offset + g.idSpan.length))
+                      failures += s"$where: id ${g.id.value}: old id position $idOff outside the id comment ${g.idSpan}"
+                    if (!(e.span.offset <= endOff && endOff <= e.span.offset + e.span.length))
+                      failures += s"$where: id ${g.id.value}: old clause end $endOff outside the entry ${e.span}"
+                  }
+                  val oldSyn = oldCl.map(_.id.value.trim).filter(x => synthetic.contains(x)).toSet
+                  val newSyn = newEntries.map(_._1.id.value.trim).filter(x => synthetic.contains(x)).toSet
+                  if (!attrOnly && !legacyMarker && oldSyn != newSyn) failures += s"$where: synthetic ids old=$oldSyn new=$newSyn"
+                }
               }
-            }.toSet
-            // multiplicity of non-synthetic ids per function and clause kind must match exactly
-            // (catches an id attached to a second entry); synthetic ids label several entries by design
-            def counts(v: Vector[(Predef.String, Predef.String, Predef.String)]) =
-              v.filter(x => x._3 != "AADL_Requirement" && x._3 != "Monitor_Requirement").groupBy(identity).view.mapValues(_.size).toMap
-            val oldCounts = counts(oldFns.flatMap { fn =>
-              def ids(bo: Option[RustContainers.VerusBlock], k: Predef.String): Vector[(Predef.String, Predef.String, Predef.String)] = bo match {
-                case Some(b) => b.gumboClauses.elements.toVector.map(c => (fn.name.value, k, c.id.value.trim))
-                case _ => Vector()
-              }
-              ids(fn.requires, "requires") ++ ids(fn.ensures, "ensures")
-            })
-            val newCounts = counts(idx.functions.elements.toVector.flatMap { fn =>
-              fn.clauses.elements.toVector.filter(c => c.keyword.value == "requires" || c.keyword.value == "ensures").flatMap { c =>
-                c.entries.elements.toVector.filter(e => !userModifiable || e.markerOpt.nonEmpty).flatMap(e => e.gumboOpt match {
-                  case Some(g) => Vector((fn.name.value, c.keyword.value, g.id.value.trim))
-                  case _ => Vector()
-                })
-              }
-            })
-            for ((k, n) <- oldCounts if newCounts.getOrElse(k, 0) != n) multiplicity += s"$f: $k old=$n new=${newCounts.getOrElse(k, 0)}"
-            if (oldIds != newIds) {
-              if ((oldIds -- newIds).nonEmpty) {
-                missing += s"$f\n    only old: ${(oldIds -- newIds).toList.sorted.take(8)}\n    only new: ${(newIds -- oldIds).toList.sorted.take(8)}"
-              }
-              diffs += s"$f\n    only new: ${(newIds -- oldIds).toList.sorted.take(8)}"
             }
           case _ => oldFailed += 1
         }
       }
-      println(s"[spike] GUMBO parity: compared=$compared oldParserFailed=$oldFailed differing=${diffs.size} newMissesOldIds=${missing.size}")
-      for (d <- missing) println(s"[spike] MISSING $d")
-      for (d <- diffs) println(s"[spike] EXTRA $d")
-      for (d <- multiplicity) println(s"[spike] MULTIPLICITY $d")
-      assert(compared > 0)
-      assert(missing.isEmpty && multiplicity.isEmpty)
+      println(s"[spike] GUMBO parity: compared=$compared oldParserFailed=$oldFailed owners=$owners calibrated=$calibrated " +
+        s"skewedLegacyPositions=$skewed collapsedSameNamed=$collapsed attributeFormOnly=$attributeFormOnly legacyUnrecognizedMarkers=$nonMarkerKeywordRegions spanPairs=$pairs failures=${failures.size}")
+      report("parity", failures.toVector)
+      for (d <- failures.take(20)) println(s"[spike] PARITY $d")
+      assert(compared > 0 && pairs > 0)
+      assert(failures.isEmpty)
     }
 
     * - {
-      // GUMBOX / contracts.rs doc ids (inventory §A)
+      // GUMBOX / contracts.rs doc ids (inventory §A): every such file has ids, and every id's owner
+      // is a function of that file
       var gumbox = 0
       val counts = scala.collection.mutable.Map[Predef.String, Int]().withDefaultValue(0)
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for (f <- corpus if f.name.value.endsWith("_GUMBOX.rs") || f.name.value == "contracts.rs") {
         gumbox += 1
         val idx = RustItemParser.parse(lexNew(f, Reporter.create), Reporter.create)
-        for (d <- idx.docIds.elements) counts(s"${f.name.value.endsWith("_GUMBOX.rs")}/${d.section.value}/${d.kind.value}") += 1
+        val ids = idx.docIds.elements
+        if (ids.isEmpty && f.read.value.contains("/**")) failures += s"$f: no doc ids"
+        for (d <- ids) {
+          counts(s"${f.name.value.endsWith("_GUMBOX.rs")}/${d.section.value}/${d.kind.value}") += 1
+          val owner = st"${(d.ownerPath, "::")}".render
+          if (d.id.value.isEmpty || idx.fnsByPath(owner).isEmpty) failures += s"$f: id '${d.id.value}' owner '${owner.value}'"
+        }
       }
-      println(s"[spike] doc-id files=$gumbox")
+      println(s"[spike] doc-id files=$gumbox failures=${failures.size}")
       for ((k, v) <- counts.toList.sorted) println(s"[spike]   $k: $v")
-      assert(gumbox > 0)
+      for (x <- failures.take(20)) println(s"[spike] DOCID $x")
+      assert(gumbox > 0 && counts.values.sum > 0)
+      assert(failures.isEmpty)
     }
 
     * - {
@@ -280,6 +321,44 @@ class RustParserSpikeTest extends TestSuite {
     }
 
     * - {
+      // construction scaling on adversarial shapes (review p1 #10): N vs 4N must grow roughly
+      // linearly (a quadratic accumulation would grow ~16x), measured after warm-up
+      val marker = (i: Int) => s"// BEGIN M$i\nfn m$i() {}\n// END M$i\n"
+      val shapes = Vector[(Predef.String, Int => Predef.String)](
+        ("flat statements", n => "fn f() {\n" + ";\n" * n + "}\n"),
+        ("flat let statements", n => "fn f() {\n" + "let x = 1;\n" * n + "}\n"),
+        ("many items", n => "fn f() {}\n" * n),
+        ("many fields", n => "struct S {\n" + (0 until n).map(i => s"  f$i: u8,\n").mkString + "}\n"),
+        ("many markers", n => (0 until n).map(marker).mkString),
+        ("malformed lines", n => "fn f() {\n" + "@ @ ;\n" * n + "}\n" + "@@ junk ;\n" * n),
+        ("long && chain", n => "fn f() { if " + "a && " * n + "b {} }\n"),
+        ("many clause entries", n => "verus! { fn f() requires " + "x > 0,\n" * n + " { } }\n"))
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      for ((label, gen) <- shapes) {
+        def time(n: Int): Long = {
+          val t = String(gen(n))
+          def once(): Long = {
+            val t0 = System.nanoTime
+            val idx = RustItemParser.parseText(None(), t, Reporter.create)
+            idx.functionsByPath
+            idx.allBindings
+            System.nanoTime - t0
+          }
+          for (_ <- 0 until 2) once()
+          // the fastest of five runs: other load on the machine only adds time
+          (0 until 5).map(_ => once()).min
+        }
+        val n = 5000
+        val t1 = time(n)
+        val t4 = time(4 * n)
+        val ratio = t4.toDouble / scala.math.max(1L, t1).toDouble
+        println(f"[spike] construction $label%-20s N=$n%d ${t1 / 1000}%7d us, 4N ${t4 / 1000}%7d us, ratio $ratio%.1f")
+        if (ratio > 9.0) failures += f"$label: ratio $ratio%.1f"
+      }
+      assert(failures.isEmpty, failures.mkString("; "))
+    }
+
+    * - {
       // vstd and Verus examples at the pinned commit (d17fbd0), when extracted to the directory in
       // the `verus.corpus` system property (or VERUS_CORPUS); item level only (Phase 0)
       val dirOpt = scala.Option(System.getProperty("verus.corpus")).orElse(scala.Option(System.getenv("VERUS_CORPUS")))
@@ -299,6 +378,7 @@ class RustParserSpikeTest extends TestSuite {
           var errFiles = 0
           var lossy = 0
           val errs = scala.collection.mutable.ArrayBuffer[Predef.String]()
+          val all = scala.collection.mutable.ArrayBuffer[Predef.String]()
           for (f <- files) {
             val reporter = Reporter.create
             val toks = lexNew(f, reporter)
@@ -310,10 +390,13 @@ class RustParserSpikeTest extends TestSuite {
             if (idx.errorCount > 0) {
               errFiles += 1
               errs += s"${f.value.value.substring(dir.length)}: ${reporter.errors.elements.take(2).map(_.text.value).mkString("; ")}"
+              for (e <- reporter.errors.elements)
+                all += s"${f.value.value.substring(dir.length)}:${e.posOpt.map(_.beginLine).getOrElse(Z(0))}: ${e.text.value}"
             }
           }
           println(s"[spike] verus d17fbd0 vstd+examples: files=${files.size} lossy=$lossy filesWithErrors=$errFiles")
           for (e <- errs.take(40)) println(s"[spike] VERUS $e")
+          report("verus", all.toVector)
           assert(files.nonEmpty && lossy == 0)
         case _ => println("[spike] verus corpus not supplied (verus.corpus / VERUS_CORPUS); skipped")
       }

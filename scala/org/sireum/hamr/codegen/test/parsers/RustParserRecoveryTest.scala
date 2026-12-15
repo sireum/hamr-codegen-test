@@ -56,6 +56,15 @@ class RustParserRecoveryTest extends TestSuite {
     s.substring(0, i) + ins + s.substring(i)
   }
 
+  /** every declaration (nested ones included) with its kind, path, span, and name offset, the
+    * offsets mapped by `f` */
+  def allDecls(idx: RustIndex, f: Long => Long): Vector[(Predef.String, Predef.String, Long, Long, Long)] =
+    idx.allItems.elements.toVector.map { i =>
+      val s = f(i.span.offset.toLong)
+      val e = f(i.span.offset.toLong + i.span.length.toLong)
+      (i.kind.string.value, i.pathString.value, s, e - s, i.nameSpanOpt.map(n => f(n.offset.toLong)).getOrElse(-1L))
+    }
+
   def topFns(idx: RustIndex): Vector[(Predef.String, Long, Boolean)] =
     idx.items.elements.toVector.filter(_.kind == RustItemKind.Fn)
       .map(f => (f.name.value, f.nameSpanOpt.get.offset.toLong, f.uncertain.value))
@@ -96,7 +105,10 @@ class RustParserRecoveryTest extends TestSuite {
     }
 
     * - {
-      // criterion 3, inside the envelope: lexically closed garbage inside one function's body
+      // criterion 3, inside the envelope: lexically closed damage inside one function's body
+      // (garbage, a stray closer, an unclosed opener bounded by the body, excessive nesting) and an
+      // equal-length edit. Every declaration in the file must be preserved exactly, with spans
+      // shifted by the edit; recovered regions stay inside the damaged function.
       var checked = 0
       val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for (text <- sample) {
@@ -104,26 +116,45 @@ class RustParserRecoveryTest extends TestSuite {
         val fns = idx.items.elements.toVector.filter(f => f.kind == RustItemKind.Fn && f.bodySpanOpt.nonEmpty)
         if (fns.size >= 3) {
           val victim = fns(fns.size / 2)
-          val at = (victim.bodySpanOpt.get.offset + 1).toInt
-          val ins = " @ @ ; "
-          val mutated = cpInsert(text, at, ins)
-          val (idx2, rep2) = parse(mutated)
-          checked += 1
-          if (!rep2.hasError) failures += s"no diagnostic for inserted garbage"
-          val before = topFns(idx).map(f => (f._1, if (f._2 > at) f._2 + cpLen(ins) else f._2))
-          val after = topFns(idx2).map(f => (f._1, f._2))
-          if (before != after) failures += s"items changed: ${before.diff(after).take(3)} vs ${after.diff(before).take(3)}"
-          if (topFns(idx2).exists(_._3)) failures += "item marked uncertain inside the envelope"
-          // equal-length edit: replace one body character with '@' (no shift)
-          val eq = {
-            val i = mutated.offsetByCodePoints(0, at + 1)
-            mutated.substring(0, i) + "@" + mutated.substring(mutated.offsetByCodePoints(i, 1))
+          val at = victim.bodySpanOpt.get.offset.toLong + 1
+          val deep = "(" * 2000 + "x" + ")" * 2000 + ";"
+          for ((label, ins, expectUncertain) <- Vector(
+            ("garbage", " @ @ ; ", false), ("stray ')'", " ) ", false), ("unclosed '('", " g( ", false),
+            ("deep nesting", deep, false))) {
+            val mutated = cpInsert(text, at.toInt, ins)
+            val (idx2, rep2) = parse(mutated)
+            checked += 1
+            if (!rep2.hasError) failures += s"$label: no diagnostic"
+            val shift = cpLen(ins)
+            val before = allDecls(idx, p => if (p >= at) p + shift else p)
+            val after = allDecls(idx2, p => p)
+            if (before != after) failures += s"$label: declarations changed: ${before.diff(after).take(2)} vs ${after.diff(before).take(2)}"
+            if (idx2.allItems.elements.exists(_.uncertain.value) != expectUncertain) failures += s"$label: uncertainty flag"
+            val vEnd = victim.span.offset.toLong + victim.span.length.toLong + shift
+            val damage = idx2.regions.elements.filter(r => r.kind != org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque ||
+              r.reason == String("nesting limit"))
+            val outside = damage.filter(r => r.span.offset.toLong < victim.span.offset.toLong ||
+              r.span.offset.toLong + r.span.length.toLong > vEnd)
+            if (outside.nonEmpty) failures += s"$label: region outside the damaged function: ${outside.head}"
           }
-          val (idx3, _) = parse(eq)
-          if (topFns(idx3).map(f => (f._1, f._2)) != after) failures += "equal-length edit shifted offsets"
+          // equal-length edit: one body character becomes '@' (offsets unchanged)
+          val body = victim.bodySpanOpt.get
+          val cps = text.codePoints.toArray
+          val pos = (body.offset.toInt + 1 until (body.offset + body.length).toInt - 1).find(i => cps(i) == ' ')
+          pos match {
+            case scala.Some(p) =>
+              val i = text.offsetByCodePoints(0, p)
+              val eq = text.substring(0, i) + "@" + text.substring(i + 1)
+              if (eq == text || cpLen(eq) != cpLen(text)) failures += "equal-length edit did not change one character"
+              val (idx3, rep3) = parse(eq)
+              checked += 1
+              if (!rep3.hasError) failures += "equal-length edit: no diagnostic"
+              if (allDecls(idx3, p => p) != allDecls(idx, p => p)) failures += "equal-length edit changed declarations"
+            case _ =>
+          }
         }
       }
-      println(s"[recovery] inside envelope: files=$checked failures=${failures.size}")
+      println(s"[recovery] inside envelope: cases=$checked failures=${failures.size}")
       for (f <- failures.take(10)) println(s"[recovery] FAIL $f")
       assert(checked > 0 && failures.isEmpty)
     }
@@ -139,7 +170,7 @@ class RustParserRecoveryTest extends TestSuite {
           checked += 1
           val victim = fns(fns.size / 2)
           val at = (victim.bodySpanOpt.get.offset + 1).toLong
-          val beforeDamage = topFns(idx).filter(_._2 < victim.span.offset.toLong).map(f => (f._1, f._2))
+          val beforeDamage = allDecls(idx, p => p).filter(d => d._3 + d._4 <= victim.span.offset.toLong)
           for ((label, mutated) <- Vector(
             ("unterminated comment", cpInsert(text, at.toInt, "/*")),
             ("missing '}'", {
@@ -150,10 +181,12 @@ class RustParserRecoveryTest extends TestSuite {
             val (idx2, rep2) = parse(mutated)
             if (!rep2.hasError) failures += s"$label: no diagnostic"
             if (lossless(mutated).nonEmpty) failures += s"$label: not lossless"
-            val kept = topFns(idx2).filter(_._2 < victim.span.offset.toLong).map(f => (f._1, f._2))
-            if (kept != beforeDamage) failures += s"$label: items before the damage changed"
-            val exactAfter = idx2.allItems.elements.filter(i => i.kind == RustItemKind.Fn && i.span.offset.toLong > at && !i.uncertain.value)
-            if (exactAfter.nonEmpty) failures += s"$label: ${exactAfter.size} later function(s) reported as exact"
+            val kept = allDecls(idx2, p => p).filter(d => d._3 + d._4 <= victim.span.offset.toLong)
+            if (kept != beforeDamage) failures += s"$label: declarations before the damage changed"
+            val exactAfter = idx2.allItems.elements.filter(i => i.span.offset.toLong > at && !i.uncertain.value)
+            if (exactAfter.nonEmpty) failures += s"$label: ${exactAfter.size} later declaration(s) reported as exact"
+            if (!victim.name.value.isEmpty && !idx2.allItems.elements.exists(i => i.name == victim.name && i.uncertain.value))
+              failures += s"$label: the damaged function is not uncertain"
           }
         }
       }

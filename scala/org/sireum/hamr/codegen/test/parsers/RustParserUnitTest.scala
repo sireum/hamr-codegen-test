@@ -1,12 +1,12 @@
 package org.sireum.hamr.codegen.test.parsers
 
 import org.sireum._
-import org.sireum.hamr.codegen.common.parsers.Span
+import org.sireum.hamr.codegen.common.parsers.{Span, SyntaxNode}
 import org.sireum.hamr.codegen.common.parsers.rust._
 import org.sireum.message.Reporter
 import org.sireum.test.TestSuite
 
-/** Focused checks of the Phase 0 Rust/Verus item-level parser on small inline sources. */
+/** Focused checks of the Rust/Verus parser (items, bodies, bindings) on small inline sources. */
 class RustParserUnitTest extends TestSuite {
 
   def parse(src: Predef.String): (RustIndex, Reporter) = {
@@ -107,12 +107,17 @@ class RustParserUnitTest extends TestSuite {
           |      res == value@,
           |      (res.is_none() ||
           |        // assume integrationX
+          |        //   the value is positive
+          |        //   when present
           |        res.unwrap() > 0),
           |  { self.api.get() }
           |}
           |""".stripMargin
       val (idx, _) = parse(src)
       assert(gumboIds(fn(idx, "get"), "ensures") == Vector("integrationX"))
+      // the description lines that follow an id inside an expression are kept (review p1 #16)
+      val g = fn(idx, "get").clauses.elements.flatMap(_.entries.elements).flatMap(_.gumboOpt.toIS.elements).head
+      assert(g.description.elements.map(_.value) == Vector("the value is positive", "when present"))
     }
 
     * - {
@@ -317,8 +322,8 @@ class RustParserUnitTest extends TestSuite {
       assert(ls.count(_ == (("k", "MatchArm"))) == 2)
       assert(idx.fnsByPath(String("f::nested")).size == 1)
       val k = idx.locals(String("f")).elements.find(_.name == String("k")).get
-      val (_, scopeOpt) = idx.symbolAt(k.nameSpan.offset)
-      assert(scopeOpt.nonEmpty && scopeOpt.get.kind == ScopeKind.MatchArm)
+      val art = idx.symbolAt(k.nameSpan.offset).get
+      assert(art.kind == RustArtifactKind.Binding && art.scopeOpt.nonEmpty && art.scopeOpt.get.kind == ScopeKind.MatchArm)
     }
 
     * - {
@@ -343,6 +348,162 @@ class RustParserUnitTest extends TestSuite {
       assert(!reporter.hasError, reporter.errors.elements.map(_.text.value).mkString("; "))
       val s = idx.locals(String("g")).elements.find(_.name == String("s")).get
       assert(s.mode == String("ghost"))
+    }
+
+    // ---------------------------------------------------------------- Codex review p1 regressions
+
+    def errs(r: Reporter): Vector[Predef.String] = r.errors.elements.toVector.map(_.text.value)
+
+    def body(idx: RustIndex, path: Predef.String): SyntaxNode[RustNodeKind.Type] = fn(idx, path).body.get.nodeOpt.get
+
+    def kinds(n: SyntaxNode[RustNodeKind.Type]): Vector[Predef.String] = n.children.elements.toVector.map(_.kind.string.value)
+
+    * - {
+      // #1: every recursive path is under the nesting budget (no stack overflow)
+      val n = 5000
+      val srcs = Vector(
+        "fn f() { let " + "(" * n + "x" + ")" * n + " = v; }",
+        "fn f() { " + "if a {} else " * n + "{} }",
+        "fn f() { let y = " + "#[a] " * n + "1; }",
+        "fn f() { " + "{" * n + "}" * n + " }",
+        "fn f() { let t: " + "&" * n + "u8 = x; }",
+        "fn f() { if let Some(x) = o " + "&& a " * n + "{} }")
+      for (src <- srcs) {
+        val (idx, r) = try parse(src) catch { case e: StackOverflowError => fail(s"stack overflow: ${src.take(40)}") }
+        assert(idx.functions.size == 1)
+        val deep = idx.regions.elements.exists(_.reason == String("nesting limit"))
+        assert(deep == r.hasError.value, s"${src.take(30)}: ${errs(r).take(2)}")
+      }
+    }
+
+    * - {
+      // #2: skipped tokens in arrays, indexes, and arguments are diagnosed and recorded
+      for (src <- Vector("fn f() { [1 2]; }", "fn f() { a[i j]; }", "fn f() { g(1 2); }", "fn f() { S { a: 1 2 }; }")) {
+        val (idx, r) = parse(src)
+        assert(r.hasError, src)
+        assert(idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Recovered), src)
+      }
+    }
+
+    * - {
+      // #2: a damaged signature resynchronizes at the next item; an unclosed struct is uncertain
+      val (idx, r) = parse("fn a() junk fn b() { 1 }\nfn c() {}\n")
+      assert(r.hasError)
+      assert(idx.functions.elements.map(_.name.value).toVector == Vector("a", "b", "c"))
+      assert(fn(idx, "b").bodySpanOpt.nonEmpty && !fn(idx, "b").uncertain.value)
+      val (idx2, _) = parse("struct S { x: u8\n")
+      assert(idx2.items(0).kind == RustItemKind.Struct && idx2.items(0).uncertain.value)
+      // damage confined to a body leaves later items exact
+      val (idx3, r3) = parse("fn a() { g(; }\nfn b() {}\n")
+      assert(r3.hasError && !fn(idx3, "b").uncertain.value)
+    }
+
+    * - {
+      // #3: generic closers split from following operators
+      val (idx, r) = parse("fn f() { let x: Vec<u8>=v; let y = f::<u8>>1; let z: Vec<Vec<u8>>= w; }")
+      assert(!r.hasError, errs(r))
+      val stmts = body(idx, "f").children.elements
+      assert(kinds(stmts(0)) == Vector("PatIdent", "Type", "PathExpr"))
+      assert(text(idx, stmts(0).children(1).span) == "Vec<u8>")
+      assert(stmts(1).children(1).kind == RustNodeKind.Binary)
+      assert(text(idx, stmts(2).children(1).span) == "Vec<Vec<u8>>")
+      // shifts and comparisons still recombine
+      val (_, r2) = parse("fn f() { a >>= 1; b = c >> 2 >= d; }")
+      assert(!r2.hasError, errs(r2))
+      // `<<` opening two generic lists (qualified-path argument); Verus `-> tracked T`
+      val (idx3, r3) = parse(
+        """fn next(&mut self) -> Option<<I as Iterator>::Item> { Map::<<K as View>::V, u8>::empty() }
+          |verus! { fn t(tracked x: u8) -> tracked Pair<(int, int), int> { x } }
+          |""".stripMargin)
+      assert(!r3.hasError, errs(r3))
+      assert(fn(idx3, "next").retText == String("Option<<I as Iterator>::Item>"))
+    }
+
+    * - {
+      // #4: a cast type does not absorb the next operand; #5: the earlier statement boundary rule
+      val (idx, r) = parse("fn f() { let y = x as u8 + 1; if true {} (|| {})(); match x {} - 1; }")
+      assert(!r.hasError, errs(r))
+      val stmts = body(idx, "f").children.elements
+      val init = stmts(0).children(1)
+      assert(init.kind == RustNodeKind.Binary && init.children(0).kind == RustNodeKind.Cast)
+      assert(stmts.size == 5, stmts.map(_.kind))
+      // `.` and `?` continue a block-like statement
+      val (idx2, r2) = parse("fn f() { match x { _ => v }.len(); }")
+      assert(!r2.hasError && body(idx2, "f").children.size == 1)
+    }
+
+    * - {
+      // #6: non-associative chains
+      val (_, r) = parse("verus! { fn f() { a <==> b <==> c; } }")
+      assert(r.hasError)
+      val (_, r2) = parse("fn f() { a..b..c; }")
+      assert(r2.hasError)
+      val (_, r3) = parse("verus! { fn f() { a <==> (b <==> c); x == y ==> z ==> w; } }")
+      assert(!r3.hasError, errs(r3))
+      // Verus chained comparisons stay legal
+      val (_, r4) = parse("verus! { fn f() { assert(0 <= i < n); } }")
+      assert(!r4.hasError, errs(r4))
+    }
+
+    * - {
+      // #7: bindings from pattern structure; receiver and bodyless parameters
+      val (idx, r) = parse(
+        """fn f(p: &mut u8) { let c = |(x, y): (u8, u8)| x; let &mut z = p; let ref mut w = q; let mut m = 0; }
+          |trait T { fn g(&self, a: u8); fn h(mut self, (b, _): (u8, u8)); }
+          |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      val ls = idx.locals(String("f")).elements.map(b => (b.name.value, b.mutable.value))
+      assert(ls.map(_._1).toSet == scala.collection.immutable.Set("c", "x", "y", "z", "w", "m"), ls)
+      assert(ls.toSet.contains(("z", false)) && ls.toSet.contains(("w", false)) && ls.toSet.contains(("m", true)))
+      assert(idx.parameters(String("T::g")).elements.map(_.name.value) == Vector("self", "a"))
+      val h = idx.parameters(String("T::h")).elements.map(b => (b.name.value, b.mutable.value))
+      assert(h == Vector(("self", true), ("b", false)))
+    }
+
+    * - {
+      // #8: symbolAt picks the block scope of a function-body local, and returns the artifact
+      val src = "fn f(a: u8) { let x = 0; }"
+      val (idx, _) = parse(src)
+      val off = src.indexOf("x =")
+      val art = idx.symbolAt(off).get
+      assert(art.kind == RustArtifactKind.Binding && art.bindingOpt.get.name == String("x"))
+      val sc = art.scopeOpt.get
+      assert(sc.kind == ScopeKind.Block && idx.bindings(sc.id, String("x")).size == 1)
+      assert(idx.symbolAt(src.indexOf("a:")).get.kind == RustArtifactKind.Binding)
+      assert(idx.symbolAt(src.indexOf("u8")).get.kind == RustArtifactKind.Param)
+    }
+
+    * - {
+      // #9: clause entries are whole expressions (generic-argument commas do not split them)
+      val src = "verus! { fn f() requires p::<u8, u16>(), q(a, b) ensures r, { } }"
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      val req = fn(idx, "f").clauses.elements.find(_.keyword == String("requires")).get
+      assert(req.entries.elements.map(e => text(idx, e.span)) == Vector("p::<u8, u16>()", "q(a, b)"))
+      // a trailing comma before a bodyless function's `;`
+      val (idx2, r2) = parse("verus! { trait T { spec fn d(&self) -> nat ensures d > 0, ; } }")
+      assert(!r2.hasError, errs(r2))
+      assert(fn(idx2, "T::d").clauses(0).entries.size == 1)
+    }
+
+    * - {
+      // #11: markers only on whole lines; positional markers pair identical lines
+      val pos1 = "// USER INIT - additions within these tags will be preserved when re-running Codegen"
+      val pos2 = "// USER COMPUTE - additions within these tags will be preserved when re-running Codegen"
+      val (idx, _) = parse(s"fn f() {} // BEGIN X\nfn g() {} // END X\n$pos1\n$pos2\n$pos2\n")
+      assert(!idx.markers.elements.exists(_.id == String("X")))
+      val closed = idx.markers.elements.filter(_.endSpanOpt.nonEmpty)
+      assert(closed.size == 1 && closed(0).id.value.contains("USER COMPUTE"))
+      // an indented description line is never a marker or header
+      val (idx2, _) = parse("//   BEGIN Y\n//   END Y\n//   Do not edit this file as it will be overwritten\n")
+      assert(idx2.markers.isEmpty && idx2.headers.isEmpty)
+    }
+
+    * - {
+      // #17: Rust whitespace is Pattern_White_Space
+      val (idx, r) = parse("fn\u200Ef() {}\u0085fn\u200Fg() {}")
+      assert(!r.hasError, errs(r))
+      assert(idx.functions.size == 2)
     }
   }
 }

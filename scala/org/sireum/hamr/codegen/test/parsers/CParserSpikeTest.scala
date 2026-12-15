@@ -67,6 +67,7 @@ class CParserSpikeTest extends TestSuite {
         println(s"[cspike] $label: files=${files.size} tokens=$tokens topLevelDecls=$decls lexErrorFiles=$lexErrors failures=${failures.size}")
         for (x <- failures.take(20)) println(s"[cspike] $x")
         assert(failures.isEmpty)
+        assert(lexErrors == 0)
       }
     }
 
@@ -136,6 +137,9 @@ class CParserSpikeTest extends TestSuite {
       for ((k, v) <- cats.toList.sorted) println(s"[cspike]   $k: $v")
       for (u <- unexplained) println(s"[cspike] UNEXPLAINED $u")
       assert(compared > 0)
+      // every difference is classified as an old-parser false positive (the classes were reviewed by
+      // sampling, spike report §C); a new or unclassified difference fails
+      assert(unexplained.isEmpty)
     }
 
     * - {
@@ -157,6 +161,7 @@ class CParserSpikeTest extends TestSuite {
       println(s"[cspike] bundles: cEntries=${entries.size} topLevelDecls=$decls lexErrorEntries=$lexErr failures=${failures.size}")
       for (x <- failures.take(20)) println(s"[cspike] $x")
       assert(entries.nonEmpty && failures.isEmpty)
+      assert(lexErr == 0)
     }
 
     * - {
@@ -208,6 +213,19 @@ class CParserSpikeTest extends TestSuite {
       assert(names("CHECK(a, b)\nstatic void g(void) { }\n") == Vector("g"))
       val bom = CLexer.lex(SourceText.create(None(), String("\uFEFFint w;\n")), Reporter.create)
       assert(bom.errorCount == 0 && bom.tokens(0).text == String("int"))
+      // review p1 #15: a splice between tokens is leading trivia of the next token, not part of `;`
+      val sp = CLexer.lex(SourceText.create(None(), String("int x;\\\nint y;\n")), Reporter.create)
+      val semi = sp.tokens.elements.find(_.text == String(";")).get
+      assert(semi.span.length == Z(1))
+      val int2 = sp.tokens(3)
+      assert(int2.text == String("int") && sp.trivia.elements.slice(int2.triviaStart.toInt, int2.triviaEnd.toInt)
+        .exists(_.kind == org.sireum.hamr.codegen.common.parsers.TriviaKind.Splice))
+      // a splice inside a token stays in it
+      val inTok = CLexer.lex(SourceText.create(None(), String("in\\\nt q;\n")), Reporter.create)
+      assert(inTok.tokens(0).span.length == Z(5) && inTok.tokens(1).text == String("q"))
+      // an unterminated _Pragma is diagnosed and does not hide later declarations
+      val pr = CLexer.lex(SourceText.create(None(), String("_Pragma(\"x\"\nint later;\n")), Reporter.create)
+      assert(pr.errorCount > Z(0) && CTopLevel.scan(pr).elements.map(_.name.value).contains("later"))
     }
   }
 }
