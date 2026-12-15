@@ -34,8 +34,11 @@ object GumboCOracle {
   /** the resolver's `api`: the thread's ports */
   case object Api
 
-  /** a Slang failure: the position of the node whose operation failed, and why */
-  case class Fail(posOpt: Option[Position], what: Predef.String) extends Exception(what)
+  /** a Slang failure: the position of the node whose operation failed, why, and the C GUMBOX error
+    * kind it corresponds to (an index helper's bound: INDEX_RANGE; a conversion: CONVERSION_RANGE; an
+    * absent payload: ABSENT_EVENT; a division or remainder by zero: DIV_BY_ZERO; any other runtime
+    * exception, a value outside its type: TYPE_RANGE) */
+  case class Fail(posOpt: Option[Position], what: Predef.String, kind: Predef.String) extends Exception(what)
 
   /** a construct the oracle cannot evaluate: a test failure, never a skipped comparison */
   case class Unsupported(what: Predef.String) extends Exception(what)
@@ -95,7 +98,7 @@ object GumboCOracle {
     val m = mod.getClass.getMethods.find(x => x.getName == method && x.getParameterCount == 1)
       .getOrElse(throw Unsupported(s"no conversion $from.$method"))
     val r = try m.invoke(mod, unbox(v, m.getParameterTypes()(0))) catch {
-      case e: java.lang.reflect.InvocationTargetException => throw Fail(posOpt, s"$from.$method: ${e.getCause}")
+      case e: java.lang.reflect.InvocationTargetException => throw Fail(posOpt, s"$from.$method: ${e.getCause}", "CONVERSION_RANGE")
     }
     val to: Predef.String = if (method.startsWith("toRaw")) method.substring(5) else method.substring(2)
     box(to, r)
@@ -244,11 +247,11 @@ class GumboCOracle(m: GumboCModel) {
   /** the value of e in env, or Fail (a Slang failure) */
   def eval(e: AST.Exp, env: Env, ctx: Ctx): Any = {
     def ev(x: AST.Exp): Any = eval(x, env, ctx)
-    def guard[T](posOpt: Option[Position], f: => T): T =
+    def guard[T](posOpt: Option[Position], kind: Predef.String, f: => T): T =
       try f catch {
         case x: Fail => throw x
         case x: Unsupported => throw x
-        case x: Throwable => throw Fail(posOpt, x.toString)
+        case x: Throwable => throw Fail(posOpt, x.toString, kind)
       }
     e match {
       case l: AST.Exp.LitB => return l.value
@@ -258,7 +261,7 @@ class GumboCOracle(m: GumboCModel) {
       case l: AST.Exp.LitF64 => return l.value
       case l: AST.Exp.LitString => return l.value
       case s: AST.Exp.StringInterpolate if s.args.isEmpty && s.lits.size == 1 =>
-        return guard(s.posOpt, typedLit(s.prefix.value, s.lits(0).value.value))
+        return guard(s.posOpt, "TYPE_RANGE", typedLit(s.prefix.value, s.lits(0).value.value))
       case i: AST.Exp.Ident => return ident(i, env, ctx)
       case i: AST.Exp.Input => return eval(i.exp, env.copy(readPre = T), ctx)
       case s: AST.Exp.Select => return select(s, env, ctx)
@@ -268,7 +271,7 @@ class GumboCOracle(m: GumboCModel) {
       case u: AST.Exp.Unary =>
         val v = ev(u.exp)
         u.attr.resOpt match {
-          case Some(bi: AST.ResolvedInfo.BuiltIn) => return guard(u.posOpt, unary(bi.kind, v))
+          case Some(bi: AST.ResolvedInfo.BuiltIn) => return guard(u.posOpt, "TYPE_RANGE", unary(bi.kind, v))
           case r => throw Unsupported(s"unary ${u.prettyST.render}: $r")
         }
       case x: AST.Exp.Binary =>
@@ -294,7 +297,11 @@ class GumboCOracle(m: GumboCModel) {
             // eager: left, then right, then the operation
             val l = ev(x.left)
             val r = ev(x.right)
-            return guard(x.posOpt, binary(kind, l, r))
+            val zero: scala.Boolean = (kind == BinaryDiv || kind == BinaryRem) && (r match {
+              case z: ZLike[_] => z.toBigInt == 0
+              case _ => false
+            })
+            return guard(x.posOpt, if (zero) "DIV_BY_ZERO" else "TYPE_RANGE", binary(kind, l, r))
         }
       case q: AST.Exp.QuantRange =>
         val lo = ev(q.lo)
@@ -343,7 +350,7 @@ class GumboCOracle(m: GumboCModel) {
     env.ports.get(id) match {
       case scala.Some(p) =>
         if (!p.isEvent) return p.value.get
-        return p.value.getOrElse(throw Fail(i.posOpt, s"the payload of $id is absent"))
+        return p.value.getOrElse(throw Fail(i.posOpt, s"the payload of $id is absent", "ABSENT_EVENT"))
       case _ =>
     }
     id match {
@@ -368,7 +375,7 @@ class GumboCOracle(m: GumboCModel) {
       case o: scala.Option[_] => id match {
         case "nonEmpty" => return b(o.nonEmpty)
         case "isEmpty" => return b(o.isEmpty)
-        case "get" => return o.getOrElse(throw Fail(s.posOpt, s"get of an absent event"))
+        case "get" => return o.getOrElse(throw Fail(s.posOpt, s"get of an absent event", "ABSENT_EVENT"))
         case _ => throw Unsupported(s"Option.$id")
       }
       case r: Rec => return r.fields.getOrElse(id, throw Unsupported(s"field $id of ${r.name}"))
@@ -393,7 +400,7 @@ class GumboCOracle(m: GumboCModel) {
         case x => throw Unsupported(s"index helper $id of $owner: $x")
       }
       val z = args.head.asInstanceOf[Z]
-      if (z < Z(0) || z >= dim) throw Fail(i.posOpt, s"index $z of $owner")
+      if (z < Z(0) || z >= dim) throw Fail(i.posOpt, s"index $z of $owner", "INDEX_RANGE")
       return z
     }
     i.attr.resOpt match {
@@ -407,7 +414,7 @@ class GumboCOracle(m: GumboCModel) {
                 case Api =>
                   val p = env.ports.getOrElse(id, throw Unsupported(s"port $id"))
                   if (p.isEvent) p.value else p.value.get
-                case o: scala.Option[_] if id == "get" => o.getOrElse(throw Fail(i.posOpt, "get of an absent event"))
+                case o: scala.Option[_] if id == "get" => o.getOrElse(throw Fail(i.posOpt, "get of an absent event", "ABSENT_EVENT"))
                 case rec: Rec => rec.fields.getOrElse(id, throw Unsupported(s"field $id"))
                 case x => throw Unsupported(s"indexing $id of ${x.getClass.getName}")
               }

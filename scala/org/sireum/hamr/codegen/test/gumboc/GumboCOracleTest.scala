@@ -157,14 +157,16 @@ class GumboCOracleTest extends TestSuite {
 
   lazy val main = new GumboCModel(modelDir, "gc")
   lazy val negative = new GumboCModel(negativeDir, "gn")
+  lazy val edges = new GumboCModel(MicrokitTestUtil.resourcesDir / "models" / "GumboC" / "oracle", "go")
 
   val vectors: Int = 300
 
   val errName: SMap[scala.Int, Predef.String] = SMap(1 -> "DIV_BY_ZERO", 2 -> "Z_LIMIT", 3 -> "TYPE_RANGE",
     4 -> "CONVERSION_RANGE", 5 -> "INDEX_RANGE", 6 -> "ABSENT_EVENT")
 
-  /** Runs every emitted clause of m (those include admits) in C and on the JVM, and compares. */
-  def compare(m: GumboCModel, include: Predef.String => scala.Boolean, name: Predef.String, seed: Long): Unit = {
+  /** Runs every emitted clause of m (those include admits) in C and on the JVM, and compares. Returns,
+    * from the first build, how often each error kind failed alike, and how many results were Z_LIMIT. */
+  def compare(m: GumboCModel, include: Predef.String => scala.Boolean, name: Predef.String, seed: Long): (SMap[Predef.String, scala.Int], scala.Int) = {
     val oracle = new GumboCOracle(m)
     // the clauses that emit, with their sources
     val probe = program(m, include, "")
@@ -224,7 +226,8 @@ class GumboCOracleTest extends TestSuite {
     val sites: SMap[scala.Int, SiteInfo] = p.sites.map(x => x.id.toInt -> x).toMap
     def at(posOpt: org.sireum.Option[org.sireum.message.Position]): Predef.String =
       opt(posOpt).map(q => s"${q.beginLine}:${q.beginColumn}").getOrElse("?")
-    for ((build, out) <- writeAndBuild(p, name)) {
+    val results = for ((build, out) <- writeAndBuild(p, name)) yield {
+      var kinds = SMap[Predef.String, scala.Int]()
       var agree = 0
       var bothFail = 0
       var zLimit = 0
@@ -242,8 +245,14 @@ class GumboCOracleTest extends TestSuite {
             if (ok == 1) mismatch(s"the JVM fails (${f.what} at ${at(f.posOpt)}), C gives ${r == 1}")
             else {
               val cAt = sites.get(site.toInt).map(x => at(x.posOpt)).getOrElse("?")
-              if (cAt != at(f.posOpt)) mismatch(s"the JVM fails at ${at(f.posOpt)} (${f.what}), C at $cAt (${errName.getOrElse(err.toInt, err.toString)})")
-              else bothFail += 1
+              val cKind = errName.getOrElse(err.toInt, err.toString)
+              if (cAt != at(f.posOpt) || cKind != f.kind)
+                mismatch(s"the JVM fails at ${at(f.posOpt)} with ${f.kind} (${f.what}), C at $cAt with $cKind")
+              else {
+                bothFail += 1
+                val k = errName.getOrElse(err.toInt, err.toString)
+                kinds = kinds + (k -> (kinds.getOrElse(k, 0) + 1))
+              }
             }
           case scala.Right(jv) =>
             if (ok == 0) mismatch(s"C fails (${errName.getOrElse(err.toInt, err.toString)} at ${sites.get(site.toInt).map(x => at(x.posOpt)).getOrElse("?")}), the JVM gives $jv")
@@ -254,11 +263,26 @@ class GumboCOracleTest extends TestSuite {
       }
       println(s"$name $build: ${lines.size} comparisons: $agree agree, $bothFail fail alike, $nanExplained differ at a NaN site, $zLimit Z_LIMIT")
       assert(mismatches.isEmpty, s"$build: ${mismatches.size} mismatches:\n${mismatches.take(40).mkString("\n")}")
+      println(s"  failed alike by kind: ${kinds.toSeq.sorted.map(x => s"${x._1} ${x._2}").mkString(", ")}")
+      (kinds, zLimit)
     }
+    results.head
   }
 
   "models/GumboC: every emitted clause agrees with the Slang runtime" in {
     compare(main, _ => T, "oracle-gumboc", 1L)
+  }
+
+  "models/GumboC/oracle (edge shapes): every clause emits and agrees with the Slang runtime" in {
+    val all = edges.sources.map(_.label).filter(!_.startsWith("fn ")).toSet
+    val p = program(edges, _ => T, "")
+    assert(p.emitted == all, s"not emitted: ${(all -- p.emitted).mkString(", ")}\n${(p.normMsgs ++ p.msgs).mkString("\n")}")
+    val (kinds, zLimit) = compare(edges, _ => T, "oracle-edges", 3L)
+    // every error kind is reached and agrees; Z_LIMIT occurs (and is skipped)
+    for (k <- Seq("DIV_BY_ZERO", "TYPE_RANGE", "CONVERSION_RANGE", "INDEX_RANGE", "ABSENT_EVENT")) {
+      assert(kinds.getOrElse(k, 0) > 0, s"no $k compared: $kinds")
+    }
+    assert(zLimit > 0, "no Z_LIMIT")
   }
 
   "the negative model's valid clauses agree with the Slang runtime" in {
