@@ -100,7 +100,7 @@ class GumboCEmitTest extends TestSuite {
          |#include "hamr_gumbox_types.h"
          |
          |${containers.mkString("\n")}
-         |${em.nanHelpers().elements.map(_.render.value).mkString("\n\n")}
+         |${em.nanHelpers(ISZ(surviving.flatMap(_.nanTypes.elements) ++ fs.nanTypes.elements.flatMap(_.elements): _*)).elements.map(_.render.value).mkString("\n\n")}
          |
          |${protos.elements.map(_.render.value).mkString("\n")}
          |
@@ -350,6 +350,23 @@ class GumboCEmitTest extends TestSuite {
     assert(!modelOnly.header.render.value.contains("} hamr_String;"))
     assert(p.header.contains("} hamr_String;"))
     writeAndBuild(p, "gumboc-prune")
+  }
+
+  "a NaN helper only a dropped clause needed is not emitted" in {
+    // a clause calling a function that does not exist (dropped) whose NaN site tests Rec_i: its
+    // Rec_i_has_nan would be an unused static inline function (an error under clang -Werror)
+    val rec = CTy.Aggregate(main.types.typeMap.get("GumboC::Rec_i").get)
+    val bool = CTy.Bool()
+    val p = program(main, _ => F, "", em => {
+      val f = em.function("syn_nanDropped", ISZ(st"hamr_GumboC_Rec_i l_r"), NOp(Op.And, ISZ(
+        NCall(ISZ[String]("GumboC", "GUMBO__Library", "noSuchFunction"), ISZ(), bool, None()),
+        NOp(Op.Eq, ISZ(NLocal("r", rec, None()), NLocal("r", rec, None())), bool, Some(NanSite(0, T)), None())),
+        bool, None(), None()), threadEnv, F, None())
+      Seq(f.get)
+    })
+    assert(p.msgs.exists(_.contains("noSuchFunction")), p.msgs.mkString("\n"))
+    assert(!p.text.contains("syn_nanDropped(") && !p.text.contains("_has_nan"), "the dropped clause's NaN helper must not remain")
+    writeAndBuild(p, "gumboc-nan-pruned")
   }
 
   "synthetic forms: every error kind, range types, exclusive and shadowing ranges, Strings, Characters, shifts, F64, NaN" in {
