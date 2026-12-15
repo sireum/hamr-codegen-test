@@ -34,6 +34,7 @@ proc_ssink_base::proc_ssink_base() : Node("proc_ssink")
 }
 
 void proc_ssink_base::init_level(periodic_events_cpp_pkg_interfaces::msg::Integer32 val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     level_msg_holder = std::make_shared<periodic_events_cpp_pkg_interfaces::msg::Integer32>(val);
 }
 
@@ -43,10 +44,12 @@ void proc_ssink_base::init_level(periodic_events_cpp_pkg_interfaces::msg::Intege
 
 void proc_ssink_base::handle_level(const periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     level_msg_holder = msg;
 }
 
 periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_ssink_base::get_level() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return level_msg_holder;
 }
 

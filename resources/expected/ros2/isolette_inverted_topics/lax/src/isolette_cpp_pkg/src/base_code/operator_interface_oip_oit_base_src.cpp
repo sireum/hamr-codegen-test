@@ -51,18 +51,22 @@ operator_interface_oip_oit_base::operator_interface_oip_oit_base() : Node("opera
 }
 
 void operator_interface_oip_oit_base::init_regulator_status(isolette_cpp_pkg_interfaces::msg::Status val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     regulator_status_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Status>(val);
 }
 
 void operator_interface_oip_oit_base::init_monitor_status(isolette_cpp_pkg_interfaces::msg::Status val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     monitor_status_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Status>(val);
 }
 
 void operator_interface_oip_oit_base::init_display_temperature(isolette_cpp_pkg_interfaces::msg::Tempimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     display_temperature_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Tempimpl>(val);
 }
 
 void operator_interface_oip_oit_base::init_alarm_control(isolette_cpp_pkg_interfaces::msg::OnOff val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     alarm_control_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::OnOff>(val);
 }
 
@@ -72,37 +76,45 @@ void operator_interface_oip_oit_base::init_alarm_control(isolette_cpp_pkg_interf
 
 void operator_interface_oip_oit_base::handle_regulator_status(const isolette_cpp_pkg_interfaces::msg::Status::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     regulator_status_msg_holder = msg;
 }
 
 void operator_interface_oip_oit_base::handle_monitor_status(const isolette_cpp_pkg_interfaces::msg::Status::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     monitor_status_msg_holder = msg;
 }
 
 void operator_interface_oip_oit_base::handle_display_temperature(const isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     display_temperature_msg_holder = msg;
 }
 
 void operator_interface_oip_oit_base::handle_alarm_control(const isolette_cpp_pkg_interfaces::msg::OnOff::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     alarm_control_msg_holder = msg;
 }
 
 isolette_cpp_pkg_interfaces::msg::Status::SharedPtr operator_interface_oip_oit_base::get_regulator_status() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return regulator_status_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::Status::SharedPtr operator_interface_oip_oit_base::get_monitor_status() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return monitor_status_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr operator_interface_oip_oit_base::get_display_temperature() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return display_temperature_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::OnOff::SharedPtr operator_interface_oip_oit_base::get_alarm_control() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return alarm_control_msg_holder;
 }
 

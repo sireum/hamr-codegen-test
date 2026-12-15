@@ -38,6 +38,7 @@ proc_pilot_base::proc_pilot_base() : Node("proc_pilot")
 }
 
 void proc_pilot_base::init_pose(turtlesim::msg::Pose val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     pose_msg_holder = std::make_shared<turtlesim::msg::Pose>(val);
 }
 
@@ -47,10 +48,12 @@ void proc_pilot_base::init_pose(turtlesim::msg::Pose val) {
 
 void proc_pilot_base::handle_pose(const turtlesim::msg::Pose::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     pose_msg_holder = msg;
 }
 
 turtlesim::msg::Pose::SharedPtr proc_pilot_base::get_pose() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return pose_msg_holder;
 }
 

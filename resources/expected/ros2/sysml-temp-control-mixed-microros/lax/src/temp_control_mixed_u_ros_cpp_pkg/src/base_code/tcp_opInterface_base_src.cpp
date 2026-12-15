@@ -24,6 +24,7 @@ tcp_opInterface_base::tcp_opInterface_base() : Node("tcp_opInterface")
 }
 
 void tcp_opInterface_base::init_currentTemp(temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     currentTemp_msg_holder = std::make_shared<temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature>(val);
 }
 
@@ -33,10 +34,12 @@ void tcp_opInterface_base::init_currentTemp(temp_control_mixed_u_ros_cpp_pkg_int
 
 void tcp_opInterface_base::handle_currentTemp(const temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     currentTemp_msg_holder = msg;
 }
 
 temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature::SharedPtr tcp_opInterface_base::get_currentTemp() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return currentTemp_msg_holder;
 }
 

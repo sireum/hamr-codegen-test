@@ -6,6 +6,7 @@
 #include "isolette_cpp_pkg_interfaces/msg/failure_flagimpl.hpp"
 #include <queue>
 #include <sstream>
+#include <mutex>
 #include "isolette_cpp_pkg/base_headers/enum_converter.hpp"
 #include "isolette_cpp_pkg/base_headers/example_types.hpp"
 
@@ -90,6 +91,10 @@ private:
     isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr lower_alarm_tempWstatus_msg_holder;
     isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr current_tempWstatus_msg_holder;
     isolette_cpp_pkg_interfaces::msg::MonitorMode::SharedPtr monitor_mode_msg_holder;
+
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant).
+    std::mutex holder_mutex_;
 
     //=================================================
     //  C o m m u n i c a t i o n

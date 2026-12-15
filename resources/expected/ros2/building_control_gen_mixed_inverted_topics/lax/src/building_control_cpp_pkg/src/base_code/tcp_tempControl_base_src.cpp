@@ -35,6 +35,7 @@ tcp_tempControl_base::tcp_tempControl_base() : Node("tcp_tempControl")
 }
 
 void tcp_tempControl_base::init_currentTemp(building_control_cpp_pkg_interfaces::msg::Temperatureimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     currentTemp_msg_holder = std::make_shared<building_control_cpp_pkg_interfaces::msg::Temperatureimpl>(val);
 }
 
@@ -44,10 +45,12 @@ void tcp_tempControl_base::init_currentTemp(building_control_cpp_pkg_interfaces:
 
 void tcp_tempControl_base::handle_currentTemp(const building_control_cpp_pkg_interfaces::msg::Temperatureimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     currentTemp_msg_holder = msg;
 }
 
 building_control_cpp_pkg_interfaces::msg::Temperatureimpl::SharedPtr tcp_tempControl_base::get_currentTemp() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return currentTemp_msg_holder;
 }
 

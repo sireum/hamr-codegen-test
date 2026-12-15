@@ -55,18 +55,22 @@ thermostat_regulate_temperature_manage_regulator_interface_mrit_base::thermostat
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::init_current_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     current_tempWstatus_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(val);
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::init_lower_desired_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     lower_desired_tempWstatus_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(val);
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::init_upper_desired_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     upper_desired_tempWstatus_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(val);
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::init_regulator_mode(isolette_cpp_pkg_interfaces::msg::RegulatorMode val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     regulator_mode_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::RegulatorMode>(val);
 }
 
@@ -76,37 +80,45 @@ void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::init_
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::handle_current_tempWstatus(const isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     current_tempWstatus_msg_holder = msg;
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::handle_lower_desired_tempWstatus(const isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     lower_desired_tempWstatus_msg_holder = msg;
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::handle_upper_desired_tempWstatus(const isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     upper_desired_tempWstatus_msg_holder = msg;
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::handle_regulator_mode(const isolette_cpp_pkg_interfaces::msg::RegulatorMode::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     regulator_mode_msg_holder = msg;
 }
 
 isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr thermostat_regulate_temperature_manage_regulator_interface_mrit_base::get_current_tempWstatus() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return current_tempWstatus_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr thermostat_regulate_temperature_manage_regulator_interface_mrit_base::get_lower_desired_tempWstatus() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return lower_desired_tempWstatus_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr thermostat_regulate_temperature_manage_regulator_interface_mrit_base::get_upper_desired_tempWstatus() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return upper_desired_tempWstatus_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::RegulatorMode::SharedPtr thermostat_regulate_temperature_manage_regulator_interface_mrit_base::get_regulator_mode() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return regulator_mode_msg_holder;
 }
 

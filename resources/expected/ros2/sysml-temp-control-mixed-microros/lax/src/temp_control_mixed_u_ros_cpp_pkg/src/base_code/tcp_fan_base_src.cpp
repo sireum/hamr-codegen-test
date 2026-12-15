@@ -29,10 +29,12 @@ tcp_fan_base::tcp_fan_base() : Node("tcp_fan")
 
 void tcp_fan_base::handle_fanCmd(const temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     fanCmd_msg_holder = msg;
 }
 
 temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr tcp_fan_base::get_fanCmd() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return fanCmd_msg_holder;
 }
 

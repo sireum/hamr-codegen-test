@@ -38,14 +38,17 @@ thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::thermostat_regu
 }
 
 void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::init_current_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     current_tempWstatus_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(val);
 }
 
 void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::init_interface_failure(isolette_cpp_pkg_interfaces::msg::FailureFlagimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     interface_failure_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::FailureFlagimpl>(val);
 }
 
 void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::init_internal_failure(isolette_cpp_pkg_interfaces::msg::FailureFlagimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     internal_failure_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::FailureFlagimpl>(val);
 }
 
@@ -55,28 +58,34 @@ void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::init_inter
 
 void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::handle_current_tempWstatus(const isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     current_tempWstatus_msg_holder = msg;
 }
 
 void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::handle_interface_failure(const isolette_cpp_pkg_interfaces::msg::FailureFlagimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     interface_failure_msg_holder = msg;
 }
 
 void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::handle_internal_failure(const isolette_cpp_pkg_interfaces::msg::FailureFlagimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     internal_failure_msg_holder = msg;
 }
 
 isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::get_current_tempWstatus() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return current_tempWstatus_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::FailureFlagimpl::SharedPtr thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::get_interface_failure() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return interface_failure_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::FailureFlagimpl::SharedPtr thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::get_internal_failure() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return internal_failure_msg_holder;
 }
 

@@ -39,18 +39,22 @@ thermostat_monitor_temperature_manage_alarm_mat_base::thermostat_monitor_tempera
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::init_current_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     current_tempWstatus_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(val);
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::init_lower_alarm_temp(isolette_cpp_pkg_interfaces::msg::Tempimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     lower_alarm_temp_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Tempimpl>(val);
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::init_upper_alarm_temp(isolette_cpp_pkg_interfaces::msg::Tempimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     upper_alarm_temp_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Tempimpl>(val);
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::init_monitor_mode(isolette_cpp_pkg_interfaces::msg::MonitorMode val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     monitor_mode_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::MonitorMode>(val);
 }
 
@@ -60,37 +64,45 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::init_monitor_mode(iso
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::handle_current_tempWstatus(const isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     current_tempWstatus_msg_holder = msg;
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::handle_lower_alarm_temp(const isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     lower_alarm_temp_msg_holder = msg;
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::handle_upper_alarm_temp(const isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     upper_alarm_temp_msg_holder = msg;
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::handle_monitor_mode(const isolette_cpp_pkg_interfaces::msg::MonitorMode::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     monitor_mode_msg_holder = msg;
 }
 
 isolette_cpp_pkg_interfaces::msg::TempWstatusimpl::SharedPtr thermostat_monitor_temperature_manage_alarm_mat_base::get_current_tempWstatus() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return current_tempWstatus_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr thermostat_monitor_temperature_manage_alarm_mat_base::get_lower_alarm_temp() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return lower_alarm_temp_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr thermostat_monitor_temperature_manage_alarm_mat_base::get_upper_alarm_temp() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return upper_alarm_temp_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::MonitorMode::SharedPtr thermostat_monitor_temperature_manage_alarm_mat_base::get_monitor_mode() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return monitor_mode_msg_holder;
 }
 

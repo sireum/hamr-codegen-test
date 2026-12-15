@@ -3,6 +3,7 @@
 #include "temp_control_mixed_u_ros_cpp_pkg_interfaces/msg/set_point.hpp"
 #include <queue>
 #include <sstream>
+#include <mutex>
 #include "temp_control_mixed_u_ros_cpp_pkg/base_headers/enum_converter.hpp"
 #include "temp_control_mixed_u_ros_cpp_pkg/base_headers/example_types.hpp"
 
@@ -54,6 +55,10 @@ private:
     void handle_currentTemp(const temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature::SharedPtr msg);
 
     temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature::SharedPtr currentTemp_msg_holder;
+
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant).
+    std::mutex holder_mutex_;
 
     //=================================================
     //  C o m m u n i c a t i o n

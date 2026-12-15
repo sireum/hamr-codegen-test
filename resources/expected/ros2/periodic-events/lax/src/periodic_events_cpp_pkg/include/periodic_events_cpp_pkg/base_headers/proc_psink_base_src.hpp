@@ -3,6 +3,7 @@
 #include "periodic_events_cpp_pkg_interfaces/msg/integer32.hpp"
 #include <queue>
 #include <sstream>
+#include <mutex>
 
 #include "periodic_events_cpp_pkg/base_headers/example_types.hpp"
 
@@ -54,6 +55,10 @@ private:
     periodic_events_cpp_pkg_interfaces::msg::Empty::SharedPtr tick_msg_holder;
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr reading_msg_holder;
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr level_msg_holder;
+
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant).
+    std::mutex holder_mutex_;
 
     //=================================================
     //  C o m m u n i c a t i o n

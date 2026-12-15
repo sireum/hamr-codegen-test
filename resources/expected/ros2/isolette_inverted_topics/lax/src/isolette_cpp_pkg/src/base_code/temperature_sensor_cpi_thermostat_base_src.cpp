@@ -24,6 +24,7 @@ temperature_sensor_cpi_thermostat_base::temperature_sensor_cpi_thermostat_base()
 }
 
 void temperature_sensor_cpi_thermostat_base::init_air(isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     air_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl>(val);
 }
 
@@ -33,10 +34,12 @@ void temperature_sensor_cpi_thermostat_base::init_air(isolette_cpp_pkg_interface
 
 void temperature_sensor_cpi_thermostat_base::handle_air(const isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     air_msg_holder = msg;
 }
 
 isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl::SharedPtr temperature_sensor_cpi_thermostat_base::get_air() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return air_msg_holder;
 }
 

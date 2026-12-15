@@ -24,6 +24,7 @@ heat_source_cpi_heat_controller_base::heat_source_cpi_heat_controller_base() : N
 }
 
 void heat_source_cpi_heat_controller_base::init_heat_control(isolette_cpp_pkg_interfaces::msg::OnOff val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     heat_control_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::OnOff>(val);
 }
 
@@ -33,10 +34,12 @@ void heat_source_cpi_heat_controller_base::init_heat_control(isolette_cpp_pkg_in
 
 void heat_source_cpi_heat_controller_base::handle_heat_control(const isolette_cpp_pkg_interfaces::msg::OnOff::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     heat_control_msg_holder = msg;
 }
 
 isolette_cpp_pkg_interfaces::msg::OnOff::SharedPtr heat_source_cpi_heat_controller_base::get_heat_control() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     return heat_control_msg_holder;
 }
 

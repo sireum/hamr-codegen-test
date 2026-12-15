@@ -4,6 +4,7 @@
 #include "turtlesim/msg/color.hpp"
 #include <queue>
 #include <sstream>
+#include <mutex>
 
 #include "platform_provided_remap_topology_cpp_pkg/base_headers/example_types.hpp"
 
@@ -47,6 +48,10 @@ private:
 
     turtlesim::msg::Pose::SharedPtr pose_msg_holder;
     turtlesim::msg::Color::SharedPtr color_msg_holder;
+
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant).
+    std::mutex holder_mutex_;
 
     //=================================================
     //  C o m m u n i c a t i o n
