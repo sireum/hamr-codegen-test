@@ -88,20 +88,27 @@ class RustParserSpikeTest extends TestSuite {
 
     * - {
       // GUMBO parity with the current reporting parser (the legacy parser keeps only clauses inside
-      // markers in user-modifiable files). Owners: old functions are matched to new functions of
-      // the same name in source order (the legacy containers are maps, so same-named methods of
-      // one impl collapse; such owners are counted, not compared). Per owner and clause kind, the
-      // ordered sequence of non-synthetic ids must be equal, and synthetic ids present in the same
-      // clauses. Spans: where the legacy position is calibrated (its function line lies inside the
-      // new function), each old id position must lie in the new id comment and the old clause end
-      // in the new entry's expression span. Legacy positions drift after constructs the old
-      // scanner skips without counting lines (TODO.md); those owners are counted as skewed.
+      // markers in user-modifiable files). Functions are matched inside their enclosing
+      // declaration: legacy top-level functions, impls (named by the trait or type after `impl`),
+      // traits, and extern blocks must align one to one, in source order, with the new ones outside
+      // modules and function bodies (which the legacy scanner does not index; those are counted).
+      // Inside a matched container both sides must have
+      // the same method names; where the new side has several of one name, the legacy map kept the
+      // last, which is the one compared. Per owner and clause kind, the ordered sequence of
+      // non-synthetic ids must be equal, and synthetic ids present in the same clauses. Spans: where
+      // the legacy position is calibrated (its function line lies inside the new function), each old
+      // id position must lie in the new id comment and the old clause end in the new entry. Legacy
+      // positions drift after constructs the old scanner skips (TODO.md): counted as skewed.
+      case class Cont(key: Predef.String, hidden: Boolean, fns: Vector[RustItem])
+      def head(t: Predef.String): Predef.String = "[A-Za-z0-9_]+".r.findFirstIn(t).getOrElse("")
       var compared = 0
       var oldFailed = 0
       var owners = 0
       var calibrated = 0
       var skewed = 0
       var collapsed = 0
+      var hidden = 0
+      var externFns = 0
       var pairs = 0
       var attributeFormOnly = 0
       var nonMarkerKeywordRegions = 0
@@ -121,72 +128,121 @@ class RustParserSpikeTest extends TestSuite {
         oldOpt match {
           case Some(old) =>
             compared += 1
-            val oldFns: Vector[RustContainers.RustFn] = old.items.elements.toVector.flatMap {
-              case fn: RustContainers.RustFn => Vector(fn)
-              case i: RustContainers.RustImpl => i.methods.values.elements.toVector
-              case t: RustContainers.RustTrait => t.methods.values.elements.toVector
-              case e: RustContainers.RustExtern => e.methods.values.elements.toVector
+            // legacy containers; a top-level function is a container of its own
+            val olds: Vector[(Predef.String, Vector[RustContainers.RustFn])] = old.items.elements.toVector.flatMap {
+              case fn: RustContainers.RustFn => Vector((s"fn ${fn.name.value}", Vector(fn)))
+              case i: RustContainers.RustImpl => Vector((s"impl ${head(i.name.value)}", i.methods.values.elements.toVector))
+              case t: RustContainers.RustTrait => Vector((s"trait ${t.name.value}", t.methods.values.elements.toVector))
+              case e: RustContainers.RustExtern => Vector(("extern", e.methods.values.elements.toVector))
               case _ => Vector()
             }
             val idx = RustItemParser.parse(lexNew(f, Reporter.create), Reporter.create)
             val src = idx.source
-            val newByName = idx.functions.elements.toVector.groupBy(_.name.value)
-            for ((name, olds0) <- oldFns.groupBy(_.name.value)) {
-              val olds = olds0.sortBy(_.pos.offset.toLong)
-              val news = newByName.getOrElse(name, Vector()).sortBy(_.span.offset.toLong)
-              if (olds.size != news.size) {
-                if (olds.size < news.size) collapsed += 1
-                else failures += s"$f: $name: ${olds.size} old functions, ${news.size} new"
-              } else for ((ofn, nfn) <- olds.zip(news)) {
-                owners += 1
-                val nb = src.lineOf(nfn.span.offset)
-                val ne = src.lineOf(nfn.span.offset + nfn.span.length)
-                val cal = nb <= ofn.pos.beginLine && ofn.pos.beginLine <= ne
-                if (cal) calibrated += 1 else skewed += 1
-                for ((kw, blockOpt) <- Vector(("requires", ofn.requires), ("ensures", ofn.ensures))) {
-                  val oldCl: Vector[RustContainers.GumboClause] = blockOpt match {
-                    case Some(b) => b.gumboClauses.elements.toVector
-                    case _ => Vector()
-                  }
-                  val newClauses = nfn.clauses.elements.toVector.filter(_.keyword.value == kw)
-                  val newEntries = newClauses
-                    .flatMap(_.entries.elements.toVector).filter(e => !userModifiable || e.markerOpt.nonEmpty)
-                    .flatMap(e => e.gumboOpt match {
-                      case Some(g) => Vector((g, e))
-                      case _ => Vector()
-                    })
-                  // the legacy scanner does not read `#[verus_spec(…)]` clauses (spike report §B)
-                  val attrOnly = oldCl.isEmpty && newEntries.nonEmpty && newClauses.forall(_.form == SpecForm.Attribute)
-                  // nor markers other than `BEGIN MARKER …` (older generated files: `BEGIN COMPUTE ENSURES …`)
-                  val legacyMarker = userModifiable && oldCl.isEmpty && newEntries.nonEmpty &&
-                    newEntries.forall(x => !x._2.markerOpt.map(_.value.startsWith("MARKER ")).getOrElse(true))
-                  val oldReal = oldCl.filter(c => !synthetic.contains(c.id.value.trim))
-                  val newReal = newEntries.filter(x => !synthetic.contains(x._1.id.value.trim))
-                  val where = s"$f: ${nfn.pathString.value} $kw"
-                  if (attrOnly) attributeFormOnly += 1
-                  else if (legacyMarker) nonMarkerKeywordRegions += 1
-                  else if (oldReal.map(_.id.value.trim) != newReal.map(_._1.id.value.trim))
-                    failures += s"$where: ids old=${oldReal.map(_.id.value.trim)} new=${newReal.map(_._1.id.value.trim)}"
-                  else if (cal) for ((oc, (g, e)) <- oldReal.zip(newReal)) {
-                    pairs += 1
-                    val idOff = oc.pos.offset
-                    val endOff = oc.pos.offset + oc.pos.length
-                    if (!(g.idSpan.offset <= idOff && idOff < g.idSpan.offset + g.idSpan.length))
-                      failures += s"$where: id ${g.id.value}: old id position $idOff outside the id comment ${g.idSpan}"
-                    if (!(e.span.offset <= endOff && endOff <= e.span.offset + e.span.length))
-                      failures += s"$where: id ${g.id.value}: old clause end $endOff outside the entry ${e.span}"
-                  }
-                  val oldSyn = oldCl.map(_.id.value.trim).filter(x => synthetic.contains(x)).toSet
-                  val newSyn = newEntries.map(_._1.id.value.trim).filter(x => synthetic.contains(x)).toSet
-                  if (!attrOnly && !legacyMarker && oldSyn != newSyn) failures += s"$where: synthetic ids old=$oldSyn new=$newSyn"
-                }
+            val news = scala.collection.mutable.ArrayBuffer[Cont]()
+            def walk(is: Vector[RustItem], hid: Boolean): Unit = for ((i, at) <- is.zipWithIndex) {
+              val kids = i.children.elements.toVector
+              val fns = kids.filter(_.kind == RustItemKind.Fn)
+              i.kind match {
+                // the legacy scanner reads `extern` up to the next `{` as an extern block: so
+                // `extern "C" fn f() {` is one without methods, and `extern crate c;` takes the
+                // brace of the next item that has one (merging with it when that is an extern block)
+                case RustItemKind.Fn if i.qualifiers.elements.exists(_.value.startsWith("extern")) =>
+                  news += Cont("extern", hid, Vector()); externFns += 1; walk(kids, true)
+                case RustItemKind.ExternCrate =>
+                  externFns += 1
+                  if (!is.drop(at + 1).find(x => src.text(x.span).value.contains("{")).exists(_.kind == RustItemKind.ExternBlock))
+                    news += Cont("extern", hid, Vector())
+                case RustItemKind.Fn => news += Cont(s"fn ${i.name.value}", hid, Vector(i)); walk(kids, true)
+                case RustItemKind.Impl =>
+                  val t = i.traitOpt match { case Some(x) => x.value; case _ => i.selfType.value }
+                  news += Cont(s"impl ${head(t)}", hid, fns)
+                  for (k <- fns) walk(k.children.elements.toVector, true)
+                case RustItemKind.Trait =>
+                  news += Cont(s"trait ${i.name.value}", hid, fns)
+                  for (k <- fns) walk(k.children.elements.toVector, true)
+                case RustItemKind.ExternBlock => news += Cont("extern", hid, fns)
+                case RustItemKind.Module => walk(kids, true)
+                case _ =>
               }
             }
+            walk(idx.items.elements.toVector, false)
+            // the legacy scanner indexes nothing inside modules or bodies, so those never align
+            val visible = news.filterNot(_.hidden)
+            hidden += news.size - visible.size
+
+            def compare(ofn: RustContainers.RustFn, nfn: RustItem): Unit = {
+              owners += 1
+              val nb = src.lineOf(nfn.span.offset)
+              val ne = src.lineOf(nfn.span.offset + nfn.span.length)
+              val cal = nb <= ofn.pos.beginLine && ofn.pos.beginLine <= ne
+              if (cal) calibrated += 1 else skewed += 1
+              for ((kw, blockOpt) <- Vector(("requires", ofn.requires), ("ensures", ofn.ensures))) {
+                val oldCl: Vector[RustContainers.GumboClause] = blockOpt match {
+                  case Some(b) => b.gumboClauses.elements.toVector
+                  case _ => Vector()
+                }
+                val newClauses = nfn.clauses.elements.toVector.filter(_.keyword.value == kw)
+                val newEntries = newClauses
+                  .flatMap(_.entries.elements.toVector).filter(e => !userModifiable || e.markerOpt.nonEmpty)
+                  .flatMap(e => e.gumboOpt match {
+                    case Some(g) => Vector((g, e))
+                    case _ => Vector()
+                  })
+                // the legacy scanner does not read `#[verus_spec(…)]` clauses (spike report §B)
+                val attrOnly = oldCl.isEmpty && newEntries.nonEmpty && newClauses.forall(_.form == SpecForm.Attribute)
+                // nor markers other than `BEGIN MARKER …` (older generated files: `BEGIN COMPUTE ENSURES …`)
+                val legacyMarker = userModifiable && oldCl.isEmpty && newEntries.nonEmpty &&
+                  newEntries.forall(x => !x._2.markerOpt.map(_.value.startsWith("MARKER ")).getOrElse(true))
+                val oldReal = oldCl.filter(c => !synthetic.contains(c.id.value.trim))
+                val newReal = newEntries.filter(x => !synthetic.contains(x._1.id.value.trim))
+                val where = s"$f: ${nfn.pathString.value} $kw"
+                if (attrOnly) attributeFormOnly += 1
+                else if (legacyMarker) nonMarkerKeywordRegions += 1
+                else if (oldReal.map(_.id.value.trim) != newReal.map(_._1.id.value.trim))
+                  failures += s"$where: ids old=${oldReal.map(_.id.value.trim)} new=${newReal.map(_._1.id.value.trim)}"
+                else if (cal) for ((oc, (g, e)) <- oldReal.zip(newReal)) {
+                  pairs += 1
+                  val idOff = oc.pos.offset
+                  val endOff = oc.pos.offset + oc.pos.length
+                  if (!(g.idSpan.offset <= idOff && idOff < g.idSpan.offset + g.idSpan.length))
+                    failures += s"$where: id ${g.id.value}: old id position $idOff outside the id comment ${g.idSpan}"
+                  if (!(e.span.offset <= endOff && endOff <= e.span.offset + e.span.length))
+                    failures += s"$where: id ${g.id.value}: old clause end $endOff outside the entry ${e.span}"
+                }
+                val oldSyn = oldCl.map(_.id.value.trim).filter(x => synthetic.contains(x)).toSet
+                val newSyn = newEntries.map(_._1.id.value.trim).filter(x => synthetic.contains(x)).toSet
+                if (!attrOnly && !legacyMarker && oldSyn != newSyn) failures += s"$where: synthetic ids old=$oldSyn new=$newSyn"
+              }
+            }
+
+            var n = 0
+            def skipNew(): Unit = {
+              failures += s"$f: new '${visible(n).key}' has no legacy counterpart"
+              n += 1
+            }
+            for ((key, ofns) <- olds) {
+              val at = visible.indexWhere(_.key == key, n)
+              if (at < 0) failures += s"$f: legacy '$key' has no new counterpart"
+              else {
+                while (n < at) skipNew()
+                val byName = visible(n).fns.groupBy(_.name.value)
+                val oldNames = ofns.map(_.name.value)
+                if (oldNames.toSet != byName.keySet)
+                  failures += s"$f: $key: methods old=${oldNames.sorted} new=${byName.keys.toVector.sorted}"
+                for (o <- ofns; ns <- byName.get(o.name.value)) {
+                  if (ns.size > 1) collapsed += 1
+                  compare(o, ns.maxBy(_.span.offset.toLong))
+                }
+                n += 1
+              }
+            }
+            while (n < visible.size) skipNew()
           case _ => oldFailed += 1
         }
       }
       println(s"[spike] GUMBO parity: compared=$compared oldParserFailed=$oldFailed owners=$owners calibrated=$calibrated " +
-        s"skewedLegacyPositions=$skewed collapsedSameNamed=$collapsed attributeFormOnly=$attributeFormOnly legacyUnrecognizedMarkers=$nonMarkerKeywordRegions spanPairs=$pairs failures=${failures.size}")
+        s"skewedLegacyPositions=$skewed collapsedSameNamed=$collapsed inModulesOrBodies=$hidden externItemsReadAsBlocks=$externFns attributeFormOnly=$attributeFormOnly " +
+        s"legacyUnrecognizedMarkers=$nonMarkerKeywordRegions spanPairs=$pairs failures=${failures.size}")
       report("parity", failures.toVector)
       for (d <- failures.take(20)) println(s"[spike] PARITY $d")
       assert(compared > 0 && pairs > 0)
@@ -194,26 +250,35 @@ class RustParserSpikeTest extends TestSuite {
     }
 
     * - {
-      // GUMBOX / contracts.rs doc ids (inventory §A): every such file has ids, and every id's owner
-      // is a function of that file
-      var gumbox = 0
-      val counts = scala.collection.mutable.Map[Predef.String, Int]().withDefaultValue(0)
+      // GUMBOX / contracts.rs doc ids (inventory §A) against an independent text oracle: each id in
+      // a `/** … */` comment belongs to the next `fn` after the comment
+      val comment = "(?s)/\\*\\*(?!/)(.*?)\\*/".r
+      val title = "^\\s*guarantee\\s+(\\S+)".r
+      val contract = "^\\s*(?:initialize|compute|integration)\\s+(assume|guarantee|case)\\s+(\\S+)".r
+      val idLine = "(?m)^\\s*\\* (assume|assumes|guarantee)\\s+(\\S+)\\s*$".r
+      val nextFn = "\\bfn\\s+([A-Za-z0-9_]+)".r
+      var files = 0
+      var ids = 0
       val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for (f <- corpus if f.name.value.endsWith("_GUMBOX.rs") || f.name.value == "contracts.rs") {
-        gumbox += 1
-        val idx = RustItemParser.parse(lexNew(f, Reporter.create), Reporter.create)
-        val ids = idx.docIds.elements
-        if (ids.isEmpty && f.read.value.contains("/**")) failures += s"$f: no doc ids"
-        for (d <- ids) {
-          counts(s"${f.name.value.endsWith("_GUMBOX.rs")}/${d.section.value}/${d.kind.value}") += 1
-          val owner = st"${(d.ownerPath, "::")}".render
-          if (d.id.value.isEmpty || idx.fnsByPath(owner).isEmpty) failures += s"$f: id '${d.id.value}' owner '${owner.value}'"
+        files += 1
+        val text = f.read.value
+        val expected: Vector[(Predef.String, Predef.String, Predef.String)] = comment.findAllMatchIn(text).toVector.flatMap { m =>
+          val body = m.group(1)
+          val owner = nextFn.findFirstMatchIn(text.substring(m.end)).map(_.group(1)).getOrElse("<none>")
+          val heads = contract.findFirstMatchIn(body).map(x => (x.group(1), x.group(2)))
+            .orElse(title.findFirstMatchIn(body).map(x => ("guarantee", x.group(1)))).toVector
+          (heads ++ idLine.findAllMatchIn(body).map(x => (x.group(1), x.group(2)))).map(x => (x._1, x._2, owner))
         }
+        val idx = RustItemParser.parse(lexNew(f, Reporter.create), Reporter.create)
+        val actual = idx.docIds.elements.toVector.map(d => (d.kind.value, d.id.value, d.ownerPath.elements.last.value))
+        ids += actual.size
+        if (actual != expected) failures += s"$f: missing ${expected.diff(actual).take(3)} extra ${actual.diff(expected).take(3)}"
       }
-      println(s"[spike] doc-id files=$gumbox failures=${failures.size}")
-      for ((k, v) <- counts.toList.sorted) println(s"[spike]   $k: $v")
+      println(s"[spike] doc ids: files=$files ids=$ids failures=${failures.size}")
+      report("docids", failures.toVector)
       for (x <- failures.take(20)) println(s"[spike] DOCID $x")
-      assert(gumbox > 0 && counts.values.sum > 0)
+      assert(files > 0 && ids > 0)
       assert(failures.isEmpty)
     }
 
@@ -297,7 +362,7 @@ class RustParserSpikeTest extends TestSuite {
         val t = String(Vector.fill(k)(text).mkString("\n"))
         def once(): Long = {
           val t0 = System.nanoTime
-          RustItemParser.parseText(None(), t, Reporter.create).functionsByPath
+          RustItemParser.parseText(None(), t, Reporter.create).fnsByPath(String("f"))
           System.nanoTime - t0
         }
         for (_ <- 0 until 3) once()
@@ -340,7 +405,7 @@ class RustParserSpikeTest extends TestSuite {
           def once(): Long = {
             val t0 = System.nanoTime
             val idx = RustItemParser.parseText(None(), t, Reporter.create)
-            idx.functionsByPath
+            idx.fnsByPath(String("f"))
             idx.allBindings
             System.nanoTime - t0
           }
@@ -353,6 +418,26 @@ class RustParserSpikeTest extends TestSuite {
         val t4 = time(4 * n)
         val ratio = t4.toDouble / scala.math.max(1L, t1).toDouble
         println(f"[spike] construction $label%-20s N=$n%d ${t1 / 1000}%7d us, 4N ${t4 / 1000}%7d us, ratio $ratio%.1f")
+        if (ratio > 9.0) failures += f"$label: ratio $ratio%.1f"
+      }
+      // the lookup maps alone, built on first use, for repeated and for distinct names
+      for ((label, gen, look) <- Vector[(Predef.String, Int => Predef.String, RustIndex => Unit)](
+        ("repeated bindings", n => "fn f() {\n" + "let x = 1;\n" * n + "}\n", idx => idx.bindings(Z(1), String("x"))),
+        ("distinct bindings", n => "fn f() {\n" + (0 until n).map(i => s"let x$i = 1;\n").mkString + "}\n", idx => idx.bindings(Z(1), String("x1"))),
+        ("repeated functions", n => "fn f() {}\n" * n, idx => idx.fnsByPath(String("f"))),
+        ("distinct functions", n => (0 until n).map(i => s"fn f$i() {}\n").mkString, idx => idx.fnsByPath(String("f1"))))) {
+        def time(n: Int): Long = (0 until 5).map { _ =>
+          val idx = RustItemParser.parseText(None(), String(gen(n)), Reporter.create)
+          idx.allBindings
+          idx.functions
+          val t0 = System.nanoTime
+          look(idx)
+          System.nanoTime - t0
+        }.min
+        time(2000)
+        val (t1, t4) = (time(10000), time(40000))
+        val ratio = t4.toDouble / scala.math.max(1L, t1).toDouble
+        println(f"[spike] lookup map $label%-20s N=10000 ${t1 / 1000}%7d us, 4N ${t4 / 1000}%7d us, ratio $ratio%.1f")
         if (ratio > 9.0) failures += f"$label: ratio $ratio%.1f"
       }
       assert(failures.isEmpty, failures.mkString("; "))

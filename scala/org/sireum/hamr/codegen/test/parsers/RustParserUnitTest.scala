@@ -505,5 +505,65 @@ class RustParserUnitTest extends TestSuite {
       assert(!r.hasError, errs(r))
       assert(idx.functions.size == 2)
     }
+
+    // ---------------------------------------------------------------- Codex review p2 regressions
+
+    * - {
+      // #1: an item directly after a damaged one survives, whatever the damaged item is
+      for (bad <- Vector("fn a()", "fn a", "fn", "fn a() -> u8", "fn a() where T: X", "use a::b", "mod m", "type A = u8",
+        "struct S", "struct S(u8)", "struct", "trait T", "impl S", "const C: u8 = 1", "static X: u8")) {
+        val (idx, r) = parse(s"$bad fn b() { 1 }\nfn c() {}\n")
+        assert(r.hasError, bad)
+        val bs = idx.functions.elements.filter(_.name.value == "b")
+        assert(bs.size == 1 && bs.head.bodySpanOpt.nonEmpty && idx.fnsByPath(String("c")).size == 1, s"$bad: ${idx.allItems.elements.map(i => (i.kind, i.name))}")
+      }
+      // fn-pointer and `impl` types in headers are not item starts
+      val (_, r) = parse("type F = fn(u8) -> u8; type G = unsafe extern \"C\" fn(); const C: fn() = g; impl T for fn(u8) {} struct S<F> where F: Fn(u8) { f: F }")
+      assert(!r.hasError, errs(r))
+    }
+
+    * - {
+      // #2: proof_fn types and `tracked` return modes, nested ones included
+      for (ty <- Vector("tracked proof_fn[Copy]() -> u8", "proof_fn<P>() -> u8", "proof_fn() -> tracked T",
+        "proof_fn<F>[Copy, Once](tracked S) -> tracked S", "spec_fn(u8) -> bool", "fn(u8) -> proof_fn() -> tracked T")) {
+        val (idx, r) = parse(s"verus! { axiom fn f(tracked g: $ty) -> $ty ensures true; }".replace("g: tracked ", "g: "))
+        assert(!r.hasError, s"$ty: ${errs(r)}")
+        assert(fn(idx, "f").retText.value == ty && fn(idx, "f").clauses.size == 1, ty)
+      }
+      val (_, r) = parse("verus! { fn f() -> ; }")
+      assert(r.hasError)
+    }
+
+    * - {
+      // #3: the earlier boundary rule in match-arm bodies
+      val (idx, r) = parse("fn f(x: bool) { match x { true => {} (false) => {} } match y { A => { a }.b(), B => if c {} else {} C => 1 } }")
+      assert(!r.hasError, errs(r))
+      val ms = body(idx, "f").children.elements.map(_.children(0))
+      assert(ms.map(_.children.size) == Vector(Z(3), Z(4)))
+    }
+
+    * - {
+      // #4: a bare block followed by a comma is a clause entry, wherever it is in the list
+      val (idx, r) = parse("verus! { fn f() requires true, { true }, {} fn g() requires { true }, { false }, ensures { true }, { 1 } }")
+      assert(!r.hasError, errs(r))
+      def entries(p: Predef.String) = fn(idx, p).clauses.elements.map(_.entries.elements.map(e => text(idx, e.span)).toVector).toVector
+      assert(entries("f") == Vector(Vector("true", "{ true }")))
+      assert(entries("g") == Vector(Vector("{ true }", "{ false }"), Vector("{ true }")))
+      assert(text(idx, fn(idx, "f").bodySpanOpt.get) == "{}" && text(idx, fn(idx, "g").bodySpanOpt.get) == "{ 1 }")
+    }
+
+    * - {
+      // #8, #9: one nesting budget through nested items, and opaque regions from return types
+      def blocks(n: Int, in: Predef.String) = "{" * n + in + "}" * n
+      def limited(src: Predef.String): Boolean = {
+        val (idx, r) = parse(src)
+        val has = idx.regions.elements.exists(_.reason == String("nesting limit"))
+        assert(has == r.hasError.value, errs(r).take(3))
+        has
+      }
+      assert(!limited(s"fn f() { ${blocks(20, s"fn g() { ${blocks(20, "")} }")} }"))
+      assert(limited(s"fn f() { ${blocks(40, s"fn g() { ${blocks(40, "")} }")} }"))
+      assert(limited("fn f() -> " + "fn() -> " * 129 + "u8 {}"))
+    }
   }
 }

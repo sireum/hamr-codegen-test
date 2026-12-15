@@ -12,6 +12,66 @@ import org.sireum.test.TestSuite
   * lexer round-trips every on-disk `.c`/`.h` file of the test resources (and the sDDF and Microkit
   * sources when checked out next to kekinian), the top-level scan finds what the current reporting
   * parser finds, and both are timed. Bundled expected outputs are not extracted here. */
+/** What each character of a C file is, computed directly from the text: comment, literal, directive,
+  * or code with its brace depth (`extern "C" {` does not count), parenthesis depth, and whether its
+  * statement starts with `typedef`. An oracle for `CParserSpikeTest` that does not use `CLexer`. */
+class CMask(text: Predef.String) {
+  private val n = text.length
+  private val cls = Array.fill(n)("")
+  private val starts: Vector[Int] = 0 +: text.indices.filter(text.charAt(_) == '\n').map(_ + 1).toVector
+
+  locally {
+    var i = 0
+    var parens = 0
+    var braces = List[Boolean]() // whether each open brace counts
+    var stmt = new scala.collection.mutable.StringBuilder
+    var lineStart = true
+    def fill(to: Int, c: Predef.String): Unit = { while (i < to && i < n) { cls(i) = c; i += 1 } }
+    def endOf(p: Int, s: Predef.String): Int = { val k = text.indexOf(s, p); if (k < 0) n else k + s.length }
+    while (i < n) {
+      val c = text.charAt(i)
+      if (text.startsWith("/*", i)) fill(endOf(i + 2, "*/"), "inside a comment")
+      else if (text.startsWith("//", i)) fill(endOf(i, "\n") - 1 max (i + 1), "inside a comment")
+      else if (c == '#' && lineStart) {
+        var e = i
+        while (e < n && !(text.charAt(e) == '\n' && text.charAt(e - 1) != '\\')) e += 1
+        fill(e, "inside a directive (e.g. a multi-line #define)")
+      } else if (c == '"' || c == '\'') {
+        var e = i + 1
+        while (e < n && text.charAt(e) != c && text.charAt(e) != '\n') e += (if (text.charAt(e) == '\\') 2 else 1)
+        if (text.substring(i, (e + 1) min n) == "\"C\"") stmt ++= "\"C\""
+        fill(e + 1, "inside a literal")
+        lineStart = false
+      } else {
+        if (c == '\n') lineStart = true else if (!c.isWhitespace) lineStart = false
+        if (c == '}') braces = braces.drop(1)
+        if (c == ')') parens -= 1
+        cls(i) =
+          if (braces.contains(true)) "inside braces (local variable or member)"
+          else if (parens > 0) "function parameter"
+          else if (stmt.take(60).toString.trim.matches("(?s)typedef\\b.*")) "typedef name"
+          else ""
+        if (c == '{') braces = !stmt.take(60).toString.trim.matches("(?s)extern\\s*\"C\"") :: braces
+        if (c == '(') parens += 1
+        if (!braces.contains(true)) {
+          // a `}` ends the statement after a function body (`…)` before its `{`), not after a type's
+          if (c == ';' || (c == '{' && !braces.head) || (c == '}' && stmt.reverseIterator.find(!_.isWhitespace).forall(_ == ')')))
+            stmt = new scala.collection.mutable.StringBuilder
+          else stmt += c
+        }
+        i += 1
+      }
+    }
+  }
+
+  def line(l: Int): Predef.String =
+    if (l < 1 || l > starts.size) "" else text.substring(starts(l - 1), if (l < starts.size) starts(l) - 1 else n)
+
+  /** the class of each occurrence of `name` on line `l`; "" is file-scope code */
+  def classes(name: Predef.String, l: Int): Vector[Predef.String] =
+    ("\\b" + java.util.regex.Pattern.quote(name) + "\\b").r.findAllMatchIn(line(l)).map(m => cls(starts(l - 1) + m.start)).toVector
+}
+
 class CParserSpikeTest extends TestSuite {
 
   val testRoot: Os.Path = TestUtil.getRootDirectory(getClass)
@@ -95,34 +155,15 @@ class CParserSpikeTest extends TestSuite {
             val decls = CTopLevel.scan(toks).elements
             val fns = decls.filter(_.isFunction).map(_.name.value).toSet
             val objs = decls.filter(!_.isFunction).map(_.name.value).toSet
-            // brace depth at the start of each line, from the tokens
-            val src = toks.source
-            val depthAtLine = scala.collection.mutable.Map[Long, Int]()
-            var depth = 0
-            for (t <- toks.tokens.elements) {
-              val line = src.lineOf(t.span.offset).toLong
-              if (!depthAtLine.contains(line)) depthAtLine(line) = depth
-              if (t.isPunct("{") || t.isPunct("<%")) depth += 1
-              else if ((t.isPunct("}") || t.isPunct("%>")) && depth > 0) depth -= 1
-            }
-            val lines = f.read.value.split("\n", -1)
-            val directiveLines = scala.collection.mutable.Set[Long]()
-            for (tr <- toks.trivia.elements if tr.kind == org.sireum.hamr.codegen.common.parsers.TriviaKind.Directive) {
-              val last: Z = if (tr.span.length > Z(0)) tr.span.offset + tr.span.length - Z(1) else tr.span.offset
-              val a: Long = src.lineOf(tr.span.offset).toLong
-              val b: Long = src.lineOf(last).toLong
-              var l: Long = a
-              while (l <= b) { directiveLines += l; l += 1L }
-            }
-            def classify(name: Predef.String, line: Long): Predef.String = {
-              val text = if (line >= 1 && line <= lines.length) lines((line - 1).toInt) else ""
+            // classified from the text alone, independently of the new lexer: every occurrence of
+            // the name on its line must be somewhere a file-scope declarator cannot be
+            val mask = new CMask(f.read.value)
+            def classify(name: Predef.String, line: Long): Predef.String =
               if (name.isEmpty) "old: empty name"
-              else if (depthAtLine.getOrElse(line, 0) > 0) "old: inside braces (local variable or member)"
-              else if (text.contains("typedef")) "old: typedef name"
-              else if (directiveLines.contains(line)) "old: inside a directive (e.g. a multi-line #define)"
-              else if (text.indexOf('(') >= 0 && text.indexOf(name) > text.indexOf('(')) "old: function parameter"
-              else { unexplained += s"$f:$line: $name: ${text.trim}"; "unexplained" }
-            }
+              else mask.classes(name, line.toInt) match {
+                case cs if cs.nonEmpty && !cs.contains("") => s"old: ${cs.head}"
+                case _ => unexplained += s"$f:$line: $name: ${mask.line(line.toInt).trim}"; "unexplained"
+              }
             for (i <- old.items.elements) i match {
               case m: CContainers.CMethod if !fns.contains(m.identifier.value) =>
                 cats(classify(m.identifier.value, m.pos.beginLine.toLong)) += 1
@@ -137,8 +178,7 @@ class CParserSpikeTest extends TestSuite {
       for ((k, v) <- cats.toList.sorted) println(s"[cspike]   $k: $v")
       for (u <- unexplained) println(s"[cspike] UNEXPLAINED $u")
       assert(compared > 0)
-      // every difference is classified as an old-parser false positive (the classes were reviewed by
-      // sampling, spike report §C); a new or unclassified difference fails
+      // every difference is an old-parser false positive; an unclassified one fails
       assert(unexplained.isEmpty)
     }
 
@@ -226,6 +266,17 @@ class CParserSpikeTest extends TestSuite {
       // an unterminated _Pragma is diagnosed and does not hide later declarations
       val pr = CLexer.lex(SourceText.create(None(), String("_Pragma(\"x\"\nint later;\n")), Reporter.create)
       assert(pr.errorCount > Z(0) && CTopLevel.scan(pr).elements.map(_.name.value).contains("later"))
+      // review p2 #6: splices, comments, and newlines between the parts of a valid invocation
+      for (src <- Vector("_Pragma\\\n(\"GCC diagnostic push\") int y;", "_Pragma(\"GCC diagnostic push\"\\\n) int y;",
+        "_Pra\\\ngma /* a */ ( // b\n L\"x \\\" ) y\" /* ) */ ) int y;")) {
+        val t = CLexer.lex(SourceText.create(None(), String(src)), Reporter.create)
+        assert(t.errorCount == Z(0) && roundTrips(t), src)
+        assert(CTopLevel.scan(t).elements.toVector.map(d => (d.name.value, d.isFunction.value)) == Vector(("y", false)), src)
+      }
+      for (src <- Vector("_Pragma() int y;", "_Pragma(\"x\n int y;", "_Pragma(\"x\"\n#define Z 1\nint y;")) {
+        val t = CLexer.lex(SourceText.create(None(), String(src)), Reporter.create)
+        assert(t.errorCount > Z(0) && roundTrips(t) && CTopLevel.scan(t).elements.exists(_.name.value == "y"), src)
+      }
     }
   }
 }
