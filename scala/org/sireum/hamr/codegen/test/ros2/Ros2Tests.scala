@@ -384,6 +384,25 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     }
   }
 
+  // An existing thread becomes Hybrid, or a Hybrid thread gains an event port: the user file stays as it
+  // is, and the new methods are declared for the user to define
+  val ctrlPress: (Predef.String, Predef.String) = {
+    val parameter = "const hybrid_dispatch_cpp_pkg_interfaces::msg::Integer32::SharedPtr msg"
+    (s"void handle_press($parameter)", s"void proc_ctrl::handle_press($parameter) { (void)msg; }")
+  }
+  val ctrlStop: (Predef.String, Predef.String) = ("void handle_stop()", "void proc_ctrl::handle_stop() {}")
+  val ctrlTick: (Predef.String, Predef.String) = ("void timeTriggered()", "void proc_ctrl::timeTriggered() {}")
+
+  for ((c, before, added) <- Seq[(Predef.String, ir.Aadl => ir.Aadl, Seq[(Predef.String, Predef.String)])](
+    ("periodic-to-hybrid", onCtrlThread(property("Thread_Properties::Dispatch_Protocol", ir.ValueProp("Periodic"))), Seq(ctrlPress, ctrlStop)),
+    ("sporadic-to-hybrid", onCtrlThread(property("Thread_Properties::Dispatch_Protocol", ir.ValueProp("Sporadic"))), Seq(ctrlTick)),
+    ("hybrid-gains-port", m => withoutPort(m, "ctrl", "stop"), Seq(ctrlStop)))) {
+    s"regeneration_$c" in {
+      testNodeRegeneration(s"regeneration_$c", getAir(ros_base / "hybrid-dispatch"), baseOptions, "hybrid_dispatch_cpp_pkg", "proc_ctrl",
+        before, m => m, added)
+    }
+  }
+
   // Timer periods of 5, 500, 1001 and 1500 ms, which the generated timers must keep exactly, in integer
   // nanoseconds, on a steady clock (doc/Ros2PythonNodes-design.md, milestone 4)
   "periods_lax" in {

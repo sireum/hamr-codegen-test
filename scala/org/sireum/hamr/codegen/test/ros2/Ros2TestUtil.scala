@@ -368,6 +368,99 @@ trait  Ros2TestUtil {
     }
   }
 
+  // A thread's dispatch protocol or ports change after its user file was written.  The model is generated
+  // as before leaves it, the user edits the node's files, and the workspace is regenerated as after
+  // leaves it.  The user's edits must survive untouched; the node's header must declare the methods in
+  // added, which the user file does not define; and every other file that regeneration rewrites must be
+  // as in a fresh generation.  When the suite also builds, the workspace must fail to link until the
+  // methods are defined (ros2-tools/undefined_methods_build.sh).  added: declaration and definition.
+  def testNodeRegeneration(testName: String, airFile: Os.Path, config: CodegenOption, pkg: Predef.String, node: Predef.String,
+                           before: ir.Aadl => ir.Aadl, after: ir.Aadl => ir.Aadl,
+                           added: Seq[(Predef.String, Predef.String)]): Unit = {
+    val root = resultsRoot / testName / "regen" / "lax"
+    root.removeAll()
+    val edited = root / "edited"
+    val fresh = root / "fresh"
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = airFile.up, testModes = ISZ(), testName = testName, verbose = F)
+    def generate(m: ir.Aadl, dest: Os.Path): Seq[IResource] = {
+      val reporter = Reporter.create
+      val (results, _) = CodeGen.codeGen(
+        model = m, shouldWriteOutResources = T,
+        options = config(workspaceRootDir = Some(airFile.up.canon.value), ros2OutputWorkspaceDir = Some(dest.value)),
+        plugins = ISZ(), store = Map.empty, reporter = reporter,
+        transpilerCallback = (_, _) => 0,
+        proyekIveCallback = _ => 0,
+        sergenCallback = (_, _) => 0,
+        slangCheckCallback = (_, _) => 0)
+      assert(!reporter.hasError, s"$testName: generating into $dest reported ${reporter.errors.map(_.text)}")
+      results.resources.elements.collect { case r: IResource => r }
+    }
+    val userRel: Predef.String = s"src/$pkg/src/user_code/${node}_src.cpp"
+    val headerRel: Predef.String = s"src/$pkg/include/$pkg/user_headers/${node}_src.hpp"
+    val marker: Predef.String = "    // Additions within these tags will be preserved when re-running Codegen\n"
+    val member: Predef.String = "    int user_state_ = 0;\n"
+
+    generate(before(model), edited)
+    val user = edited / userRel
+    val header = edited / headerRel
+    user.writeOver(String(user.read.value + "// a user's line\n"))
+    val userText = user.read.value
+    val headerText = header.read.value
+    assert(headerText.contains(marker), s"$header has no preserved block")
+    header.writeOver(String(headerText.replaceFirst(java.util.regex.Pattern.quote(marker), java.util.regex.Matcher.quoteReplacement(marker + member))))
+
+    val resources = generate(after(model), edited)
+    generate(after(model), fresh)
+
+    assert(user.read.value == userText, s"$user changed")
+    val regenerated = header.read.value
+    assert(regenerated.contains(marker + member), s"the user's declaration did not survive in $header")
+    for ((declaration, _) <- added) {
+      assert(!headerText.contains(declaration), s"$declaration was there before")
+      assert(regenerated.contains(s"    $declaration;\n"), s"$header does not declare $declaration")
+      val name = declaration.substring(declaration.indexOf(' ') + 1, declaration.indexOf('('))
+      assert(!userText.contains(s"::$name("), s"the user file already defines $name")
+    }
+    var compared = 0
+    for (res <- resources if res.overwrite) {
+      val rel = edited.relativize(Os.path(res.dstPath))
+      val expected = (fresh / rel.value).read.value
+      val actual = (edited / rel.value).read.value
+      assert((if (rel.value.value == headerRel) actual.replace(member, "") else actual) == expected, s"$rel differs from a fresh generation")
+      compared = compared + 1
+    }
+    assert(compared > 5, s"only $compared regenerated files were compared")
+
+    if (ops.ISZOps(testModes).contains(TestMode.compile) && (ros2SetupPath.nonEmpty || dockerAvailable)) {
+      val tools: Os.Path = expectedRoot.up.up / "ros2-tools"
+      def command(toolDir: Predef.String, ws: Predef.String): Predef.String =
+        (Seq(s"$toolDir/undefined_methods_build.sh", ws, node, userRel) ++ added.map(_._2)).map(a => s"'$a'").mkString(" ")
+      val build =
+        if (ros2SetupPath.nonEmpty) Os.proc(ISZ("bash", "-c", s"source ${ros2SetupPath.get.value} && ${command(tools.value.value, edited.value.value)}"))
+        else Os.proc(ISZ("docker", "run", "--rm", "-v", s"$edited:/root/results:ro", "-v", s"$tools:/root/tools:ro", "ros:jazzy", "bash", "-c",
+          s". /opt/ros/jazzy/setup.bash && ${command("/root/tools", "/root/results")}"))
+      val result = build.run()
+      println(result.out)
+      assert(result.ok, s"$testName: ${result.out}${result.err}")
+    }
+  }
+
+  // The model without a port of a component, and without its connections
+  def withoutPort(model: ir.Aadl, component: Predef.String, port: Predef.String): ir.Aadl = {
+    def isPort(n: ir.Name): Boolean = n.name.size >= 2 && n.name(n.name.size - 1) == String(port) && n.name(n.name.size - 2) == String(component)
+    def visit(c: ir.Component): ir.Component = {
+      val names = c.identifier.name
+      val features =
+        if (names.nonEmpty && names(names.size - 1) == String(component))
+          c.features.filter(f => !isPort(f.identifier))
+        else c.features
+      c(features = features, subComponents = for (s <- c.subComponents) yield visit(s),
+        connectionInstances = c.connectionInstances.filter(i =>
+          !(i.src.feature.nonEmpty && isPort(i.src.feature.get)) && !(i.dst.feature.nonEmpty && isPort(i.dst.feature.get))))
+    }
+    model(components = for (c <- model.components) yield visit(c))
+  }
+
   // Applies f to every component whose own name is id
   def alterComponent(model: ir.Aadl, id: Predef.String)(f: ir.Component => ir.Component): ir.Aadl = {
     var found = false
