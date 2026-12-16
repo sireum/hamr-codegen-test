@@ -24,7 +24,7 @@ object GumboCProgram {
   def containerName(classifier: ISZ[String]): Predef.String = s"gx_in_${GumboCTypes.mangle(classifier)}"
 
   val threadEnv: Env = Env(inPort = "in->api_", outPort = "in->out_", present = "_present", preState = "in->pre_",
-    postState = "in->post_", value = "")
+    postState = "in->post_", value = "", aggByPtr = F, payloadPresent = F)
 
   /** A program: its C text and portable header; the diagnostics of normalization and of emission;
     * the clauses included that were emitted, that emitted but were dropped (calling a function that

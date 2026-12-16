@@ -1,0 +1,256 @@
+package org.sireum.hamr.codegen.test.gumboc
+
+// Milestone 1, step 2c: the C GUMBOX predicates (GumboCGen) of the GumboC models -- arsit's predicate
+// set over the C core: generated, built three ways (C11 under UBSan, portable C11 under UBSan, C++17
+// -O2, all -Wall -Wextra -Werror) and run with a harness.
+
+import org.sireum._
+import org.sireum.hamr.codegen.common.gumboc.GumboCGen
+import org.sireum.hamr.codegen.test.microkit.MicrokitTestUtil
+import org.sireum.message.Reporter
+import org.sireum.test.TestSuite
+
+object GumboCGenTest {
+  import GumboCTestSupport._
+
+  /** The generated files of a model (name -> text), and its diagnostics. */
+  case class Gen(files: Seq[(Predef.String, Predef.String)], msgs: Seq[Predef.String], files0: GumboCGen.Files)
+
+  def generate(m: GumboCModel): Gen = {
+    val reporter = Reporter.create
+    val f = GumboCGen.generate(m.symbolTable, m.types, m.store, 64, reporter)
+    val files = Seq("hamr_gumbox_types.h" -> f.types.render.value) ++
+      opt(f.invariantsHeader).map(h => s"${GumboCGen.invariantsName}.h" -> h.render.value).toSeq ++
+      opt(f.invariantsSource).map(h => s"${GumboCGen.invariantsName}.c" -> h.render.value).toSeq ++
+      f.threads.elements.flatMap(t => Seq(s"${t.prefix}_gumbox.h" -> t.header.render.value, s"${t.prefix}_gumbox.c" -> t.source.render.value))
+    def text(x: org.sireum.message.Message): Predef.String =
+      s"${if (x.isError) "error" else if (x.isWarning) "warning" else "info"}: ${opt(x.posOpt).map(p => s"[${p.beginLine}, ${p.beginColumn}] ").getOrElse("")}${x.text}"
+    Gen(files, reporter.messages.elements.map(text), f)
+  }
+
+  /** Writes the files, the runtime header and `main.c` to a fresh directory, and builds every .c
+    * file three ways; each build must compile and its program exit 0. */
+  def build(g: Gen, name: Predef.String, main: Predef.String, extraWarn: Seq[Predef.String] = Seq()): Seq[(Predef.String, Predef.String)] = {
+    val dir = Os.tempFix(s"gumbox-c-gen-$name-", "")
+    dir.removeAll()
+    dir.mkdirAll()
+    for ((n, t) <- g.files) (dir / n).writeOver(t)
+    GumboCProgram.runtimeHeader.copyOverTo(dir / "hamr_gumbox_rt.h")
+    (dir / "main.c").writeOver(main)
+    println(s"generated C GUMBOX in ${dir.value}")
+    val sources = (g.files.map(_._1).filter(_.endsWith(".c")) :+ "main.c").map(n => (dir / n).value.value)
+    val cc = Os.env("CC").getOrElse(String("cc")).value
+    val cxx = Os.env("CXX").getOrElse(String("c++")).value
+    val warn = Seq("-Wall", "-Wextra", "-Werror", "-ffp-contract=off", s"-I${dir.value}") ++ extraWarn
+    val builds: Seq[(Predef.String, Seq[Predef.String])] = Seq(
+      "c11-ubsan" -> (Seq(cc, "-std=c11", "-pedantic-errors", "-O0", "-g", "-fsanitize=undefined", "-fno-sanitize-recover=all") ++ warn),
+      "c11-portable" -> (Seq(cc, "-std=c11", "-O0", "-fsanitize=undefined", "-fno-sanitize-recover=all",
+        "-DHAMR_GUMBOX_NO_OVERFLOW_BUILTINS") ++ warn),
+      "cxx17" -> (Seq(cxx, "-std=c++17", "-x", "c++", "-O2") ++ warn))
+    for ((b, cmd) <- builds) yield {
+      val exe = dir / s"$name-$b"
+      val c = Os.proc(ISZ((cmd ++ Seq("-o", exe.value.value) ++ sources ++ Seq("-lm")).map(s => String(s)): _*)).at(dir).redirectErr.run()
+      assert(c.ok, s"$b: compile failed:\n${c.out.value.linesIterator.take(60).mkString("\n")}")
+      val r = Os.proc(ISZ(exe.value)).at(dir).redirectErr.run()
+      assert(r.ok, s"$b: ${r.out.value.linesIterator.toSeq.takeRight(40).mkString("\n")}")
+      println(s"$b: ${r.out.value.trim.linesIterator.toSeq.lastOption.getOrElse("")}")
+      b -> r.out.value
+    }
+  }
+
+  val trivialMain: Predef.String = "int main(void) { return 0; }\n"
+
+  /** The main model's harness: aggregate order, first false clause, first error behind a false
+    * clause, guards on absent events, invalid inputs, handler-only contracts, recursive invariants,
+    * the NaN clause, and the containers' wrappers against direct calls. */
+  val mainHarness: Predef.String =
+    """#include <stdio.h>
+      |#include <math.h>
+      |#include "gx_top_impl_Instance_pp_t_gumbox.h"
+      |#include "gx_top_impl_Instance_sp_t_gumbox.h"
+      |#include "hamr_gumbox_invariants.h"
+      |
+      |#define P(x) gx_top_impl_Instance_pp_t_##x
+      |#define S(x) gx_top_impl_Instance_sp_t_##x
+      |typedef P(PreState_Container_PS) Pre;
+      |typedef P(PostState_Container_PS) Post;
+      |
+      |static int fails = 0;
+      |#define CHECK(c, msg) do { if (!(c)) { printf("FAIL %s (line %d)\n", msg, __LINE__); fails++; } } while (0)
+      |#define HOLDS(r, msg) CHECK((r).error == HAMR_GX_OK && (r).holds && (r).clause == NULL, msg)
+      |#define FALSE_AT(r, c, msg) CHECK((r).error == HAMR_GX_OK && !(r).holds && (r).clause == &(c), msg)
+      |#define ERROR_AT(r, kind, c, msg) CHECK((r).error == HAMR_GX_ERR_##kind && (r).clause == &(c), msg)
+      |
+      |/* a vector every contract holds on */
+      |static void good(Pre *pre, Post *post) {
+      |  memset(pre, 0, sizeof *pre);
+      |  memset(post, 0, sizeof *post);
+      |  pre->In_cnt = 5;
+      |  post->post_cnt = 6;
+      |  post->api_o_present = true;
+      |  post->api_o = 6;
+      |  pre->api_a = 3;
+      |  pre->api_b = 7;
+      |  post->api_z = 7;
+      |  pre->api_divs.elems[0].d = 1;
+      |  pre->api_divs.elems[1].d = 1;
+      |  pre->api_pair.b.d = 1;
+      |}
+      |
+      |int main(void) {
+      |  Pre pre;
+      |  Post post;
+      |  hamr_gx_result r;
+      |
+      |  good(&pre, &post);
+      |  HOLDS(P(compute_CEP_Pre_Container)(&pre), "good pre");
+      |  HOLDS(P(compute_CEP_Post_Container)(&pre, &post), "good post");
+      |
+      |  /* initialize: cnt must be 0 */
+      |  r = P(initialize_IEP_Post_Container)(&post);
+      |  FALSE_AT(r, P(initialize_initCnt_clause), "initCnt false");
+      |  post.post_cnt = 0;
+      |  HOLDS(P(initialize_IEP_Post_Container)(&post), "initCnt");
+      |
+      |  /* the first false clause in arsit's order: counts before sends */
+      |  good(&pre, &post);
+      |  post.post_cnt = 7;
+      |  post.api_o = 8;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(compute_spec_counts_guarantee_clause), "counts first");
+      |  post.post_cnt = 6;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(compute_spec_sends_guarantee_clause), "then sends");
+      |  /* a case: its assume false, it holds */
+      |  good(&pre, &post);
+      |  post.post_cnt = 5;
+      |  post.api_o = 5;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(compute_spec_counts_guarantee_clause), "counts, not the case");
+      |  FALSE_AT(P(compute_case_nonNeg)(5, 5, 3), P(compute_case_nonNeg_clause), "case false");
+      |  HOLDS(P(compute_case_nonNeg)(5, 5, -3), "case vacuous");
+      |
+      |  /* the pre-condition: the integration constraint, then the assumes */
+      |  good(&pre, &post);
+      |  pre.api_a = 50;
+      |  FALSE_AT(P(compute_CEP_Pre_Container)(&pre), P(I_Assm_a_clause), "aSmall");
+      |  FALSE_AT(P(compute_CEP_T_Assm)(100), P(compute_spec_convert_assume_clause), "convert");
+      |
+      |  /* invariants, recursive: an element of an array, a field of a record */
+      |  good(&pre, &post);
+      |  pre.api_divs.elems[1].n = -1;
+      |  FALSE_AT(P(compute_CEP_Pre_Container)(&pre), hamr_gx_GumboC_Div_i_quotient_Invariant_clause, "an element false");
+      |  /* an error after a false element, in the same array: the error is the result */
+      |  good(&pre, &post);
+      |  pre.api_divs.elems[0].n = -1;
+      |  pre.api_divs.elems[1].d = 0;
+      |  ERROR_AT(P(compute_CEP_Pre_Container)(&pre), DIV_BY_ZERO, hamr_gx_GumboC_Div_i_quotient_Invariant_clause, "error after a false element");
+      |  /* an error after a false field of a record (Pair_i: a, then b) */
+      |  good(&pre, &post);
+      |  pre.api_pair.a.t = -1.0f;
+      |  pre.api_pair.b.d = 0;
+      |  r = hamr_gx_D_Inv_GumboC_Pair_i(&pre.api_pair);
+      |  ERROR_AT(r, DIV_BY_ZERO, hamr_gx_GumboC_Div_i_quotient_Invariant_clause, "error after a false field");
+      |  /* across parameters (divs is checked before pair): a false one, then an error */
+      |  good(&pre, &post);
+      |  pre.api_divs.elems[0].n = -1;
+      |  pre.api_pair.b.d = 0;
+      |  ERROR_AT(P(compute_CEP_Pre_Container)(&pre), DIV_BY_ZERO, hamr_gx_GumboC_Div_i_quotient_Invariant_clause, "error after a false parameter");
+      |  /* an error first stops there: divs' error precedes pair's false */
+      |  good(&pre, &post);
+      |  pre.api_divs.elems[0].d = 0;
+      |  pre.api_pair.a.t = -1.0f;
+      |  r = P(compute_CEP_Pre_Container)(&pre);
+      |  CHECK(r.error == HAMR_GX_ERR_DIV_BY_ZERO, "first error");
+      |  /* and nothing after it is evaluated: floatBits' NaN observation is not reached */
+      |  good(&pre, &post);
+      |  pre.api_divs.elems[0].d = 0;
+      |  pre.api_r.t = NAN;
+      |  r = P(compute_CEP_Post_Container)(&pre, &post);
+      |  CHECK(r.error == HAMR_GX_ERR_DIV_BY_ZERO && r.nan_site == -1 && r.nan_clause == NULL, "stops at the error");
+      |  /* arsit's order: the invariants before the guarantees */
+      |  good(&pre, &post);
+      |  pre.api_rr.elems[0].elems[1].t = -2.0f;
+      |  post.post_cnt = 7;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), hamr_gx_GumboC_Rec_i_nonNegative_Invariant_clause, "invariants first");
+      |  /* deep nesting: an array of arrays of records */
+      |  good(&pre, &post);
+      |  pre.api_rr.elems[1].elems[0].t = -2.0f;
+      |  FALSE_AT(hamr_gx_D_Inv_GumboC_RecArrArr(&pre.api_rr), hamr_gx_GumboC_Rec_i_nonNegative_Invariant_clause, "nested");
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), hamr_gx_GumboC_Rec_i_nonNegative_Invariant_clause, "nested in post");
+      |  HOLDS(hamr_gx_D_Inv_Guard_GumboC_RecArrArr(false, &pre.api_rr), "an absent value's invariant");
+      |
+      |  /* invalid inputs: an enum out of range, an over-long String */
+      |  good(&pre, &post);
+      |  pre.api_r.mode = (hamr_GumboC_Mode) 7u;
+      |  r = P(compute_spec_enumerated_guarantee)(&pre.api_r);
+      |  CHECK(r.error == HAMR_GX_ERR_INVALID_INPUT && r.site == 1u && r.clause == NULL, "invalid enum");
+      |  r = P(compute_CEP_Post_Container)(&pre, &post);
+      |  CHECK(r.error == HAMR_GX_ERR_INVALID_INPUT && r.site > 1u, "invalid enum, aggregate");
+      |  good(&pre, &post);
+      |  pre.api_nm.len = HAMR_STRING_CAPACITY + 1u;
+      |  CHECK(P(compute_CEP_Pre_Container)(&pre).error == HAMR_GX_ERR_INVALID_INPUT, "invalid String");
+      |
+      |  /* the first NaN observation: floatBits, after the invariant it falsifies */
+      |  good(&pre, &post);
+      |  pre.api_r.t = NAN;
+      |  r = P(compute_CEP_Post_Container)(&pre, &post);
+      |  FALSE_AT(r, hamr_gx_GumboC_Rec_i_nonNegative_Invariant_clause, "NaN invariant");
+      |  CHECK(r.nan_clause == &P(compute_spec_floatBits_guarantee_clause) && r.nan_site >= 0, "NaN clause");
+      |  good(&pre, &post);
+      |  CHECK(P(compute_CEP_Post_Container)(&pre, &post).nan_site == -1, "no NaN");
+      |
+      |  /* an event-data payload: absent is guarded */
+      |  good(&pre, &post);
+      |  HOLDS(P(compute_spec_eventArray_guarantee)(false, &pre.api_ea), "absent ea");
+      |
+      |  /* the sporadic thread: an integration guard and a handler, which hold when e is absent */
+      |  HOLDS(S(I_Assm_Guard_e)(false, -5), "absent e");
+      |  FALSE_AT(S(I_Assm_Guard_e)(true, -5), S(I_Assm_e_clause), "negative e");
+      |  HOLDS(S(compute_CEP_Handler_e_Guar)(1, false, 2), "handler, absent");
+      |  FALSE_AT(S(compute_CEP_Handler_e_Guar)(1, true, 2), S(compute_handle_e_latched_guarantee_clause), "handler, present");
+      |  HOLDS(S(compute_CEP_Post)(0, 2, true, 2, false, 0), "handler-only post");
+      |  FALSE_AT(S(compute_CEP_Pre)(0, true, -1), S(I_Assm_e_clause), "sporadic pre");
+      |
+      |  printf("%d failures\n", fails);
+      |  return fails == 0 ? 0 : 1;
+      |}
+      |""".stripMargin
+
+}
+
+class GumboCGenTest extends TestSuite {
+  import GumboCGenTest._
+
+  val modelsDir: Os.Path = MicrokitTestUtil.resourcesDir / "models" / "GumboC"
+
+  lazy val main = new GumboCModel(modelsDir / "sysml", "gc")
+  lazy val edges = new GumboCModel(modelsDir / "oracle", "go")
+  lazy val negative = new GumboCModel(modelsDir / "negative", "gn")
+
+  val tests = Tests {
+    * - {
+      val g = generate(main)
+      println(g.msgs.mkString("\n"))
+      println(g.files.map(_._1).mkString(", "))
+      assert(!g.msgs.exists(_.startsWith("error")), g.msgs.mkString("\n"))
+      assert(g.files0.threads.size == 2)
+      for ((b, out) <- build(g, "main", mainHarness)) assert(out.contains("0 failures"), s"$b:\n$out")
+    }
+
+    * - {
+      val g = generate(edges)
+      println(g.msgs.mkString("\n"))
+      println(g.files.map(_._1).mkString(", "))
+      build(g, "edges", trivialMain)
+    }
+
+    * - {
+      // a thread with any generation error gets no files, and an error says so
+      val g = generate(negative)
+      println(g.msgs.mkString("\n"))
+      val failedThreads = g.msgs.filter(_.contains("gets no C GUMBOX"))
+      assert(failedThreads.nonEmpty, g.msgs.mkString("\n"))
+      val generated = g.files0.threads.elements.map(_.path.elements.mkString("."))
+      for (m <- failedThreads; t <- generated) assert(!m.contains(s"${t.split('.').last} gets no"), s"$t: generated, yet $m")
+      build(g, "negative", trivialMain)
+    }
+  }
+}
