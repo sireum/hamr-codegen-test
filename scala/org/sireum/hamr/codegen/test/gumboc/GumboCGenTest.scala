@@ -49,6 +49,16 @@ object GumboCGenTest {
       "c11-portable" -> (Seq(cc, "-std=c11", "-O0", "-fsanitize=undefined", "-fno-sanitize-recover=all",
         "-DHAMR_GUMBOX_NO_OVERFLOW_BUILTINS") ++ warn),
       "cxx17" -> (Seq(cxx, "-std=c++17", "-x", "c++", "-O2") ++ warn))
+    // every generated header together, in one C file and one C++ file
+    val hs = g.files.map(_._1).filter(_.endsWith(".h"))
+    val hpps = g.files.map(_._1).filter(_.endsWith(".hpp"))
+    (dir / "all-headers.c").writeOver(hs.map(h => s"#include \"$h\"\n").mkString)
+    (dir / "all-headers.cpp").writeOver((hs ++ hpps).map(h => s"#include \"$h\"\n").mkString)
+    for ((f, cmd) <- Seq("all-headers.c" -> Seq(cc, "-std=c11"), "all-headers.cpp" -> Seq(cxx, "-std=c++17"))) {
+      val c = Os.proc(ISZ((cmd ++ Seq("-pedantic-errors", "-fsyntax-only", "-Wall", "-Wextra", "-Werror", s"-I${dir.value}",
+        (dir / f).value.value)).map(x => String(x)): _*)).at(dir).redirectErr.run()
+      assert(c.ok, s"the generated headers together ($f):\n${c.out.value.linesIterator.take(40).mkString("\n")}")
+    }
     // every C++ facade header compiles on its own (C++17, -pedantic-errors)
     for (h <- g.files.map(_._1).filter(_.endsWith(".hpp"))) {
       (dir / s"facade-$h.cpp").writeOver(s"#include \"$h\"\n")
@@ -79,6 +89,13 @@ object GumboCGenTest {
     for ((n, t) <- g.files) (dir / n).writeOver(t)
     GumboCProgram.runtimeHeader.copyOverTo(dir / "hamr_gumbox_rt.h")
     (dir / "main.cpp").writeOver(cppMain)
+    (dir / "other.cpp").writeOver(
+      g.files.map(_._1).filter(_.endsWith(".hpp")).map(h => s"#include \"$h\"\n").mkString +
+        """
+          |// a second translation unit including the facades: their inline functions are one entity each
+          |std::string otherDescribe(const hamr_gx_result &r) { return hamr::gumbox::describe(hamr::gumbox::Result(r)); }
+          |const hamr_gx_site *(*otherFindSite())(const hamr_gx_site *, std::uint32_t, std::uint32_t) { return &hamr::gumbox::findSite; }
+          |""".stripMargin)
     (dir / "main.c").writeOver(cMain)
     println(s"mixed-language build in ${dir.value}")
     val cc = Os.env("CC").getOrElse(String("cc")).value
@@ -99,7 +116,8 @@ object GumboCGenTest {
     // C objects, C++ caller
     for (c <- cs) run(Seq(cc, "-std=c11") ++ common ++ Seq("-c", c, "-o", s"$c.o"))
     run(Seq(cxx, "-std=c++17") ++ common ++ Seq("-c", "main.cpp", "-o", "main.cpp.o"))
-    run(Seq(cxx) ++ Seq("-fsanitize=undefined", "-o", s"$name-cpp-caller") ++ cs.map(c => s"$c.o") ++ Seq("main.cpp.o", "-lm"))
+    run(Seq(cxx, "-std=c++17") ++ common ++ Seq("-c", "other.cpp", "-o", "other.cpp.o"))
+    run(Seq(cxx) ++ Seq("-fsanitize=undefined", "-o", s"$name-cpp-caller") ++ cs.map(c => s"$c.o") ++ Seq("main.cpp.o", "other.cpp.o", "-lm"))
     // C sources as C++, C caller
     for (c <- cs) run(Seq(cxx, "-std=c++17", "-x", "c++") ++ common ++ Seq("-c", c, "-o", s"$c.cxx.o"))
     run(Seq(cc, "-std=c11") ++ common ++ Seq("-c", "main.c", "-o", "main.c.o"))
@@ -128,6 +146,10 @@ object GumboCGenTest {
       |#define CHECK(c, msg) do { if (!(c)) { std::printf("FAIL %s (line %d)\n", msg, __LINE__); fails++; } } while (0)
       |
       |static bool same(const char *a, const char *b) { return std::strcmp(a, b) == 0; }
+      |
+      |/* other.cpp: a second translation unit including the facades */
+      |std::string otherDescribe(const hamr_gx_result &r);
+      |const hamr_gx_site *(*otherFindSite())(const hamr_gx_site *, std::uint32_t, std::uint32_t);
       |
       |static void good(pp::PreState &pre, pp::PostState &post) {
       |  std::memset(&pre, 0, sizeof pre);
@@ -175,6 +197,8 @@ object GumboCGenTest {
       |  r = pp::compute_CEP_Pre_Container(pre);
       |  CHECK(!r.ok() && !r.holds() && r.error() == Error::DivByZero && r.clause() == inv::GumboC_Div_i_quotient_Invariant_clause, "an error");
       |  CHECK(same(hamr::gumbox::to_string(r.error()), "integer division or remainder by zero"), "to_string");
+      |  CHECK(otherDescribe(r.raw()) == hamr::gumbox::describe(r) && otherFindSite() == &hamr::gumbox::findSite,
+      |    "one describe and one findSite across translation units");
       |  CHECK(hamr::gumbox::describe(r) == "invariant quotient of GumboC::Div_i failed: integer division or remainder by zero at GumboC.sysml:60:21 (/ by zero)",
       |    "describe an error");
       |  CHECK(inv::D_Inv_GumboC_DivArr(pre.api_divs).error() == Error::DivByZero, "an invariant by reference");
@@ -278,6 +302,8 @@ object GumboCGenTest {
       |  hamr_gx_result a = P(compute_spec_nanA_guarantee)(NAN);
       |  hamr_gx_result b = P(compute_spec_nanB_guarantee)(NAN);
       |  CHECK(a.nan_site >= 0 && b.nan_site >= 0 && a.nan_site != b.nan_site, "two NaN sites");
+      |  hamr_gx_result fr = P(compute_spec_nanF_guarantee)(NAN);
+      |  CHECK(fr.nan_site >= 0 && fr.nan_site != a.nan_site && fr.nan_site != b.nan_site, "a function's NaN site is its own");
       |  pre.api_x = NAN;
       |  hamr_gx_result r = P(compute_CEP_Post_Container)(&pre, &post);
       |  HOLDS(r, "NaN, holds");
@@ -495,6 +521,7 @@ class GumboCGenTest extends TestSuite {
   lazy val negative = new GumboCModel(modelsDir / "negative", "gn")
   lazy val gen = new GumboCModel(modelsDir / "gen", "gg")
   lazy val collide = new GumboCModel(modelsDir / "gen-collide", "gx")
+  lazy val typesClash = new GumboCModel(modelsDir / "gen-types", "gt")
 
   val tests = Tests {
     * - {
@@ -524,6 +551,8 @@ class GumboCGenTest extends TestSuite {
       val g = generate(negative)
       println(g.msgs.mkString("\n"))
       val failedThreads = g.msgs.filter(_.contains("gets no C GUMBOX"))
+      // the emitter's reason, with its position, not only the generator's summary of it
+      assert(g.msgs.exists(m => m.startsWith("error: [") && m.contains("is recursive, which the C GUMBOX does not support")), g.msgs.mkString("\n"))
       val summary = g.files0.summary.render.value
       assert(summary.contains("top_impl_Instance.ip.t: none (generation errors, reported)") &&
         summary.contains("top_impl_Instance.qp.t: none (outside the C GUMBOX profile, reported)"), summary)
@@ -541,6 +570,11 @@ class GumboCGenTest extends TestSuite {
       println(g.msgs.mkString("\n"))
       assert(!g.msgs.exists(_.startsWith("error")), g.msgs.mkString("\n"))
       for ((b, out) <- build(g, "gen", genHarness)) assert(out.contains("0 failures"), s"$b:\n$out")
+      // one NaN-site numbering per file: the clauses' and the functions' ids are distinct, each in the table
+      val src = g.files.find(_._1 == "gx_top_impl_Instance_gp_t_gumbox.c").get._2
+      val calls = "hamr_gx_nan\\(cx, (\\d+)".r.findAllMatchIn(src).map(_.group(1)).toSeq
+      val table = "\\{(\\d+)u, \"NAN\"".r.findAllMatchIn(src).map(_.group(1)).toSeq
+      assert(calls.size == 3 && calls.distinct.size == calls.size && table.sorted == calls.sorted, s"calls $calls, table $table")
     }
 
     * - {
@@ -550,8 +584,22 @@ class GumboCGenTest extends TestSuite {
       println(g.msgs.mkString("\n"))
       assert(g.msgs.exists(m => m.startsWith("error") && m.contains("would both be the C GUMBOX files gx_top_impl_Instance_a_b_t_gumbox")), g.msgs.mkString("\n"))
       assert(g.msgs.exists(m => m.startsWith("error") && m.contains("compute_case_X_u would be defined twice")), g.msgs.mkString("\n"))
-      assert(g.files0.threads.isEmpty, g.files0.threads.elements.map(_.prefix).mkString(", "))
+      assert(g.msgs.exists(m => m.startsWith("error") && m.contains("top_impl_Instance.cq.t and top_impl_Instance.CQ.t would both be the C GUMBOX files")), g.msgs.mkString("\n"))
+      // an invariant no thread uses, calling a recursive function: the reason and the type, positioned
+      assert(g.msgs.exists(m => m.startsWith("error: [") && m.contains("GUMBO__Library::libEven is recursive")), g.msgs.mkString("\n"))
+      assert(g.msgs.exists(m => m.startsWith("error: [") && m.contains("GumboCCollide::Rec2_i has no datatype invariant in C: its invariant even calls GumboCCollide::GUMBO__Library::libEven")), g.msgs.mkString("\n"))
+      assert(g.files0.threads.elements.map(_.prefix.value) == Seq("gx_top_impl_Instance_hp_t") &&
+        !GumboCTestSupport.opt(g.files0.invariantsHeader).exists(_.render.value.contains("D_Inv_GumboCCollide_Rec2_i")),
+        g.files0.threads.elements.map(_.prefix).mkString(", "))
       assert(g.files0.summary.render.value.contains("top_impl_Instance.a_b.t: none (its C names clash with another thread's)"), g.files0.summary.render.value)
+    }
+
+    * - {
+      // a type named like another type's NaN helper: a generation error, and no thread gets files
+      val g = generate(typesClash)
+      println(g.msgs.mkString("\n"))
+      assert(g.msgs.exists(m => m.startsWith("error") && m.contains("The C name hamr_GumboCTypesClash_FRec_i_has_nan is generated for both")), g.msgs.mkString("\n"))
+      assert(g.files0.threads.isEmpty && g.files0.summary.render.value.contains("none (the portable types have errors, reported)"), g.files0.summary.render.value)
     }
   }
 }

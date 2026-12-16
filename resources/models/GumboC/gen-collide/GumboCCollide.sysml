@@ -1,7 +1,26 @@
 // C names the C GUMBOX would define twice (milestone 1, step 2c): two thread paths that mangle
-// alike (a_b.t and a.b_t), and case ids X and X_u (the generated `_u` form of X).
+// alike (a_b.t and a.b_t) or differ only in case (cq.t and CQ.t), and case ids X and X_u (the
+// generated `_u` form of X); and an invariant no thread uses that calls a recursive function (it is
+// reported, not silently dropped). A type named like another's NaN helper is in gen-types.
 package GumboCCollide {
     private import HAMR::*;
+
+    language "GUMBO" /*{
+        library
+          functions
+            def libEven(n: Base_Types::Integer_32): Base_Types::Boolean := if n == 0 [i32] ? true else libOdd(n - 1 [i32]);
+            def libOdd(n: Base_Types::Integer_32): Base_Types::Boolean := if n == 0 [i32] ? false else libEven(n - 1 [i32]);
+    }*/
+
+    // used only by a process port: no thread's error would mention it
+    part def Rec2_i :> Struct {
+        part n: Base_Types::Integer_32;
+        language "GUMBO" /*{
+            invariants
+                inv even "n is even, recursively":
+                    GumboCCollide::GUMBO__Library::libEven(n);
+        }*/
+    }
 
     part def t_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
@@ -45,6 +64,22 @@ package GumboCCollide {
         attribute :>> Domain = 4;
     }
 
+    part def p4 :> Process {
+        part t: t_t;
+        attribute :>> Domain = 5;
+    }
+
+    part def p6 :> Process {
+        part t: t_t;
+        attribute :>> Domain = 7;
+    }
+
+    part def p5 :> Process {
+        port r2: DataPort { out :>> type : Rec2_i; }
+        part t: t_t;
+        attribute :>> Domain = 6;
+    }
+
     part def proc_impl :> Processor {
         attribute :>> Frame_Period = 1000[ms];
         attribute :>> Clock_Period = 2[ms];
@@ -55,11 +90,20 @@ package GumboCCollide {
         part a_b: p1;
         part a: p2;
         part cp: p3;
+        part cq: p4;
+        part CQ: p6;
+        part hp: p5;
         allocation b0: Deployment_Properties::Actual_Processor_Binding
             allocate a_b to proc;
         allocation b1: Deployment_Properties::Actual_Processor_Binding
             allocate a to proc;
         allocation b2: Deployment_Properties::Actual_Processor_Binding
             allocate cp to proc;
+        allocation b3: Deployment_Properties::Actual_Processor_Binding
+            allocate cq to proc;
+        allocation b4: Deployment_Properties::Actual_Processor_Binding
+            allocate CQ to proc;
+        allocation b5: Deployment_Properties::Actual_Processor_Binding
+            allocate hp to proc;
     }
 }

@@ -41,10 +41,12 @@ object GumboCProgram {
               extra: GumboCEmitter => Seq[CFun] = _ => Seq()): Program = {
     val portable = GumboCTypes.generate(aadlTypes = m.types, symbolTable = m.symbolTable, maxStringSize = 64, extraTypes = ISZ(),
       exprTypes = ISZ(), exprString = F, reporter = Reporter.create)
-    val normReporter = Reporter.create
-    val reporter = Reporter.create
-    val nz = GumboCNormalizer(normReporter)
-    val em = GumboCEmitter(m.types, portable.stringCapacity, nz, reporter)
+    // the emitter stores copies of its normalizer and reporter (Slang copies a mutable argument): its
+    // own are used throughout, so clauses and GUMBO functions share one NaN-site numbering
+    val em = GumboCEmitter(m.types, portable.stringCapacity, GumboCNormalizer(Reporter.create), Reporter.create)
+    val nz = em.nz
+    val normReporter = em.nz.reporter
+    val reporter = em.reporter
     // container field types, quietly: a port or state variable whose type the header does not define
     // (outside the profile, or used only by a thread outside it) is left out
     val defined = portable.types.elements.map(_.name.value).toSet

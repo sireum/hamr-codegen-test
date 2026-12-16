@@ -31,6 +31,8 @@ package GumboCGen {
                 k: Base_Types::Integer_8;
             functions
                 def pick(x: Base_Types::Integer_8, y: Base_Types::Integer_8): Base_Types::Integer_8 := x;
+                // a NaN observation inside a function: its site id is distinct from the clauses' own
+                def sameF(f: Base_Types::Float_32): Base_Types::Boolean := (f + 1.0 [f32]) == f;
             integration
                 guarantee dNonNeg "d is not negative":
                     d >= 0 [i8];
@@ -55,6 +57,8 @@ package GumboCGen {
                     ((10 [i8] / dv) != 0 [i8]) | true;
                 guarantee kShadow "a binder named like the state variable k reads the binder":
                     (0 .. 3) -> forAll {in k; k >= 0};
+                guarantee nanF "observes a computed float in a function":
+                    sameF(x) | true;
         }*/
     }
 
