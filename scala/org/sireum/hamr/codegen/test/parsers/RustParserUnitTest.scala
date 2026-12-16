@@ -1072,7 +1072,7 @@ class RustParserUnitTest extends TestSuite {
       val contract = "requires\n// assume x\nexists|z: int| z == a, ensures forall|w: int| w > a"
       val body = "{ let c = |p: u8| -> (r: u8) requires p > 0 ensures p < 9 { p }; let l = 1;"
       val (idx, r) = parse(s"""verus! {
-        |fn g(a: u8) $contract $body
+        |fn g(a: u8) -> (r: u8) $contract $body
         |  for i in 0..3 invariant_except_break i < 9, invariant
         |    // invariant inv
         |    i < 3, ensures a > 0 { while a > 1 invariant a > 2 { loop invariant a > 3 { } } } }
@@ -1085,9 +1085,9 @@ class RustParserUnitTest extends TestSuite {
       def of(cs: ISZ[Clause]) = for (c <- cs.elements.toVector; e <- c.entries.elements)
         yield (c.context.name.value, text(idx, c.ownerSpan), c.keyword.value, text(idx, e.span), visible(idx, e.scope).toVector.sorted.mkString(" "))
       val g = fn(idx, "g")
-      assert(of(g.clauses) == Vector(("Signature", "fn", "requires", "exists|z: int| z == a", "a"), ("Signature", "fn", "ensures", "forall|w: int| w > a", "a")), of(g.clauses))
+      assert(of(g.clauses) == Vector(("Signature", "fn", "requires", "exists|z: int| z == a", "a"), ("Signature", "fn", "ensures", "forall|w: int| w > a", "a r")), of(g.clauses))
       // the `ensures` of a `for` do not see its pattern
-      assert(of(g.innerClauses) == Vector(("Closure", "|", "requires", "p > 0", "a c l p"), ("Closure", "|", "ensures", "p < 9", "a c l p"),
+      assert(of(g.innerClauses) == Vector(("Closure", "|", "requires", "p > 0", "a c l p"), ("Closure", "|", "ensures", "p < 9", "a c l p r"),
         ("For", "for", "invariant_except_break", "i < 9", "a c i l"), ("For", "for", "invariant", "i < 3", "a c i l"), ("For", "for", "ensures", "a > 0", "a c l"),
         ("While", "while", "invariant", "a > 2", "a c i l"), ("Loop", "loop", "invariant", "a > 3", "a c i l")), of(g.innerClauses))
       assert(g.innerClauses(3).entries(0).gumboOpt.map(_.id.value) == Some("inv"))
@@ -1111,14 +1111,14 @@ class RustParserUnitTest extends TestSuite {
       // step 2: what a contract or proof holds that is not parsed yet is a recorded region
       val (idx, r) = parse(
         """verus! {
-          |proof fn f(x: int) requires x > 0 recommends x > 1 via g, decreases x when x > 0 via h, opens_invariants none, no_unwind
+          |proof fn f(x: int) requires x > 0 recommends x > 1 via g decreases x when x > 0 via h opens_invariants none, no_unwind
           |{ calc! { (==) x; { } x; } let s = seq![1, 2]; assert(forall|i: int| #[trigger] s[i] == 0 && #[verifier::x] a); other!(a); }
           |}
           |#[verus_spec(ensures true)] fn e() { proof! { lemma(); } set![1]; }
           |""".stripMargin)
       assert(!r.hasError, errs(r))
       val got = idx.regions.elements.filter(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque).map(_.reason.value).toVector
-      assert(got == Vector("clause recommends", "clause decreases", "clause opens_invariants", "macro calc", "macro seq", "expression attribute", "macro proof"), got)
+      assert(got == Vector("macro calc", "macro seq", "expression attribute", "macro proof"), got)
     }
 
     /** an expression tree as `Kind(children)`, with the text of leaves */
@@ -1154,7 +1154,7 @@ class RustParserUnitTest extends TestSuite {
       assert(f.innerClauses.elements.map(c => (c.context.name.value, c.keyword.value, c.entries.size.toInt)).toVector ==
         Vector(("Assert", "requires", 2), ("Assert", "requires", 1), ("Atomically", "invariant", 1), ("Atomically", "ensures", 1)))
       assert(idx.locals(String("f")).elements.map(b => (b.name.value, b.kind.name.value)).toVector == Vector(("x", "Quantifier"), ("y", "Quantifier"), ("i", "Quantifier"),
-        ("u", "AtomicUpdate"), ("u", "AtomicUpdate"), ("q", "Return"), ("A", "MatchArm"), ("C", "MatchArm"), ("v", "Matches"), ("z", "Let")), idx.locals(String("f")))
+        ("u", "AtomicUpdate"), ("u", "AtomicUpdate"), ("q", "AtomicUpdate"), ("A", "MatchArm"), ("C", "MatchArm"), ("v", "Matches"), ("z", "Let")), idx.locals(String("f")))
     }
 
     * - {
@@ -1193,7 +1193,7 @@ class RustParserUnitTest extends TestSuite {
 
     * - {
       // what Verus rejects is diagnosed, and the statement after it survives
-      for (bad <- Vector("assert(a) requires b;", "assert(a) by;", "assert(a) by requires b { }", "assert(a, b);", "assert();", "assume(a, b);", "assert forall|x| a;", "assert forall a by { }",
+      for (bad <- Vector("assert(a) requires b;", "assert(a) by;", "assert(a) by requires b { }", "assert(a, b);", "assert();", "assume(a, b);", "assert forall|x| a;", "assert forall a by { }", "assert forall|tracked x| a by { }",
         "assert forall|x| a by;", "reveal();", "reveal(f, 3);", "reveal_with_fuel(f, 1, 2);", "a is P::Q;", "a is;", "a is P(x);", "a <==> b <==> c;", "(&&& a &&& b);", "&&& a &&& (b matches P &&& c);",
         "forall|x| #![trigger] a;", "forall|x| #[trigger(x)] a;", "g() atomically { };", "g() atomically |u| invariant a { };", "g() atomically |u| ;", "a matches;")) {
         val (got, idx, r) = stmts(s"$bad let after = 1;")
@@ -1244,6 +1244,124 @@ class RustParserUnitTest extends TestSuite {
         val sizes = try codeSizes(in.readAllBytes()) finally in.close()
         assert(sizes.nonEmpty && sizes.forall(_._2 < 7500), s"$cls: ${sizes.filter(_._2 >= 7500)}")
       }
+    }
+
+    * - {
+      // step 4: return names are visible in `ensures` only, also for closures and in the attribute form
+      val (idx, r) = parse("""verus! {
+        |fn f(a: u8) -> (tracked r: u8) requires q0 ensures q1, default_ensures q2, returns q3 { let c = proof_fn[Once, Copy] |tracked (x, y): (A, B), z: C| -> (o: u8) requires q4 ensures q5 { q6 }; q7 }
+        |assume_specification[ h ](b: u8) -> ((m, n): (A, B)) requires q8 ensures q9;
+        |}
+        |#[verus_spec(s => requires t0, ensures t1)] fn g(d: u8) -> u8 { t2 }
+        |#[verus_spec(s: u8 => ensures t3)] fn h(e: u8) -> u8 { 1 }
+        |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      val src = text(idx, Span(0, idx.source.cis.size))
+      def sees(at: Predef.String) = visible(idx, idx.symbolAt(Z(src.indexOf(at))).get.scopeOpt.get.id).toVector.sorted.mkString(" ")
+      for ((at, want) <- Vector(("q0", "a"), ("q1", "a r"), ("q2", "a r"), ("q3", "a"), ("q4", "a c x y z"), ("q5", "a c o x y z"), ("q6", "a c x y z"), ("q7", "a c"), ("q8", "b"), ("q9", "b m n"),
+        ("t0", "d"), ("t1", "d s"), ("t2", "d"), ("t3", "e s"))) assert(sees(at) == want, s"$at: ${sees(at)}")
+      val bs = idx.allBindings.elements.map(b => (b.name.value, b.kind.name.value, b.mode.value)).toVector
+      assert(Vector(("r", "Return", "tracked"), ("x", "ClosureParam", "tracked"), ("y", "ClosureParam", "tracked"), ("z", "ClosureParam", ""), ("o", "Return", ""), ("m", "Return", "")).forall(bs.contains), bs)
+      // a proof closure is marked, with its options
+      val clo = body(idx, "f").children(0).children(1)
+      assert(clo.kind == RustNodeKind.Closure && clo.children(0).kind == RustNodeKind.ProofFn && text(idx, clo.children(0).span) == "proof_fn[Once, Copy]")
+    }
+
+    * - {
+      // function-value types and closures: what Verus accepts, in its parser or in the macros after it
+      for (ok <- Vector("spec_fn()", "spec_fn(x: u8, u8,) -> bool", "FnSpec(A)", "proof_fn()", "proof_fn<'a>(A)", "proof_fn<T>(tracked A) -> tracked B", "proof_fn<'a, T>(x: A, tracked y: B)",
+        "proof_fn[](A)", "proof_fn[Once](A)", "proof_fn[Mut, Copy, Send, Sync, ReqEns<F<A, B>>,](A)", "for<'a> fn(&'a u8, ...) -> u8", "fn(a: u8) -> proof_fn() -> tracked A")) {
+        val (_, r) = parse(s"verus! { proof fn f(x: $ok) -> $ok; }")
+        assert(!r.hasError, s"$ok: ${errs(r)}")
+      }
+      for (bad <- Vector("spec_fn", "spec_fn(tracked A)", "spec_fn(tracked x: A)", "spec_fn(A, ...)", "spec_fn(A) -> tracked B", "spec_fn(A) -> (r: B)", "for<'a> spec_fn(&'a A)", "proof_fn<A, B>(A)",
+        "proof_fn<T, 'a>(A)", "proof_fn<T>[Once](A)", "proof_fn[Once, Mut](A)", "proof_fn[Copy, Copy](A)", "proof_fn[Foo](A)", "proof_fn[a::Once](A)", "proof_fn[ReqEns](A)", "proof_fn[ReqEns<A, B>](A)",
+        "proof_fn[,](A)", "proof_fn(A) -> (r: B)", "for<'a> proof_fn(&'a A)", "fn(A) -> (r: B)", "fn(A) -> tracked B", "F<dyn Fn(A) -> tracked B>")) {
+        val (idx, r) = parse(s"verus! { proof fn f(x: $bad, y: u8); fn next() {} }")
+        assert(r.hasError, s"accepted: $bad")
+        assert(idx.parameters(String("f")).elements.map(_.name.value) == Vector("x", "y") && idx.fnsByPath(String("next")).size == 1, bad)
+      }
+      for (ok <- Vector("|tracked x| x", "forall|tracked x| x", "proof_fn |tracked #[a] x: A, y| x", "move proof_fn[Mut] |x| -> tracked A { x }", "proof_fn[ReqEns<A>] |x| x", "|x| ensures a, b { x }", "|ghost| ghost", "async move || x")) {
+        val (_, _, r) = stmts(s"let c = $ok;")
+        assert(!r.hasError, s"$ok: ${errs(r)}")
+      }
+      for (bad <- Vector("|ghost x| x", "proof_fn |#[a] tracked x| x", "|x| -> tracked A { x }", "proof_fn[ReqEns<A>] |x| requires a { x }", "proof_fn[Foo] |x| x", "|x| requires a x")) {
+        val (_, idx, r) = stmts(s"let c = $bad; let after = 1;")
+        assert(r.hasError && idx.locals(String("f")).elements.exists(_.name.value == "after"), bad)
+      }
+      // `ghost` and `tracked` are no patterns
+      for (bad <- Vector("let (ghost a, b) = c;", "let S { tracked x } = c;", "match c { tracked x => 1 }")) assert(stmts(bad)._3.hasError, bad)
+      for (ok <- Vector("let ghost (a, b) = c;", "let tracked S { x } = c;", "let (Ghost(a), Tracked(b)) = c;")) assert(!stmts(ok)._3.hasError, ok)
+    }
+
+    /** each clause of `cs` as `keyword: entries | part entry`, with the attributes of entries and group triggers */
+    def clauseText(idx: RustIndex, cs: ISZ[Clause]): Vector[Predef.String] = {
+      def e(x: ClauseEntry) = x.attrs.elements.map(a => s"<${a.path.value}>").mkString + text(idx, x.span)
+      cs.elements.toVector.map(c => c.keyword.value + (if (c.triggers.isEmpty) "" else s"(${c.triggers.size} triggers)") + ": " + c.entries.elements.map(e).mkString(" ; ") +
+        c.parts.elements.map(q => s" | ${q.keyword.value} ${e(q.entry)}").mkString)
+    }
+
+    * - {
+      // step 5: every clause of a function with its parts, the same in both forms
+      val contract = "by(nonlinear_arith) with x: A, tracked Tracked(y): Tracked<B>, -> z: C, w: D requires a, { b }, c recommends d, via e ensures #![trigger f(x)] #![auto] #![verifier::proof_note(\"n\")] f(x) == z, " +
+        "#[verifier::custom_err(\"m\")] g default_ensures h returns i decreases j, k when l via m opens_invariants any / [n, o], no_unwind when p"
+      val want = Vector("by: nonlinear_arith", "with: x: A ; Tracked(y): Tracked<B> | -> z: C | -> w: D", "requires: a ; { b } ; c", "recommends: d | via e", "ensures(2 triggers): <verifier::proof_note>f(x) == z ; <verifier::custom_err>g",
+        "default_ensures: h", "returns: i", "decreases: j ; k | when l | via m", "opens_invariants: any / [n, o]", "no_unwind:  | when p")
+      for (src <- Vector(s"verus! { fn t(q: u8) -> (r: u8) $contract { } }", s"#[verus_spec(r => $contract)] fn t(q: u8) -> u8 { }")) {
+        val (idx, r) = parse(src)
+        assert(!r.hasError, s"$src: ${errs(r)}")
+        // (the mode of an input is not part of its pattern)
+        assert(clauseText(idx, fn(idx, "t").clauses).map(_.replace("tracked Tracked", "Tracked")) == want, clauseText(idx, fn(idx, "t").clauses))
+        def sees(at: Predef.String) = visible(idx, idx.symbolAt(Z(src.indexOf(at))).get.scopeOpt.get.id).toVector.sorted.mkString(" ")
+        assert(Vector("a, {", "f(x) ==", "g default", "i decr", "p").map(a => sees(if (a == "p") "p" + (if (src.startsWith("verus")) " { }" else ")]") else a)) ==
+          Vector("q x y", "q r w x y z", "q r w x y z", "q x y", "q x y"))
+        assert(idx.regions.isEmpty)
+      }
+    }
+
+    * - {
+      // atomic specs (inventory §4.B): clauses, and what each part sees
+      val (idx, r) = parse("""verus! { fn t(q: u8) -> (r: u8)
+        |atomically (au) { type P, (a: A, b: B) -> (c: C), requires q0, ensures q1 outer_mask any, inner_mask [m], }, requires q2 ensures q3 { q4 }
+        |fn u() atomically (au) { } ensures q5 { } }""".stripMargin)
+      assert(!r.hasError, errs(r))
+      val t = fn(idx, "t")
+      assert(clauseText(idx, t.clauses) == Vector("atomically: au", "requires: q2", "ensures: q3"))
+      assert(clauseText(idx, t.innerClauses) == Vector("requires: q0", "ensures: q1", "outer_mask: any", "inner_mask: [m]") && t.innerClauses.elements.forall(_.context == ClauseContext.AtomicSpec))
+      val src = text(idx, Span(0, idx.source.cis.size))
+      def sees(at: Predef.String) = visible(idx, idx.symbolAt(Z(src.indexOf(at))).get.scopeOpt.get.id).toVector.sorted.mkString(" ")
+      for ((at, want) <- Vector(("q0", "a au b q"), ("q1", "a au b c q"), ("q2", "au q"), ("q3", "a au b c q r"), ("q4", "au q"), ("q5", "au"))) assert(sees(at) == want, s"$at: ${sees(at)}")
+    }
+
+    * - {
+      // the order of clauses and what each owner may have (inventory §4.B-§4.E); a clause in the wrong place is
+      // diagnosed and still recorded, and what follows the contract survives
+      val idx0 = fn(stmts("assert(a) by(p) requires b; let c = |x| requires d { }; loop decreases e { }")._2, "f")
+      def has(src: Predef.String): (Predef.Set[Predef.String], Boolean, RustIndex) = {
+        val (idx, r) = parse(s"verus! { $src fn next() { } }")
+        ((for (i <- idx.allItems.elements; c <- i.clauses.elements ++ i.innerClauses.elements) yield c.keyword.value).toSet, r.hasError.value, idx)
+      }
+      val fns = Vector("by(p)", "with x: A", "atomically (u) { }", "requires a", "recommends a", "ensures a", "default_ensures a", "returns a", "decreases a", "opens_invariants any", "no_unwind")
+      val loops = Vector("invariant_except_break a", "invariant a", "invariant_ensures a", "ensures a", "decreases a")
+      for ((order, pre, post) <- Vector((fns, "fn t()", "{ }"), (loops, "fn t() { while x", "{ } }"), (loops, "fn t() { loop", "{ } }"), (loops.filter(!_.startsWith("invariant_ensures")), "fn t() { for x in y", "{ } }"),
+        (Vector("requires a", "ensures a"), "fn t() { let c = |x|", "{ }; }"), (Vector("requires a", "ensures a", "default_ensures a", "returns a", "opens_invariants any", "no_unwind"), "assume_specification[ t ]()", ";"));
+           i <- order.indices; j <- order.indices if i != j) {
+        val (ks, bad, idx) = has(s"$pre ${order(i)} ${order(j)} $post")
+        assert(bad == (i > j), s"$pre ${order(i)} ${order(j)}")
+        assert(Vector(i, j).forall(k => ks(order(k).takeWhile(c => c != ' ' && c != '('))) && idx.fnsByPath(String("next")).size == 1, s"$pre ${order(i)} ${order(j)}: $ks")
+      }
+      for ((ok, src) <- Vector((false, "fn t() invariant a { }"), (false, "fn t() { for x in y invariant_ensures a { } }"), (false, "fn t() { let c = |x| decreases a { }; }"), (false, "fn t() { loop requires a { } }"),
+        (false, "const C: u8 requires a { 1 }"), (true, "const C: u8 ensures a { 1 }"), (false, "assume_specification[ t ]() recommends a;"), (false, "fn t() requires a requires b { }"), (false, "fn t() decreases a via b when c { }"),
+        (false, "fn t() recommends a when b { }"), (false, "fn t() { while x decreases a when b { } }"), (false, "fn t() no_unwind a { }"), (false, "fn t() opens_invariants { }"), (false, "fn t() opens_invariants a, b { }"),
+        (true, "fn t() opens_invariants if a { [b] } else { c } { }"), (false, "fn t() by { }"), (false, "fn t() by(a, b) { }"), (false, "fn t() with x { }"), (false, "fn t() { while a ensures #![auto] b { } }"),
+        (false, "fn t() atomically (u) requires a { }"), (false, "fn t() atomically (u) { type P (a: A) } { }"), (false, "fn t() atomically (u) { -> (a: A) } { }"), (false, "fn t() atomically (u) { ensures a requires b } { }"),
+        (false, "fn t() atomically (u) { recommends a } { }"), (true, "fn t() decreases a, b via f { }"), (true, "fn t() requires { }"), (true, "fn t(when: u8, via: u8) requires when > via { }"))) {
+        val (_, bad, idx) = has(src)
+        assert(bad != ok, src)
+        assert(idx.fnsByPath(String("next")).size == 1, src)
+      }
+      // assertions and closures keep their clauses too
+      assert(idx0.innerClauses.elements.map(c => (c.context.name.value, c.keyword.value)).toVector == Vector(("Assert", "requires"), ("Closure", "requires"), ("Loop", "decreases")))
     }
   }
 }
