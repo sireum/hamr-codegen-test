@@ -157,6 +157,7 @@ object GumboCGenTest {
       |  post.api_o = 8;
       |  r = pp::compute_CEP_Post_Container(pre, post);
       |  CHECK(!r.holds() && r.ok() && r.clause() == pp::compute_spec_counts_guarantee_clause, "counts");
+      |  CHECK(hamr::gumbox::describe(r) == "compute guarantee counts of top_impl_Instance.pp.t is false", "describe a false clause");
       |  CHECK(same(hamr::gumbox::clauseId(r.clause()), "counts") && same(hamr::gumbox::clauseKind(r.clause()), "compute guarantee")
       |    && same(hamr::gumbox::clauseOwner(r.clause()), "top_impl_Instance.pp.t"), "counts' descriptor");
       |  CHECK(pp::compute_spec_counts_guarantee(pre.In_cnt, post.post_cnt).clause() == pp::compute_spec_counts_guarantee_clause, "counts by value");
@@ -174,6 +175,8 @@ object GumboCGenTest {
       |  r = pp::compute_CEP_Pre_Container(pre);
       |  CHECK(!r.ok() && !r.holds() && r.error() == Error::DivByZero && r.clause() == inv::GumboC_Div_i_quotient_Invariant_clause, "an error");
       |  CHECK(same(hamr::gumbox::to_string(r.error()), "integer division or remainder by zero"), "to_string");
+      |  CHECK(hamr::gumbox::describe(r) == "invariant quotient of GumboC::Div_i failed: integer division or remainder by zero at GumboC.sysml:60:21 (/ by zero)",
+      |    "describe an error");
       |  CHECK(inv::D_Inv_GumboC_DivArr(pre.api_divs).error() == Error::DivByZero, "an invariant by reference");
       |
       |  /* optionals of the invariants: absent holds, present and invalid is INVALID_INPUT at 1 */
@@ -183,11 +186,15 @@ object GumboCGenTest {
       |  bad.mode = (hamr_GumboC_Mode) 9u;
       |  r = inv::D_Inv_Guard_GumboC_Rec_i(bad);
       |  CHECK(r.error() == Error::InvalidInput && r.site() == 1u && r.clause() == nullptr, "a present invalid record");
+      |  CHECK(hamr::gumbox::describe(r) == "invalid input: parameter 1 is outside its type", "describe an invalid input");
+      |  CHECK(hamr::gumbox::describe(inv::D_Inv_Guard_GumboC_Rec_i(std::nullopt)) == "holds", "describe a result that holds");
       |
       |  /* the NaN observation */
       |  pre.api_r.t = NAN;
       |  r = pp::compute_CEP_Post_Container(pre, post);
       |  CHECK(r.nanClause() == pp::compute_spec_floatBits_guarantee_clause && r.nanSite() >= 0, "NaN clause");
+      |  CHECK(hamr::gumbox::describe(r) == "invariant nonNegative of GumboC::Rec_i is false; a NaN was observed at GumboC.sysml:146:23 "
+      |    "(== reads a float's bits) in compute guarantee floatBits (the verdict may differ from the JVM's)", "describe a NaN");
       |
       |  /* the sporadic thread: optional payloads */
       |  CHECK(sp::I_Assm_Guard_e(std::nullopt).holds(), "absent e");
@@ -384,6 +391,13 @@ object GumboCGenTest {
       |  pre.api_divs.elems[0].n = -1;
       |  pre.api_divs.elems[1].d = 0;
       |  ERROR_AT(P(compute_CEP_Pre_Container)(&pre), DIV_BY_ZERO, hamr_gx_GumboC_Div_i_quotient_Invariant_clause, "error after a false element");
+      |  /* where: the error's site in the invariants' file, by its source position */
+      |  r = P(compute_CEP_Pre_Container)(&pre);
+      |  {
+      |    const hamr_gx_site *e = hamr_gx_error_site(r.clause, r.site);
+      |    CHECK(e != NULL && strcmp(e->kind, "DIV_BY_ZERO") == 0 && strcmp(e->file, "GumboC.sysml") == 0 && e->line == 60u
+      |      && e->column == 21u && strcmp(e->what, "/ by zero") == 0, "the error's site: (n / d) in Div_i's invariant");
+      |  }
       |  /* an error after a false field of a record (Pair_i: a, then b) */
       |  good(&pre, &post);
       |  pre.api_pair.a.t = -1.0f;
@@ -443,6 +457,12 @@ object GumboCGenTest {
       |  r = P(compute_CEP_Post_Container)(&pre, &post);
       |  FALSE_AT(r, hamr_gx_GumboC_Rec_i_nonNegative_Invariant_clause, "NaN invariant");
       |  CHECK(r.nan_clause == &P(compute_spec_floatBits_guarantee_clause) && r.nan_site >= 0, "NaN clause");
+      |  {
+      |    const hamr_gx_site *n = hamr_gx_nan_observation(r.nan_clause, r.nan_site);
+      |    CHECK(n != NULL && strcmp(n->kind, "NAN") == 0 && strcmp(n->file, "GumboC.sysml") == 0 && n->line == 146u
+      |      && n->column == 23u, "the NaN's site: (r.t + 1.0 [f32]) == r.t in floatBits");
+      |  }
+      |  CHECK(hamr_gx_error_site(NULL, 0u) == NULL && hamr_gx_nan_observation(r.nan_clause, -1) == NULL, "no site");
       |  good(&pre, &post);
       |  CHECK(P(compute_CEP_Post_Container)(&pre, &post).nan_site == -1, "no NaN");
       |
@@ -483,6 +503,9 @@ class GumboCGenTest extends TestSuite {
       println(g.files.map(_._1).mkString(", "))
       assert(!g.msgs.exists(_.startsWith("error")), g.msgs.mkString("\n"))
       assert(g.files0.threads.size == 2)
+      val summary = g.files0.summary.render.value
+      assert(summary.contains("2 thread(s) with contracts, 9 datatype invariant(s)") &&
+        summary.contains("top_impl_Instance.pp.t: 34 predicates, 23 clauses (gx_top_impl_Instance_pp_t_gumbox.*)"), summary)
       for ((b, out) <- build(g, "main", mainHarness)) assert(out.contains("0 failures"), s"$b:\n$out")
       for ((b, out) <- buildMixed(g, "main", mainCpp, mainHarness)) assert(out.contains("0 failures"), s"$b:\n$out")
     }
@@ -501,6 +524,9 @@ class GumboCGenTest extends TestSuite {
       val g = generate(negative)
       println(g.msgs.mkString("\n"))
       val failedThreads = g.msgs.filter(_.contains("gets no C GUMBOX"))
+      val summary = g.files0.summary.render.value
+      assert(summary.contains("top_impl_Instance.ip.t: none (generation errors, reported)") &&
+        summary.contains("top_impl_Instance.qp.t: none (outside the C GUMBOX profile, reported)"), summary)
       assert(failedThreads.nonEmpty, g.msgs.mkString("\n"))
       val generated = g.files0.threads.elements.map(_.path.elements.mkString("."))
       for (m <- failedThreads; t <- generated) assert(!m.contains(s"${t.split('.').last} gets no"), s"$t: generated, yet $m")
@@ -525,6 +551,7 @@ class GumboCGenTest extends TestSuite {
       assert(g.msgs.exists(m => m.startsWith("error") && m.contains("would both be the C GUMBOX files gx_top_impl_Instance_a_b_t_gumbox")), g.msgs.mkString("\n"))
       assert(g.msgs.exists(m => m.startsWith("error") && m.contains("compute_case_X_u would be defined twice")), g.msgs.mkString("\n"))
       assert(g.files0.threads.isEmpty, g.files0.threads.elements.map(_.prefix).mkString(", "))
+      assert(g.files0.summary.render.value.contains("top_impl_Instance.a_b.t: none (its C names clash with another thread's)"), g.files0.summary.render.value)
     }
   }
 }
