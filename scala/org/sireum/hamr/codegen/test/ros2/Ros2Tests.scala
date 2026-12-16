@@ -118,6 +118,44 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
   }
 
+  // A port has one publisher or subscription for each topic, which is not one for each connection when the
+  // model names topics: a fan-out port with a name has one, and a fan-in port whose writers have names
+  // has several.  Whatever declares, creates and uses them has to agree.
+  for (microRos <- Seq(false, true); strict <- Seq(false, true); invert <- Seq(false, true); named <- Seq[ir.Direction.Type](ir.Direction.Out, ir.Direction.In)) {
+    val testName = s"named-fan-in-fan-out${if (microRos) "-micro-ros" else ""}_${if (strict) "strict" else "lax"}${if (invert) "_inverted_topics" else ""}_$named"
+    testName in {
+      def alter(c: ir.Component): ir.Component = {
+        val features = for (f <- c.features) yield f match {
+          case e: ir.FeatureEnd if e.direction == named =>
+            e(properties = withProperty(e.properties, property("HAMR_ROS::Ros_Topic_Name", ir.ValueProp(s"/named/${e.identifier.name.elements.takeRight(2).mkString("/")}"))))
+          case f => f
+        }
+        c(features = if (c.category == ir.ComponentCategory.Thread) features else c.features,
+          properties = if (c.category == ir.ComponentCategory.Thread && microRos) withProperty(c.properties, property("HAMR_ROS::Ros_Node_Kind", ir.ValueProp("microRos"))) else c.properties,
+          subComponents = for (s <- c.subComponents) yield alter(s))
+      }
+      testAlteredModel(testName, getAir(codegen_base / "fan_in_fan_out"), baseOptions.apply(strictAadlMode = strict, invertTopicBinding = invert),
+        m => m(components = for (c <- m.components) yield alter(c)), Seq())
+
+      val files = Os.Path.walk(resultsRoot / testName / "ws", F, F, f => f.isFile && (f.up.name == String("base_headers") || f.up.name == String("base_code") || ops.StringOps(f.name).contains("_base")))
+      val code = files.elements.map(_.read.value).mkString("\n")
+      def names(regex: Predef.String): Predef.Set[Predef.String] = regex.r.findAllMatchIn(code).map(_.group(1)).toSet
+      val endpoints: Seq[(Predef.String, Predef.Set[Predef.String], Seq[Predef.Set[Predef.String]])] =
+        if (microRos) Seq(
+          ("publishers", names("rcl_publisher_t (\\w+);"), Seq(names("rclc_publisher_init_default\\(\\s*&self->(\\w+)"), names("rcl_publish\\(&self->(\\w+)"))),
+          ("subscriptions", names("rcl_subscription_t (\\w+);"), Seq(names("rclc_subscription_init_default\\(\\s*&self->(\\w+)"))))
+        else Seq(
+          ("publishers", names("rclcpp::Publisher<[\\w:]+>::SharedPtr (\\w+);"), Seq(names("(\\w+) = this->create_publisher"), names("(\\w+)->publish\\("))),
+          ("subscriptions", names("rclcpp::Subscription<[\\w:]+>::SharedPtr (\\w+);"), Seq(names("(\\w+) = this->create_subscription"))))
+      for ((what, declared, others) <- endpoints) {
+        assert(declared.nonEmpty, s"no $what found")
+        for (o <- others) {
+          assert(o == declared, s"$what declared: $declared; created or used: $o")
+        }
+      }
+    }
+  }
+
   // ----------------------------------
   // Inverted Port/Topic Binding Tests
   // ----------------------------------
