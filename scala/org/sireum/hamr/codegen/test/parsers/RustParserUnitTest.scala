@@ -159,7 +159,7 @@ class RustParserUnitTest extends TestSuite {
           |fn a() {}
           |// Additions within these tags will be preserved when re-running Codegen
           |// BEGIN STATE VARS
-          |struct S { pub ghost x: u8, y: Vec<u8> }
+          |verus! { struct S { pub ghost x: u8, y: Vec<u8> } }
           |// END STATE VARS
           |// BEGIN never closed
           |""".stripMargin.replace("# not rust, but comments are what matter\n", "")
@@ -211,7 +211,7 @@ class RustParserUnitTest extends TestSuite {
       val (idx, reporter) = parse(src)
       assert(!reporter.hasError)
       val f = fn(idx, "m::f")
-      assert(f.qualifiers == ISZ(String("open"), String("spec")) && f.inVerus)
+      assert(f.publish == String("open") && f.mode == String("spec") && f.qualifiers.isEmpty && f.inVerus)
       assert(idx.fnsByPath(String("m::T::g")).size == 1)
     }
 
@@ -572,7 +572,7 @@ class RustParserUnitTest extends TestSuite {
     /** every item with everything recorded about its header, for comparing parses; positions count from
       * `base`, so that items after an edit compare equal */
     def sigs(idx: RustIndex, base: Int): Vector[Predef.String] = idx.allItems.elements.toVector.map(i =>
-      s"${i.kind} ${i.pathString.value} at=${i.span.offset.toInt - base}:${i.span.end.toInt - base} name=${i.nameSpanOpt.map(n => (n.offset.toInt - base).toString)} vis=${i.vis.value} quals=${i.qualifiers.elements.map(_.value)} attrs=${i.attrs.elements.map(_.path.value)} " +
+      s"${i.kind} ${i.pathString.value} at=${i.span.offset.toInt - base}:${i.span.end.toInt - base} name=${i.nameSpanOpt.map(n => (n.offset.toInt - base).toString)} vis=${i.vis.value} quals=${i.qualifiers.elements.map(_.value)} ${i.publish.value} ${i.isBroadcast} ${i.mode.value} variants=${i.variants.elements.map(v => (v.name.value, v.shape.name.value, v.fields.elements.map(x => (x.name.value, x.mode.value, x.typeText.value)), v.discriminantOpt.map(d => text(idx, d))))} paths=${i.paths.elements.map(_.text.value)} layout=${i.layoutOpt} attrs=${i.attrs.elements.map(_.path.value)} " +
         s"params=${i.params.elements.map(q => (q.patternText.value, q.typeText.value, q.tracked.value, q.nameSpanOpt.map(n => (n.offset.toInt - base).toString)))} ret=${i.retText.value} fields=${i.fields.elements.map(q => text(idx, q.span))} self=${i.selfType.value} trait=${i.traitOpt} " +
         s"clauses=${i.clauses.elements.map(c => (c.keyword.value, c.entries.elements.map(e => text(idx, e.span))))} body=${i.bodySpanOpt.map(b => text(idx, b))}")
 
@@ -589,12 +589,14 @@ class RustParserUnitTest extends TestSuite {
         "fn f8(x: u8) -> (r: u8) by(nonlinear_arith) with a: A, tracked b: B -> c: C atomically (au) { type P, (p: A) -> (q: B), requires p, ensures q, outer_mask any, inner_mask [m] } " +
           "requires x recommends x via g ensures #![trigger h(r)] r returns x decreases x when x via g opens_invariants any / [o] no_unwind when x { x }",
         "proof fn f9() { assert(a) by(bit_vector) requires b; assert forall|x: u8| c(x) implies d by { } let c = |y: u8| -> (z: u8) requires y ensures z { y }; for i in it: w invariant i ensures e decreases i { } a is V; }",
+        "global size_of usize == 8;", "global layout S is size == 8, align == 4;", "pub enum E2<T> { A, B(u8, tracked T), C { ghost a: int } }", "pub struct S4(ghost int, pub T);", "broadcast use { a::b, c };",
+        "pub open(in crate::a) spec fn f11(x: int) -> (r: int) { x }", "broadcast proof fn f12() ensures true { }", "assume_specification<T>[ <T as A>::b::<T> ](x: T) -> (r: T) requires x;",
         "fn f10() { let v = g(x) atomically loop |u| -> (t: T) invariant t ensures t { u(x) }; while let Some(y) = v invariant v matches Some(k) ==> k { } }")
     val nexts = Vector("fn next(p: u8) { 1 }", "#[verus_spec(requires p > 0)] pub fn next(p: u8) { 1 }",
         "pub open spec fn next(p: u8) -> bool { 1 }", "proof fn next(p: u8) requires p > 0 { 1 }", "unsafe fn next(p: u8) { 1 }",
         "pub const exec fn next() { 1 }", "extern \"C\" fn next() { 1 }", "impl Z { fn next(p: u8) { 1 } }", "unsafe impl Z for Y { }",
         "const NX: u8 = 2;", "static NX: u8 = 2;", "struct NX { n: u8 }", "pub struct NX(u8);", "enum NX { A }", "trait NX { }", "type NX = u8;", "use n::x;",
-        "mod nx { }", "extern \"C\" { fn next(); }", "broadcast group nx { a }", "macro_rules! nx { () => {} }")
+        "mod nx { }", "global size_of nx == 1;", "axiom fn next();", "extern \"C\" { fn next(); }", "broadcast group nx { a }", "macro_rules! nx { () => {} }")
 
     * - {
       // Deletion grid: delete each non-delimiter token of each kind of item, with each kind of item
@@ -605,27 +607,29 @@ class RustParserUnitTest extends TestSuite {
       for ((ctx, pre, post) <- Vector(("top level", "", ""), ("impl", "impl Q { ", " }"), ("body", "fn o() { ", " }"));
            next <- nexts) {
         val tail = s" $next fn last() {}"
-        def run(src: Predef.String): (Vector[Predef.String], RustIndex, Reporter) = {
+        def run(src: Predef.String): (Vector[Predef.String], RustIndex, Vector[Predef.String]) = {
           val (idx, r) = parse(s"verus!{ $pre$src$post }")
-          (sigs(idx, 8 + pre.length + src.length - tail.length).drop(if (pre == "") 0 else 1), idx, r)
+          // (where an item is has its own errors, which must not stand in for those of the damage)
+          val errors = r.errors.elements.toVector.map(_.text.value).filterNot(e => e.startsWith("This item cannot be in") || e.startsWith("Verus does not read an item"))
+          (sigs(idx, 8 + pre.length + src.length - tail.length).drop(if (pre == "") 0 else 1), idx, errors)
         }
         val (ref, _, refR) = run(tail)
-        assert(!refR.hasError, s"$ctx: $next: ${errs(refR)}")
+        assert(refR.isEmpty, s"$ctx: $next: $refR")
         for (item <- items) {
           val (whole, _, wr) = run(item + tail)
-          assert(!wr.hasError && whole.takeRight(ref.size) == ref, s"$ctx: $item $next: ${errs(wr)}")
+          assert(wr.isEmpty && whole.takeRight(ref.size) == ref, s"$ctx: $item $next: $wr")
           val toks = RustLexer.lex(org.sireum.hamr.codegen.common.parsers.SourceText.create(None(), String(item)), Reporter.create)
           for (t <- toks.tokens.elements if t.span.length > Z(0) && !"()[]{}".contains(t.text.value) || t.text.value == "") if (t.span.length > Z(0)) {
             cases += 1
             val m = item.substring(0, t.span.offset.toInt) + " " + item.substring(t.span.end.toInt)
             val (got, idx, r) = run(m + tail)
             if (got.takeRight(ref.size) != ref) failures += s"$ctx: next item changed: [$m] [$next]"
-            if (r.hasError.value != idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Recovered) && !r.hasError.value)
+            if (r.nonEmpty != idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Recovered) && r.isEmpty)
               failures += s"$ctx: region without a diagnostic: [$m]"
             // fewer items than expected, without a diagnostic (`use a::b;` without its `use` is a valid
             // statement in a body, as is a macro call)
             val validStmt = item.startsWith("foo") || m.trim.matches("[a-zA-Z0-9_:]+\\s*;")
-            if (!r.hasError.value && got.size < ref.size + (if (ctx == "body" && validStmt) 0 else 1)) failures += s"$ctx: silent loss: [$m] [$next]"
+            if (r.isEmpty && got.size < ref.size + (if (ctx == "body" && validStmt) 0 else 1)) failures += s"$ctx: silent loss: [$m] [$next]"
           }
         }
       }
@@ -685,7 +689,7 @@ class RustParserUnitTest extends TestSuite {
           |} }
           |""".stripMargin)
       assert(!r.hasError, errs(r))
-      assert(fn(idx, "f").qualifiers.elements.map(_.value) == Vector("const", "exec") && fn(idx, "f").vis.value == "pub")
+      assert(fn(idx, "f").qualifiers.elements.map(_.value) == Vector("const") && fn(idx, "f").mode.value == "exec" && fn(idx, "f").vis.value == "pub")
       assert(idx.items(1).kind == RustItemKind.AssumeSpecification && idx.items(1).clauses.size == 2)
     }
 
@@ -974,7 +978,7 @@ class RustParserUnitTest extends TestSuite {
         ("fn f(a: impl Tr, b: u8 { let q = 1; }", "a b"), ("fn f<, T>(a: T) {}", "a"),
         ("struct S { a: u8 = b: Vec<T> }", "a b"), ("struct S { a: u8; b: u8, c: u8 }", "a b c"), ("struct S { a: u8 #[x] pub b: u8 }", "a b"),
         ("use;", ""), ("use a::;", ""), ("use a::{b::, c};", ""), ("extern crate;", ""), ("fn f<const N>(a: u8) {}", "a"),
-        ("struct S(u8,, u16);", ""), ("enum E { A(u8 u8), B }", ""), ("enum E { A = 1 B }", ""), ("use a::{b c};", ""), ("type X = <A as B C>::D;", ""),
+        ("struct S(u8,, u16);", "0 1"), ("enum E { A(u8 u8), B }", ""), ("enum E { A = 1 B }", ""), ("use a::{b c};", ""), ("type X = <A as B C>::D;", ""),
         ("fn f() { assert!(a) let y = 1; }", ""), ("fn f() { async { } y }", ""), ("fn f() { let c = |x: | x; }", ""))) {
         assert(names(src).mkString(" ") == want, src)
       }
@@ -1085,7 +1089,7 @@ class RustParserUnitTest extends TestSuite {
         |  for i in 0..3 invariant_except_break i < 9, invariant
         |    // invariant inv
         |    i < 3, ensures a > 0 { while a > 1 invariant a > 2 { loop invariant a > 3 { } } } }
-        |const K: u8 ensures K == 1 { 1 }
+        |exec const K: u8 ensures K == 1 { 1 }
         |assume_specification[ h ](x: u8) requires x > 0;
         |}
         |#[verus_spec(r => $contract)] fn g2(a: u8) -> u8 { }
@@ -1280,13 +1284,13 @@ class RustParserUnitTest extends TestSuite {
       // function-value types and closures: what Verus accepts, in its parser or in the macros after it
       for (ok <- Vector("spec_fn()", "spec_fn(x: u8, u8,) -> bool", "FnSpec(A)", "proof_fn()", "proof_fn<'a>(A)", "proof_fn<T>(tracked A) -> tracked B", "proof_fn<'a, T>(x: A, tracked y: B)",
         "proof_fn[](A)", "proof_fn[Once](A)", "proof_fn[Mut, Copy, Send, Sync, ReqEns<F<A, B>>,](A)", "for<'a> fn(&'a u8, ...) -> u8", "fn(a: u8) -> proof_fn() -> tracked A")) {
-        val (_, r) = parse(s"verus! { proof fn f(x: $ok) -> $ok; }")
+        val (_, r) = parse(s"verus! { axiom fn f(x: $ok) -> $ok; }")
         assert(!r.hasError, s"$ok: ${errs(r)}")
       }
       for (bad <- Vector("spec_fn", "spec_fn(tracked A)", "spec_fn(tracked x: A)", "spec_fn(A, ...)", "spec_fn(A) -> tracked B", "spec_fn(A) -> (r: B)", "for<'a> spec_fn(&'a A)", "proof_fn<A, B>(A)",
         "proof_fn<T, 'a>(A)", "proof_fn<T>[Once](A)", "proof_fn[Once, Mut](A)", "proof_fn[Copy, Copy](A)", "proof_fn[Foo](A)", "proof_fn[a::Once](A)", "proof_fn[ReqEns](A)", "proof_fn[ReqEns<A, B>](A)",
         "proof_fn[,](A)", "proof_fn(A) -> (r: B)", "for<'a> proof_fn(&'a A)", "fn(A) -> (r: B)", "fn(A) -> tracked B", "F<dyn Fn(A) -> tracked B>")) {
-        val (idx, r) = parse(s"verus! { proof fn f(x: $bad, y: u8); fn next() {} }")
+        val (idx, r) = parse(s"verus! { axiom fn f(x: $bad, y: u8); fn next() {} }")
         assert(r.hasError, s"accepted: $bad")
         assert(idx.parameters(String("f")).elements.map(_.name.value) == Vector("x", "y") && idx.fnsByPath(String("next")).size == 1, bad)
       }
@@ -1362,7 +1366,7 @@ class RustParserUnitTest extends TestSuite {
         assert(Vector(i, j).forall(k => ks(order(k).takeWhile(c => c != ' ' && c != '('))) && idx.fnsByPath(String("next")).size == 1, s"$pre ${order(i)} ${order(j)}: $ks")
       }
       for ((ok, src) <- Vector((false, "fn t() invariant a { }"), (false, "fn t() { for x in y invariant_ensures a { } }"), (false, "fn t() { let c = |x| decreases a { }; }"), (false, "fn t() { loop requires a { } }"),
-        (false, "const C: u8 requires a { 1 }"), (true, "const C: u8 ensures a { 1 }"), (false, "assume_specification[ t ]() recommends a;"), (false, "fn t() requires a requires b { }"), (false, "fn t() decreases a via b when c { }"),
+        (false, "const C: u8 requires a { 1 }"), (true, "exec const C: u8 ensures a { 1 }"), (false, "const C: u8 ensures a { 1 }"), (false, "assume_specification[ t ]() recommends a;"), (false, "fn t() requires a requires b { }"), (false, "fn t() decreases a via b when c { }"),
         (false, "fn t() recommends a when b { }"), (false, "fn t() { while x decreases a when b { } }"), (false, "fn t() no_unwind a { }"), (false, "fn t() opens_invariants { }"), (false, "fn t() opens_invariants a, b { }"),
         (true, "fn t() opens_invariants if a { [b] } else { c } { }"), (false, "fn t() by { }"), (false, "fn t() by(a, b) { }"), (false, "fn t() with x { }"), (false, "fn t() { while a ensures #![auto] b { } }"),
         (false, "fn t() atomically (u) requires a { }"), (false, "fn t() atomically (u) { type P (a: A) } { }"), (false, "fn t() atomically (u) { -> (a: A) } { }"), (false, "fn t() atomically (u) { ensures a requires b } { }"),
@@ -1397,7 +1401,7 @@ class RustParserUnitTest extends TestSuite {
         ("fn f() { for v in it: 0..id n invariant\n // invariant c\n a { } loop x y decreases b { } }", Vector("invariant: a #c", "decreases: b")),
         ("fn f() { while x invariant a b) c decreases\n // invariant d\n e { } }", Vector("invariant: a b; c", "decreases: e #d")),
         ("fn f() { while x invariant { a } { b(); } }", Vector("invariant: { a }")),
-        ("const C: u8 ensures C > 1 = 1;", Vector("ensures: C > 1")))) {
+        ("exec const C: u8 ensures C > 1 = 1;", Vector("ensures: C > 1")))) {
         val (idx, r) = parse(s"verus! { $src fn next() { } }")
         assert(r.hasError, s"accepted: $src")
         assert(labelled(idx.allItems(0), idx) == want, s"$src: ${labelled(idx.allItems(0), idx)}")
@@ -1452,13 +1456,13 @@ class RustParserUnitTest extends TestSuite {
     * - {
       // what Verus takes as a name or an operand where a contract could go on, and what it rejects
       for (ok <- Vector("fn f() { let a = |by| by + 1; let b = |x| invariant(x); }", "proof fn f() { assert forall || a by { } }", "fn f() opens_invariants { a } { }", "fn f(with: u8) requires with > 1 { }",
-        "fn f() -> (tracked (Tracked(r)): T) { }", "fn f() opens_invariants any / [a] { }", "const C: u8 ensures C > 1 { 1 }", "fn f() where T: { }",
+        "fn f() -> (tracked (Tracked(r)): T) { }", "fn f() opens_invariants any / [a] { }", "exec const C: u8 ensures C > 1 { 1 }", "fn f() where T: { }",
         "fn f() with (a, b): T { }", "fn f(with: F) requires with(a) { }", "fn f() ensures #[a::b(c)] d, #![verifier::e] g { }")) {
         val (_, r) = parse(s"verus! { $ok }")
         assert(!r.hasError, s"$ok: ${errs(r)}")
       }
       for (bad <- Vector("fn f() -> (Tracked(r): T) { }", "fn f() -> (mut r: T) { }", "fn f() -> (_: T) { }", "fn f() { let tracked = 1; }", "fn f() opens_invariants any / b { }", "proof fn f() { reveal(f(x)); }",
-        "proof fn f() { assert(a,); }", "const C: u8 ensures C > 1;", "fn f() ensures #![, g(x)] a { }", "fn f() ensures #[b c] a { }", "fn f() with x: A -> tracked y: B { }")) {
+        "proof fn f() { assert(a,); }", "exec const C: u8 ensures C > 1;", "fn f() ensures #![, g(x)] a { }", "fn f() ensures #[b c] a { }", "fn f() with x: A -> tracked y: B { }")) {
         val (idx, r) = parse(s"verus! { $bad fn next() { } }")
         assert(r.hasError, s"accepted: $bad")
         assert(idx.fnsByPath(String("next")).size == 1, bad)
@@ -1475,7 +1479,7 @@ class RustParserUnitTest extends TestSuite {
         |""".stripMargin)
       assert(!r.hasError, errs(r))
       assert(idx.regions.elements.filter(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque).map(_.reason.value).toVector.sorted ==
-        Vector.fill(6)("attribute verus_spec") ++ Vector("broadcast group", "path of assume_specification"), idx.regions)
+        Vector.fill(6)("attribute verus_spec"), idx.regions)
       assert(fn(idx, "l").clauses.size == Z(1))
     }
 
@@ -1528,7 +1532,7 @@ class RustParserUnitTest extends TestSuite {
           |    v is A, { s8(); }
           |  s9();
           |}
-          |const K: u8 ensures K > 1 { 1 }
+          |exec const K: u8 ensures K > 1 { 1 }
           |assume_specification[ m::n ](x: T) -> (rs: T) requires
           |  // assume d1
           |  x1 ensures x2;
@@ -1556,7 +1560,7 @@ class RustParserUnitTest extends TestSuite {
       assert(base.size == src.linesIterator.count(_.trim.startsWith("// ")) && base.map(_.id).distinct.size == base.size && !baseErr, base)
       val byId = base.map(r => r.id -> r).toMap
       val (lo, hi) = (src.indexOf("fn f("), src.lastIndexOf("fn last"))
-      val starts = Vector("fn f(", "fn g(", "const K", "assume_specification", "proof fn h(", "fn last").map(src.indexOf(_))
+      val starts = Vector("fn f(", "fn g(", "exec const K", "assume_specification", "proof fn h(", "fn last").map(src.indexOf(_))
       def itemAt(o: Int): Int = starts.lastIndexWhere(_ <= o)
       val itemOfId = base.map(r => r.id -> itemAt(src.indexOf(s" ${r.id}\n"))).toMap
       var silent = Vector[Predef.String]()
@@ -1596,7 +1600,7 @@ class RustParserUnitTest extends TestSuite {
       assert(twice.isEmpty, twice.take(5))
       assert(others.isEmpty, others.take(5))
       // (most are brackets without their counterpart, which take what follows along; lower it, never raise it)
-      assert(lost <= 1242 && lostLast <= 342, s"$lost $lostLast")
+      assert(lost <= 1244 && lostLast <= 343, s"$lost $lostLast")
     }
 
     * - {
@@ -1785,6 +1789,315 @@ class RustParserUnitTest extends TestSuite {
       // an item in the contract of an attribute is Verus code, one in the body is not
       val (idx, r) = parse("#[verus_spec(ensures { proof fn g() { } true },)] fn f() { fn h() { } }")
       assert(!r.hasError && fn(idx, "f::g").inVerus && !fn(idx, "f::h").inVerus, errs(r))
+    }
+
+    * - {
+      // step 7: items, with the verdicts of Verus itself at the pin (see above); and what nightly Rust or an
+      // attribute macro accepts
+      for (ok <- Vector("const trait T { }", "const unsafe trait T { }", "const impl T for S { }", "#[rustc_intrinsic] fn f();", "#[m] const C: u8;")) assert(!parse(ok)._2.hasError, ok)
+      for (ok <- Vector(
+          "verus! { pub open const spec fn f() -> int { 1 } }",
+          "verus! { broadcast proof fn f() ensures true { } }",
+          "verus! { broadcast axiom fn f() ensures true; }",
+          "verus! { const unsafe fn f() { } }",
+          "verus! { spec(checked) fn f() -> int { 1 } }",
+          "verus! { pub open(crate) spec fn f() -> int { 1 } }",
+          "verus! { pub open(in crate) spec fn f() -> int { 1 } }",
+          "verus! { pub open(in crate::a) spec fn f() -> int { 1 } }",
+          "verus! { pub open(super) spec fn f() -> int { 1 } }",
+          "verus! { pub spec fn f() -> int; }",
+          "verus! { spec fn f() -> int; }",
+          "verus! { uninterp spec fn f() -> int; }",
+          "verus! { axiom fn f(); }",
+          "verus! { fn f(); }",
+          "verus! { exec fn f(); }",
+          "verus! { trait T { proof fn f(); spec fn g() -> int; fn h(); exec fn i(); } }",
+          "verus! { trait T { broadcast proof fn f(); } }",
+          "verus! { spec const C: int = 1; }",
+          "verus! { pub open spec const C: int = 1; }",
+          "verus! { proof const C: int = 1; }",
+          "verus! { exec static S: u8 = 1; }",
+          "verus! { trait T { const C: u8; } }",
+          "verus! { struct S; impl S { spec const C: int = 1; exec const D: u8 ensures D == 1 { 1 } } }",
+          "verus! { ghost struct S { a: int } }",
+          "verus! { tracked struct S(int); }",
+          "verus! { exec struct S { a: u8 } }",
+          "verus! { ghost enum E { A } }",
+          "verus! { struct S { ghost a: int, tracked b: int, exec c: u8, pub ghost d: int } }",
+          "verus! { struct S(ghost int, pub tracked int, u8); }",
+          "verus! { enum E { A { ghost a: int, tracked b: int }, B(ghost int, tracked int), C = 3, D } }",
+          "verus! { enum E { pub A } }",
+          "verus! { enum E { A { pub a: u8 } } }",
+          "verus! { enum E { A(pub u8) } }",
+          "verus! { closed spec fn f() -> int { 1 } }",
+          "verus! { trait T { spec fn g() -> int { 1 } } }",
+          "verus! { pub trait T { open spec fn g() -> int { 1 } } }",
+          "verus! { trait T { uninterp spec fn g() -> int; } }",
+          "verus! { global size_of usize == 4; }",
+          "verus! { global size_of usize == 8; }",
+          "verus! { global size_of Vec<u8> == 24; }",
+          "verus! { struct S { a: u8 } global layout S is size == 1, align == 1; }",
+          "verus! { struct S { a: u8 } global layout S is size == 1; }",
+          "verus! { #[a(b)] global size_of usize == 8; }",
+          "verus! { mod m { global size_of usize == 8; } }",
+          "verus! { fn global() { } }",
+          "verus! { fn f() { let global = 1; global + 1; } }",
+          "verus! { fn f() { broadcast use a; } }",
+          "verus! { fn f() { broadcast proof fn g() ensures true { } } }",
+          "verus! { fn f() { spec fn g() -> int { 1 } } }",
+          "verus! { fn f() { proof fn g() { } } }",
+          "verus! { fn f() { spec const C: int = 1; } }",
+          "verus! { fn f() { exec const C: u8 = 1; } }",
+          "verus! { fn f() { ghost struct S { } } }",
+          "verus! { fn f() { tracked enum E { A } } }",
+          "verus! { fn f() { pub open spec fn g() -> int { 1 } } }",
+          "verus! { fn f() { pub axiom fn g(); } }",
+          "verus! { fn f() { pub broadcast group g { a } } }",
+          "verus! { fn f() { #[a(b)] proof fn g() { } } }",
+          "verus! { fn f() { const fn g() { } unsafe fn h() { } } }",
+          "verus! { fn f() { const spec fn g() -> int { 1 } } }",
+          "verus! { proof fn g() ensures true { } broadcast group h { #[cfg(a)] g } }",
+          "verus! { broadcast group h { } }",
+          "verus! { broadcast group h { a::b::<T> } }",
+          "verus! { broadcast group h { Self::a } }",
+          "verus! { broadcast group h { <T as U>::a } }",
+          "verus! { struct S; impl S { broadcast group h { } } }",
+          "verus! { assume_specification[ u8 ](x: &u8); }",
+          "verus! { assume_specification[ crate::a::b ](x: &u8); }",
+          "verus! { assume_specification[ Self::b ](x: &u8); }",
+          "verus! { assume_specification[ <T>::b::c ](x: &u8); }",
+          "verus! { struct S; impl S { vstd::prelude::verus_impl! { fn f() { } } } }",
+          "verus! { struct S(ghost::T); }",
+          "struct S { ghost: u8, tracked: u8, exec: u8 }",
+          "verus! { union U { a: u8 } }",
+          "verus! { const proof fn f() { } }",
+          "verus! { extern \"C\" proof fn f() { } }",
+          "verus! { unsafe exec fn f() { } }",
+          "verus! { pub open const C: u8 = 1; }",
+          "verus! { pub closed spec const C: int = 1; }",
+          "verus! { pub spec const C: int = 1; }",
+          "verus! { spec(checked) const C: int = 1; }",
+          "extern \"C\" { fn f(); static S: u8; }",
+          "extern fn f() { }",
+          "unsafe extern \"C\" { safe fn f(); unsafe fn g(); }",
+          "trait T { unsafe fn f(); const fn g(); async fn h(); }",
+          "verus! { struct S; trait T { fn f(); } impl T for S { open spec fn g() -> int { 1 } fn f() { } } }",
+          "verus! { pub struct S; impl S { pub open spec fn f() -> int { 1 } } }",
+          "verus! { pub axiom fn f(); }",
+          "verus! { trait T { uninterp spec fn f() -> int; } }",
+          "verus! { trait T { closed spec fn f() -> int { 1 } } }",
+          "verus! { trait T { proof fn f() { } } }",
+          "verus! { exec static S: u8 ensures S == 1 { 1 } }",
+          "verus! { struct S; impl S { pub open spec const C: int = 1; } }",
+          "verus! { fn f() { let x = 1; broadcast use a; let y = 2; } }",
+          "verus! { use vstd::prelude::*; broadcast use {vstd::group_vstd_default, a}; }",
+          "verus! { broadcast use vstd::group_vstd_default, a; }",
+          "verus! { broadcast use {}; }",
+          "verus! { broadcast use a::<u8>::b; }",
+          "verus! { broadcast use {a,}; }",
+          "verus! { broadcast use <T>::b; }",
+          "verus! { broadcast use {#[cfg(a)] a, b}; }",
+          "verus! { broadcast group h { #[cfg(a)] g, k } }",
+          "verus! { assume_specification<T: Clone>[ a::b::<T> ](x: T) where T: Copy; }",
+          "verus! { pub assume_specification[ a::b ]; }",
+          "verus! { global size_of usize == 0x8; }",
+          "verus! { global layout usize is size == 8, align == 8; }"))
+        assert(!parse(ok)._2.hasError, s"rejected: $ok: ${errs(parse(ok)._2)}")
+      for (bad <- Vector(
+          "verus! { pub const open spec fn f() -> int { 1 } }",
+          "verus! { spec open spec fn f() -> int { 1 } }",
+          "verus! { spec open fn f() -> int { 1 } }",
+          "verus! { open open spec fn f() -> int { 1 } }",
+          "verus! { open closed spec fn f() -> int { 1 } }",
+          "verus! { open uninterp spec fn f() -> int; }",
+          "verus! { broadcast open spec fn f() -> int { 1 } }",
+          "verus! { broadcast spec fn f() -> int { 1 } }",
+          "verus! { broadcast fn f() { } }",
+          "verus! { proof broadcast fn f() { } }",
+          "verus! { unsafe const fn f() { } }",
+          "verus! { async const fn f() { } }",
+          "verus! { unsafe async fn f() { } }",
+          "verus! { extern \"C\" unsafe fn f() { } }",
+          "verus! { open proof fn f() { } }",
+          "verus! { closed exec fn f() { } }",
+          "verus! { open fn f() { } }",
+          "verus! { uninterp proof fn f(); }",
+          "verus! { proof spec fn f() { } }",
+          "verus! { exec proof fn f() { } }",
+          "verus! { spec(unchecked) fn f() -> int { 1 } }",
+          "verus! { proof(checked) fn f() { } }",
+          "verus! { pub open(a) spec fn f() -> int { 1 } }",
+          "verus! { pub closed(crate) spec fn f() -> int { 1 } }",
+          "verus! { pub spec fn f() -> int { 1 } }",
+          "verus! { uninterp spec fn f() -> int { 1 } }",
+          "verus! { proof fn f(); }",
+          "verus! { axiom fn f() { } }",
+          "verus! { trait T { proof fn f(); axiom fn g(); } }",
+          "verus! { struct S; impl S { proof fn f(); } }",
+          "verus! { axiom const C: int = 1; }",
+          "verus! { uninterp spec const C: int; }",
+          "verus! { const spec C: int = 1; }",
+          "verus! { broadcast const C: u8 = 1; }",
+          "verus! { spec static S: u8 = 1; }",
+          "verus! { static exec S: u8 = 1; }",
+          "verus! { const C: u8; }",
+          "verus! { const C: u8 ensures C == 1 { 1 } }",
+          "verus! { trait T { const C: u8 ensures C == 1; } }",
+          "verus! { trait T { spec const C: int; } }",
+          "verus! { spec struct S { a: u8 } }",
+          "verus! { ghost union U { a: u8 } }",
+          "verus! { ghost fn f() { } }",
+          "verus! { ghost trait T { } }",
+          "verus! { struct S { spec a: u8 } }",
+          "verus! { struct S { ghost pub d: int } }",
+          "verus! { enum E { ghost A } }",
+          "verus! { struct S { ghost: u8, tracked: u8 } }",
+          "verus! { global size_of u8 = 1; }",
+          "verus! { global size_of == 4; }",
+          "verus! { global size_of usize == N; }",
+          "verus! { global size_of usize == 8 }",
+          "verus! { struct S { a: u8 } global layout S is align == 1; }",
+          "verus! { struct S { a: u8 } global layout S is size == 1, align == 1,; }",
+          "verus! { struct S { a: u8 } global layout S is size == 1 align == 1; }",
+          "verus! { struct S { a: u8 } global layout S is length == 1; }",
+          "verus! { struct S { a: u8 } global layout S size == 1; }",
+          "verus! { global foo usize == 8; }",
+          "verus! { global; }",
+          "verus! { pub global size_of usize == 8; }",
+          "verus! { fn f() { global size_of usize == 8; } }",
+          "verus! { struct S; impl S { global size_of usize == 8; } }",
+          "global size_of usize == 8;",
+          "verus! { fn f() { proof const C: u8 = 1; } }",
+          "verus! { fn f() { exec static C: u8 = 1; } }",
+          "verus! { fn f() { exec struct S { } } }",
+          "verus! { fn f() { exec fn g() { } } }",
+          "verus! { fn f() { axiom fn g(); } }",
+          "verus! { fn f() { uninterp spec fn g() -> int; } }",
+          "verus! { fn f() { open spec fn g() -> int { 1 } } }",
+          "verus! { fn f() { broadcast axiom fn g() ensures true; } }",
+          "verus! { fn f() { broadcast group g { a } } }",
+          "verus! { fn f() { assume_specification[ u8::is_ascii ](x: &u8) -> bool; } }",
+          "verus! { fn f() { spec(checked) fn g() -> int { 1 } } }",
+          "verus! { fn f() { unsafe proof fn g() { } } }",
+          "verus! { broadcast group h { a b } }",
+          "verus! { broadcast group h { 1 } }",
+          "verus! { trait T { broadcast group h { } } }",
+          "verus! { assume_specification[ ](x: &u8); }",
+          "verus! { assume_specification[ a::b, ](x: &u8); }",
+          "verus! { assume_specification[ a b ](x: &u8); }",
+          "verus! { assume_specification[ a<u8>::b ](x: &u8); }",
+          "verus! { assume_specification[ a.b ](x: &u8); }",
+          "verus! { assume_specification[ a::b() ](x: &u8); }",
+          "verus! { assume_specification a(x: &u8); }",
+          "verus! { struct S(tracked<u8>); }",
+          "verus! { struct S { exec: u8 } }",
+          "verus! { struct S { pub ghost: u8 } }",
+          "verus! { exec union U { a: u8 } }",
+          "verus! { async proof fn f() { } }",
+          "verus! { async spec fn f() -> int { 1 } }",
+          "verus! { unsafe spec fn f() -> int { 1 } }",
+          "verus! { pub uninterp spec const C: int = 1; }",
+          "verus! { exec const C: u8; }",
+          "const C: u8;",
+          "static S: u8;",
+          "fn f();",
+          "struct S; impl S { fn f(); }",
+          "struct S; impl S { const C: u8; }",
+          "mod m { fn f(); }",
+          "fn g() { fn f(); }",
+          "extern \"C\" { const C: u8; }",
+          "extern \"C\" { fn f() { } }",
+          "struct S; impl S { struct T; }",
+          "trait T { struct U; }",
+          "trait T { static U: u8; }",
+          "trait T { use a; }",
+          "extern \"C\" { struct U; }",
+          "unsafe const fn f() { }",
+          "async const fn f() { }",
+          "const const fn f() { }",
+          "unsafe struct S;",
+          "const struct S;",
+          "async struct S;",
+          "unsafe mod m { }",
+          "unsafe enum E { }",
+          "extern \"C\" struct S;",
+          "safe fn f() { }",
+          "verus! { struct S; impl S { pub spec fn f() -> int { 1 } } }",
+          "verus! { pub(crate) spec fn f() -> int { 1 } }",
+          "verus! { mod m { proof fn f(); } }",
+          "verus! { extern \"C\" { proof fn f(); } }",
+          "verus! { static S: u8 ensures S == 1 { 1 } }",
+          "verus! { struct S; impl S { const C: u8 ensures true { 1 } } }",
+          "verus! { struct S; impl S { global layout S is size == 0; } }",
+          "verus! { trait T { assume_specification[ a ](); } }",
+          "verus! { struct S; impl S { assume_specification[ a ](); } }",
+          "verus! { struct S; impl S { broadcast use a; } }",
+          "verus! { trait T { broadcast use a; } }",
+          "verus! { pub broadcast use a; }",
+          "verus! { fn f() { pub broadcast use a; } }",
+          "verus! { broadcast use a::{b, c}; }",
+          "verus! { broadcast use a::*; }",
+          "verus! { broadcast use {a::{b}}; }",
+          "verus! { broadcast use; }",
+          "verus! { broadcast use {a}, b; }",
+          "verus! { broadcast use a as b; }",
+          "verus! { assume_specification [a::b] (x: u8) -> u8 requires true recommends true; }",
+          "verus! { assume_specification[ a::b<u8> ](x: &u8); }",
+          "verus! { assume_specification[ a::b ](x: &u8) { } }",
+          "verus! { spec assume_specification[ a::b ](x: &u8); }",
+          "verus! { unsafe assume_specification[ a::b ](x: &u8); }",
+          "verus! { global size_of usize == 8usize; }",
+          "verus! { global size_of (u8, u8) == 2; }",
+          "verus! { global size_of [u8; 2] == 2; }",
+          "verus! { global layout usize is align == 8, size == 8; }",
+          "verus! { global layout usize is size == 8, size == 8; }")) {
+        val (idx, r) = parse(s"$bad fn next() { }")
+        assert(r.hasError, s"accepted: $bad")
+        assert(idx.fnsByPath(String("next")).size == 1, bad)
+      }
+    }
+
+    * - {
+      // step 7: what the index has of items
+      val (idx, r) = parse("""verus! {
+        |pub open(in crate::a) const spec fn f(tracked x: X) -> (tracked r: Tracked<T>) { x }
+        |broadcast proof fn g() -> ((a, mut b): (A, B)) ensures true { }
+        |unsafe extern "C" exec fn h() -> tracked T { }
+        |spec(checked) fn i() -> T { x } uninterp spec fn j();
+        |pub closed spec const K: int = 1;
+        |tracked struct S<T> { pub ghost a: Vec<T>, pub(crate) tracked b: T, c: u8 }
+        |struct T1(pub ghost int, T); struct U1;
+        |ghost enum E { A, B(u8, ghost int), #[x] C { tracked a: T } , D = 1 + 2 }
+        |broadcast group G { a::b, #[cfg(x)] Self::c::<T>, } broadcast use { d, e }; broadcast use f::g, h;
+        |pub assume_specification<T>[ <Vec<T> as A>::b::<T> ](x: T) -> (r: T) ensures r == x;
+        |global layout S is size == 0x10, align == 8; global size_of usize == 8;
+        |struct V; impl V { verus_impl! { proof fn k() { } } }
+        |}
+        |""".stripMargin)
+      assert(!r.hasError && !idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque), errs(r))
+      def head(n: Predef.String) = { val i = fn(idx, n); (i.vis.value, i.publish.value, i.qualifiers.elements.map(_.value).mkString(" "), i.isBroadcast.value, i.mode.value) }
+      assert(head("f") == (("pub", "open(in crate::a)", "const", false, "spec")) && head("g") == (("", "", "", true, "proof")) && head("h") == (("", "", "unsafe extern \"C\"", false, "exec")) &&
+        head("i") == (("", "", "", false, "spec(checked)")) && head("j") == (("", "uninterp", "", false, "spec")) && head("<V>::k")._5 == "proof", Vector("f", "g", "h", "i", "j").map(head))
+      def ret(n: Predef.String) = fn(idx, n).retOpt.map(x => (x.text.value, x.patternText.value, x.typeText.value, x.tracked.value, x.nameSpanOpt.map(s => text(idx, s)).getOrElse("")))
+      assert(ret("f").get == (("(tracked r: Tracked<T>)", "r", "Tracked<T>", true, "r")) && ret("g").get == (("((a, mut b): (A, B))", "(a, mut b)", "(A, B)", false, "")) &&
+        ret("h").get == (("tracked T", "", "T", true, "")) && ret("j").isEmpty, (ret("f"), ret("g"), ret("h")))
+      def item(n: Predef.String) = idx.items.elements.find(_.name.value == n).get
+      def fields(fs: ISZ[RustField]) = fs.elements.map(x => s"${x.vis.value} ${x.mode.value} ${x.name.value}: ${x.typeText.value} @${text(idx, x.nameSpan)}".trim.replaceAll(" +", " ")).toVector
+      assert(item("K").mode.value == "spec" && item("K").publish.value == "closed" && item("S").mode.value == "tracked" && item("E").mode.value == "ghost" && item("U1").fields.isEmpty)
+      assert(fields(item("S").fields) == Vector("pub ghost a: Vec<T> @a", "pub(crate) tracked b: T @b", "c: u8 @c") && fields(item("T1").fields) == Vector("pub ghost 0: int @int", "1: T @T"), fields(item("S").fields) ++ fields(item("T1").fields))
+      assert(item("E").variants.elements.map(v => (v.name.value, v.shape.name.value, fields(v.fields), v.discriminantOpt.map(d => text(idx, d)).getOrElse(""))).toVector ==
+        Vector(("A", "Unit", Vector(), ""), ("B", "Tuple", Vector("0: u8 @u8", "ghost 1: int @int"), ""), ("C", "Struct", Vector("tracked a: T @a"), ""), ("D", "Unit", Vector(), "1 + 2")), item("E").variants)
+      def paths(k: RustItemKind.Type) = idx.items.elements.filter(_.kind == k).map(_.paths.elements.map(x => (x.text.value, text(idx, x.span))).toVector).toVector
+      assert(paths(RustItemKind.BroadcastGroup) == Vector(Vector(("a::b", "a::b"), ("Self::c::<T>", "Self::c::<T>"))) &&
+        paths(RustItemKind.BroadcastUse).map(_.map(_._2)) == Vector(Vector("d", "e"), Vector("f::g", "h")))
+      val as = idx.items.elements.find(_.kind == RustItemKind.AssumeSpecification).get
+      assert(as.name.value == "<Vec<T> as A>::b::<T>" && text(idx, as.nameSpanOpt.get) == as.name.value && as.retOpt.get.patternText.value == "r" && as.vis.value == "pub", as.name)
+      assert(idx.items.elements.filter(_.kind == RustItemKind.GlobalLayout).map(_.layoutOpt.get).map(l => (l.isLayout.value, l.typeText.value, l.size.value, l.alignOpt.map(_.value).getOrElse(""))).toVector ==
+        Vector((true, "S", "0x10", "8"), (false, "usize", "8", "")))
+      // the innermost artifact in a variant and its fields
+      val src = text(idx, Span(0, idx.source.cis.size))
+      val (v, w) = (idx.symbolAt(Z(src.indexOf("C { tracked"))).get, idx.symbolAt(Z(src.indexOf("tracked a: T }"))).get)
+      assert(v.kind == RustArtifactKind.Variant && v.variantOpt.get.name.value == "C" && w.kind == RustArtifactKind.Field && w.fieldOpt.get.name.value == "a" && w.variantOpt.get.name.value == "C")
     }
   }
 }

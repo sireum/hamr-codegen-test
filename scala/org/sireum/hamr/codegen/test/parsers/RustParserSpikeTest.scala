@@ -510,8 +510,8 @@ class RustParserSpikeTest extends TestSuite {
           report("verus", all.toVector)
           assert(files.nonEmpty && lossy == 0)
           assert(unrecorded.isEmpty, unrecorded.take(3))
-          // (70 at the start of Phase 2; the one left has a `global`)
-          assert(errFiles <= 1)
+          // (70 at the start of Phase 2)
+          assert(errFiles == 0)
         case _ => println("[spike] verus corpus not supplied (verus.corpus / VERUS_CORPUS); skipped")
       }
     }
