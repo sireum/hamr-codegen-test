@@ -200,14 +200,16 @@ int main(int argc, char ** argv)
             CHECK(during == 0, "%zu ticks ran during the handler", during);
             const auto next = phase + ((end - phase) / PERIOD + 1) * PERIOD;  // phase point
             if (next - end < PERIOD / 4 || next - end > 3 * PERIOD / 4) { continue; }  // this thread woke up late
-            rounds++;
             const auto all = ticks();
             size_t early = 0, n = 0;
             for (size_t i = t0; i < all.size(); i++) { early += all[i] < next - 2ms; n += all[i] < end + 5 * PERIOD; }
-            CHECK(early <= 1, "%zu ticks before the timer's next phase point, not 1", early);
+            // no tick at once: the node may have been held up.  One that always leaves it out never gets five rounds
+            if (early == 0) { continue; }
+            rounds++;
+            CHECK(early == 1, "%zu ticks before the timer's next phase point, not 1", early);
             CHECK(n >= 4 && n <= 6, "%zu ticks in the 5 periods after missing 10, not 6", n);
         }
-        CHECK(rounds == 5, "only %d rounds could be timed", rounds);
+        CHECK(rounds == 5, "in only %d rounds did one tick follow the handler at once", rounds);
     });
 
     test("ticks come every period", [] {

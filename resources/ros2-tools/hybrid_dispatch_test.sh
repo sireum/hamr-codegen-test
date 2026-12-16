@@ -5,7 +5,8 @@
 # Usage: hybrid_dispatch_test.sh <workspace>
 #   HYBRID_TEST_MUTATE=reentrant  the node with a Reentrant group on a multi-threaded executor
 #   HYBRID_TEST_MUTATE=mutex      the timer in a group of its own and a mutex in every callback, as strict
-#                                 nodes do it.  The test must fail with either.
+#                                 nodes do it
+#   HYBRID_TEST_MUTATE=dropped    a tick more than a period late is left out.  The test must fail with each.
 set -eo pipefail
 ws=$(cd "$1" && pwd); tools=$(cd "$(dirname "$0")" && pwd)
 pkg=$ws/src/hybrid_dispatch_cpp_pkg
@@ -39,6 +40,17 @@ s, n = re.subn(r'(periodTimer_ = .*?)std::bind\(&proc_ctrl_base::timeTriggered, 
                # the node keeps only a weak reference to a group
                r'static rclcpp::CallbackGroup::SharedPtr timer_group;\n    timer_group = this->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);\n'
                r'    \1[this] { std::lock_guard<std::mutex> l(dispatch); timeTriggered(); }, timer_group', s, flags=re.S)
+assert n == 1
+open(sys.argv[1], 'w').write(s)
+PY
+    ;;
+  dropped)
+    python3 - "$tmp/base.cpp" <<'PY'
+import re, sys
+s = open(sys.argv[1]).read()
+s, n = re.subn(r'std::bind\(&proc_ctrl_base::timeTriggered, this\), cb_group_',
+               '[this] { static auto last = std::chrono::steady_clock::now(); const auto t = std::chrono::steady_clock::now(); '
+               'const bool late = t - last > std::chrono::milliseconds(40); last = t; if (!late) { timeTriggered(); } }, cb_group_', s)
 assert n == 1
 open(sys.argv[1], 'w').write(s)
 PY
