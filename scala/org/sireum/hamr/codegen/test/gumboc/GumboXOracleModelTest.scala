@@ -46,4 +46,36 @@ class GumboXOracleModelTest extends TestSuite {
     val r = Os.proc(ISZ[String](TestUtil.getSireum.value, "proyek", "tipe", (o / "slang").value)).run()
     assert(r.ok, s"the generated project does not type check:\n${r.out}\n${r.err}")
   }
+
+  "arsit's GumboX for the C GUMBOX's 2c model: a binder named like a state variable is no parameter; a data port's I_Guar_Guard takes an Option" in {
+    val dir = MicrokitTestUtil.resourcesDir / "models" / "GumboC" / "gen"
+    val o = Os.tempDir() / "gumbox-gen-model"
+    o.removeAll()
+    val model = TestUtil.getModel(Some(dir / ".slang" / "top_impl_Instance.json"), None(), dir, ISZ(), "gg", F)
+    val opts = MicrokitTests.baseOptions(
+      platform = HamrCli.CodegenHamrPlatform.JVM,
+      workspaceRootDir = Some(dir.canon.value),
+      packageName = Some("gg"),
+      outputDir = Some(o.value),
+      slangOutputDir = Some((o / "slang").value))
+    val reporter = Reporter.create
+    val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT, CodegenReporting.emptyToolReport, Map.empty)
+    CodeGen.codeGen(model, T, opts, ArsitPlugin.gumboEnhancedPlugins, store, reporter, (_, _) => 0, _ => 0, (_, _) => 0, (_, _) => 0)
+    reporter.printMessages()
+    assert(!reporter.hasError, "JVM codegen of models/GumboC/gen failed")
+    val gx = Os.Path.walk(o / "slang" / "src", F, F, (p: Os.Path) => ops.StringOps(p.name).endsWith("g_t_gp_t_GumboX.scala"))
+    assert(gx.size == 1, gx.string)
+    val text = gx(0).read.value
+    def paramsOf(method: Predef.String): Predef.String = {
+      val i = text.indexOf(s"def $method")
+      assert(i >= 0, s"no $method")
+      val open = text.indexOf("(", i)
+      text.substring(open + 1, text.indexOf("): B", open)).trim
+    }
+    assert(paramsOf("compute_spec_kShadow_guarantee") == "", paramsOf("compute_spec_kShadow_guarantee"))
+    assert(paramsOf("I_Guar_Guard_d").contains("Option["), paramsOf("I_Guar_Guard_d"))
+    for (f <- Os.Path.walk(o / "slang" / "src" / "test", F, F, (p: Os.Path) => p.ext == String("scala"))) f.remove()
+    val r = Os.proc(ISZ[String](TestUtil.getSireum.value, "proyek", "tipe", (o / "slang").value)).run()
+    assert(r.ok, s"the generated project does not type check:\n${r.out}\n${r.err}")
+  }
 }

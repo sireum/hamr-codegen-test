@@ -65,7 +65,10 @@ object GumboCGenTest {
     * an unused parameter, and an absent Boolean payload holding a non-Boolean byte. */
   val genHarness: Predef.String =
     """#include <stdio.h>
+      |#include <math.h>
       |#include "gx_top_impl_Instance_gp_t_gumbox.h"
+      |#include "gx_top_impl_Instance_kp_kt_gumbox.h"
+      |#include "hamr_gumbox_invariants.h"
       |
       |#define P(x) gx_top_impl_Instance_gp_t_##x
       |typedef P(PreState_Container_PS) Pre;
@@ -81,6 +84,7 @@ object GumboCGenTest {
       |  Post post;
       |  memset(&pre, 0, sizeof pre);
       |  memset(&post, 0, sizeof post);
+      |  pre.api_dv = 1;
       |  post.api_e_present = true;
       |  post.api_e = 5;
       |  HOLDS(P(compute_CEP_Post_Container)(&pre, &post), "good post");
@@ -105,6 +109,42 @@ object GumboCGenTest {
       |  pre.api_bf_present = true;
       |  pre.api_bf = false;
       |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(compute_spec_bfTrue_guarantee_clause), "a false bf");
+      |  pre.api_bf = true;
+      |
+      |  /* a data port's I_Guar_Guard takes an optional value, as arsit's (holds when absent) */
+      |  HOLDS(P(I_Guar_Guard_d)(false, -1), "data guard, absent");
+      |  FALSE_AT(P(I_Guar_Guard_d)(true, -1), P(I_Guar_d_clause), "data guard, present");
+      |
+      |  /* the first NaN observation across clauses (nanA, not nanB), kept through a later error */
+      |  hamr_gx_result a = P(compute_spec_nanA_guarantee)(NAN);
+      |  hamr_gx_result b = P(compute_spec_nanB_guarantee)(NAN);
+      |  CHECK(a.nan_site >= 0 && b.nan_site >= 0 && a.nan_site != b.nan_site, "two NaN sites");
+      |  pre.api_x = NAN;
+      |  hamr_gx_result r = P(compute_CEP_Post_Container)(&pre, &post);
+      |  HOLDS(r, "NaN, holds");
+      |  CHECK(r.nan_clause == &P(compute_spec_nanA_guarantee_clause) && r.nan_site == a.nan_site, "the first NaN");
+      |  pre.api_dv = 0;
+      |  r = P(compute_CEP_Post_Container)(&pre, &post);
+      |  CHECK(r.error == HAMR_GX_ERR_DIV_BY_ZERO && r.clause == &P(compute_spec_divides_guarantee_clause), "divides fails");
+      |  CHECK(r.nan_clause == &P(compute_spec_nanA_guarantee_clause) && r.nan_site == a.nan_site, "the first NaN, through the error");
+      |
+      |  /* a datatype no thread uses has its invariant */
+      |  hamr_GumboCGen_Lone_i lone;
+      |  lone.v = 1;
+      |  HOLDS(hamr_gx_D_Inv_GumboCGen_Lone_i(&lone), "Lone_i");
+      |  lone.v = -1;
+      |  FALSE_AT(hamr_gx_D_Inv_GumboCGen_Lone_i(&lone), hamr_gx_GumboCGen_Lone_i_vNonNeg_Invariant_clause, "Lone_i false");
+      |
+      |  /* a binder named like the state variable k: the clause reads no state (no parameters) */
+      |  HOLDS(P(compute_spec_kShadow_guarantee)(), "kShadow");
+      |
+      |  /* an output-only, stateless thread with constant contracts: its wrappers read nothing */
+      |  gx_top_impl_Instance_kp_kt_PreState_Container_PS kpre;
+      |  gx_top_impl_Instance_kp_kt_PostState_Container_PS kpost;
+      |  memset(&kpre, 0, sizeof kpre);
+      |  memset(&kpost, 0, sizeof kpost);
+      |  HOLDS(gx_top_impl_Instance_kp_kt_initialize_IEP_Post_Container(&kpost), "k initialize");
+      |  HOLDS(gx_top_impl_Instance_kp_kt_compute_CEP_Post_Container(&kpre, &kpost), "k post");
       |  printf("%d failures\n", fails);
       |  return fails == 0 ? 0 : 1;
       |}
@@ -298,6 +338,8 @@ class GumboCGenTest extends TestSuite {
       val g = generate(edges)
       println(g.msgs.mkString("\n"))
       println(g.files.map(_._1).mkString(", "))
+      assert(!g.msgs.exists(_.startsWith("error")), g.msgs.mkString("\n"))
+      assert(g.files0.threads.size == 1, g.files0.threads.elements.map(_.prefix).mkString(", "))
       build(g, "edges", trivialMain)
     }
 

@@ -1,9 +1,21 @@
 // Model for the C GUMBOX predicates (milestone 1, step 2c): what the main model lacks --
 // outgoing integration constraints (an unguarded data port's, a guarded event-data port's), a
 // clause reading only an event-data port's presence, a GUMBO function with an unused parameter,
-// and a Boolean event-data payload read only when it arrives.
+// a Boolean event-data payload read only when it arrives, and two clauses observing a NaN before
+// one that can fail (the first observation survives the error).
 package GumboCGen {
     private import HAMR::*;
+
+    // a datatype with an invariant that no thread uses (only a process port): it gets its D_Inv all
+    // the same, as in arsit
+    part def Lone_i :> Struct {
+        part v: Base_Types::Integer_8;
+        language "GUMBO" /*{
+            invariants
+                inv vNonNeg "v is not negative":
+                    v >= 0 [i8];
+        }*/
+    }
 
     part def g_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
@@ -12,7 +24,11 @@ package GumboCGen {
         port bf: EventDataPort { in :>> type : Base_Types::Boolean; }
         port d: DataPort { out :>> type : Base_Types::Integer_8; }
         port e: EventDataPort { out :>> type : Base_Types::Integer_8; }
+        port x: DataPort { in :>> type : Base_Types::Float_32; }
+        port dv: DataPort { in :>> type : Base_Types::Integer_8; }
         language "GUMBO" /*{
+            state
+                k: Base_Types::Integer_8;
             functions
                 def pick(x: Base_Types::Integer_8, y: Base_Types::Integer_8): Base_Types::Integer_8 := x;
             integration
@@ -21,6 +37,7 @@ package GumboCGen {
                 guarantee eSmall "what is sent on e is below 100":
                     e < 100 [i8];
             initialize
+                modifies k;
                 guarantee dInit "d starts at 0":
                     d == 0 [i8];
             compute
@@ -30,12 +47,41 @@ package GumboCGen {
                     pick(a, 1 [i8]) == a;
                 guarantee bfTrue "a bf that arrives is true":
                     HasEvent(bf) implies bf;
+                guarantee nanA "observes a computed float":
+                    ((x + 1.0 [f32]) == x) | true;
+                guarantee nanB "observes another computed float":
+                    ((x + 2.0 [f32]) == x) | true;
+                guarantee divides "fails when dv is 0":
+                    ((10 [i8] / dv) != 0 [i8]) | true;
+                guarantee kShadow "a binder named like the state variable k reads the binder":
+                    (0 .. 3) -> forAll {in k; k >= 0};
+        }*/
+    }
+
+    // output-only, stateless, constant contracts: its container wrappers read nothing of a container
+    part def k_t :> Thread {
+        attribute :>> Dispatch_Protocol = Periodic;
+        attribute :>> Period = 1[s];
+        port q: DataPort { out :>> type : Base_Types::Integer_8; }
+        language "GUMBO" /*{
+            initialize
+                guarantee kInit "constant":
+                    true;
+            compute
+                guarantee kTrue "constant":
+                    true;
         }*/
     }
 
     part def g_p :> Process {
+        port lp: DataPort { out :>> type : Lone_i; }
         part t: g_t;
         attribute :>> Domain = 2;
+    }
+
+    part def k_p :> Process {
+        part kt: k_t;
+        attribute :>> Domain = 3;
     }
 
     part def proc_impl :> Processor {
@@ -46,7 +92,10 @@ package GumboCGen {
     part def top_impl :> System {
         part proc: proc_impl;
         part gp: g_p;
+        part kp: k_p;
         allocation b0: Deployment_Properties::Actual_Processor_Binding
             allocate gp to proc;
+        allocation b1: Deployment_Properties::Actual_Processor_Binding
+            allocate kp to proc;
     }
 }
