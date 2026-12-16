@@ -493,7 +493,9 @@ class RustParserSpikeTest extends TestSuite {
             val opaqueAt = opaque.map(_.span.offset).toSet
             for (i <- idx.allItems.elements; c <- i.clauses.elements ++ i.innerClauses.elements; e <- c.entries.elements) {
               entries += 1
-              if (e.nodeOpt.isEmpty && !opaqueAt(e.span.offset)) unrecorded += s"$f: ${idx.source.text(e.span).value.take(60)}"
+              // in a file without errors every entry has a whole tree (that of an argument of `with` is its pattern)
+              def broken(n: org.sireum.hamr.codegen.common.parsers.SyntaxNode[RustNodeKind.Type]): Boolean = n.kind == RustNodeKind.Error || n.children.elements.exists(broken)
+              if (idx.errorCount == 0 && !opaqueAt(e.span.offset) && (e.nodeOpt match { case Some(n) => broken(n) || (c.keyword.value != "with" && n.span.end != e.span.end); case _ => true })) unrecorded += s"$f: ${idx.source.text(e.span).value.take(60)}"
             }
             if (idx.errorCount > 0) {
               errFiles += 1
@@ -508,8 +510,8 @@ class RustParserSpikeTest extends TestSuite {
           report("verus", all.toVector)
           assert(files.nonEmpty && lossy == 0)
           assert(unrecorded.isEmpty, unrecorded.take(3))
-          // (70 at the start of Phase 2; lower it with each step: the rest is `global` and atomic specs)
-          assert(errFiles <= 3)
+          // (70 at the start of Phase 2; the one left has a `global`)
+          assert(errFiles <= 1)
         case _ => println("[spike] verus corpus not supplied (verus.corpus / VERUS_CORPUS); skipped")
       }
     }
