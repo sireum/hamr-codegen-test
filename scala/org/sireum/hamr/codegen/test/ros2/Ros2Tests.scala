@@ -561,7 +561,8 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     ("private", Seq("'~/pose' of port node.priv cannot be used: private names (~) are not supported")),
     ("reserved", Seq("'__node' of port node.res cannot be used: its token '__node' begins with '__'")),
     ("length", Seq("of port node.len cannot be used: it resolves to", "248 characters, more than the 247 ROS allows")),
-    ("target", Seq("'/x//y' of port node.tgt cannot be the target of a remap rule: it contains '//'")),
+    // not "target": resources/models/.gitignore ignores directories of that name
+    ("remap-target", Seq("'/x//y' of port node.tgt cannot be the target of a remap rule: it contains '//'")),
     ("alias", Seq("Ports node.a and node.b of the platform-provided component", "cannot be remapped to two")),
     ("legacy-alias", Seq("Ports node.la and node.lb of the platform-provided component", "cannot be remapped to two",
       "node.lb has only HAMR_ROS::Ros_Topic_Name")))
