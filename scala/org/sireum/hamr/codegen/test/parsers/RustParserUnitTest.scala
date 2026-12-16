@@ -588,7 +588,7 @@ class RustParserUnitTest extends TestSuite {
         "#[inline] fn f6() -> tracked proof_fn(u8) -> tracked T { }", "const exec fn f7() requires true { }",
         "fn f8(x: u8) -> (r: u8) by(nonlinear_arith) with a: A, tracked b: B -> c: C atomically (au) { type P, (p: A) -> (q: B), requires p, ensures q, outer_mask any, inner_mask [m] } " +
           "requires x recommends x via g ensures #![trigger h(r)] r returns x decreases x when x via g opens_invariants any / [o] no_unwind when x { x }",
-        "proof fn f9() { assert(a) by(p) requires b; assert forall|x: u8| c(x) implies d by { } let c = |y: u8| -> (z: u8) requires y ensures z { y }; for i in it: w invariant i ensures e decreases i { } a is V; }",
+        "proof fn f9() { assert(a) by(bit_vector) requires b; assert forall|x: u8| c(x) implies d by { } let c = |y: u8| -> (z: u8) requires y ensures z { y }; for i in it: w invariant i ensures e decreases i { } a is V; }",
         "fn f10() { let v = g(x) atomically loop |u| -> (t: T) invariant t ensures t { u(x) }; while let Some(y) = v invariant v matches Some(k) ==> k { } }")
     val nexts = Vector("fn next(p: u8) { 1 }", "#[verus_spec(requires p > 0)] pub fn next(p: u8) { 1 }",
         "pub open spec fn next(p: u8) -> bool { 1 }", "proof fn next(p: u8) requires p > 0 { 1 }", "unsafe fn next(p: u8) { 1 }",
@@ -1088,7 +1088,7 @@ class RustParserUnitTest extends TestSuite {
         |const K: u8 ensures K == 1 { 1 }
         |assume_specification[ h ](x: u8) requires x > 0;
         |}
-        |#[verus_spec(r => $contract)] fn g2(a: u8) { }
+        |#[verus_spec(r => $contract)] fn g2(a: u8) -> u8 { }
         |""".stripMargin)
       assert(!r.hasError && r.warnings.isEmpty, errs(r))
       def of(cs: ISZ[Clause]) = for (c <- cs.elements.toVector; e <- c.entries.elements)
@@ -1204,7 +1204,7 @@ class RustParserUnitTest extends TestSuite {
       // what Verus rejects is diagnosed, and the statement after it survives
       for (bad <- Vector("assert(a) requires b;", "assert(a) by;", "assert(a) by requires b { }", "assert(a, b);", "assert();", "assume(a, b);", "assert forall|x| a;", "assert forall a by { }", "assert forall|tracked x| a by { }",
         "assert forall|x| a by;", "reveal();", "reveal(f, 3);", "reveal_with_fuel(f, 1, 2);", "a is P::Q;", "a is;", "a is P(x);", "a <==> b <==> c;", "(&&& a &&& b);", "&&& a &&& (b matches P &&& c);",
-        "forall|x| #![trigger] a;", "forall|x| #[trigger(x)] a;", "g() atomically { };", "g() atomically |u| invariant a { };", "g() atomically |u| ;", "a matches;")) {
+        "forall|x| #![foo] a;", "forall|x| #[trigger(x)] a;", "g() atomically { };", "g() atomically |u| invariant a { };", "g() atomically |u| ;", "a matches;")) {
         val (got, idx, r) = stmts(s"$bad let after = 1;")
         assert(r.hasError && idx.locals(String("f")).elements.exists(_.name.value == "after"), s"$bad: $got")
       }
@@ -1322,8 +1322,9 @@ class RustParserUnitTest extends TestSuite {
         // (the mode of an input is not part of its pattern)
         assert(clauseText(idx, fn(idx, "t").clauses).map(_.replace("tracked Tracked", "Tracked")) == want, clauseText(idx, fn(idx, "t").clauses))
         def sees(at: Predef.String) = visible(idx, idx.symbolAt(Z(src.indexOf(at))).get.scopeOpt.get.id).toVector.sorted.mkString(" ")
+        // (Verus ignores `with` in the macro form, so its names are visible nowhere there)
         assert(Vector("a, {", "f(x) ==", "g default", "i decr", "p").map(a => sees(if (a == "p") "p" + (if (src.startsWith("verus")) " { }" else ")]") else a)) ==
-          Vector("q x y", "q r w x y z", "q r w x y z", "q x y", "q x y"))
+          (if (src.startsWith("verus")) Vector("q", "q r", "q r", "q", "q") else Vector("q x y", "q r w x y z", "q r w x y z", "q x y", "q x y")))
         assert(idx.regions.isEmpty)
       }
     }
@@ -1346,12 +1347,12 @@ class RustParserUnitTest extends TestSuite {
     * - {
       // the order of clauses and what each owner may have (inventory §4.B-§4.E); a clause in the wrong place is
       // diagnosed and still recorded, and what follows the contract survives
-      val idx0 = fn(stmts("assert(a) by(p) requires b; let c = |x| requires d { }; loop decreases e { }")._2, "f")
+      val idx0 = fn(stmts("assert(a) by(bit_vector) requires b; let c = |x| requires d { }; loop decreases e { }")._2, "f")
       def has(src: Predef.String): (Predef.Set[Predef.String], Boolean, RustIndex) = {
         val (idx, r) = parse(s"verus! { $src fn next() { } }")
         ((for (i <- idx.allItems.elements; c <- i.clauses.elements ++ i.innerClauses.elements) yield c.keyword.value).toSet, r.hasError.value, idx)
       }
-      val fns = Vector("by(p)", "with x: A", "atomically (u) { }", "requires a", "recommends a", "ensures a", "default_ensures a", "returns a", "decreases a", "opens_invariants any", "no_unwind")
+      val fns = Vector("by(bit_vector)", "with x: A", "atomically (u) { }", "requires a", "recommends a", "ensures a", "default_ensures a", "returns a", "decreases a", "opens_invariants any", "no_unwind")
       val loops = Vector("invariant_except_break a", "invariant a", "invariant_ensures a", "ensures a", "decreases a")
       for ((order, pre, post) <- Vector((fns, "fn t()", "{ }"), (loops, "fn t() { while x", "{ } }"), (loops, "fn t() { loop", "{ } }"), (loops.filter(!_.startsWith("invariant_ensures")), "fn t() { for x in y", "{ } }"),
         (Vector("requires a", "ensures a"), "fn t() { let c = |x|", "{ }; }"), (Vector("requires a", "ensures a", "default_ensures a", "returns a", "opens_invariants any", "no_unwind"), "assume_specification[ t ]()", ";"));
@@ -1391,7 +1392,7 @@ class RustParserUnitTest extends TestSuite {
         ("fn f() atomically (au) { requires q0, { q1 }, ensures b } { }", Vector("atomically: au", "requires: q0; { q1 }", "ensures: b")),
         ("fn f() atomically (au) { (a A) -> (c: C), requires b +, ensures\n // guarantee d\n d } ensures z { }", Vector("atomically: au", "ensures: z", "requires: b +", "ensures: d #d")),
         ("fn f() { let mut i = 0\n while i < n invariant\n // invariant inv\n i <= n, { s1(); }\n assert(a) by { s2(); }\n s3(); }", Vector("invariant: i <= n #inv")),
-        ("proof fn f() { assert(a) by(p) requires b,\n let z = 1; loop invariant c { } }", Vector("requires: b", "invariant: c")),
+        ("proof fn f() { assert(a) by(bit_vector) requires b,\n let z = 1; loop invariant c { } }", Vector("requires: b", "invariant: c")),
         ("fn f() requires\n // assume a\n let a, b let, ensures\n // guarantee c\n c { }", Vector("requires: let a #a; b let", "ensures: c #c")),
         ("fn f() { for v in it: 0..id n invariant\n // invariant c\n a { } loop x y decreases b { } }", Vector("invariant: a #c", "decreases: b")),
         ("fn f() { while x invariant a b) c decreases\n // invariant d\n e { } }", Vector("invariant: a b; c", "decreases: e #d")),
@@ -1408,6 +1409,7 @@ class RustParserUnitTest extends TestSuite {
       // GUMBO ids (§5.4) with the constructs of contracts: an id belongs to the innermost entry around it
       for ((src, want) <- Vector(
         ("fn f() ensures forall|x| (|y: u8| -> (r: u8) requires\n // assume inner\n a ensures b { y })(x) { }", Vector("ensures: forall|x| (|y: u8| -> (r: u8) requires a ensures b { y })(x)", "requires: a #inner", "ensures: b")),
+        ("fn f() ensures ({ proof fn g() requires\n // assume x\n a { } b }), c { }", Vector("ensures: ({ proof fn g() requires a { } b }); c")),
         ("fn f() ensures\n // guarantee g\n #![trigger a]\n a { }", Vector("ensures: a #g")),
         ("fn f() ensures #![trigger a]\n // guarantee g\n a { }", Vector("ensures: a #g")),
         ("fn f() requires f(a,\n // assume x\n b), d { }", Vector("requires: f(a, b) #x; d")),
@@ -1419,7 +1421,7 @@ class RustParserUnitTest extends TestSuite {
       }
       // one that labels nothing is reported, and a comment outside of contracts is none
       for ((src, n) <- Vector(("spec fn f() decreases n\n // case split\n when n >= 0 { }", 1), ("fn f() requires a\n // assume b\n { }", 1), ("fn f() {\n // case split\n a(); }", 0),
-        ("proof fn f() { assert(a) by(p) requires\n // assume b\n { } }", 1), ("fn f() { while a invariant b\n // case c\n { } }", 1), ("fn f() requires |x| requires\n // assume b\n c { d } { }", 0))) {
+        ("proof fn f() { assert(a) by(bit_vector) requires\n // assume b\n { } }", 1), ("fn f() { while a invariant b\n // case c\n { } }", 1), ("fn f() requires |x| requires\n // assume b\n c { d } { }", 0))) {
         val (_, r) = parse(s"verus! { $src }")
         assert(!r.hasError && r.warnings.size == Z(n), s"$src: ${errs(r)} ${r.warnings}")
       }
@@ -1478,8 +1480,9 @@ class RustParserUnitTest extends TestSuite {
     }
 
     * - {
-      // Phase 2 grid: one-token edits of a source with every construct of contracts. No id may disappear without an
-      // error or a warning.
+      // Phase 2 grid: one-token edits of a source with every construct of contracts. An id that is lost, moved to
+      // another owner, clause, or entry, or on two entries needs an error or a warning; an edit of no bracket changes
+      // nothing in the other items; and without a label, only its entry changes.
       val src =
         """verus! {
           |fn f(q: u8) -> (r: u8)
@@ -1508,7 +1511,7 @@ class RustParserUnitTest extends TestSuite {
           |{ s1(); }
           |fn g() {
           |  s2();
-          |  assert(t) by(p) requires
+          |  assert(t) by(bit_vector) requires
           |    // assume c1
           |    t1 { s3(); }
           |  assert(t2) by { s4(); }
@@ -1517,9 +1520,9 @@ class RustParserUnitTest extends TestSuite {
           |  let k = l(t5) atomically loop |up| -> (rr: T) invariant
           |    // invariant c2
           |    t6, ensures t7 { s6(); };
-          |  let c = proof_fn[Once] |tracked v: V| -> tracked U requires
+          |  proof { let c = proof_fn[Once] |tracked v: V| -> tracked U requires
           |    // assume c3
-          |    t8, ensures t9 { s7() };
+          |    t8, ensures t9 { s7() }; }
           |  for v in it: 0..n invariant
           |    // invariant c4
           |    v is A, { s8(); }
@@ -1529,18 +1532,36 @@ class RustParserUnitTest extends TestSuite {
           |assume_specification[ m::n ](x: T) -> (rs: T) requires
           |  // assume d1
           |  x1 ensures x2;
+          |proof fn h() ensures
+          |  #![trigger (proof_fn |y: u8| requires
+          |    // assume e1
+          |    y1 { y })]
+          |  // guarantee e2
+          |  (|y: u8| requires
+          |    // assume e3
+          |    y2 { y })(1)
+          |{ }
           |fn last() { s10(); }
           |}
           |""".stripMargin
-      def ids(s: Predef.String): (Predef.Set[Predef.String], Boolean, Boolean) = {
+      /** an entry with an id: the item, what the clause belongs to, the clause, and the start of the entry */
+      case class Rec(id: Predef.String, item: Predef.String, owner: Predef.String, clause: Predef.String, entry: Predef.String)
+      def ids(s: Predef.String): (Vector[Rec], Boolean, Boolean) = {
         val (idx, r) = parse(s)
-        ((for (i <- idx.allItems.elements; c <- i.clauses.elements ++ i.innerClauses.elements; e <- c.entries.elements; g <- e.gumboOpt match { case Some(x) => Vector(x); case _ => Vector() }) yield g.id.value).toSet,
+        (for (i <- idx.allItems.elements.toVector; c <- i.clauses.elements ++ i.innerClauses.elements; e <- c.entries.elements; g <- e.gumboOpt match { case Some(x) => Vector(x); case _ => Vector() })
+          yield Rec(g.id.value, s"${i.kind} ${i.pathString.value}", s"${c.form} ${c.context} ${text(idx, c.ownerSpan)}", c.keyword.value, text(idx, e.span).replaceAll("//[^\n]*", "").replaceAll("\\s+", " ")),
           r.hasError.value || r.warnings.nonEmpty.value, idx.fnsByPath(String("last")).nonEmpty.value)
       }
       val (base, baseErr, _) = ids(src)
-      assert(base.size == src.linesIterator.count(_.trim.startsWith("// ")) && !baseErr, base)
+      assert(base.size == src.linesIterator.count(_.trim.startsWith("// ")) && base.map(_.id).distinct.size == base.size && !baseErr, base)
+      val byId = base.map(r => r.id -> r).toMap
       val (lo, hi) = (src.indexOf("fn f("), src.lastIndexOf("fn last"))
+      val starts = Vector("fn f(", "fn g(", "const K", "assume_specification", "proof fn h(", "fn last").map(src.indexOf(_))
+      def itemAt(o: Int): Int = starts.lastIndexWhere(_ <= o)
+      val itemOfId = base.map(r => r.id -> itemAt(src.indexOf(s" ${r.id}\n"))).toMap
       var silent = Vector[Predef.String]()
+      var twice = Vector[Predef.String]()
+      var others = Vector[Predef.String]()
       var (cases, lost, lostLast) = (0, 0, 0)
       for (t <- RustLexer.lex(org.sireum.hamr.codegen.common.parsers.SourceText.create(None(), String(src)), Reporter.create).tokens.elements
            if t.kind != RustTokenKind.Eof && t.span.offset.toInt >= lo && t.span.offset.toInt < hi) {
@@ -1548,17 +1569,222 @@ class RustParserUnitTest extends TestSuite {
         for ((w, to) <- Vector(("", b), ("let", b), ("requires", b), ("{", b), (")", b), (";", b), (", ", a), ("} ", a), ("ensures ", a), ("| ", a), ("x ", a), ("let ", a))) {
           cases += 1
           val (got, reported, last) = ids(src.substring(0, a) + w + src.substring(to))
-          if (!base.subsetOf(got)) {
-            lost += 1
-            if (!reported) silent = silent :+ s"'$w' at '${t.text.value}' ($a): ${base -- got}"
+          def edit = s"'$w' at '${t.text.value}' ($a)"
+          if (got.map(_.id).distinct.size != got.size) twice = twice :+ edit
+          val gone = base.filter(r => !got.exists(_.id == r.id))
+          if (gone.nonEmpty) lost += 1
+          // an entry that has the edit in it, and the name of an edited item or owner, differ for a good reason
+          val moved = got.filter(g => byId.get(g.id).exists(r => r.clause != g.clause || r.owner.takeWhile(_ != ' ') != g.owner.takeWhile(_ != ' ')))
+          if (!reported && (gone.nonEmpty || (moved.nonEmpty && !(w.trim == "ensures" || w == "requires" || t.text.value == "requires" || t.text.value == "ensures" || t.text.value == "invariant")))) silent = silent :+ s"$edit: ${gone.map(_.id)} $moved"
+          val bracket = "()[]{}".exists(c => w.contains(c) || t.text.value == c.toString) || t.text.value == "" || w == ""
+          if (!bracket) {
+            val rest = base.filter(r => itemOfId(r.id) != itemAt(a))
+            // (an edit of the first word of an item can give it to the one before)
+            if (!starts.contains(a) && !rest.forall(got.contains)) others = others :+ s"$edit: ${rest.filterNot(got.contains)}"
           }
           if (!last) lostLast += 1
         }
       }
-      println(s"[unit] phase 2 grid: cases=$cases lost=$lost lostLast=$lostLast silent=${silent.size}")
+      // without its comment, an entry has no id and nothing else changes
+      for (r <- base) {
+        val at = src.lastIndexOf("//", src.indexOf(s" ${r.id}\n"))
+        val (got, reported, _) = ids(src.substring(0, at) + src.substring(src.indexOf("\n", at)))
+        assert(got == base.filter(_ != r) && !reported, r)
+      }
+      println(s"[unit] phase 2 grid: cases=$cases lost=$lost lostLast=$lostLast silent=${silent.size} twice=${twice.size} others=${others.size}")
       assert(silent.isEmpty, silent.take(5))
+      assert(twice.isEmpty, twice.take(5))
+      assert(others.isEmpty, others.take(5))
       // (most are brackets without their counterpart, which take what follows along; lower it, never raise it)
-      assert(lost <= 980 && lostLast <= 313, s"$lost $lostLast")
+      assert(lost <= 1242 && lostLast <= 342, s"$lost $lostLast")
+    }
+
+    * - {
+      // step 6: where `Ghost(x)` and `Tracked(x)` declare `x` in that mode: as a whole parameter or input of `with`,
+      // and anywhere in an initialized `let`, but not in other patterns or outside of Verus
+      val (idx, r) = parse("""verus! {
+        |fn f(Tracked(a): Tracked<A>, Ghost(mut b): Ghost<B>, (Tracked(c), d): (C, D), tracked e: E, Tracked::<F>(X): Tracked<F>, vstd::Tracked(g): G)
+        |  with Ghost(h): Ghost<H>, tracked i: I -> j: Tracked<J>
+        |{
+        |  let (k, Tracked(mut l)) = k0; let tracked (Ghost(m), n, S { o: Tracked(p), q }) = m0; let Tracked(ref t) = t0; let Ghost(u @ v) = u0; let Tracked(w); let Tracked(Y) = y0;
+        |  match z { Tracked(aa) => { } } let ab = |Tracked(ac): T| ac; let Tracked(ad, ae) = ad0; let Wrapped(Ghost(af)) = af0 else { return; };
+        |}
+        |}
+        |fn g(Tracked(a): Tracked<A>) { let Tracked(b) = c; }
+        |#[verus_spec(with Tracked(y): Tracked<B>)] fn h() { }
+        |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      def modes(p: Predef.String) = idx.allItems.elements.find(_.pathString.value == p).get.body.get.bindings.elements.map(b => s"${b.name.value}:${if (b.mode.value == "") "-" else b.mode.value}${if (b.mutable.value) " mut" else ""}${if (b.maybeConstant.value) " constant?" else ""}").toVector.mkString(", ")
+      assert(modes("f") == "a:tracked, b:ghost mut, c:-, d:-, e:tracked, X:tracked, g:-, h:ghost, i:tracked, j:-, k:-, l:tracked mut, m:ghost, n:tracked, p:tracked, q:tracked, t:-, u:-, v:-, w:-, Y:tracked, " +
+        "aa:-, ac:-, ab:-, ad:-, ae:-, af:ghost", modes("f"))
+      assert(modes("g") == "a:-, b:-" && modes("h") == "y:tracked", modes("g") + modes("h"))
+    }
+
+    * - {
+      // verdicts of Verus itself at the pin (`verus --no-verify`, parser and macros) on small programs; those it
+      // rejects only because a name is unknown, or for types, count as accepted
+      for (ok <- Vector(
+          "verus! { proof fn f() {} }",
+          "#[verus_spec(r => ensures true)] fn f() {}",
+          "#[verus_spec(r => ensures r == ())] fn f() {}",
+          "#[verus_spec(r => ensures r == ())] fn f() -> () {}",
+          "verus! { exec fn f() opens_invariants { vstd::iset::ISet::empty() } {} }",
+          "verus! { exec const C: u8 ensures ({ true }), { 1 } }",
+          "verus! { fn f(Tracked(x): Tracked<u8>) -> (x: u8) { 0 } }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #![trigger] p(x)); } }",
+          "verus! { fn f() with x: u8 { } }",
+          "verus! { fn f() with x: u8 -> y: u8 { } }",
+          "verus! { fn f(a: u8) with x: u8 requires x == 1 { } }",
+          "#[verus_spec(with x: u8)] fn f() { }",
+          "#[verus_spec(with x: Tracked<u8> -> y: Tracked<u8> requires true)] fn f() { proof_with!{|= Tracked::assume_new()} }",
+          "verus! { fn f() { let Tracked(x); } }",
+          "#[verus_spec(atomically (au) { (x: Tracked<u8>) -> (y: Tracked<u8>), requires true } ensures true)] fn f() { }",
+          "#[verus_spec(atomically (au) { (x: Tracked<u8>) -> (y: Tracked<u8>), } ensures au == au)] fn f() { }",
+          "#[verus_spec(atomically (au) { (x: Tracked<u8>) -> (y: Tracked<u8>), } ensures y == y)] fn f() { }",
+          "verus! { fn f() { let c = |x: u8| -> (x: u8) ensures true { x }; } }",
+          "#[verus_spec(with Tracked(x): Tracked<u8> -> x: Tracked<u8>)] fn f() -> u8 { 1 }",
+          "#[verus_spec(x => ensures true)] fn f(x: u8) { }",
+          "#[verus_spec(r => ensures r == 1)] const C: u8 = 1;",
+          "#[verus_spec(r => ensures true)] const C: u8 = 1;",
+          "#[verus_spec(r => with -> z: Tracked<u8> ensures r == ())] fn f() { }",
+          "verus! { exec fn f() opens_invariants #[a] any { } }",
+          "verus! { exec fn f() opens_invariants [1int, 2int,] { } }",
+          "verus! { exec fn f() opens_invariants any, { } }",
+          "verus! { exec fn f() opens_invariants any / [1int], { } }",
+          "verus! { trait T { exec fn f() opens_invariants { vstd::iset::ISet::empty() }; } }",
+          "verus! { type F = proof_fn(#[a] u8); }",
+          "verus! { type F = fn(#[a] u8); }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #![trigger()] p(x)); } }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #![auto()] p(x)); } }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() ensures #![trigger] true { } }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #![trigger (p(x))] p(x)); } }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #![trigger p(x),] p(x)); } }",
+          "verus! { proof fn f() by(integer_ring) { } }",
+          "#[cfg_attr(verus_spec, verus_spec(ensures true))] fn f() {}",
+          "#[verus_spec(ensures ({ proof fn g() {} true }))] fn f() {}",
+          "fn f() { for | k in 0..1 { } }",
+          "verus! { fn f() { match 1 { | k => { } } } }",
+          "verus! { fn f() { let hide = 1; } }",
+          "verus! { fn f() { assert!(true); } }",
+          "#[verus_spec(by(unknown) ensures true)] fn f() { }",
+          "verus! { fn f() { let x = hide; } }",
+          "verus! { fn f() { let x = reveal::g(); } }",
+          "verus! { fn f() { let x = assert; } }",
+          "verus! { fn f() { let x = assume; } }",
+          "verus! { fn f() { let x = y.hide; y.hide(); y.assert(); } }",
+          "verus! { fn f(hide: u8) { } }",
+          "verus! { fn assert() { } }",
+          "verus! { fn hide() { } }",
+          "fn f() { let x = 0x3e; let y = 3_u8; let z = 1e5; let w = 1e_5; }",
+          "verus! { spec fn f(a: u8) -> u8 recommends true, decreases a { a } }",
+          "verus! { fn f() atomically (requires) { } { } }",
+          "verus! { fn f() { g(hide, 1); } }",
+          "verus! { fn f() { let x = 1 + hide; } }",
+          "verus! { fn f() { proof::g(); } }",
+          "fn f(a: bool) { match a { _ if let y = 1 && a => { } _ => { } } }"))
+        assert(!parse(ok)._2.hasError, s"rejected: $ok: ${errs(parse(ok)._2)}")
+      for (bad <- Vector(
+          "verus! { exec fn f(p: u8) opens_invariants any + 3 {} }",
+          "verus! { exec fn f() opens_invariants [1int; 2] {} }",
+          "verus! { exec const C: u8 ensures { true }, { 1 } }",
+          "verus! { proof fn f() { assert(true) by(unknown); } }",
+          "verus! { proof fn f() { assert(true) by(compute) requires true; } }",
+          "verus! { proof fn f() { assert(true) by(compute_only) {} } }",
+          "verus! { proof fn f() decreases (1int, 2int) {} }",
+          "verus! { proof fn f() decreases () {} }",
+          "verus! { fn f() { loop decreases (1int, 2int) { break; } } }",
+          "verus! { fn f(x: u8) -> (x: u8) { 0 } }",
+          "verus! { fn f((x, y): (u8, u8)) -> (x: u8) { 0 } }",
+          "verus! { type F = proof_fn<3>(); }",
+          "verus! { type F = spec_fn(#[a] u8); }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #[trigger()] p(x)); } }",
+          "verus! { proof fn f() by(unknown) { } }",
+          "verus! { proof fn f() by(compute) { } }",
+          "verus! { fn f() -> (Tracked(r): Tracked<u8>) { loop {} } }",
+          "verus! { fn f() -> (mut r: u8) { 0 } }",
+          "verus! { fn f() { let tracked = 1; } }",
+          "verus! { fn f() { assert(true,); } }",
+          "verus! { fn f(when: u8, via: u8) requires when > via { } }",
+          "verus! { assume_specification[ u8::is_ascii ](x: &u8) -> (x: bool); }",
+          "#[verus_spec(with x: Tracked<u8> -> x: Tracked<u8>)] fn f() -> u8 { 1 }",
+          "#[verus_spec(x => with x: Tracked<u8>)] fn f() -> u8 { 1 }",
+          "#[verus_spec(x => ensures true)] fn f(x: u8) -> u8 { 1 }",
+          "verus! { exec fn f() opens_invariants none + 1 { } }",
+          "verus! { exec fn f() opens_invariants [1int] + 1 { } }",
+          "verus! { type F = proof_fn<{3}>(); }",
+          "verus! { type F = proof_fn<Item = u8>(); }",
+          "verus! { type F = proof_fn<'static, 3>(); }",
+          "verus! { type F = spec_fn(u8) -> tracked u8; }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #![foo] p(x)); } }",
+          "verus! { spec fn p(x: int) -> bool { true } proof fn f() { assert(forall|x: int| #[trigger = 1] p(x)); } }",
+          "verus! { proof fn f() { assert(true) by(integer_ring); } }",
+          "verus! { fn f() { let ghost: u8 = 1; } }",
+          "verus! { fn f() { while true invariant (1int, 2int) == (1int, 2int) decreases 1int, (2int, 3int) { } } }",
+          "verus! { fn f(tracked: u8) { } }",
+          "verus! { fn f() { let c = |tracked: u8| 1; } }",
+          "verus! { proof fn f() { let c = |tracked| 1int; } }",
+          "verus! { proof fn f() { assert(forall|tracked: u8| true); } }",
+          "verus! { fn f() { let | k = 1; } }",
+          "fn f() { let | k = 1; }",
+          "verus! { fn f() { for | k in 0..1 { } } }",
+          "verus! { fn f() { let x = final; } }",
+          "fn f() { let x = 3ensures; }",
+          "fn f() { let x = 3e; let y = 3e+; let z = 3e_; }",
+          "verus! { fn f(a: u8) requires true, recommends true { } }",
+          "verus! { fn f(a: u8) ensures true, requires true { } }",
+          "verus! { fn f(a: u8) ensures true, recommends true { } }",
+          "#[verus_spec(requires true, recommends true)] fn f() { }",
+          "verus! { fn f() { } ; fn g() { } }",
+          "fn f() { } ; fn g() { }",
+          "impl S { fn f() { } ; } struct S;",
+          "struct S; impl S { fn f() { } } trait T { fn g(); ; }",
+          "verus! { fn f(x: <u8>) { } }",
+          "fn f(x: <u8>) { }",
+          "verus! { assume_specification[ u8::is_ascii ]((x): &u8) -> bool; }",
+          "verus! { assume_specification[ u8::is_ascii ](_: &u8) -> bool; }",
+          "verus! { proof fn f() { assert(forall|x: int| #![verifier::foo] x == x); } }",
+          "verus! { proof fn f() { assert(#[a b] true); } }",
+          "verus! { proof fn f() { #[a b] let x = 1; } }",
+          "fn f(a: bool) { let x = a && let y = 1; }",
+          "fn f(a: bool) { if (let y = 1) { } }",
+          "fn f(a: bool) { if a || let y = 1 { } }",
+          "verus! { proof fn f() { assert(true) by(compute,); } }",
+          "verus! { fn f() { hide; } }",
+          "verus! { fn f() { hide + 1; } }",
+          "verus! { fn f() { reveal; } }",
+          "verus! { fn f() { assert; } }",
+          "verus! { fn f() { assume; } }",
+          "verus! { fn f() { assert = 1; } }",
+          "verus! { fn f() { hide::g(); } }",
+          "verus! { fn f() { hide.g(); } }",
+          "verus! { fn f() { hide!(); } }",
+          "verus! { fn f() { if c { hide } } }",
+          "verus! { fn f() { let x = { hide }; } }",
+          "verus! { fn f() { assert + 1; } }",
+          "verus! { fn f() { #[a(b)] hide; } }",
+          "fn f(a: bool) { if !let y = 1 { } }"))
+        assert(parse(bad)._2.hasError, s"accepted: $bad")
+    }
+
+    * - {
+      // which of several declarations with one name is meant, as `builtin_macros` nests them
+      def declOf(src: Predef.String, at: Predef.String, name: Predef.String): Predef.String = {
+        val (idx, r) = parse(src)
+        assert(!r.hasError, errs(r))
+        val ids = idx.visibleScopes(idx.symbolAt(Z(src.indexOf(at))).get.scopeOpt.get.id).elements
+        ids.iterator.flatMap(s => idx.allBindings.elements.filter(b => b.scope == s && b.name == String(name))).nextOption().map(b => s"${b.kind}${if (b.mode.value == "") "" else "/" + b.mode.value}").getOrElse("none")
+      }
+      val atomic = "verus! { fn f(p: u8) -> (r: u8) atomically (au) { (p: u8) -> (r: u8), requires Q0, ensures Q1, outer_mask Q2 } requires Q3 ensures Q4 { Q5 } }"
+      assert(Vector("Q0", "Q1", "Q2", "Q3", "Q4", "Q5").map(declOf(atomic, _, "p")) == Vector("Param", "Param", "Param", "Param", "AtomicPerm", "Param"))
+      assert(declOf(atomic, "Q1", "r") == "AtomicPerm" && declOf(atomic, "Q4", "r") == "AtomicPerm" && declOf(atomic, "Q5", "au") == "AtomicUpdate/tracked" && declOf(atomic, "Q1", "au") == "none")
+      assert(declOf("verus! { fn f() { g() atomically |u| -> (au) { Q1; }; } }", "Q1", "au") == "AtomicUpdate/ghost")
+      // the name of a return value needs one; `with` counts in attributes only, `atomically` in the macro form only
+      for ((src, want) <- Vector(("#[verus_spec(r => ensures Q1)] fn f() { }", "none"), ("#[verus_spec(r => ensures Q1)] fn f() -> () { }", "Return"), ("#[verus_spec(r => with -> z: T ensures Q1)] fn f() { }", "Return"),
+        ("#[verus_spec(r => ensures Q1)] const C: u8 = 1;", "none"), ("#[verus_spec(with r: T ensures Q1)] fn f() { }", "WithInput"), ("verus! { fn f() with r: T ensures Q1 { } }", "none"),
+        ("#[verus_spec(atomically (r) { (a: A), } ensures Q1)] fn f() { }", "none"))) assert(declOf(src, "Q1", "r") == want, src)
+      // an item in the contract of an attribute is Verus code, one in the body is not
+      val (idx, r) = parse("#[verus_spec(ensures { proof fn g() { } true },)] fn f() { fn h() { } }")
+      assert(!r.hasError && fn(idx, "f::g").inVerus && !fn(idx, "f::h").inVerus, errs(r))
     }
   }
 }
