@@ -206,14 +206,17 @@ class SystemTestingTests extends TestSuite with TestScratch {
 
   "an explicit put_ ends its connection's batch, and the setters inject without ending it" in {
     val inspect = read("crates/test_controller/src/system_tests/inspect.rs")
-    assert(inspect.contains("pub fn put_srcp_src_val(value: i32) {\n  end_setup_batch_srcp_src_val();\n  inject_srcp_src_val(value);\n}"),
-      "put_srcp_src_val does not end the batch before sending")
+    assert(inspect.contains("pub fn put_srcp_src_val(value: i32) {\n" +
+      "  if !preflight_srcp_src_val(&value) {\n    return;\n  }\n" +
+      "  end_setup_batch_srcp_src_val();\n  inject_srcp_src_val(value);\n}"),
+      "put_srcp_src_val does not validate the value, then end the batch, before sending")
     // the consumers of val: both are batched, and a None one is re-sent its cutoff after an injection
     assert(inspect.contains("static mut SETUP_BATCH_srcp_src_val: Option<(u64, i32, &'static str)> = None;"), "no batch for val")
     for (c <- Seq("d1p_dst_val", "d2p_dst_val"))
       assert(inspect.contains(s"if SETUP_NONE_$c { test_clear_$c(sent); }"), s"$c is not re-sent its None cutoff")
     // Some: the first injects once and records itself; a different value fails the test
-    assert(inspect.contains("inject_srcp_src_val(value.clone());\n        SETUP_BATCH_srcp_src_val = Some((s0, value, \"d2p_dst.val\"));"),
+    assert(inspect.contains("if !inject_srcp_src_val(value.clone()) {\n          return;\n        }\n" +
+      "        SETUP_BATCH_srcp_src_val = Some((s0, value, \"d2p_dst.val\"));"),
       "the first Some on val does not inject and record the batch")
     assert(inspect.contains("setup conflict on {}: {} set {:?} and d2p_dst.val set {:?}"), "a conflicting Some does not fail the test")
     // a connection with one consumer is still a batch: cmd is d1p_dst's unconnected input
