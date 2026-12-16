@@ -60,6 +60,56 @@ object GumboCGenTest {
 
   val trivialMain: Predef.String = "int main(void) { return 0; }\n"
 
+  /** The 2c model's harness: outgoing integration constraints (a data port's unguarded, an
+    * event-data port's guarded) in IEP-Post and CEP-Post, a presence-only clause, a function with
+    * an unused parameter, and an absent Boolean payload holding a non-Boolean byte. */
+  val genHarness: Predef.String =
+    """#include <stdio.h>
+      |#include "gx_top_impl_Instance_gp_t_gumbox.h"
+      |
+      |#define P(x) gx_top_impl_Instance_gp_t_##x
+      |typedef P(PreState_Container_PS) Pre;
+      |typedef P(PostState_Container_PS) Post;
+      |
+      |static int fails = 0;
+      |#define CHECK(c, msg) do { if (!(c)) { printf("FAIL %s (line %d)\n", msg, __LINE__); fails++; } } while (0)
+      |#define HOLDS(r, msg) CHECK((r).error == HAMR_GX_OK && (r).holds && (r).clause == NULL, msg)
+      |#define FALSE_AT(r, c, msg) CHECK((r).error == HAMR_GX_OK && !(r).holds && (r).clause == &(c), msg)
+      |
+      |int main(void) {
+      |  Pre pre;
+      |  Post post;
+      |  memset(&pre, 0, sizeof pre);
+      |  memset(&post, 0, sizeof post);
+      |  post.api_e_present = true;
+      |  post.api_e = 5;
+      |  HOLDS(P(compute_CEP_Post_Container)(&pre, &post), "good post");
+      |  HOLDS(P(initialize_IEP_Post_Container)(&post), "good initialize");
+      |  /* an outgoing data port's constraint: unguarded, before the guarantees */
+      |  post.api_d = -1;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(I_Guar_d_clause), "dNonNeg in post");
+      |  FALSE_AT(P(initialize_IEP_Post_Container)(&post), P(I_Guar_d_clause), "dNonNeg before dInit");
+      |  post.api_d = 0;
+      |  /* an outgoing event-data port's: guarded */
+      |  post.api_e = 100;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(I_Guar_e_clause), "eSmall");
+      |  post.api_e_present = false;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(compute_spec_sendsE_guarantee_clause), "e absent: eSmall holds, sendsE does not");
+      |  HOLDS(P(initialize_IEP_Post_Container)(&post), "e absent at initialization");
+      |  /* an absent Boolean payload holding a byte that is no bool: not read */
+      |  post.api_e_present = true;
+      |  post.api_e = 5;
+      |  memset(&pre.api_bf, 0xff, sizeof pre.api_bf);
+      |  pre.api_bf_present = false;
+      |  HOLDS(P(compute_CEP_Post_Container)(&pre, &post), "absent bf");
+      |  pre.api_bf_present = true;
+      |  pre.api_bf = false;
+      |  FALSE_AT(P(compute_CEP_Post_Container)(&pre, &post), P(compute_spec_bfTrue_guarantee_clause), "a false bf");
+      |  printf("%d failures\n", fails);
+      |  return fails == 0 ? 0 : 1;
+      |}
+      |""".stripMargin
+
   /** The main model's harness: aggregate order, first false clause, first error behind a false
     * clause, guards on absent events, invalid inputs, handler-only contracts, recursive invariants,
     * the NaN clause, and the containers' wrappers against direct calls. */
@@ -129,8 +179,8 @@ object GumboCGenTest {
       |
       |  /* the pre-condition: the integration constraint, then the assumes */
       |  good(&pre, &post);
-      |  pre.api_a = 50;
-      |  FALSE_AT(P(compute_CEP_Pre_Container)(&pre), P(I_Assm_a_clause), "aSmall");
+      |  pre.api_a = 100; /* aSmall and convert are both false: the integration constraint is first */
+      |  FALSE_AT(P(compute_CEP_Pre_Container)(&pre), P(I_Assm_a_clause), "aSmall before convert");
       |  FALSE_AT(P(compute_CEP_T_Assm)(100), P(compute_spec_convert_assume_clause), "convert");
       |
       |  /* invariants, recursive: an element of an array, a field of a record */
@@ -186,7 +236,14 @@ object GumboCGenTest {
       |  CHECK(r.error == HAMR_GX_ERR_INVALID_INPUT && r.site > 1u, "invalid enum, aggregate");
       |  good(&pre, &post);
       |  pre.api_nm.len = HAMR_STRING_CAPACITY + 1u;
-      |  CHECK(P(compute_CEP_Pre_Container)(&pre).error == HAMR_GX_ERR_INVALID_INPUT, "invalid String");
+      |  r = P(compute_CEP_Pre_Container)(&pre);
+      |  /* In_cnt, In_sa, ea (presence and payload: one), a, arr, b, ch, divs, holder, mode, nm */
+      |  CHECK(r.error == HAMR_GX_ERR_INVALID_INPUT && r.site == 11u, "invalid String, its position");
+      |  r = hamr_gx_D_Inv_Guard_GumboC_Rec_i(true, &pre.api_r);
+      |  HOLDS(r, "a valid Rec_i");
+      |  pre.api_r.mode = (hamr_GumboC_Mode) 9u;
+      |  r = hamr_gx_D_Inv_Guard_GumboC_Rec_i(true, &pre.api_r);
+      |  CHECK(r.error == HAMR_GX_ERR_INVALID_INPUT && r.site == 1u, "an invariant guard's position");
       |
       |  /* the first NaN observation: floatBits, after the invariant it falsifies */
       |  good(&pre, &post);
@@ -224,6 +281,8 @@ class GumboCGenTest extends TestSuite {
   lazy val main = new GumboCModel(modelsDir / "sysml", "gc")
   lazy val edges = new GumboCModel(modelsDir / "oracle", "go")
   lazy val negative = new GumboCModel(modelsDir / "negative", "gn")
+  lazy val gen = new GumboCModel(modelsDir / "gen", "gg")
+  lazy val collide = new GumboCModel(modelsDir / "gen-collide", "gx")
 
   val tests = Tests {
     * - {
@@ -251,6 +310,26 @@ class GumboCGenTest extends TestSuite {
       val generated = g.files0.threads.elements.map(_.path.elements.mkString("."))
       for (m <- failedThreads; t <- generated) assert(!m.contains(s"${t.split('.').last} gets no"), s"$t: generated, yet $m")
       build(g, "negative", trivialMain)
+    }
+
+    * - {
+      // the 2c model: outgoing integration constraints, a presence-only clause on an event-data port
+      // and a function with an unused parameter (both -Wunused-parameter before the fix), an absent
+      // Boolean payload
+      val g = generate(gen)
+      println(g.msgs.mkString("\n"))
+      assert(!g.msgs.exists(_.startsWith("error")), g.msgs.mkString("\n"))
+      for ((b, out) <- build(g, "gen", genHarness)) assert(out.contains("0 failures"), s"$b:\n$out")
+    }
+
+    * - {
+      // C names defined twice: thread paths that mangle alike get no files, nor does a thread whose
+      // case ids X and X_u would both be <P>_compute_case_X_u
+      val g = generate(collide)
+      println(g.msgs.mkString("\n"))
+      assert(g.msgs.exists(m => m.startsWith("error") && m.contains("would both be the C GUMBOX files gx_top_impl_Instance_a_b_t_gumbox")), g.msgs.mkString("\n"))
+      assert(g.msgs.exists(m => m.startsWith("error") && m.contains("compute_case_X_u would be defined twice")), g.msgs.mkString("\n"))
+      assert(g.files0.threads.isEmpty, g.files0.threads.elements.map(_.prefix).mkString(", "))
     }
   }
 }
