@@ -1485,7 +1485,7 @@ class RustParserUnitTest extends TestSuite {
 
     * - {
       // Phase 2 grid: one-token edits of a source with every construct of contracts. An id that is lost, moved to
-      // another owner, clause, or entry, or on two entries needs an error or a warning; an edit of no bracket changes
+      // another owner, clause, or entry, or on two entries needs an error or a warning in the edited item; an edit of no bracket changes
       // nothing in the other items; and without a label, only its entry changes.
       val src =
         """verus! {
@@ -1550,14 +1550,15 @@ class RustParserUnitTest extends TestSuite {
           |""".stripMargin
       /** an entry with an id: the item, what the clause belongs to, the clause, and the start of the entry */
       case class Rec(id: Predef.String, item: Predef.String, owner: Predef.String, clause: Predef.String, entry: Predef.String)
-      def ids(s: Predef.String): (Vector[Rec], Boolean, Boolean) = {
+      def ids(s: Predef.String): (Vector[Rec], Vector[Int], Boolean) = {
         val (idx, r) = parse(s)
         (for (i <- idx.allItems.elements.toVector; c <- i.clauses.elements ++ i.innerClauses.elements; e <- c.entries.elements; g <- e.gumboOpt match { case Some(x) => Vector(x); case _ => Vector() })
           yield Rec(g.id.value, s"${i.kind} ${i.pathString.value}", s"${c.form} ${c.context} ${text(idx, c.ownerSpan)}", c.keyword.value, text(idx, e.span).replaceAll("//[^\n]*", "").replaceAll("\\s+", " ")),
-          r.hasError.value || r.warnings.nonEmpty.value, idx.fnsByPath(String("last")).nonEmpty.value)
+          // (the lines that have an error or a warning)
+          r.messages.elements.toVector.map(m => m.posOpt match { case Some(p) => p.beginLine.toInt; case _ => 0 }), idx.fnsByPath(String("last")).nonEmpty.value)
       }
       val (base, baseErr, _) = ids(src)
-      assert(base.size == src.linesIterator.count(_.trim.startsWith("// ")) && base.map(_.id).distinct.size == base.size && !baseErr, base)
+      assert(base.size == src.linesIterator.count(_.trim.startsWith("// ")) && base.map(_.id).distinct.size == base.size && baseErr.isEmpty, base)
       val byId = base.map(r => r.id -> r).toMap
       val (lo, hi) = (src.indexOf("fn f("), src.lastIndexOf("fn last"))
       val starts = Vector("fn f(", "fn g(", "exec const K", "assume_specification", "proof fn h(", "fn last").map(src.indexOf(_))
@@ -1572,15 +1573,20 @@ class RustParserUnitTest extends TestSuite {
         val (a, b) = (t.span.offset.toInt, t.span.end.toInt)
         for ((w, to) <- Vector(("", b), ("let", b), ("requires", b), ("{", b), (")", b), (";", b), (", ", a), ("} ", a), ("ensures ", a), ("| ", a), ("x ", a), ("let ", a))) {
           cases += 1
-          val (got, reported, last) = ids(src.substring(0, a) + w + src.substring(to))
+          val (got, messages, last) = ids(src.substring(0, a) + w + src.substring(to))
           def edit = s"'$w' at '${t.text.value}' ($a)"
           if (got.map(_.id).distinct.size != got.size) twice = twice :+ edit
           val gone = base.filter(r => !got.exists(_.id == r.id))
           if (gone.nonEmpty) lost += 1
           // an entry that has the edit in it, and the name of an edited item or owner, differ for a good reason
           val moved = got.filter(g => byId.get(g.id).exists(r => r.clause != g.clause || r.owner.takeWhile(_ != ' ') != g.owner.takeWhile(_ != ' ')))
-          if (!reported && (gone.nonEmpty || (moved.nonEmpty && !(w.trim == "ensures" || w == "requires" || t.text.value == "requires" || t.text.value == "ensures" || t.text.value == "invariant")))) silent = silent :+ s"$edit: ${gone.map(_.id)} $moved"
-          val bracket = "()[]{}".exists(c => w.contains(c) || t.text.value == c.toString) || t.text.value == "" || w == ""
+          val bracket = "()[]{}".exists(c => w.contains(c)) || Vector("(", ")", "[", "]", "{", "}").contains(src.substring(a, b))
+          // the lines of the item that has the edit, and of the first word of the next one
+          val until = starts.lift(itemAt(a) + 1).getOrElse(src.length)
+          def lineOf(o: Int) = src.substring(0, o).count(_ == '\n') + 1
+          // (an unbalanced bracket is reported where that shows)
+          val near = if (bracket) messages.nonEmpty else messages.exists(l => lineOf(starts(itemAt(a))) <= l && l <= lineOf(until))
+          if (!near && (gone.nonEmpty || (moved.nonEmpty && !(w.trim == "ensures" || w == "requires" || t.text.value == "requires" || t.text.value == "ensures" || t.text.value == "invariant")))) silent = silent :+ s"$edit: ${gone.map(_.id)} $moved"
           if (!bracket) {
             val rest = base.filter(r => itemOfId(r.id) != itemAt(a))
             // (an edit of the first word of an item can give it to the one before)
@@ -1593,7 +1599,7 @@ class RustParserUnitTest extends TestSuite {
       for (r <- base) {
         val at = src.lastIndexOf("//", src.indexOf(s" ${r.id}\n"))
         val (got, reported, _) = ids(src.substring(0, at) + src.substring(src.indexOf("\n", at)))
-        assert(got == base.filter(_ != r) && !reported, r)
+        assert(got == base.filter(_ != r) && reported.isEmpty, r)
       }
       println(s"[unit] phase 2 grid: cases=$cases lost=$lost lostLast=$lostLast silent=${silent.size} twice=${twice.size} others=${others.size}")
       assert(silent.isEmpty, silent.take(5))
@@ -1794,7 +1800,12 @@ class RustParserUnitTest extends TestSuite {
     * - {
       // step 7: items, with the verdicts of Verus itself at the pin (see above); and what nightly Rust or an
       // attribute macro accepts
-      for (ok <- Vector("const trait T { }", "const unsafe trait T { }", "const impl T for S { }", "#[rustc_intrinsic] fn f();", "#[m] const C: u8;")) assert(!parse(ok)._2.hasError, ok)
+      for (ok <- Vector("const trait T { }", "const unsafe trait T { }", "const impl T for S { }", "#[rustc_intrinsic] fn f();", "#[m] const C: u8;",
+          // an attribute around it can remove it or supply what is missing
+          "#[cfg(any())] mod m { fn f(); }", "#[m] impl S { fn f(); const C: u8; }", "#[cfg(any())] extern \"C\" { fn f() { } }", "#[cfg(any())] safe fn f() { }", "#[cfg(any())] unsafe static S: u8 = 1;",
+          "mod m { #![cfg(any())] fn f(); }", "verus! { #[cfg(any())] mod m { proof fn f(); } }", "verus! { #[cfg(any())] impl S { pub spec fn f() -> bool { true } } }", "#[cfg(any())] mod m { verus! { proof fn f(); } }",
+          "verus! { proof const C: u8 ensures true { 1 } }", "trait R { verus! { spec const C: u8 = 1; } }", "trait R { verus! { broadcast group g { } } }", "verus! { fn g() ensures ::core::primitive::u8::MAX == 255u8 { } }",
+          "pub(in crate::a) fn f() { }")) assert(!parse(ok)._2.hasError, ok)
       for (ok <- Vector(
           "verus! { pub open const spec fn f() -> int { 1 } }",
           "verus! { broadcast proof fn f() ensures true { } }",
@@ -2098,6 +2109,76 @@ class RustParserUnitTest extends TestSuite {
       val src = text(idx, Span(0, idx.source.cis.size))
       val (v, w) = (idx.symbolAt(Z(src.indexOf("C { tracked"))).get, idx.symbolAt(Z(src.indexOf("tracked a: T }"))).get)
       assert(v.kind == RustArtifactKind.Variant && v.variantOpt.get.name.value == "C" && w.kind == RustArtifactKind.Field && w.fieldOpt.get.name.value == "a" && w.variantOpt.get.name.value == "C")
+    }
+
+    // ---------------------------------------------------------------- Claude review of step 7
+
+    * - {
+      // what rustc and Verus reject in the head of an item, also where an attribute could rewrite it
+      for (bad <- Vector("enum E { B(::) }", "struct S { x: 'a }", "struct S<A+: B>;", "pub(in) fn f() { }", "pub(in a b) fn f() { }", "struct S<T> where : B { x: T }", "#![no_std] fn f();",
+        "#[verus_spec(requires true)] #[verus_spec(ensures true)] fn f() { }", "verus! { #[cfg(any())] fn g() { axiom fn f(); } }", "verus! { #[cfg(any())] open closed spec fn f(); }", "#[inline] fn f();",
+        "verus! { enum E { A, C { fn a: T }, D } }", "verus! { pub open(in a) spec fn f() -> int { 1 } }", "verus! { pub open(in crate::, a) spec fn f() -> int { 1 } }",
+        "verus! { exec const C: u8 ensures true { 1 }; }", "trait Q<T> = P where T: R { }", "fn f() { m::<{ let = ; }>(); }", "enum E { A = { fn g() { let = ; } 3 } }", "fn f(x: [u8; { fn g() { let = ; } 3 }]) { }")) assert(parse(bad)._2.hasError, s"accepted: $bad")
+      // damage before and inside an item neither takes it away nor leaves it exact
+      def all(src: Predef.String): (Vector[Predef.String], RustIndex, Reporter) = {
+        val (idx, r) = parse(src)
+        (idx.allItems.elements.toVector.map(i => s"${i.kind} ${i.vis.value} ${i.mode.value} ${i.pathString.value}${if (i.uncertain.value) "?" else ""}".replaceAll(" +", " ") + labelled(i, idx).map(" [" + _ + "]").mkString), idx, r)
+      }
+      for ((src, want) <- Vector(
+        ("#[verus_spec(requires\n// assume r\na > 0)]\npbu fn f(a: u8) { }", Vector("Fn f? [requires: a > 0 #r]")),
+        ("#[verus_spec(requires\n// assume r\na > 0)];\nfn f(a: u8) { }", Vector("Fn f? [requires: a > 0 #r]")),
+        ("verus! { pub sepc fn f() { } fn g() { } }", Vector("Fn pub f?", "Fn g")), ("verus! { prof fn f() { } }", Vector("Fn f?")), ("fn e() { }\nx\nfn f() { }", Vector("Fn e", "Error ", "Fn f")),
+        ("verus! { struct S { x: u8\nfn g() requires\n// assume r\na, { } fn h() { } }", Vector("Struct S?", "Fn g? [requires: a #r]", "Fn h?")),
+        ("verus! { enum E { A { x: u8, B }\nfn g() { } fn h() { } }", Vector("Enum E?", "Fn g?", "Fn h?")), ("mod m { union U { x: u8\nfn g() { } fn h() { } }", Vector("Module m?", "Union m::U?", "Fn m::g?", "Fn m::h?")),
+        ("verus! { broadcast use { a::b, c::d;\nfn g() { } fn h() { } }", Vector("BroadcastUse ?", "Fn g?", "Fn h?")), ("verus! { broadcast group k { a::b,\nfn g() { } fn h() { } }", Vector("BroadcastGroup k?", "Fn g?", "Fn h?")),
+        ("verus! { proof fn p() ensures\n// guarantee g\n#![verifier::proof_note(\"x\")\na > 1,\n{ }\nfn z() requires\n// assume r\na, { }\nfn y() { } }", Vector("Fn proof p? [ensures:  #g]", "Fn z? [requires: a #r]", "Fn y?")),
+        ("verus! { proof fn p() ensures #![trigger f(a)\nfn z() { } fn y() { } }", Vector("Fn proof p? [ensures: ]", "Fn z?", "Fn y?")))) {
+        val (got, _, r) = all(src)
+        assert(r.hasError && got == want, s"$src: $got")
+      }
+    }
+
+    * - {
+      // ids: in contracts with other delimiters, of items in every kind of clause, and after a trailing comma
+      for ((src, want) <- Vector(
+        ("#[verus_spec { requires\n// assume x\na }] fn f() { }", Vector("requires: a #x")), ("#[verus_spec[ requires\n// assume x\na ]] fn f() { }", Vector("requires: a #x")),
+        ("verus! { fn f() ensures\n// guarantee x\n::core::a == 1, b { } }", Vector("ensures: ::core::a == 1 #x; b")))) {
+        val (idx, r) = parse(src)
+        assert(!r.hasError && r.warnings.isEmpty && labelled(idx.allItems(0), idx) == want, s"$src: ${errs(r)} ${labelled(idx.allItems(0), idx)}")
+      }
+      val (idx, r) = parse("verus! { assume_specification[ b ](x: u8) requires\n// assume a1\n({ spec fn g() -> bool recommends\n// assume a2\ntrue { true } g() }); exec const K: u8 ensures\n// guarantee k\nK > 1 { 2 } }")
+      assert(!r.hasError && r.warnings.isEmpty && idx.allItems.elements.map(_.pathString.value).toVector == Vector("b", "b::g", "K"), errs(r))
+      // an id is found by the path of any item with a contract
+      assert(Vector(("b", "a1"), ("b::g", "a2"), ("K", "k"), ("b", "a2")).map { case (p, id) => idx.gumboClauses(String(p), String(id)).size.toInt } == Vector(1, 1, 1, 0))
+      for ((src, n) <- Vector(("fn f() { loop invariant a,\n// invariant x\ndecreases b,\n// invariant y\n{ } }", 2), ("fn f() { let c = |x: u8| requires a,\n// assume x\n{ x }; }", 1), ("proof fn f() { assert(a) by(bit_vector) requires b,\n// assume x\n; }", 1),
+        ("const C: u8 = {\n// case one\n1 };", 0), ("exec const C: u8 ensures a,\n// case one\n{ 1 }", 1), ("static S: u8 =\n// case one\n1;", 0))) {
+        val (_, r) = parse(s"verus! { $src }")
+        assert(!r.hasError && r.warnings.size == Z(n), s"$src: ${errs(r)} ${r.warnings}")
+      }
+      // a contract in an attribute that is not read yet is recorded with any delimiter
+      for (src <- Vector("#[cfg_attr(all(), verus_spec { requires a })] fn f() { }", "fn f() { #[verus_spec[invariant a]] loop { } }")) assert(parse(src)._1.regions.elements.exists(_.reason.value == "attribute verus_spec"), src)
+    }
+
+    * - {
+      // what a user of the index asks: generics, types, shapes, heads, attributes of containers, and normalized names
+      val (idx, r) = parse("""#![no_std] #![allow(x)]
+        |pub(crate) unsafe fn f<'a, T: Tr<u8> + 'a, const N: usize = 3>(x: T) -> u8 where T: X { 1 }
+        |struct A; struct B(u8); struct C { } static mut D: Vec<u8> = e; type F<T> = Vec<T>; const G: [u8; { const fn h() -> usize { 2 } h() }] = i;
+        |impl<T> ! Send for S < T /* c */,u8 > { #![doc = "x"] fn j() { } }
+        |verus! { spec /* c */ ( checked ) fn k() -> u8 { 1 } pub open ( in crate :: a ) spec fn l() -> u8 { 1 } }
+        |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      def item(n: Predef.String) = idx.allItems.elements.find(_.name.value == n).get
+      assert(idx.attrs.elements.map(_.path.value).toVector == Vector("no_std", "allow") && item("f").attrs.isEmpty)
+      assert(item("f").generics.elements.map(g => (g.name.value, g.isConst.value, g.text.value, text(idx, g.nameSpan))).toVector ==
+        Vector(("'a", false, "'a", "'a"), ("T", false, "T: Tr<u8> + 'a", "T"), ("N", true, "const N: usize = 3", "N")), item("f").generics)
+      assert(text(idx, item("f").headSpan) == "pub(crate) unsafe fn f<'a, T: Tr<u8> + 'a, const N: usize = 3>(x: T) -> u8 where T: X")
+      assert(Vector("A", "B", "C").map(item(_).shapeOpt.get.name.value) == Vector("Unit", "Tuple", "Struct"))
+      assert(item("D").qualifiers.elements.map(_.value) == Vector("mut") && Vector("D", "F", "G").map(item(_).typeText.value) == Vector("Vec<u8>", "Vec<T>", "[u8; { const fn h() -> usize { 2 } h() }]"))
+      assert(item("h").pathString.value == "G::h" && item("k").mode.value == "spec(checked)" && item("l").publish.value == "open(in crate::a)", item("l").publish)
+      val i = idx.items.elements.find(_.kind == RustItemKind.Impl).get
+      assert(i.isNegativeImpl.value && i.traitOpt.get.value == "Send" && i.selfType.value == "S<T, u8>" && i.attrs.elements.map(a => (a.path.value, a.isInner.value)).toVector == Vector(("doc", true)) &&
+        i.generics.elements.map(_.name.value) == Vector("T") && item("j").pathString.value == "<!Send for S<T, u8>>::j", (i.attrs, item("j").pathString))
     }
   }
 }
