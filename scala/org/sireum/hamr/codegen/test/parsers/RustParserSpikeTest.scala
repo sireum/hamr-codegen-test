@@ -457,7 +457,8 @@ class RustParserSpikeTest extends TestSuite {
 
     * - {
       // vstd and Verus examples at the pinned commit (d17fbd0), when extracted to the directory in
-      // the `verus.corpus` system property (or VERUS_CORPUS); item level only (Phase 0)
+      // the `verus.corpus` system property (or VERUS_CORPUS). Phase 2 measures its progress here: files
+      // with errors, and what is recognized but not parsed yet, by kind.
       val dirOpt = scala.Option(System.getProperty("verus.corpus")).orElse(scala.Option(System.getenv("VERUS_CORPUS")))
       dirOpt match {
         case scala.Some(dir) =>
@@ -476,6 +477,9 @@ class RustParserSpikeTest extends TestSuite {
           var lossy = 0
           val errs = scala.collection.mutable.ArrayBuffer[Predef.String]()
           val all = scala.collection.mutable.ArrayBuffer[Predef.String]()
+          val unparsed = scala.collection.mutable.TreeMap[Predef.String, Int]().withDefaultValue(0)
+          val unrecorded = scala.collection.mutable.ArrayBuffer[Predef.String]()
+          var entries = 0
           for (f <- files) {
             val reporter = Reporter.create
             val toks = lexNew(f, reporter)
@@ -484,6 +488,13 @@ class RustParserSpikeTest extends TestSuite {
               toks.trivia.elements.toVector.map(t => (t.span.offset.toLong, t.span.length.toLong)), toks.source.cis.size.toLong)
             if (err.nonEmpty) lossy += 1
             val idx = RustItemParser.parse(toks, reporter)
+            val opaque = idx.regions.elements.filter(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque)
+            for (g <- opaque) unparsed(g.reason.value) += 1
+            val opaqueAt = opaque.map(_.span.offset).toSet
+            for (i <- idx.allItems.elements; c <- i.clauses.elements ++ i.innerClauses.elements; e <- c.entries.elements) {
+              entries += 1
+              if (e.nodeOpt.isEmpty && !opaqueAt(e.span.offset)) unrecorded += s"$f: ${idx.source.text(e.span).value.take(60)}"
+            }
             if (idx.errorCount > 0) {
               errFiles += 1
               errs += s"${f.value.value.substring(dir.length)}: ${reporter.errors.elements.take(2).map(_.text.value).mkString("; ")}"
@@ -492,9 +503,13 @@ class RustParserSpikeTest extends TestSuite {
             }
           }
           println(s"[spike] verus d17fbd0 vstd+examples: files=${files.size} lossy=$lossy filesWithErrors=$errFiles")
+          println(s"[spike] verus clause entries: $entries; not parsed yet: ${unparsed.map(u => s"${u._1} ${u._2}").mkString(", ")}")
           for (e <- errs.take(40)) println(s"[spike] VERUS $e")
           report("verus", all.toVector)
           assert(files.nonEmpty && lossy == 0)
+          assert(unrecorded.isEmpty, unrecorded.take(3))
+          // (70 at the start of Phase 2; lower it with each step: the rest is `global` and atomic specs)
+          assert(errFiles <= 3)
         case _ => println("[spike] verus corpus not supplied (verus.corpus / VERUS_CORPUS); skipped")
       }
     }

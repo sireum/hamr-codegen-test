@@ -777,7 +777,7 @@ class RustParserUnitTest extends TestSuite {
           |  match z { Some(a) if let Some(b) = g(a) => b, Self => 1, Some(box [c, box d]) => 2 }
           |}
           |verus! {
-          |  spec fn s() -> bool { &&& forall|x: u8| A &&& exists|y: u8| (&&& B &&& C) }
+          |  spec fn s() -> bool { &&& forall|x: u8| A &&& exists|y: u8| { &&& B &&& C } }
           |  fn t() {
           |    let g = move proof_fn |x: u8| x;
           |    h(|i| -> (r: bool) requires i == 5 && { true } ensures r == if i { a } else { b }, { i < 10 }, for<'a> async move |q: &'a u8| q);
@@ -1055,6 +1055,194 @@ class RustParserUnitTest extends TestSuite {
         t.start()
         t.join()
         assert(result == "", s"$p$o: $result")
+      }
+    }
+
+    // ---------------------------------------------------------------- Phase 2
+
+    /** the names declared in scope `id` and its parents, also those declared later in a block */
+    def visible(idx: RustIndex, id: Z): Predef.Set[Predef.String] = {
+      val scopes = idx.allScopes.elements.map(sc => (sc.id, sc)).toMap
+      Iterator.iterate(scopes.get(id))(_.flatMap(sc => scopes.get(sc.parent))).takeWhile(_.nonEmpty).map(_.get.id).toSet
+        .flatMap((x: Z) => idx.allBindings.elements.filter(_.scope == x).map(_.name.value))
+    }
+
+    * - {
+      // step 1: every contract is kept with its owner, and each entry sees what Verus lets it see
+      val contract = "requires\n// assume x\nexists|z: int| z == a, ensures forall|w: int| w > a"
+      val body = "{ let c = |p: u8| -> (r: u8) requires p > 0 ensures p < 9 { p }; let l = 1;"
+      val (idx, r) = parse(s"""verus! {
+        |fn g(a: u8) $contract $body
+        |  for i in 0..3 invariant_except_break i < 9, invariant
+        |    // invariant inv
+        |    i < 3, ensures a > 0 { while a > 1 invariant a > 2 { loop invariant a > 3 { } } } }
+        |const K: u8 ensures K == 1 { 1 }
+        |assume_specification[ h ](x: u8) requires x > 0;
+        |}
+        |#[verus_spec(r => $contract)] fn g2(a: u8) { }
+        |""".stripMargin)
+      assert(!r.hasError && r.warnings.isEmpty, errs(r))
+      def of(cs: ISZ[Clause]) = for (c <- cs.elements.toVector; e <- c.entries.elements)
+        yield (c.context.name.value, text(idx, c.ownerSpan), c.keyword.value, text(idx, e.span), visible(idx, e.scope).toVector.sorted.mkString(" "))
+      val g = fn(idx, "g")
+      assert(of(g.clauses) == Vector(("Signature", "fn", "requires", "exists|z: int| z == a", "a"), ("Signature", "fn", "ensures", "forall|w: int| w > a", "a")), of(g.clauses))
+      // the `ensures` of a `for` do not see its pattern
+      assert(of(g.innerClauses) == Vector(("Closure", "|", "requires", "p > 0", "a c l p"), ("Closure", "|", "ensures", "p < 9", "a c l p"),
+        ("For", "for", "invariant_except_break", "i < 9", "a c i l"), ("For", "for", "invariant", "i < 3", "a c i l"), ("For", "for", "ensures", "a > 0", "a c l"),
+        ("While", "while", "invariant", "a > 2", "a c i l"), ("Loop", "loop", "invariant", "a > 3", "a c i l")), of(g.innerClauses))
+      assert(g.innerClauses(3).entries(0).gumboOpt.map(_.id.value) == Some("inv"))
+      // the attribute form gives the same contract, in the same scopes
+      val g2 = fn(idx, "g2")
+      def noForm(cs: ISZ[Clause]) = of(cs).map(c => (c._3, c._4, c._5))
+      assert(noForm(g2.clauses) == noForm(g.clauses) && g2.clauses.elements.forall(_.form == SpecForm.Attribute) && gumboIds(g2, "requires") == Vector("x"))
+      assert(of(idx.items(1).clauses) == Vector(("Constant", "const", "ensures", "K == 1", "")) && of(idx.items(2).clauses).map(_._5) == Vector("x"))
+      // quantified variables are bound in both forms, and entries have trees
+      assert(idx.allBindings.elements.filter(_.kind == BindingKind.Quantifier).map(_.name.value) == Vector("z", "w", "z", "w"))
+      assert((g.clauses ++ g.innerClauses ++ g2.clauses).elements.forall(_.entries.elements.forall(_.nodeOpt.nonEmpty.value)))
+      // the innermost artifact at an offset in a closure's contract, and in an attribute
+      val src = idx.source.text(Span(0, idx.source.cis.size)).value
+      val at = idx.symbolAt(Z(src.indexOf("p > 0"))).get
+      assert(at.kind == RustArtifactKind.ClauseEntry && text(idx, at.entryOpt.get.span) == "p > 0" && at.clauseOpt.get.context == ClauseContext.Closure)
+      val at2 = idx.symbolAt(Z(src.lastIndexOf("== a"))).get
+      assert(at2.item.name.value == "g2" && visible(idx, at2.scopeOpt.get.id) == Predef.Set("a", "z"))
+    }
+
+    * - {
+      // step 2: what a contract or proof holds that is not parsed yet is a recorded region
+      val (idx, r) = parse(
+        """verus! {
+          |proof fn f(x: int) requires x > 0 recommends x > 1 via g, decreases x when x > 0 via h, opens_invariants none, no_unwind
+          |{ calc! { (==) x; { } x; } let s = seq![1, 2]; assert(forall|i: int| #[trigger] s[i] == 0 && #[verifier::x] a); other!(a); }
+          |}
+          |#[verus_spec(ensures true)] fn e() { proof! { lemma(); } set![1]; }
+          |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      val got = idx.regions.elements.filter(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque).map(_.reason.value).toVector
+      assert(got == Vector("clause recommends", "clause decreases", "clause opens_invariants", "macro calc", "macro seq", "expression attribute", "macro proof"), got)
+    }
+
+    /** an expression tree as `Kind(children)`, with the text of leaves */
+    def tree(idx: RustIndex, n: SyntaxNode[RustNodeKind.Type]): Predef.String =
+      if (n.children.isEmpty) (if (n.kind == RustNodeKind.PathExpr || n.kind == RustNodeKind.Literal || n.kind == RustNodeKind.PatIdent) text(idx, n.span) else n.kind.name.value)
+      else n.children.elements.map(tree(idx, _)).mkString(s"${n.kind.name.value}(", " ", ")")
+
+    /** the statements of `proof fn f() { src }` */
+    def stmts(src: Predef.String): (Vector[Predef.String], RustIndex, Reporter) = {
+      val (idx, r) = parse(s"verus! { proof fn f() { $src } }")
+      (body(idx, "f").children.elements.map(c => tree(idx, c)).toVector, idx, r)
+    }
+
+    * - {
+      // step 3: Verus statements and expressions
+      val (got, idx, r) = stmts(
+        """assert(a); assert(a) by { b(); } assert(a) by(bit_vector) requires b, c; assert(a) by (nonlinear_arith) requires b { c }
+          |assert forall|x: int, y| #![trigger g(x), h(y)] #![auto] a implies b by { c } assume(a); reveal(f); reveal_with_fuel(m::g::<T>, 2); hide(h);
+          |assert(forall|i: int| #![trigger s[i]] #[trigger] t(i) == 1); a is V; a !is V; a has b; *final(x) == 1; a->0; x@ = 1;
+          |g(1) atomically |u| { h(u) }; x.g(2) atomically loop |u,| -> (q: T) invariant q, ensures u { };
+          |match x { A => assert(b) by { } C => assert(d), }
+          |let z = a matches P(v) ==> v ==> b || c;
+          |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      val want = Vector("ExprStmt(Assert(a))", "ExprStmt(Assert(a Block(ExprStmt(Call(b)))))", "ExprStmt(Assert(a))", "ExprStmt(Assert(a Block(ExprStmt(c))))",
+        "ExprStmt(AssertForall(Trigger(Call(g x) Call(h y)) Trigger a b Block(ExprStmt(c))))", "ExprStmt(Assume(a))", "ExprStmt(Reveal(f))", "ExprStmt(Reveal(m::g::<T> 2))",
+        "ExprStmt(Reveal(h))", "ExprStmt(Assert(Quantifier(Closure(Trigger(Index(s i)) Binary(Trigger(Call(t i)) 1)))))", "ExprStmt(Is(a V))", "ExprStmt(Is(a V))",
+        "ExprStmt(Has(a b))", "ExprStmt(Binary(Unary(Final(x)) 1))", "ExprStmt(Field(a))", "ExprStmt(Assign(View(x) 1))", "ExprStmt(Call(g 1 Atomically(Block(ExprStmt(Call(h u))))))",
+        "ExprStmt(MethodCall(x 2 Atomically(Block)))")
+      for ((g, w) <- got.zip(want)) assert(g == w)
+      assert(got.size == want.size + 2 && got.last == "LetStmt(z Matches(a PatTupleStruct(v) Binary(v Binary(b c))))", got.last)
+      val f = fn(idx, "f")
+      assert(f.innerClauses.elements.map(c => (c.context.name.value, c.keyword.value, c.entries.size.toInt)).toVector ==
+        Vector(("Assert", "requires", 2), ("Assert", "requires", 1), ("Atomically", "invariant", 1), ("Atomically", "ensures", 1)))
+      assert(idx.locals(String("f")).elements.map(b => (b.name.value, b.kind.name.value)).toVector == Vector(("x", "Quantifier"), ("y", "Quantifier"), ("i", "Quantifier"),
+        ("u", "AtomicUpdate"), ("u", "AtomicUpdate"), ("q", "Return"), ("A", "MatchArm"), ("C", "MatchArm"), ("v", "Matches"), ("z", "Let")), idx.locals(String("f")))
+    }
+
+    * - {
+      // what sees the names of a `matches` pattern: the rest of `==>`, of `&&`, or of a list of bullets
+      val (idx, r) = parse("verus! { spec fn f() -> bool { &&& a matches P(x) ==> g1(x) &&& h1 &&& b matches Q(y) &&& g2(y) &&& g3(y) } spec fn g() -> bool { c matches R(z) && g4(z) || h2 } }")
+      assert(!r.hasError, errs(r))
+      val src = text(idx, Span(0, idx.source.cis.size))
+      def sees(at: Predef.String) = visible(idx, idx.symbolAt(Z(src.indexOf(at))).get.scopeOpt.get.id)
+      assert(sees("g1") == Predef.Set("x") && sees("h1").isEmpty && sees("g2") == Predef.Set("y") && sees("g3") == Predef.Set("y") && sees("g4") == Predef.Set("z") && sees("h2").isEmpty)
+      // an assertion's proof sees the variables of its `forall`, and nothing after it does
+      val (idx2, _) = parse("verus! { proof fn f() { assert forall|x: int| a implies b(x) by { c(x); } d(); } }")
+      val src2 = text(idx2, Span(0, idx2.source.cis.size))
+      def sees2(at: Predef.String) = visible(idx2, idx2.symbolAt(Z(src2.indexOf(at))).get.scopeOpt.get.id)
+      assert(sees2("b(x)") == Predef.Set("x") && sees2("c(x)") == Predef.Set("x") && sees2("d()").isEmpty)
+    }
+
+    * - {
+      // precedence, loosest to tightest: for each two neighbors, the tighter one is the operand
+      val levels = Vector("=", "..", "<==>", "<==", "==>", "||", "&&", "=~~=", "|", "^", "&", "<<", "+", "*")
+      for ((lo, hi) <- levels.zip(levels.tail)) {
+        val node = if (lo == "=") "Assign" else if (lo == "..") "Range" else "Binary"
+        val inner = if (hi == "..") "Range" else "Binary"
+        val (after, _, r1) = stmts(s"a $lo b $hi c;")
+        val (before, _, r2) = stmts(s"a $hi b $lo c;")
+        assert(!r1.hasError && after == Vector(s"ExprStmt($node(a $inner(b c)))"), s"a $lo b $hi c: $after ${errs(r1)}")
+        // (a range is the operand of nothing, and an assignment's target is read first)
+        if (hi != "..") assert(!r2.hasError && before == Vector(s"ExprStmt($node($inner(a b) c))"), s"a $hi b $lo c: $before ${errs(r2)}")
+      }
+      for ((src, want) <- Vector(("a * b as T;", "Binary(a Cast(b Type))"), ("a as T is V;", "Is(Cast(a Type) V)"), ("a + b is V;", "Binary(a Is(b V))"), ("-a is V;", "Is(Unary(a) V)"),
+        ("a has b + c;", "Binary(Has(a b) c)"), ("a ==> b ==> c;", "Binary(a Binary(b c))"), ("a <== b <== c;", "Binary(Binary(a b) c)"), ("0 <= i < n;", "Binary(Binary(0 i) n)"),
+        ("a === b !== c;", "Binary(Binary(a b) c)"), ("(a !~~= b);", "Paren(Binary(a b))"), ("forall|x| a ==> b;", "Quantifier(Closure(Binary(a b)))"), ("!a ==> b@.c;", "Binary(Unary(a) Field(View(b)))"))) {
+        val (got, _, r) = stmts(src)
+        assert(!r.hasError && got == Vector(s"ExprStmt($want)"), s"$src: $got ${errs(r)}")
+      }
+    }
+
+    * - {
+      // what Verus rejects is diagnosed, and the statement after it survives
+      for (bad <- Vector("assert(a) requires b;", "assert(a) by;", "assert(a) by requires b { }", "assert(a, b);", "assert();", "assume(a, b);", "assert forall|x| a;", "assert forall a by { }",
+        "assert forall|x| a by;", "reveal();", "reveal(f, 3);", "reveal_with_fuel(f, 1, 2);", "a is P::Q;", "a is;", "a is P(x);", "a <==> b <==> c;", "(&&& a &&& b);", "&&& a &&& (b matches P &&& c);",
+        "forall|x| #![trigger] a;", "forall|x| #[trigger(x)] a;", "g() atomically { };", "g() atomically |u| invariant a { };", "g() atomically |u| ;", "a matches;")) {
+        val (got, idx, r) = stmts(s"$bad let after = 1;")
+        assert(r.hasError && idx.locals(String("f")).elements.exists(_.name.value == "after"), s"$bad: $got")
+      }
+    }
+
+    * - {
+      // HotSpot interprets a method of more than 8000 bytes of bytecode forever (HugeMethodLimit), so one that
+      // runs for every token or operand must stay below that; nothing else shows when it does not
+      def u2(b: Array[Byte], i: Int) = ((b(i) & 0xff) << 8) | (b(i + 1) & 0xff)
+      def u4(b: Array[Byte], i: Int) = (u2(b, i) << 16) | u2(b, i + 2)
+      /** name and code size of each method in a class file */
+      def codeSizes(b: Array[Byte]): Vector[(Predef.String, Int)] = {
+        var i = 10
+        val utf = scala.collection.mutable.HashMap[Int, Predef.String]()
+        var c = 1
+        while (c < u2(b, 8)) {
+          b(i).toInt match {
+            case 1 => utf(c) = new Predef.String(b, i + 3, u2(b, i + 1), "UTF-8"); i += 3 + u2(b, i + 1)
+            case 5 | 6 => i += 9; c += 1
+            case 7 | 8 | 16 | 19 | 20 => i += 3
+            case 15 => i += 4
+            case _ => i += 5
+          }
+          c += 1
+        }
+        i += 6
+        i += 2 + 2 * u2(b, i)
+        val r = scala.collection.mutable.ArrayBuffer[(Predef.String, Int)]()
+        for (isMethod <- Vector(false, true)) {
+          val n = u2(b, i)
+          i += 2
+          for (_ <- 0 until n) {
+            val name = utf(u2(b, i + 2))
+            val attrs = u2(b, i + 6)
+            i += 8
+            for (_ <- 0 until attrs) {
+              if (isMethod && utf(u2(b, i)) == "Code") r += ((name, u4(b, i + 10)))
+              i += 6 + u4(b, i + 2)
+            }
+          }
+        }
+        r.toVector
+      }
+      for (cls <- Vector("RustBodyParser", "RustBodyParser$", "RustItemParser", "RustItemParser$", "RustStream", "RustStream$", "RustLexer$", "RustIndex")) {
+        val in = classOf[RustIndex].getResourceAsStream(s"$cls.class")
+        val sizes = try codeSizes(in.readAllBytes()) finally in.close()
+        assert(sizes.nonEmpty && sizes.forall(_._2 < 7500), s"$cls: ${sizes.filter(_._2 >= 7500)}")
       }
     }
   }
