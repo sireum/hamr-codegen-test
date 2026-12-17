@@ -2758,5 +2758,65 @@ class RustParserUnitTest extends TestSuite {
       for (ok <- Vector("fn f() { let x = forall(1); }", "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, b: u64 } spec fn wf(&self) -> bool { invariant on a with (b,) is (v: u64, g: u64,) { true } } } }"))
         assert(!parse(ok)._2.hasError, s"$ok: ${errs(parse(ok)._2)}")
     }
+
+    * - {
+      // step 10: the lookups of §5.5, syntactic and in source order
+      val src = """struct S<T> { a: u8, b: Vec<T> }
+        |union U { x: u8 }
+        |enum E { A, B(u8), C { c: u16 } }
+        |trait Tr { fn m(&self); fn n(&self) { } }
+        |impl<T> S<T> { fn m(&self) { let q = 1; } }
+        |impl<T: Clone> Tr for S<T> { fn m(&self) { } }
+        |impl Tr for U { fn m(&self) { } }
+        |// BEGIN M1
+        |fn marked() { }
+        |// END M1
+        |/** guarantee g1
+        |  */
+        |fn gx(p: u8) { }
+        |verus! { fn h(x: u8) ensures
+        |  // guarantee d1
+        |  x > 0,
+        |  // guarantee d1
+        |  x > 1, { } }
+        |""".stripMargin
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      assert(idx.structs.elements.map(_.name.value).toVector == Vector("S", "U") && idx.enums.size == Z(1) && idx.traits.size == Z(1) && idx.impls.size == Z(3))
+      assert(idx.getImpl(String("S < T >"), None(), None()).size == Z(1) && idx.getImpl(String("S<T>"), Some(String("Tr")), None()).size == Z(1) &&
+        idx.getImpl(String("S<T>"), Some(String("Tr")), Some(String("T : Clone"))).size == Z(1) && idx.getImpl(String("S<T>"), Some(String("Tr")), Some(String("T"))).isEmpty)
+      assert(idx.implsForType(String("S<T>")).size == Z(2) && idx.implMethod(String("S<T>"), String("m")).elements.map(_.pathString.value).toVector == Vector("<S<T>>::m", "<Tr for S<T>>::m"))
+      assert(idx.traitMethod(String("Tr"), String("n")).size == Z(1) && idx.traitMethod(String("Tr"), String("z")).isEmpty)
+      assert(idx.fields(String("S")).elements.map(_.name.value).toVector == Vector("a", "b") && idx.fields(String("E::C")).elements.map(_.name.value).toVector == Vector("c") &&
+        idx.field(String("E::B"), String("0")).size == Z(1) && idx.fields(String("Nope")).isEmpty)
+      assert(idx.marker(String("M1")).size == Z(1) && idx.marker(String("M2")).isEmpty)
+      assert(idx.gumboDocOwners(String("g1")).elements.map(_.name.value).toVector == Vector("gx"))
+      val (one, n) = idx.gumboClause(String("h"), String("d1"))
+      assert(one.isEmpty && n == Z(2))
+      val syms = idx.allSymbols.elements.map(x => s"${x.name.value}:${x.artifact}").toVector
+      assert(Vector("S:Item", "S::a:Field", "E::C::c:Field", "E::B:Variant", "<S<T>>::m::q:Binding", "gx::p:Binding", "h::x:Binding").forall(syms.contains), syms)
+    }
+
+    * - {
+      // step 10: what Verus generates (§5.5 `Derived`), with the names its macros give, which a run of Verus confirmed
+      val (idx, r) = parse("""verus! { pub fn foo_bar2() atomically (au) { (a: u8) -> (b: u8), } { }
+        |pub fn get_HTTP_code() atomically (au) { (a: u8) -> (b: u8), } { }
+        |pub fn a1b() atomically (au) { (a: u8) -> (b: u8), } { }
+        |pub fn f() atomically (au) { type Q, (a: u8) -> (b: u8), } { }
+        |impl S { fn m() atomically (au) { (a: u8) -> (b: u8), } { } }
+        |struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, b: u64 } spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { true } } } }
+        |#[verus_verify(dual_spec)] fn foo() -> u8 { 1 }
+        |#[verus_verify(dual_spec(bar))] fn baz() -> u8 { 1 }
+        |#[verus_spec(with Tracked(a): Tracked<u8>)] fn qux() { }
+        |""".stripMargin)
+      assert(!r.hasError, errs(r))
+      val got = idx.derived.elements.map(d => s"${d.kind} ${(d.path.elements.map(_.value)).mkString("::")} <- ${d.sourcePath.elements.map(_.value).mkString("::")}").toVector
+      assert(got == Vector("AtomicPredicate FooBar2AtomicUpdatePredicate <- foo_bar2", "AtomicPredicate GetHttpCodeAtomicUpdatePredicate <- get_HTTP_code",
+        "AtomicPredicate A1BAtomicUpdatePredicate <- a1b", "AtomicPredicate Q <- f", "AtomicPredicate MAtomicUpdatePredicate <- <S>::m",
+        "FieldTypeAlias FieldType_L_a <- L", "FieldTypeAlias FieldType_L_b <- L", "InvariantPredicate InvariantPredicate_auto_L_a <- L",
+        "DualSpec __VERUS_SPEC_foo <- foo", "DualSpec bar <- baz", "VerifiedFunction _VERUS_VERIFIED_qux <- qux"), got)
+      // derived names are no declarations
+      assert(!idx.allSymbols.elements.exists(_.name.value.contains("AtomicUpdatePredicate")) && idx.derivedNamed(String("bar")).size == Z(1) && idx.derivedFrom(String("L")).size == Z(3))
+    }
   }
 }
