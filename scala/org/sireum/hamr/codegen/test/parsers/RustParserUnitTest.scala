@@ -2460,5 +2460,20 @@ class RustParserUnitTest extends TestSuite {
           "#[verus_verify(rlimit())] fn f() { }", "#[verus_verify(rlimit(a))] fn f() { }", "#[verus_verify(rlimit= (2))] fn f() { }",
           "#[verus_spec] fn f() { let c = #[verus_spec(r: => ensures true)] |p: u8| p; }", "#[verus_spec] fn f() { proof_with! { |= | Ghost(1u8) } g(1); }")) assert(parse(bad)._2.hasError, s"accepted: $bad")
     }
+
+    * - {
+      // speed: files parsed in parallel give what each gives alone, in their order, whatever the number of cores
+      val files = ISZ((for (i <- 0 until 40) yield (Some(String(s"f$i.rs")): Option[String],
+        String(s"// BEGIN m$i\n/** guarantee g$i */\nfn f$i(x: u8) -> u8 { x }\n// END m$i\n${if (i % 7 == 0) "fn bad(" else ""}"))): _*)
+      def digest(r: (RustIndex, ISZ[org.sireum.message.Message])): Predef.String =
+        s"${r._1.allItems.elements.map(_.pathString.value)}|${r._1.markers.size}|${r._1.docIds.elements.map(_.id.value)}|${r._2.elements.map(m => s"${m.posOpt} ${m.text}")}"
+      val one = files.elements.map(f => digest(RustItemParser.parseFile(f._1, f._2)))
+      for (cores <- Vector(1, 2, 4, 0)) assert(RustItemParser.parseFiles(files, Z(cores)).elements.map(digest) == one, cores)
+      assert(one(0).contains("f0") && one(0).contains("g0") && one(7).contains("Unclosed"), one(7))
+      // the messages are those a caller's reporter gets (the parser's record holds a copy of it in Slang code)
+      val r = org.sireum.message.Reporter.create
+      RustItemParser.parseText(files(7)._1, files(7)._2, r)
+      assert(RustItemParser.parseFile(files(7)._1, files(7)._2)._2.elements.map(_.text.value) == r.messages.elements.map(_.text.value) && r.messages.size > 1, r.messages)
+    }
   }
 }
