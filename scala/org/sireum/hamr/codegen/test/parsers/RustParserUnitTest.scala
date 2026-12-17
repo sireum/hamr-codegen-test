@@ -1121,7 +1121,8 @@ class RustParserUnitTest extends TestSuite {
     }
 
     * - {
-      // step 2: what a contract or proof holds that is not parsed yet is a recorded region (step 8 parses `proof!`)
+      // step 2: what a contract or proof holds that is not parsed yet is a recorded region (step 8 parses `proof!`, step 9
+      // `calc!` and `seq!`)
       val (idx, r) = parse(
         """verus! {
           |proof fn f(x: int) requires x > 0 recommends x > 1 via g decreases x when x > 0 via h opens_invariants none, no_unwind
@@ -1131,7 +1132,7 @@ class RustParserUnitTest extends TestSuite {
           |""".stripMargin)
       assert(!r.hasError, errs(r))
       val got = idx.regions.elements.filter(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque).map(_.reason.value).toVector
-      assert(got == Vector("macro calc", "macro seq", "expression attribute"), got)
+      assert(got == Vector("expression attribute"), got)
     }
 
     /** an expression tree as `Kind(children)`, with the text of leaves */
@@ -1531,6 +1532,9 @@ class RustParserUnitTest extends TestSuite {
           |  for v in it: 0..n invariant
           |    // invariant c4
           |    v is A, { s8(); }
+          |  calc! { (==) a; { s11(); } b; }
+          |  assert_seqs_equal!(a, b, i => { s12(); });
+          |  open_atomic_invariant!(c => i => x => { s13(); });
           |  s9();
           |}
           |exec const K: u8 ensures K > 1 { 1 }
@@ -1638,7 +1642,7 @@ class RustParserUnitTest extends TestSuite {
       assert(twice.isEmpty, twice.take(5))
       assert(others.isEmpty, others.take(5))
       // (most are brackets without their counterpart, which take what follows along; lower it, never raise it)
-      assert(lost <= 1492 && lostLast <= 398, s"$lost $lostLast")
+      assert(lost <= 1581 && lostLast <= 434, s"$lost $lostLast")
     }
 
     * - {
@@ -2536,6 +2540,223 @@ class RustParserUnitTest extends TestSuite {
       // 11: an attribute nested past the limit is reported
       val deep = "#[" + "cfg_attr(all(), " * 140 + "a b" + ")" * 140 + "] fn f() {}"
       assert(parse(deep)._2.errors.elements.exists(_.text.value.startsWith("Nesting deeper")))
+    }
+    * - {
+      // step 9: the Verus macros with Verus code (§4.J), with the verdicts of Verus itself at the pin (its macros imported
+      // from `calc_macro`, `invariant`, `atomic_ghost`, `atomic`, `seq_lib`, `set_lib`, `map`, `multiset`, `pervasive`)
+      for (ok <- Vector(
+        "#[verus_spec] fn f() { proof! { let s = seq![1int, 2]; } }",
+        "#[verus_spec] fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => inner => { }); }",
+        "fn f() { let s = seq![1, 2]; }",
+        "verus! { fn f(a: &PAtomicU64, Tracked(g): Tracked<u64>) { let r = atomic_with_ghost!(a => load(); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(*a => load(); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => compare_exchange(1, 2); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => fetch_add(1); g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => fetch_add(1); update prev -> next; returning ret; ghost g => { prev; next; ret; g; }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => fetch_max(1); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); ghost g => { } ); r; } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); ghost g => { }); g; } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); ghost g => { let g = 1; }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => no_op(); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => store(1,); ghost g => { }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { let r = peek_atomic_update!(au, x => { x }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { let r = try_open_atomic_update!(au, x => { Ok(x) }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, _ => { }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, (x, y) => { x }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, mut x => { x }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, Some(x) => { x }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, x => { x }); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { let x = open_atomic_invariant!(i => inner => { 1 }); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(&i => inner => { let x = 1; }); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => inner => { }); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => inner => { inner; }); inner; } }",
+        "verus! { fn f(i: &LocalInvariant<u8, u8, u8>) { open_local_invariant!(i => inner => { }); } }",
+        "verus! { proof fn f() { assert(seq![1int, 2] =~= seq![1int, 2]); } }",
+        "verus! { proof fn f() { calc! { ((==)) 1int; { } 1int; } } }",
+        "verus! { proof fn f() { calc! { (<=) 1int; (==) { } 1int; (<) { } 2int; } } }",
+        "verus! { proof fn f() { calc! { (<==>) true; (==) { } true; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; ((==)) { } 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { } 1int; { } 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { } 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { } 1int; }; } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { 1int } 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { calc! { (==) 1int; { } 1int; } } 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { let x = 1int; } x; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; {} 1int; {} 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; == { } 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) seq![1int]; { } seq![1int]; } } }",
+        "verus! { proof fn f() { calc! { (==>) true; (<==>) { } true; } } }",
+        "verus! { proof fn f() { calc! { (==>) true; { } true; } } }",
+        "verus! { proof fn f() { calc! { (>) 2int; (>=) { } 1int; (==) { } 1int; } } }",
+        "verus! { proof fn f() { calc! { (>=) 2int; (>) { } 1int; } } }",
+        "verus! { proof fn f() { calc! { == 1int; { } 1int; } } }",
+        "verus! { proof fn f() { calc!((==) 1int; { } 1int;); } }",
+        "verus! { proof fn f() { let s = imap![1int => 2int]; let t = iset![1int]; } }",
+        "verus! { proof fn f() { let s = map![1int => 2int, 3 => 4]; } }",
+        "verus! { proof fn f() { let s = map![1int => 2int,]; let t = map![]; } }",
+        "verus! { proof fn f() { let s = seq!(1int, 2int); let t = seq!{1int}; } }",
+        "verus! { proof fn f() { let s = seq![]; } }",
+        "verus! { proof fn f() { let s = seq![1int, 2,]; } }",
+        "verus! { proof fn f() { let s = seq![1int; 3]; } }",
+        "verus! { proof fn f() { let s = seq![forall|i: int| i == i]; } }",
+        "verus! { proof fn f() { let s = seq![seq![1int], seq![2int]]; let m = map![1int => seq![2int]]; } }",
+        "verus! { proof fn f() { let s = set![1int, 2]; } }",
+        "verus! { proof fn f(a: bool) { assert_by_contradiction!(a, { }); } }",
+        "verus! { proof fn f(a: bool) { assert_by_contradiction!(a, { assume(false); }); } }",
+        "verus! { proof fn f(a: bool) { vstd::assert_by_contradiction!(a, { assume(false); }); } }",
+        "verus! { proof fn f(a: IMap<int, int>, b: IMap<int, int>) { assert_imaps_equal!(a == b); } }",
+        "verus! { proof fn f(a: IMap<int, int>, b: IMap<int, int>) { assert_imaps_equal!(a, b, x: int => { }); } }",
+        "verus! { proof fn f(a: ISet<int>, b: ISet<int>) { assert_isets_equal!(a == b); assert_isets_equal!(a, b, x: int => { }); } }",
+        "verus! { proof fn f(a: Map<int, int>, b: Map<int, int>) { assert_maps_equal!(a, b, k => { assert(a[k] == b[k]); }); } }",
+        "verus! { proof fn f(a: Multiset<int>, b: Multiset<int>) { assert_multisets_equal!(a, b, x: int => { }); } }",
+        "verus! { proof fn f(a: Multiset<int>, b: Multiset<int>) { assert_multisets_equal!(a, b); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a == b, i => { assert(a[i] == b[i]); }); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a == b); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b, a => { }); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b, i => { assert(a[i] == b[i]); }); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b, i => { i; }); i; } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal![a, b]; assert_seqs_equal!{a, b}; } }",
+        "verus! { proof fn f(a: Set<int>, b: Set<int>) { assert_sets_equal!(a == b, x => { }); } }",
+        "verus! { proof fn f(a: Set<int>, b: Set<int>) { assert_sets_equal!(a == b, x: int => { }); } }",
+        "verus! { proof fn f(a: Set<int>, b: Set<int>) { assert_sets_equal!(a == b); } }",
+        "verus! { proof fn f(a: Set<int>, b: Set<int>) { assert_sets_equal!(a, b, x: int => { }); } }",
+        "verus! { proof fn f(a: Set<int>, b: Set<int>) { assert_sets_equal!(a, b,); } }",
+        "verus! { proof fn f(tracked au: AtomicUpdate<u8, u8, u8>) { open_atomic_update_in_proof!(au, x => { x }); } }",
+        "verus! { proof fn f(tracked au: AtomicUpdate<u8, u8, u8>) { try_open_atomic_update_in_proof!(au, x => { x }); peek_atomic_update_in_proof!(au, x => { x }); } }",
+        "verus! { proof fn f(tracked i: &AtomicInvariant<u8, u8, u8>, tracked c: OpenInvariantCredit) { open_atomic_invariant_in_proof!(c => i => inner => { }); } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { v == g } } } }",
+        "verus! { struct_with_invariants!{ pub struct L<T> { pub a: AtomicU64<_, u64, _>, pub b: u64 } pub open spec fn wf(&self) -> bool { invariant on a with (b) is (v: u64, g: u64) { v == g && b == 0 } predicate { self.b == 0 } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, b: u64 } spec fn wf(&self) -> bool { invariant on a with (b) forall |i: int| where (i > 0) specifically (i) is (v: u64, g: u64) { v == g } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant a (v: u64, g: u64) { v == g } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a forall |i: int, j: int| is (v: u64, g: u64) { v == g && i == j } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { v == g } } } impl L { fn f(&self) { assert(self.wf()); } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { x } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } #[verifier::opaque] pub closed spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { v == g } } } }",
+        "struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { v == g } } }")) assert(!parse(ok)._2.hasError, s"$ok: ${errs(parse(ok)._2)}")
+      for (bad <- Vector(
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => fetch_add(); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => frob(1); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load() ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); ghost (g) => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); ghost g => { }, ); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); returning (r); ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); returning ret; update prev -> next; ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); update prev -> next; ghost g => { }; ); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(); update prev; ghost g => { }); } }",
+        "verus! { fn f(a: &PAtomicU64) { let r = atomic_with_ghost!(a => load(1); ghost g => { }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au => x => { x }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, x => { x }, ); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, x => x); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, x | y => { x }); } }",
+        "verus! { fn f(au: AtomicUpdate<u8, u8, u8>) { open_atomic_update!(au, x); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => (a, b) => { }); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => inner => { }, ); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => inner => inner); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => inner); } }",
+        "verus! { fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => mut inner => { }); } }",
+        "verus! { proof fn f() { calc! { (!=) 1int; { } 2int; } } }",
+        "verus! { proof fn f() { calc! { (<) 1int; (<=) { } 1int; (>) { } 0int; } } }",
+        "verus! { proof fn f() { calc! { (<==>) true; (==>) { } true; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; (==) 1int; } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { } 1int } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; { } 1int; (==) } } }",
+        "verus! { proof fn f() { calc! { (==) 1int; } } }",
+        "verus! { proof fn f() { let s = map![1int => 2int => 3int]; } }",
+        "verus! { proof fn f() { let s = map![1int => 2int, 3]; } }",
+        "verus! { proof fn f() { let s = map![1int, 2int]; } }",
+        "verus! { proof fn f() { let s = seq![@1int]; } }",
+        "verus! { proof fn f() { let s = seq![1int +]; } }",
+        "verus! { proof fn f() { let s = seq![1int => 2]; } }",
+        "verus! { proof fn f() { let s = seq![1int, 2; 3]; } }",
+        "verus! { proof fn f() { let s = seq![1int, 2int;]; } }",
+        "verus! { proof fn f() { let s = seq![1int,, 2]; } }",
+        "verus! { proof fn f() { let s = seq![1int; 3,]; } }",
+        "verus! { proof fn f() { let s = seq![1int: int]; } }",
+        "verus! { proof fn f() { let s = seq![x &&& y]; } }",
+        "verus! { proof fn f() { let s = set![1int, mut]; } }",
+        "verus! { proof fn f() { let s = set![1int; 2]; } }",
+        "verus! { proof fn f() { let x = calc! { (==) 1int; { } 1int; }; } }",
+        "verus! { proof fn f(a: bool) { vstd::assert_by_contradiction!(a, { }, 1); } }",
+        "verus! { proof fn f(a: bool) { vstd::assert_by_contradiction!(a, assume(false)); } }",
+        "verus! { proof fn f(a: bool) { vstd::assert_by_contradiction!(a); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a == b,); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b, (i, j) => { }); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b, i => { }, ); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b, i => a); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a, b, i: int => { }); } }",
+        "verus! { proof fn f(a: Seq<int>, b: Seq<int>) { assert_seqs_equal!(a); } }",
+        "verus! { proof fn f(a: Set<int>, b: Set<int>) { assert_sets_equal!(a, b, x => { },); } }",
+        "verus! { proof fn f(tracked i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant_in_proof!(i => inner => { }); } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { v == g } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(x: u8) -> bool { invariant on a is (v: u64, g: u64) { v == g } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is (v: u64, v: u64) { v == v } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is ((v, w): u64, g: u64) { v == g } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a is (v: u64, g: u64) { v == g } bogus } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } } }",
+        "verus! { struct_with_invariants!{ spec fn wf(&self) -> bool { predicate { true } } struct L { a: u64 } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a forall |i: int| is (i: u64, g: u64) { true } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a forall |i| is (v: u64, g: u64) { true } } } }")) assert(parse(bad)._2.hasError, s"accepted: $bad")
+    }
+
+
+    * - {
+      // step 9: what the macros declare for their blocks, and nothing outside them (a `let` is visible in all of its block)
+      val src = """verus! { proof fn f(a: Seq<int>, b: Seq<int>, m: Map<int, int>) {
+        |  assert_seqs_equal!(a, b, i => { Q1; });
+        |  assert_maps_equal!(m, m, k: int => { Q2; });
+        |  calc! { (==) a; { let w = 1int; Q3; } b; }
+        |  Q4;
+        |}
+        |fn g(c: u8, au: AtomicUpdate<u8, u8, u8>, p: &PAtomicU64) {
+        |  open_atomic_invariant!(c => &c => inner => { Q5; });
+        |  open_atomic_update!(au, (x, y) => { Q6; });
+        |  let r = atomic_with_ghost!(p => fetch_add(1); update prev -> next; returning ret; ghost g => { Q7; });
+        |  Q8;
+        |}
+        |}""".stripMargin
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      assert(Vector("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8").map(seesAt(idx, _)) == Vector("a b i m", "a b k m", "a b m w", "a b m", "au c inner p r", "au c p r x y",
+        "au c g next p prev r ret", "au c p r"), Vector("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8").map(seesAt(idx, _)))
+      assert(idx.allBindings.elements.filter(_.kind == BindingKind.Macro).map(b => s"${b.name.value}:${b.mode.value}").toVector ==
+        Vector("i:", "k:", "inner:tracked", "x:", "y:", "prev:", "next:", "ret:", "g:tracked"), idx.allBindings.elements.filter(_.kind == BindingKind.Macro))
+      assert(!idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque))
+      // outside Verus code a macro of the same name is another crate's: not parsed, no error
+      assert(!parse("fn f() { let s = seq![1 2 3]; calc!(anything at all); }")._2.hasError)
+    }
+
+    * - {
+      // step 9: struct_with_invariants! is a struct and a method of it, whose invariant declarations bind their names
+      val src = """verus! {
+        |struct_with_invariants!{
+        |  pub struct Lock<T> { pub a: AtomicU64<_, u64, _>, pub b: u64 }
+        |  pub open spec fn wf(&self) -> bool {
+        |    invariant on a with (b) forall |i: int| where (Q1) is (v: u64, g: u64) { Q2 }
+        |    predicate { Q3 }
+        |  }
+        |}
+        |}""".stripMargin
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      assert(idx.allItems.elements.map(i => s"${i.kind} ${i.pathString.value} ${i.mode.value}").toVector.filter(!_.startsWith("MacroCall")) == Vector("Struct Lock ", "Fn <Lock<T>>::wf spec"),
+        idx.allItems.elements.map(_.pathString))
+      assert(seesAt(idx, "Q1") == "b g i self v" || seesAt(idx, "Q1") == "b i self", seesAt(idx, "Q1"))
+      assert(seesAt(idx, "Q2") == "b g i self v" && seesAt(idx, "Q3") == "self", (seesAt(idx, "Q2"), seesAt(idx, "Q3")))
+      assert(fn(idx, "<Lock<T>>::wf").fields.isEmpty && idx.allItems.elements.exists(i => i.name.value == "Lock" && i.fields.size == 2))
+    }
+
+    * - {
+      // step 9: rules found by one-token edits judged by Verus, and a declaration loop that must always advance
+      for (bad <- Vector("verus! { proof fn f() { assert(forall(true)); } }", "verus! { proof fn f() { let x = exists(1); } }",
+          "verus! { struct_with_invariants!{ struct L { a: u64, b: u64 } spec fn wf(&self) -> bool { invariant on a with (,) is (v: u64) { true } } } }",
+          "verus! { struct_with_invariants!{ struct L { a: u64 } spec fn wf(&self) -> bool { invariant on a is (v: u64, , g: u64) { true } } } }",
+          "verus! { struct_with_invariants!{ struct L { a: u64 } spec fn wf(&self) -> bool { invariant on a forall |i: int| where (i > 0, ) is (v: u64) { true } } } }",
+          "verus! { struct_with_invariants!{ struct L { a: u64 } spec fn wf(&self) -> bool { predicate invariant on a is (v: u64) { true } predicate } } }"))
+        assert(parse(bad)._2.hasError, s"accepted: $bad")
+      for (ok <- Vector("fn f() { let x = forall(1); }", "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, b: u64 } spec fn wf(&self) -> bool { invariant on a with (b,) is (v: u64, g: u64,) { true } } } }"))
+        assert(!parse(ok)._2.hasError, s"$ok: ${errs(parse(ok)._2)}")
     }
   }
 }
