@@ -1121,7 +1121,7 @@ class RustParserUnitTest extends TestSuite {
     }
 
     * - {
-      // step 2: what a contract or proof holds that is not parsed yet is a recorded region
+      // step 2: what a contract or proof holds that is not parsed yet is a recorded region (step 8 parses `proof!`)
       val (idx, r) = parse(
         """verus! {
           |proof fn f(x: int) requires x > 0 recommends x > 1 via g decreases x when x > 0 via h opens_invariants none, no_unwind
@@ -1131,7 +1131,7 @@ class RustParserUnitTest extends TestSuite {
           |""".stripMargin)
       assert(!r.hasError, errs(r))
       val got = idx.regions.elements.filter(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque).map(_.reason.value).toVector
-      assert(got == Vector("macro calc", "macro seq", "expression attribute", "macro proof"), got)
+      assert(got == Vector("macro calc", "macro seq", "expression attribute"), got)
     }
 
     /** an expression tree as `Kind(children)`, with the text of leaves */
@@ -1471,16 +1471,17 @@ class RustParserUnitTest extends TestSuite {
     }
 
     * - {
-      // contracts in attributes that are not read yet are recorded, wherever they are
-      val (idx, r) = parse("""fn f() { #[verus_spec(invariant a)] while x { } #[verus_spec(with b)] let y = 1; #[cfg_attr(v, verus_spec(invariant a))] loop { } g(#[verus_spec(requires c)] |z| z); match w { #[verus_spec(d)] _ => 1 } }
+      // contracts in attributes are read wherever they are (step 8), also in `cfg_attr`
+      val (idx, r) = parse("""fn f() { #[verus_spec(invariant a)] while x { } #[verus_spec(with b)] let y = h(1); #[cfg_attr(v, verus_spec(invariant a))] loop { } g(#[verus_spec(requires c)] |z: u8| -> u8 { z }); match w { _ => 1 } }
         |#[cfg_attr(v, verus_spec(ensures a))] fn k() { }
         |#[vstd::prelude::verus_spec(ensures a)] fn l() { }
         |verus! { broadcast group g { a, b } assume_specification[ h::<T> ](x: u8); }
         |""".stripMargin)
       assert(!r.hasError, errs(r))
-      assert(idx.regions.elements.filter(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque).map(_.reason.value).toVector.sorted ==
-        Vector.fill(6)("attribute verus_spec"), idx.regions)
-      assert(fn(idx, "l").clauses.size == Z(1))
+      assert(!idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque), idx.regions)
+      assert(fn(idx, "f").innerClauses.elements.map(c => s"${c.context.name.value} ${c.keyword.value} ${c.form.name.value}").toVector ==
+        Vector("While invariant Attribute", "Call with Attribute", "Loop invariant Attribute", "Closure requires Attribute"), fn(idx, "f").innerClauses)
+      assert(Vector("k", "l").forall(fn(idx, _).clauses.size == Z(1)))
     }
 
     * - {
@@ -2155,8 +2156,12 @@ class RustParserUnitTest extends TestSuite {
         val (_, r) = parse(s"verus! { $src }")
         assert(!r.hasError && r.warnings.size == Z(n), s"$src: ${errs(r)} ${r.warnings}")
       }
-      // a contract in an attribute that is not read yet is recorded with any delimiter
-      for (src <- Vector("#[cfg_attr(all(), verus_spec { requires a })] fn f() { }", "fn f() { #[verus_spec[invariant a]] loop { } }")) assert(parse(src)._1.regions.elements.exists(_.reason.value == "attribute verus_spec"), src)
+      // and in attributes with any delimiter, also in `cfg_attr` and on loops
+      for ((src, want) <- Vector(("#[cfg_attr(all(), verus_spec { requires\n// assume x\na })] fn f() { }", Vector("requires: a #x")),
+        ("#[verus_spec] fn f() { #[verus_spec[invariant\n// invariant y\na]] loop { } }", Vector("invariant: a #y")))) {
+        val (idx, r) = parse(src)
+        assert(!r.hasError && r.warnings.isEmpty && labelled(idx.allItems(0), idx) == want, s"$src: ${errs(r)} ${labelled(idx.allItems(0), idx)}")
+      }
     }
 
     * - {
@@ -2179,6 +2184,281 @@ class RustParserUnitTest extends TestSuite {
       val i = idx.items.elements.find(_.kind == RustItemKind.Impl).get
       assert(i.isNegativeImpl.value && i.traitOpt.get.value == "Send" && i.selfType.value == "S<T, u8>" && i.attrs.elements.map(a => (a.path.value, a.isInner.value)).toVector == Vector(("doc", true)) &&
         i.generics.elements.map(_.name.value) == Vector("T") && item("j").pathString.value == "<!Send for S<T, u8>>::j", (i.attrs, item("j").pathString))
+    }
+    * - {
+      // step 8: the attribute form on loops, closures, calls, and locals, proof macros, and verus_verify, with the
+      // verdicts of Verus itself at the pin (each with `use vstd::prelude::*;` and `#![feature(proc_macro_hygiene)]`)
+      for (ok <- Vector(
+        "#[cfg_attr(all(), inline, verus_spec(requires zz))] fn f() { }",
+        "#[cfg_attr(all(), verus_spec(requires zz))] fn f() { }",
+        "#[verifier(external_body, opaque)] fn f() { }",
+        "#[verus_spec(ensures { true }, true)] const C: u8 = 1;",
+        "#[verus_spec(opens_invariants { vstd::iset::ISet::empty() })] fn f() { }",
+        "#[verus_spec(requires { true },)] fn f() { }",
+        "#[verus_spec(requires true)] const C: u8 = 1;",
+        "#[verus_spec(returns 1u8 decreases 1int when true)] const S: u8 = 1;",
+        "#[verus_spec(with Tracked(a): zz -> b: zz ensures a == b)] const S: u8 = 1;",
+        "#[verus_spec] fn f() { #[cfg_attr(all(), verus_spec(invariant zz))] loop { } }",
+        "#[verus_spec] fn f() { #[verus_spec()] loop { } }",
+        "#[verus_spec] fn f() { #[verus_spec(ensures x == x)] for x in 0..3 { } }",
+        "#[verus_spec] fn f() { #[verus_spec(invariant true,)] loop { } }",
+        "#[verus_spec] fn f() { #[verus_spec(invariant true)] #[verus_spec(decreases 1int)] loop { } }",
+        "#[verus_spec] fn f() { #[verus_spec(invariant true)] #[verus_spec] for x in 0..3 { } }",
+        "#[verus_spec] fn f() { #[verus_spec(invariant x == x)] for x in 0..3 { } }",
+        "#[verus_spec] fn f() { #[verus_spec(it => ensures it == it)] for x in 0..3 { } }",
+        "#[verus_spec] fn f() { #[verus_spec(it => invariant it == it)] loop { } }",
+        "#[verus_spec] fn f() { #[verus_spec(it => invariant true)] for x in 0..3 { let it = 1; } }",
+        "#[verus_spec] fn f() { #[verus_spec(it => invariant true)] while true { } }",
+        "#[verus_spec] fn f() { #[verus_spec(requires true)] |x: u8| -> u8 { 1 } }",
+        "#[verus_spec] fn f() { #[verus_spec(with => (Ghost(z), (Tracked(w), q)))] let y = g(1); proof! { z; w; q; } }",
+        "#[verus_spec] fn f() { #[verus_spec(with => Ghost(mut z))] let y = g(1); proof! { z; } }",
+        "#[verus_spec] fn f() { #[verus_spec(with => Ghost(z))] g(1); proof! { z; } }",
+        "#[verus_spec] fn f() { #[verus_spec(with => Ghost(z))] let y = g(z); }",
+        "#[verus_spec] fn f() { #[verus_spec(with => S(z))] let y = g(1); proof! { z; } }",
+        "#[verus_spec] fn f() { #[verus_spec(with => z)] let y = g(1); proof! { z; } }",
+        "#[verus_spec] fn f() { #[verus_spec(with |= Ghost(w))] let y = 1; }",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] 'a: { } }",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] { 1 } }",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] 1 }",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] m! { } }",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] return 1 }",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] x; }",
+        "#[verus_spec] fn f() { #[verus_spec(with a ==> b)] g(1); }",
+        "#[verus_spec] fn f() { #[verus_spec(with p: Tracked(a), q: Ghost(b))] S { c: 1 }; }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a) => _ |= Ghost(w))] let y = g(1); }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a) => Ghost(z))] let y = g(1); proof! { assert(z == z); } }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a), => _)] g(1); }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a),)] g(1); }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] #[verus_spec(with Tracked(a))] g(1); }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] g(1) + 1; }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] g(1); }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] g(1)??; }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] let y = x.g(1); }",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] Self::g(); }",
+        "#[verus_spec] fn f() { #[verus_spec(with)] g(1); }",
+        "#[verus_spec] fn f() { foo::proof_with!(Tracked(a)); loop { } }",
+        "#[verus_spec] fn f() { g(1, #[verus_spec(with Tracked(a))] h()); }",
+        "#[verus_spec] fn f() { if true { proof_with!(Tracked(a)); } g(1); }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(by(bit_vector))] |x: u8| -> u8 { x }; }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(r => ensures r == x)] |x: u8| -> u8 { r }; }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(r => requires r == r)] |x: u8| -> u8 { x }; }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(r: u8 => ensures r == x)] |x: u8| { x }; }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(r: u8 => ensures true)] |x| x; }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(requires true)] |(x, y): (u8, u8)| -> u8 { 1 }; }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(requires true)] |mut x| -> u8 { 1 }; }",
+        "#[verus_spec] fn f() { let c = #[verus_spec(requires x > 0 ensures x > 0)] |x: u8| -> u8 { x }; }",
+        "#[verus_spec] fn f() { let x = #[verus_spec(ensures #![trigger g(1)] true)] |x: u8| -> u8 { 1 }; }",
+        "#[verus_spec] fn f() { let x = #[verus_spec(requires true)] |Tracked(x): u8| -> u8 { 1 }; }",
+        "#[verus_spec] fn f() { let x = #[verus_spec(with Tracked(a))] g(1) + 1; }",
+        "#[verus_spec] fn f() { let x = 1 + #[verus_spec(with Tracked(a))] g(1); }",
+        "#[verus_spec] fn f() { let y = { proof_decl! { let ghost x = 1int; } 1 }; }",
+        "#[verus_spec] fn f() { match 1 { _ => #[verus_spec(with Tracked(a))] g(1), } }",
+        "#[verus_spec] fn f() { proof_decl! { { let ghost q = 1int; } } proof! { assert(q == 1); } }",
+        "#[verus_spec] fn f() { proof_decl! { if true { } let ghost x: int = 1; } proof! { assert(x == 1); } }",
+        "#[verus_spec] fn f() { proof_decl! { let ghost a = 1int; } #[verus_spec(with => a)] let y = g(1); }",
+        "#[verus_spec] fn f() { proof_decl! { let ghost x = 1int; fn k() { } } k(); }",
+        "#[verus_spec] fn f() { proof_decl! { let ghost x; let tracked y = 1int; x = 2; } proof! { assert(x == y); } }",
+        "#[verus_spec] fn f() { proof_decl! { let tracked Tracked(b) = c; } proof! { b; } }",
+        "#[verus_spec] fn f() { proof_decl! { proof_with!(+); } }",
+        "#[verus_spec] fn f() { proof_decl!(let ghost x = 1int;); proof! { x; } }",
+        "#[verus_spec] fn f() { proof_with! { |= Ghost(x) } 1 }",
+        "#[verus_spec] fn f() { proof_with! { Tracked(a) } ; g(1); }",
+        "#[verus_spec] fn f() { proof_with! { Tracked(a) } g(1); }",
+        "#[verus_spec] fn f() { proof_with!(); loop { } }",
+        "#[verus_spec] fn f() { proof_with!(|= Ghost(1int)); if true { } }",
+        "#[verus_spec] fn f() { proof_with!(p: Tracked(a)); let x = S { c: 1 }; }",
+        "#[verus_spec] fn f() { proof_with!(Tracked(a)); #[allow(unused)] g(1); }",
+        "#[verus_spec] fn f() { proof_with!(Tracked(a)); g(1); }",
+        "#[verus_spec] fn f() { proof! { assert(true) } g(); }",
+        "#[verus_spec] fn f() { proof! { let x = 1int; } proof! { assert(x == 1); } }",
+        "#[verus_spec] fn f() { proof! { let x; x = 1; } }",
+        "#[verus_spec] fn f() { vstd::prelude::proof! { assert(zz); } vstd::prelude::proof_with! { + } g(1); }",
+        "#[verus_spec] fn f(o: Option<u8>) { #[verus_spec(invariant x == x)] while let Some(x) = o { } }",
+        "#[verus_spec] fn f(y: u8) { #[verus_spec(with p: Ghost(a) , |= w)] S { c: 1 }; }",
+        "#[verus_verify()] struct S { a: u8 }",
+        "#[verus_verify(dual_spec(g), open, closed)] fn f() -> u8 { 1 }",
+        "#[verus_verify(dual_spec)] fn f() -> u8 { 1 }",
+        "#[verus_verify(external_body)] fn f() { }",
+        "#[verus_verify(reject_recursive_types(T), external)] struct S<T>(T);",
+        "#[verus_verify(rlimit(2), spinoff_prover)] fn f() { }",
+        "#[verus_verify] mod m { }",
+        "#[verus_verify] trait T { fn f() { proof_with!(Tracked(a)); loop { } } }",
+        "fn f() { { proof_decl! { let ghost x = 1int; } } proof! { assert(x == 1); } }",
+        "fn f() { #[verus_spec(invariant true)] loop { proof_with!(Tracked(a)); loop { } } }",
+        "fn f() { proof_with! { Tracked(a) } loop { } }",
+        "trait T { #[verus_spec(with Tracked(a): Tracked<u8>)] fn f() { } }",
+        "verus! { fn f() { #[verus_spec(invariant true)] loop { } } }",
+        "verus! { fn f() { proof_decl! { let ghost x = 1int; } assert(x == 1); } }",
+        "verus! { fn f() { proof_with!(Tracked(a)); loop { } } }")) assert(!parse(ok)._2.hasError, s"$ok: ${errs(parse(ok)._2)}")
+      for (bad <- Vector(
+        "#[cfg_attr(all(), verus_spec)] fn f() { proof_with!(Tracked(a)); loop { } } ",
+        "#[verus_spec(atomically (u) { (a: u8) -> (b: u8), requires { true } })] fn f() { } ",
+        "#[verus_spec(decreases 1int when true returns 1u8)] const S: u8 = 1; ",
+        "#[verus_spec(invariant true)] fn f() { } ",
+        "#[verus_spec(requires { true } ensures true)] fn f() { } ",
+        "#[verus_spec(requires true, { true })] fn f() { } ",
+        "#[verus_spec(requires true)] macro_rules! m { () => { } } ",
+        "#[verus_spec] #[verus_verify] fn f() { } ",
+        "#[verus_spec] const C: u8 = { proof_with!(Tracked(a)); loop { } }; ",
+        "#[verus_spec] fn f() { #[verus_spec((a, b) => invariant true)] for x in 0..3 { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant { true }, true)] loop { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant &&& true &&& true)] loop { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant true)] #[verus_spec(decreases 1int)] for x in 0..3 { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant true)] #[verus_spec(invariant_except_break true)] for x in 0..3 { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant true)] g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant true)] loop { }.g(); } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant x: true)] loop { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(invariant_except_break true invariant true)] loop { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(r: u8 => invariant true)] loop { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(requires true)] let y = g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with &&& a)] g(); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with => *x)] g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with => Tracked(x.y))] g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with |= Ghost(1int))] { 1 }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] -g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] [1]; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] if true { }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] loop { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] match 1 { _ => {} }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with |= w)] unsafe { }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with 0: Ghost(a))] S { c: 1 }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with a: g(1))] S { c: 1 }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with p: crate::Ghost(1))] S { c: 1 }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with p: Ghost(a), q)] S { c: 1 }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with p: Tracked(a))] g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with p)] S { c: 1 }; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a) => Ghost(z))] let y; } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a) requires true)] g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] -g(1); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] (g(1)) } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] { g(1) } } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] <u8>::g(); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] if true { } } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] m!(); } ",
+        "#[verus_spec] fn f() { #[verus_spec(with Tracked(a))] S { c: 1 }; } ",
+        "#[verus_spec] fn f() { #[verus_spec] #[verus_spec(invariant true)] for x in 0..3 { } } ",
+        "#[verus_spec] fn f() { #[verus_spec] let x = 1; } ",
+        "#[verus_spec] fn f() { fn k() { proof_with!(Tracked(a)); loop { } } } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec((x, z) => ensures true)] |x: u8| -> (u8, u8) { (1, 1) }; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec(default_ensures true)] |x: u8| -> u8 { x }; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec(no_unwind)] |x: u8| -> u8 { x }; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec(r: Vec<u8> => ensures true)] |x| x; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec(requires true)] |_| -> u8 { 1 }; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec(requires true)] |x: u8| -> u8 { proof_with!(Tracked(a)); loop { } }; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec(returns 1u8)] |x: u8| -> u8 { x }; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec(x => ensures true)] |(x, y): (u8, u8)| -> u8 { 1 }; } ",
+        "#[verus_spec] fn f() { let c = #[verus_spec] |x: u8| { x }; } ",
+        "#[verus_spec] fn f() { let ghost x = 1; } ",
+        "#[verus_spec] fn f() { let x = #[verus_spec(requires true)] |(x, y)| -> u8 { 1 }; } ",
+        "#[verus_spec] fn f() { let x = proof_with!(Tracked(a)); g(1); } ",
+        "#[verus_spec] fn f() { mod m { fn k() { proof_with!(Tracked(a)); loop { } } } } ",
+        "#[verus_spec] fn f() { proof_decl! { ghost x = 1; } } ",
+        "#[verus_spec] fn f() { proof_decl! { let Tracked(x) = y; } } ",
+        "#[verus_spec] fn f() { proof_with! { Tracked(a) } #[verus_spec(with Tracked(a))] let x = g(1); } ",
+        "#[verus_spec] fn f() { proof_with! { Tracked(a) } let x = 1; } ",
+        "#[verus_spec] fn f() { proof_with! { Tracked(a) } loop { } } ",
+        "#[verus_spec] fn f() { proof_with! { Tracked(a) } proof_with! { Ghost(b) } g(1); } ",
+        "#[verus_spec] fn f() { proof_with! { Tracked(a) }; ; g(1); } ",
+        "#[verus_spec] fn f() { proof_with!(|= w); ; } ",
+        "#[verus_spec] fn f() { proof_with!(|= w); m!{} } ",
+        "#[verus_spec] fn f() { proof_with!(Tracked(a)) g(1); } ",
+        "#[verus_spec] fn f() { proof_with!(Tracked(a)); g(1) + 1; } ",
+        "#[verus_spec] fn f() { proof_with!(Tracked(a)); let x; } ",
+        "#[verus_spec] fn f() { proof_with!(Tracked(a)); return g(1); } ",
+        "#[verus_spec] fn f() { proof_with!(with Tracked(a)); g(1); } ",
+        "#[verus_spec] fn f() { proof! { x &&& y } } ",
+        "#[verus_spec] fn f() { struct S; impl S { fn k() { proof_with!(Tracked(a)); loop { } } } } ",
+        "#[verus_spec] mod m { } ",
+        "#[verus_spec] trait T { } ",
+        "#[verus_spec] use a::b; ",
+        "#[verus_verify(a::b)] struct S { a: u8 } ",
+        "#[verus_verify(dual_spec, open)] struct S { a: u8 } ",
+        "#[verus_verify(dual_spec(a::b))] fn f() -> u8 { 1 } ",
+        "#[verus_verify(foo)] fn f() { } ",
+        "#[verus_verify(rlimit(2) spinoff_prover)] fn f() { } ",
+        "#[verus_verify] const C: u8 = { proof_with!(Tracked(a)); loop { } }; ",
+        "#[verus_verify] impl S { fn f() { proof_with! { Tracked(a) } loop { } } } struct S; ",
+        "extern \"C\" { #[verus_spec(with Tracked(a): Tracked<u8>)] fn f(); } ",
+        "fn f() { let c = #[verus_spec(requires true)] |x: u8| -> u8 { proof_with!(Tracked(a)); loop { } }; } ",
+        "fn f() { proof! { let x = ; } } ",
+        "fn f(#[verus_spec] x: u8) { } ",
+        "struct S { #[verus_spec] x: u8 } ",
+        "trait T { #[verus_spec(with Tracked(a): Tracked<u8>)] fn f(); } ",
+        "verus! { #[verifier(a::b)] fn f() { } } ",
+        "verus! { #[verifier] fn f() { } } ",
+        "verus! { fn f() { #[verus_spec(with Tracked(a))] let x = 1; } } ")) assert(parse(bad)._2.hasError, s"accepted: $bad")
+    }
+
+
+    * - {
+      // step 8: what the clauses in attributes on loops and closures see; they are in the order of the source
+      val src = """#[verus_spec] fn f(o: Option<u8>) {
+        |  #[verus_spec(it => invariant Q1 ensures Q2)] for x in 0..3 { Q3; }
+        |  #[verus_spec(invariant Q4 ensures Q5)] while let Some(y) = o { }
+        |  let c = #[verus_spec(r => requires Q6 ensures Q7)] |p: u8| -> u8 { Q8 };
+        |  #[verus_spec(invariant Q9)] while { let d = #[verus_spec(requires Q10)] |q: u8| -> u8 { q }; d(1) > 0 } { }
+        |}""".stripMargin
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      // the iterator's name is visible in the loop's clauses and body, its pattern not in `ensures` (a `let` is visible in all of its block)
+      assert(Vector("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8").map(seesAt(idx, _)) ==
+        Vector("c it o x", "c it o", "c it o x", "c o y", "c o y", "c o p", "c o p r", "c o p"), Vector("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8").map(seesAt(idx, _)))
+      assert(idx.allBindings.elements.exists(b => b.name.value == "it" && b.kind == BindingKind.Iterator && b.mode.value == "ghost"))
+      assert(fn(idx, "f").innerClauses.elements.map(c => s"${text(idx, c.ownerSpan)} ${c.keyword.value}").toVector ==
+        Vector("for invariant", "for ensures", "while invariant", "while ensures", "| requires", "| ensures", "while invariant", "| requires"), fn(idx, "f").innerClauses)
+      // both forms give a loop the same clauses
+      val (idx2, r2) = parse("verus! { fn g(a: u8) { loop invariant a > 0, decreases a { } } }\n#[verus_spec] fn h(a: u8) { #[verus_spec(invariant a > 0 decreases a)] loop { } }")
+      def plain(p: Predef.String) = fn(idx2, p).innerClauses.elements.map(c => (c.context.name.value, c.keyword.value, c.entries.elements.map(e => text(idx2, e.span)).toVector)).toVector
+      assert(!r2.hasError && plain("g") == plain("h") && fn(idx2, "h").innerClauses.elements.forall(_.form == SpecForm.Attribute), (errs(r2), plain("g"), plain("h")))
+    }
+
+    * - {
+      // step 8: `with` on calls and locals, and the proof macros; what each declares, and what is a use
+      val src = """#[verus_spec] fn f(t: u8) {
+        |  #[verus_spec(with Tracked(t), Ghost(1) => (Ghost(z), w) |= Ghost(v))] let y = g(Q1);
+        |  proof_with!(Tracked(t) => Ghost(u)); let e = g(1);
+        |  proof_with!(Tracked(t) => Ghost(n)); g(1);
+        |  #[verus_spec(with p: Ghost(1))] S { a: 1 };
+        |  proof_decl! { let ghost a = 1int; assert(Q2); { let ghost q = 1int; } }
+        |  proof! { let b = 1int; Q3; }
+        |  Q4;
+        |}
+        |fn k() { proof_with!(+); g(1); }""".stripMargin
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      // only `Ghost(x)` and `Tracked(x)` in the results of a `let` declare: `z` and `u`, in the block, before the `let`
+      assert(seesAt(idx, "Q1") == "a e t u y z" && seesAt(idx, "Q4") == "a e t u y z", (seesAt(idx, "Q1"), seesAt(idx, "Q4")))
+      assert(Vector("z", "u").forall(x => idx.allBindings.elements.exists(b => b.name.value == x && b.kind == BindingKind.Let && b.mode.value == "ghost")))
+      assert(seesAt(idx, "Q2") == "a e t u y z" && seesAt(idx, "Q3") == "a b e t u y z", (seesAt(idx, "Q2"), seesAt(idx, "Q3")))
+      // each `with` is a clause of the call, its arguments or fields are entries, and its results parts
+      assert(clauseText(idx, fn(idx, "f").innerClauses) == Vector("with: Tracked(t) ; Ghost(1) | => (Ghost(z), w) | |= Ghost(v)", "with: Tracked(t) | => Ghost(u)",
+        "with: Tracked(t) | => Ghost(n)", "with: Ghost(1)"), clauseText(idx, fn(idx, "f").innerClauses))
+      assert(fn(idx, "f").innerClauses.elements.forall(c => c.context == ClauseContext.Call && c.form == SpecForm.Attribute))
+      // outside the code of an attribute `proof_with!` does nothing
+      assert(fn(idx, "k").innerClauses.isEmpty && idx.regions.elements.exists(_.reason.value == "proof_with outside verus_spec"))
+      // `verus_verify` on an impl gives `proof_with!` to its functions, on a module not
+      for ((src, bad) <- Vector(("#[verus_verify] impl S { fn f() { proof_with!(Tracked(a)); loop { } } }", true),
+        ("#[verus_verify] mod m { fn f() { proof_with!(Tracked(a)); loop { } } }", false),
+        ("#[verus_spec] fn f() { mod m { fn k() { proof_with!(Tracked(a)); loop { } } } }", true),
+        ("fn f() { let c = #[verus_spec(requires true)] |x: u8| -> u8 { proof_with!(Tracked(a)); loop { } }; }", true))) assert(parse(src)._2.hasError.value == bad, src)
+    }
+
+    * - {
+      // step 8: rules found by one-token edits judged by Verus, which hold for any Rust: suffixes of numbers, the
+      // conditions of `cfg` and the attributes of `cfg_attr`, what follows the arguments of an attribute, `..=` without
+      // an end, keywords as names, and the arguments of `verus_verify`
+      for (ok <- Vector("fn f() { let a = 1u8 + 2i128 + 3usize + 0x1f + 0xffu8 + 0b1u8 + 0o7i8; let b = 1.5f32 + 2f64 + 1e3 + 1e-3f64 + 1_000.0 + 0.0e+00 + 0e9 + 1.0f16 + 2f128; }",
+          "verus! { spec fn f() -> int { 1int + 2nat as int } }", "#[cfg(all(unix, not(target_os = \"linux\"), any(test, doc)))] fn f() { }",
+          "#[cfg(true)] fn f() { }", "#[cfg_attr(feature = \"x\", derive(Debug), allow(dead_code),)] struct S;", "#[cfg_attr(docsrs, doc(cfg(feature = \"x\")))] fn f() { }",
+          "#[doc = \"x\"] #[rustfmt::skip] #[path(a)] fn f() { }", "fn f() { match 1 { 1u8..=3 => { } _ => { } } let r = 1..; let s = ..=2; }",
+          "#[verus_verify(rlimit(2), spinoff_prover)] fn f() { }", "#[verus_verify(rlimit(infinity))] fn f() { }", "#[verus_verify(rlimit = 2)] fn f() { }",
+          "#[verus_verify(rlimit(2, ))] fn f() { }", "fn f(self: u8, Self(x): S) { }")) assert(!parse(ok)._2.hasError, s"$ok: ${errs(parse(ok)._2)}")
+      for (bad <- Vector("fn f() { let a = 0id; }", "verus! { fn f() requires 1id > 0 { } }", "#[verus_spec] fn f() { proof! { assert(1id > 0); } }", "fn f() { let a = 1int; }", "fn f() { let a = 1.5u8; }", "fn f() { let a = 1e3u8; }", "fn f() { match 1 { 0x1i33 => { } } }",
+          "#[cfg((), x)] fn f() { }", "#[cfg(all= ())] fn f() { }", "#[cfg(a = b)] fn f() { }", "#[cfg(fn())] fn f() { }", "#[cfg_attr(all(); x)] fn f() { }",
+          "#[cfg_attr(all(), , x)] fn f() { }", "#[cfg_attr(all(), x(1);)] fn f() { }", "#[x(1); ] fn f() { }", "#[verus_spec = (ensures true)] fn f() { }",
+          "fn f() { for k in 0..= { } }", "fn f() { let x = ..=; }", "fn f() { let mut fn = 0; }", "fn f() { S { fn: 1 }; }", "fn f() { S { , c: 1 }; }",
+          "#[verus_verify(rlimit())] fn f() { }", "#[verus_verify(rlimit(a))] fn f() { }", "#[verus_verify(rlimit= (2))] fn f() { }",
+          "#[verus_spec] fn f() { let c = #[verus_spec(r: => ensures true)] |p: u8| p; }", "#[verus_spec] fn f() { proof_with! { |= | Ghost(1u8) } g(1); }")) assert(parse(bad)._2.hasError, s"accepted: $bad")
     }
   }
 }
