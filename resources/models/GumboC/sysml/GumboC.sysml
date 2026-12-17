@@ -15,7 +15,7 @@ package GumboC {
     // a record with an invariant that holds an array
     part def Rec_i :> Struct {
         part vals: Arr;
-        part mode: Mode;
+        attribute mode: Mode;
         part t: Base_Types::Float_32;
         language "GUMBO" /*{
             invariants
