@@ -25,15 +25,15 @@ package stock {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 100 [ms];
 
-        out port out1 : DataPort {
+        port out1 : DataPort {
             out :>> type : std_msgs::String;
             attribute :>> Native_Name = "out1";
         }
-        in port a : DataPort {
+        port a : DataPort {
             in :>> type : std_msgs::String;
             attribute :>> Native_Name = "chatter";
         }
-        out port b : DataPort {
+        port b : DataPort {
             out :>> type : std_msgs::String;
         }
     }
@@ -65,7 +65,7 @@ package Remap_alias {
     }
 
     part def Gen :> Thread {
-        in port in1 : DataPort {
+        port in1 : DataPort {
             in :>> type : std_msgs::String;
         }
 

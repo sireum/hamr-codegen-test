@@ -30,17 +30,17 @@ package turtlesim {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 16 [ms];
 
-        in port cmdVel : DataPort {
+        port cmdVel : DataPort {
             in :>> type : geometry_msgs::Twist;
             attribute :>> Native_Name = "turtle1/cmd_vel";
         }
 
-        out port pose : DataPort {
+        port pose : DataPort {
             out :>> type : Pose;
             attribute :>> Native_Name = "turtle1/pose";
         }
 
-        out port colorSensor : DataPort {
+        port colorSensor : DataPort {
             out :>> type : Color;
             attribute :>> Native_Name = "turtle1/color_sensor";
         }

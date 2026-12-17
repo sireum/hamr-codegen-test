@@ -33,12 +33,12 @@ package turtlesim {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 16 [ms];
 
-        in port cmdVel : DataPort {
+        port cmdVel : DataPort {
             in :>> type : geometry_msgs::Twist;
             attribute :>> Native_Name = "turtle1/cmd_vel";
         }
 
-        out port pose : DataPort {
+        port pose : DataPort {
             out :>> type : Pose;
             attribute :>> Native_Name = "turtle1/pose";
         }
@@ -47,11 +47,11 @@ package turtlesim {
         // so the node both publishes and subscribes on one native topic.
         // Its native name is given at the usage site, spelled differently
         // from pose's; the two ports must share one remap rule.
-        in port poseEcho : DataPort {
+        port poseEcho : DataPort {
             in :>> type : Pose;
         }
 
-        out port colorSensor : DataPort {
+        port colorSensor : DataPort {
             out :>> type : Color;
             attribute :>> Native_Name = "turtle1/color_sensor";
         }
@@ -59,7 +59,7 @@ package turtlesim {
         // TEST FIXTURE, not a real turtlesim topic: turtlesim has a
         // SERVICE named "clear" and no topic of that name.  The remap
         // of this port must move no service (the rules are topic-only).
-        out port clearTopic : EventDataPort {
+        port clearTopic : EventDataPort {
             out :>> type : std_msgs::Empty;
             attribute :>> Native_Name = "clear";
         }

@@ -75,9 +75,9 @@ package PlatformProvidedRemapTopology {
     }
 
     part def Pilot :> Thread {
-        out port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
-        in  port pose   : DataPort { in  :>> type : turtlesim::Pose; }
-        in  port color  : DataPort { in  :>> type : turtlesim::Color; }
+        port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
+        port pose   : DataPort { in  :>> type : turtlesim::Pose; }
+        port color  : DataPort { in  :>> type : turtlesim::Color; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 100 [ms];
@@ -85,7 +85,7 @@ package PlatformProvidedRemapTopology {
     }
 
     part def Monitor :> Thread {
-        in port pose : DataPort { in :>> type : turtlesim::Pose; }
+        port pose : DataPort { in :>> type : turtlesim::Pose; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 100 [ms];
