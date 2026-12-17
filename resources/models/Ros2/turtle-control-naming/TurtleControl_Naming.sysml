@@ -130,15 +130,15 @@ package TurtleControl_Naming {
     // the usage sites above -- the definitions themselves stay
     // deployment-neutral.
     part def Encoder :> Thread {
-        in  port mode      : DataPort      { in  :>> type : OperatingMode; }
-        out port speed     : EventDataPort { out :>> type : WheelSpeed; }
+        port mode      : DataPort      { in  :>> type : OperatingMode; }
+        port speed     : EventDataPort { out :>> type : WheelSpeed; }
         out port overspeed : EventPort;
 
         // This node is PERIODIC, so an arrival here cannot dispatch it: the arrival
         // waits and is consumed at the next period.  Only the AADL default
         // Queue_Size of 1 is supported, so a second arrival within one period
         // replaces the first.
-        in port trim : EventDataPort {
+        port trim : EventDataPort {
             in :>> type : TrimCommand;
         }
 
@@ -149,16 +149,16 @@ package TurtleControl_Naming {
     }
 
     part def Pilot :> Thread {
-        in  port speed     : EventDataPort { in  :>> type : WheelSpeed; }
+        port speed     : EventDataPort { in  :>> type : WheelSpeed; }
         in  port overspeed : EventPort;
-        in  port pose      : DataPort      { in  :>> type : turtlesim::Pose; }
+        port pose      : DataPort      { in  :>> type : turtlesim::Pose; }
 
-        out port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
-        out port mode   : DataPort { out :>> type : OperatingMode; }
+        port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
+        port mode   : DataPort { out :>> type : OperatingMode; }
 
         // How an arrival is buffered is a property of the receiving end, so nothing
         // about it is declared here
-        out port trim : EventDataPort { out :>> type : TrimCommand; }
+        port trim : EventDataPort { out :>> type : TrimCommand; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
 

@@ -37,19 +37,19 @@ package HybridDispatch {
     }
 
     part def Operator :> Thread {
-        out port press : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port press : EventDataPort { out :>> type : Base_Types::Integer_32; }
         out port stop  : EventPort;
-        out port speed : DataPort { out :>> type : Base_Types::Integer_32; }
+        port speed : DataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 100 [ms];
     }
 
     part def Controller :> Thread {
-        in port press    : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port press    : EventDataPort { in :>> type : Base_Types::Integer_32; }
         in port stop     : EventPort;
-        in port speed    : DataPort { in :>> type : Base_Types::Integer_32; }
-        out port command : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port speed    : DataPort { in :>> type : Base_Types::Integer_32; }
+        port command : EventDataPort { out :>> type : Base_Types::Integer_32; }
         out port stopped : EventPort;
 
         attribute :>> Dispatch_Protocol = Hybrid;
@@ -57,15 +57,15 @@ package HybridDispatch {
     }
 
     part def Pacer :> Thread {
-        in port speed : DataPort { in :>> type : Base_Types::Integer_32; }
-        out port pace : DataPort { out :>> type : Base_Types::Integer_32; }
+        port speed : DataPort { in :>> type : Base_Types::Integer_32; }
+        port pace : DataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Hybrid;
         attribute :>> Period = 50 [ms];
     }
 
     part def Actuator :> Thread {
-        in port command : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port command : EventDataPort { in :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
     }

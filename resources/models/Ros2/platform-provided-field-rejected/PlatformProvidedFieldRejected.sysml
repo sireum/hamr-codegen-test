@@ -41,14 +41,14 @@ package PlatformProvidedFieldRejected {
     }
 
     part def Source :> Thread {
-        out port status : DataPort { out :>> type : Status; }
+        port status : DataPort { out :>> type : Status; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
     }
 
     part def Sink :> Thread {
-        in port status : DataPort { in :>> type : Status; }
+        port status : DataPort { in :>> type : Status; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];

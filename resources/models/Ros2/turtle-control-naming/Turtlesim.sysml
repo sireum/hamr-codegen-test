@@ -64,13 +64,13 @@ package turtlesim {
         // are facts about the stock node, not deployment configuration.  With
         // this component left un-namespaced at its usage site, they resolve to
         // /turtle1/cmd_vel and /turtle1/pose.
-        in port cmdVel : DataPort {
+        port cmdVel : DataPort {
             in :>> type : geometry_msgs::Twist;
 
             attribute :>> Ros_Topic_Name = "turtle1/cmd_vel";
         }
 
-        out port pose : DataPort {
+        port pose : DataPort {
             out :>> type : Pose;
 
             attribute :>> Ros_Topic_Name = "turtle1/pose";

@@ -36,7 +36,7 @@ package TempControlMixed_uRos {
   // TempSensor Thread
   part def TempSensor :> Thread {
     // features
-    out port currentTemp : DataPort { out :>> type : Temperature; }
+    port currentTemp : DataPort { out :>> type : Temperature; }
 
     out port tempChanged : EventPort;
     
@@ -61,11 +61,11 @@ package TempControlMixed_uRos {
 
   part def TempControl :> Thread {
     // features
-    in port currentTemp : DataPort { in :>> type : Temperature; }
+    port currentTemp : DataPort { in :>> type : Temperature; }
     in port tempChanged : EventPort;
-    in port fanAck : EventDataPort { in :>> type : FanAck; }
-    in port setPoint : EventDataPort { in :>> type : SetPoint; }
-    out port fanCmd : EventDataPort { out :>> type : FanCmd; }
+    port fanAck : EventDataPort { in :>> type : FanAck; }
+    port setPoint : EventDataPort { in :>> type : SetPoint; }
+    port fanCmd : EventDataPort { out :>> type : FanCmd; }
 
     attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Sporadic;
     attribute :>> Period = 1000 [ms];
@@ -191,8 +191,8 @@ then send a fan command event with this updated value.":
 
   part def Fan :> Thread {
     // features
-    in port fanCmd : EventDataPort { in :>> type : FanCmd; }
-    out port fanAck : EventDataPort { out :>> type : FanAck; }
+    port fanCmd : EventDataPort { in :>> type : FanCmd; }
+    port fanAck : EventDataPort { out :>> type : FanAck; }
 
     attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Periodic;
     attribute :>> Period = 1000 [ms];
@@ -200,8 +200,8 @@ then send a fan command event with this updated value.":
 
   part def OperatorInterface :> Thread {
     // features
-    in port currentTemp : DataPort { in :>> type : Temperature; }
-    out port setPoint : EventDataPort { out :>> type : SetPoint; }
+    port currentTemp : DataPort { in :>> type : Temperature; }
+    port setPoint : EventDataPort { out :>> type : SetPoint; }
     
     attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Periodic;
     attribute :>> Period = 1000 [ms];

@@ -27,14 +27,14 @@ package QueueSizeRejected {
     }
 
     part def Source :> Thread {
-        out port reading : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port reading : EventDataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
     }
 
     part def Sink :> Thread {
-        in port reading : EventDataPort { in :>> type : Base_Types::Integer_32; attribute :>> Queue_Size = 2; }
+        port reading : EventDataPort { in :>> type : Base_Types::Integer_32; attribute :>> Queue_Size = 2; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 500 [ms];

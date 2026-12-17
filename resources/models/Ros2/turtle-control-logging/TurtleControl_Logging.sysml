@@ -117,15 +117,15 @@ package TurtleControl_Logging {
     }
 
     part def Encoder :> Thread {
-        in  port mode      : DataPort      { in  :>> type : OperatingMode; }
-        out port speed     : EventDataPort { out :>> type : WheelSpeed; }
+        port mode      : DataPort      { in  :>> type : OperatingMode; }
+        port speed     : EventDataPort { out :>> type : WheelSpeed; }
         out port overspeed : EventPort;
 
         // This node is PERIODIC, so an arrival here cannot dispatch it: the arrival
         // waits and is consumed at the next period.  Only the AADL default
         // Queue_Size of 1 is supported, so a second arrival within one period
         // replaces the first.
-        in port trim : EventDataPort {
+        port trim : EventDataPort {
             in :>> type : TrimCommand;
         }
 
@@ -134,7 +134,7 @@ package TurtleControl_Logging {
         // call rcl_logging_configure and set RCL_LOGGING_ENABLED in the emitted
         // colcon.meta, so this node's LOG_INFO/LOG_WARN/LOG_ERROR records reach
         // /rosout instead of only the console.
-        out port rosout : EventDataPort {
+        port rosout : EventDataPort {
             out :>> type : rcl_interfaces::Log;
 
             // Optional -- the reserved name already implies both, and codegen
@@ -151,14 +151,14 @@ package TurtleControl_Logging {
     }
 
     part def Pilot :> Thread {
-        in  port speed     : EventDataPort { in  :>> type : WheelSpeed; }
+        port speed     : EventDataPort { in  :>> type : WheelSpeed; }
         in  port overspeed : EventPort;
-        in  port pose      : DataPort      { in  :>> type : turtlesim::Pose; }
+        port pose      : DataPort      { in  :>> type : turtlesim::Pose; }
 
-        out port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
-        out port mode   : DataPort { out :>> type : OperatingMode; }
+        port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
+        port mode   : DataPort { out :>> type : OperatingMode; }
 
-        out port trim : EventDataPort { out :>> type : TrimCommand; }
+        port trim : EventDataPort { out :>> type : TrimCommand; }
 
         // Deliberately NO rosout port.  The pilot is an rclcpp node, so it
         // publishes /rosout regardless -- the port would be documentation with
@@ -178,7 +178,7 @@ package TurtleControl_Logging {
         // The reserved port on the consuming side.  Ordinary generation: this
         // produces a normal subscription to /rosout.  The topic name defaults
         // to /rosout and needs no declaration.
-        in port rosout : EventDataPort {
+        port rosout : EventDataPort {
             in :>> type : rcl_interfaces::Log;
         }
 

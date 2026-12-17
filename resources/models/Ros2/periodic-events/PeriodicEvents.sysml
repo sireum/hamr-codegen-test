@@ -39,8 +39,8 @@ package PeriodicEvents {
 
     part def Source :> Thread {
         out port tick    : EventPort;
-        out port reading : EventDataPort { out :>> type : Base_Types::Integer_32; }
-        out port level   : DataPort { out :>> type : Base_Types::Integer_32; }
+        port reading : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port level   : DataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
@@ -48,9 +48,9 @@ package PeriodicEvents {
 
     part def PeriodicSink :> Thread {
         in port tick    : EventPort;
-        in port reading : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        in port level   : DataPort { in :>> type : Base_Types::Integer_32; }
-        out port echo   : DataPort { out :>> type : Base_Types::Integer_32; }
+        port reading : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port level   : DataPort { in :>> type : Base_Types::Integer_32; }
+        port echo   : DataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 500 [ms];
@@ -58,9 +58,9 @@ package PeriodicEvents {
 
     part def SporadicSink :> Thread {
         in port tick    : EventPort;
-        in port reading : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        in port level   : DataPort { in :>> type : Base_Types::Integer_32; }
-        out port result : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port reading : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port level   : DataPort { in :>> type : Base_Types::Integer_32; }
+        port result : EventDataPort { out :>> type : Base_Types::Integer_32; }
         out port done   : EventPort;
 
         attribute :>> Dispatch_Protocol = Sporadic;

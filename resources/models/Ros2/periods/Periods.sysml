@@ -35,38 +35,38 @@ package Periods {
     }
 
     part def Fast :> Thread {
-        out port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 5 [ms];
     }
 
     part def Half :> Thread {
-        out port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 500 [ms];
     }
 
     part def Odd :> Thread {
-        out port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1001 [ms];
     }
 
     part def Slow :> Thread {
-        out port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1500 [ms];
     }
 
     part def Counter :> Thread {
-        in port fastTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        in port halfTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        in port oddTick  : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        in port slowTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port fastTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port halfTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port oddTick  : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port slowTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
     }

@@ -25,11 +25,11 @@ package stock {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 100 [ms];
 
-        out port out1 : DataPort {
+        port out1 : DataPort {
             out :>> type : std_msgs::String;
             attribute :>> Native_Name = "out1";
         }
-        out port res : DataPort {
+        port res : DataPort {
             out :>> type : std_msgs::String;
             attribute :>> Native_Name = "__node";
         }
@@ -56,7 +56,7 @@ package Remap_reserved {
     }
 
     part def Gen :> Thread {
-        in port in1 : DataPort {
+        port in1 : DataPort {
             in :>> type : std_msgs::String;
         }
 

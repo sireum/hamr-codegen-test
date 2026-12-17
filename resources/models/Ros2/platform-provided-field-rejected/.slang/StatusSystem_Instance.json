@@ -123,9 +123,9 @@
                         "beginLine" : 44,
                         "beginColumn" : 8,
                         "endLine" : 44,
-                        "endColumn" : 60,
+                        "endColumn" : 56,
                         "offset" : 1323,
-                        "length" : 52
+                        "length" : 48
                       }
                     }
                   },
@@ -161,9 +161,9 @@
                             "beginLine" : 44,
                             "beginColumn" : 8,
                             "endLine" : 44,
-                            "endColumn" : 60,
+                            "endColumn" : 56,
                             "offset" : 1323,
-                            "length" : 52
+                            "length" : 48
                           }
                         }
                       },
@@ -207,7 +207,7 @@
                         "beginColumn" : 8,
                         "endLine" : 46,
                         "endColumn" : 50,
-                        "offset" : 1386,
+                        "offset" : 1382,
                         "length" : 42
                       }
                     }
@@ -238,7 +238,7 @@
                         "beginColumn" : 8,
                         "endLine" : 47,
                         "endColumn" : 40,
-                        "offset" : 1438,
+                        "offset" : 1434,
                         "length" : 32
                       }
                     }
@@ -315,9 +315,9 @@
                         "beginLine" : 51,
                         "beginColumn" : 8,
                         "endLine" : 51,
-                        "endColumn" : 58,
-                        "offset" : 1517,
-                        "length" : 50
+                        "endColumn" : 55,
+                        "offset" : 1513,
+                        "length" : 47
                       }
                     }
                   },
@@ -353,9 +353,9 @@
                             "beginLine" : 51,
                             "beginColumn" : 8,
                             "endLine" : 51,
-                            "endColumn" : 58,
-                            "offset" : 1517,
-                            "length" : 50
+                            "endColumn" : 55,
+                            "offset" : 1513,
+                            "length" : 47
                           }
                         }
                       },
@@ -399,7 +399,7 @@
                         "beginColumn" : 8,
                         "endLine" : 53,
                         "endColumn" : 50,
-                        "offset" : 1578,
+                        "offset" : 1571,
                         "length" : 42
                       }
                     }
@@ -430,7 +430,7 @@
                         "beginColumn" : 8,
                         "endLine" : 54,
                         "endColumn" : 40,
-                        "offset" : 1630,
+                        "offset" : 1623,
                         "length" : 32
                       }
                     }

@@ -34,18 +34,18 @@ package NativeNames {
     }
 
     part def Producer :> Thread {
-        out port turtlePose   : EventDataPort { out :>> type : turtlesim::Pose; }
-        out port geometryPose : EventDataPort { out :>> type : geometry_msgs::Pose; }
-        out port ownPose      : EventDataPort { out :>> type : Pose; }
+        port turtlePose   : EventDataPort { out :>> type : turtlesim::Pose; }
+        port geometryPose : EventDataPort { out :>> type : geometry_msgs::Pose; }
+        port ownPose      : EventDataPort { out :>> type : Pose; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
     }
 
     part def Consumer :> Thread {
-        in port turtlePose   : EventDataPort { in :>> type : turtlesim::Pose; }
-        in port geometryPose : EventDataPort { in :>> type : geometry_msgs::Pose; }
-        in port ownPose      : EventDataPort { in :>> type : Pose; }
+        port turtlePose   : EventDataPort { in :>> type : turtlesim::Pose; }
+        port geometryPose : EventDataPort { in :>> type : geometry_msgs::Pose; }
+        port ownPose      : EventDataPort { in :>> type : Pose; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
     }

@@ -75,7 +75,7 @@ package TurtleControl_Structure {
         // A setting rather than a stream of commands, so a DataPort: the
         // encoder samples whatever the pilot most recently published, and a
         // missed update is superseded rather than lost.
-        in port mode : DataPort { in :>> type : OperatingMode; }
+        port mode : DataPort { in :>> type : OperatingMode; }
 
         // A discrete command, so an event data port rather than a data port: it is
         // an instruction to act, and skipping one is not the same as acting on the
@@ -83,14 +83,14 @@ package TurtleControl_Structure {
         // so the arrival waits and is consumed at the next period.  Only the AADL
         // default Queue_Size of 1 is supported, so a second arrival within one
         // period replaces the first.
-        in port trim : EventDataPort {
+        port trim : EventDataPort {
             in :>> type : TrimCommand;
         }
 
         // EventDataPort: each reading is a discrete message the pilot should
         // process, and its arrival is what dispatches the (sporadic) pilot.
         // A DataPort here would give the pilot nothing to wake on.
-        out port speed : EventDataPort { out :>> type : WheelSpeed; }
+        port speed : EventDataPort { out :>> type : WheelSpeed; }
 
         // EventPort: the alarm carries no payload -- the fact of it is the
         // whole message.  Codegen gives event ports an empty message type
@@ -120,20 +120,20 @@ package TurtleControl_Structure {
     part def Pilot :> Thread {
         // Two triggering ports: either an encoder reading or an overspeed alarm
         // dispatches the pilot, and codegen generates a handler for each.
-        in port speed     : EventDataPort { in :>> type : WheelSpeed; }
+        port speed     : EventDataPort { in :>> type : WheelSpeed; }
         in port overspeed : EventPort;
 
         // Sampled, not triggering: turtlesim publishes pose continuously, but
         // the pilot reads the latest value when it is dispatched by one of the
         // ports above rather than waking on every pose message.
-        in port pose : DataPort { in :>> type : turtlesim::Pose; }
+        port pose : DataPort { in :>> type : turtlesim::Pose; }
 
-        out port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
-        out port mode   : DataPort { out :>> type : OperatingMode; }
+        port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
+        port mode   : DataPort { out :>> type : OperatingMode; }
 
         // The sending counterpart of encoder.trim.  How an arrival is buffered is
         // a property of the RECEIVING end, so nothing about it is declared here.
-        out port trim : EventDataPort { out :>> type : TrimCommand; }
+        port trim : EventDataPort { out :>> type : TrimCommand; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
 
