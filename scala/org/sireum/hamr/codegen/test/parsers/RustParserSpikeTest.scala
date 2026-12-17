@@ -409,7 +409,12 @@ class RustParserSpikeTest extends TestSuite {
         ("many markers", n => (0 until n).map(marker).mkString),
         ("malformed lines", n => "fn f() {\n" + "@ @ ;\n" * n + "}\n" + "@@ junk ;\n" * n),
         ("long && chain", n => "fn f() { if " + "a && " * n + "b {} }\n"),
-        ("many clause entries", n => "verus! { fn f() requires " + "x > 0,\n" * n + " { } }\n"))
+        ("many clause entries", n => "verus! { fn f() requires " + "x > 0,\n" * n + " { } }\n"),
+        // (Codex review p5, findings 7 and 8)
+        ("cfg_attr arguments", n => "#[cfg_attr(all(), " + "allow(dead_code), " * n + "inline)] fn f() {}\n"),
+        ("expression attributes", n => "fn f() { let _ = " + "#[verus_spec(with)] " * n + "g(); }\n"),
+        ("attributed closures", n => "fn f() {\n" + "let _ = #[verus_spec(ensures true)] |x: u8| -> u8 { x };\n" * n + "}\n"),
+        ("loop attributes", n => "#[verus_spec] fn f() { " + "#[verus_spec(invariant true)] " * n + "loop { } }\n"))
       val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for ((label, gen) <- shapes) {
         def time(n: Int): Long = {
