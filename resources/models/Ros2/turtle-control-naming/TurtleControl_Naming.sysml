@@ -88,7 +88,7 @@ package TurtleControl_Naming {
         part encoder : Encoder {
             attribute :>> Ros_Namespace = "rover";
 
-            port :>> speed {
+            out port :>> speed {
                 // relative; composes with this node's namespace -> /rover/speed.
                 // pilot.speed declares nothing and is bound to the resolved
                 // absolute form.

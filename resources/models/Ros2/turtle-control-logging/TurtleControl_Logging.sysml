@@ -75,7 +75,7 @@ package TurtleControl_Logging {
         part encoder : Encoder {
             attribute :>> Ros_Namespace = "rover";
 
-            port :>> speed {
+            out port :>> speed {
                 attribute :>> Ros_Topic_Name = "speed";
             }
         }

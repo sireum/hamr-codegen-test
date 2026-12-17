@@ -13,7 +13,7 @@ package SharedMemorySafety {
         part a: Base_Types::Integer_8;
         part b: Base_Types::Integer_32;
         part flag: Base_Types::Boolean;
-        part mode: Mode;
+        attribute mode: Mode;
     }
 
     // F3: 4400 bytes.  A queue of one (8 + 2 * 4400 bytes) outgrows the 4 KiB region it used
@@ -108,8 +108,8 @@ package SharedMemorySafety {
 
     part def top_impl :> System {
         part proc: proc_impl;
-        part producer_p: producer_p;
-        part consumer_p: consumer_p;
+        part producer_p: SharedMemorySafety::producer_p;
+        part consumer_p: SharedMemorySafety::consumer_p;
 
         connection d1: PortConnection connect producer_p.big to consumer_p.big;
         connection d2: PortConnection connect producer_p.rec to consumer_p.rec;

@@ -26,7 +26,7 @@ package SystemTestingInjection {
         part tag: Base_Types::String;
         part n: Base_Types::Integer_32;
         part on: Base_Types::Boolean;
-        part mode: Mode;
+        attribute mode: Mode;
     }
 
     part def Periodic_Rust_Thread :> Thread {
