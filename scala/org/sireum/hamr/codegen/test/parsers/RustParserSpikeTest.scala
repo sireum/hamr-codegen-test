@@ -520,5 +520,85 @@ class RustParserSpikeTest extends TestSuite {
         case _ => println("[spike] verus corpus not supplied (verus.corpus / VERUS_CORPUS); skipped")
       }
     }
+
+    * - {
+      // Phase 2 oracle (plan, "Oracle"): an independent resolver on syn and verus_syn at the pin, which reads the attribute
+      // form with verus_syn's `SignatureSpecAttr`, `LoopSpec`, and `WithSpecOnExpr`, and the arguments of `calc!`,
+      // `atomic_with_ghost!`, and `struct_with_invariants!` with the parsers of `builtin_macros` (`orc5`, in the review
+      // archive). Each directory in the `parsers.oracle` system property (separated by the path separator) holds `files.txt` and the dump
+      // `<i>.o` of its i-th file. Bindings (name, kind, mutability, mode), clause entries, and what each name use sees and
+      // resolves to must agree. The oracle cannot see into `box` patterns (nightly, which syn keeps as tokens), and it binds
+      // the names of `with`, `by`, and `atomically (au)` where they are entries here; a constant keeps only `ensures`.
+      scala.Option(System.getProperty("parsers.oracle")) match {
+        case scala.Some(dirs) =>
+          var (files, ours, bindings, entries, uses) = (0, 0, 0, 0, 0)
+          val diffs = scala.collection.mutable.ArrayBuffer[Predef.String]()
+          val boxed = scala.collection.mutable.TreeSet[Predef.String]()
+          val boxPattern = "(Some|Ok|Err)?\\(box |box \\[".r
+          for (dir <- dirs.split(java.io.File.pathSeparator).toVector) {
+            val list = new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(dir, "files.txt")), "UTF-8").linesIterator.toVector
+            for ((f, i) <- list.zipWithIndex if new java.io.File(s"$dir/$i.o").exists) {
+              val O = new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(s"$dir/$i.o")), "UTF-8").linesIterator.toVector
+              if (!O.exists(x => x.startsWith("SYNERR") || x.startsWith("VERR"))) {
+                val src = new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(f)), "UTF-8")
+                val r = Reporter.create
+                val idx = RustItemParser.parseText(None(), String(src), r)
+                if (r.hasError.value) ours += 1 else {
+                  files += 1
+                  val d = scala.collection.mutable.ArrayBuffer[Predef.String]()
+                  def line(o: Int): Int = src.codePoints().limit(o.toLong).filter(_ == '\n').count().toInt + 1
+                  // bindings
+                  val bs = idx.allBindings.elements.toVector.map(b => (b, b.nameSpan.offset.toInt))
+                  val mine = bs.map { case (b, o) => s"B $o ${b.name.value} ${b.kind} ${b.mutable} ${b.mode.value}".trim }
+                  val theirs = O.filter(_.startsWith("B ")).map(_.trim)
+                  bindings += theirs.size
+                  def multi(v: Vector[Predef.String]) = v.groupBy(identity).map(x => x._1 -> x._2.size)
+                  val (cx, cy) = (multi(theirs), multi(mine))
+                  for ((x, n) <- cx if cy.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).toInt)}: binding missing: $x"
+                  for ((x, n) <- cy if cx.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).toInt)}: binding extra: $x"
+                  // clause entries, and the `when` and `via` parts, which the oracle takes as entries
+                  val oe = O.filter(_.startsWith("S Clause ")).map { l => val w = l.split(" ")(2).split(":"); s"${w(0)}:${w(1)}" }
+                  val skip = scala.collection.immutable.Set("with", "by", "atomically")
+                  val ue = (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements
+                                 if !skip.contains(c.keyword.value) && !(c.context == ClauseContext.Constant && c.keyword.value != "ensures"); e <- c.entries.elements)
+                    yield s"${e.span.offset}:${e.span.end}") ++
+                    (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements if c.context != ClauseContext.Constant;
+                          q <- c.parts.elements if q.keyword.value == "when" || q.keyword.value == "via") yield s"${q.entry.span.offset}:${q.entry.span.end}")
+                  entries += oe.size
+                  val (eo, eu) = (multi(oe), multi(ue))
+                  for ((x, n) <- eo if eu.getOrElse(x, 0) < n) d += s"$f:${line(x.split(":")(0).toInt)}: entry missing at $x"
+                  for ((x, n) <- eu if eo.getOrElse(x, 0) < n) d += s"$f:${line(x.split(":")(0).toInt)}: entry extra at $x"
+                  // what each name use sees (V) and resolves to (R)
+                  val byScope = bs.groupBy(_._1.scope.toBigInt.toInt).map(x => x._1 -> x._2.map(_._2))
+                  val sc = idx.allScopes.elements.toArray.map(s => (s.id.toInt, s.parent.toInt, s.sees.elements.map(_.toInt).toVector))
+                  val pos = sc.map(_._1).zipWithIndex.toMap
+                  val memo = scala.collection.mutable.HashMap[Int, scala.collection.immutable.Set[Int]]()
+                  def vis(id: Int): scala.collection.immutable.Set[Int] = memo.getOrElseUpdate(id, if (id < 0) scala.collection.immutable.Set[Int]() else {
+                    val s = sc(pos(id)); (byScope.getOrElse(id, Vector()) ++ s._3.flatMap(x => byScope.getOrElse(x, Vector()))).toSet ++ vis(s._2) })
+                  val rs = O.filter(_.startsWith("R ")).map { l => val w = l.split(" ", -1); w(1).toInt -> (w(2), w(3).split(",").filter(_.nonEmpty).map(_.toInt).toSet) }.toMap
+                  for (l <- O if l.startsWith("V ")) {
+                    uses += 1
+                    val w = l.split(" ", -1); val o = w(1).toInt; val want = w(2).split(",").filter(_.nonEmpty).map(_.toInt).toSet
+                    val scOpt = idx.symbolAt(Z(o)) match { case Some(a) => a.scopeOpt; case _ => None() }
+                    val got = scOpt match { case Some(s) => vis(s.id.toInt); case _ => scala.collection.immutable.Set[Int]() }
+                    if (got != want) d += s"$f:${line(o)}: sees ${(got -- want).size} more, ${(want -- got).size} fewer at $o"
+                    (rs.get(o), scOpt) match {
+                      case (scala.Some((n, want2)), Some(s)) =>
+                        val first = idx.visibleScopes(s.id).elements.iterator.map(x => bs.filter(b => b._1.scope == x && b._1.name == String(n)).map(_._2).toSet).find(_.nonEmpty).getOrElse(scala.collection.immutable.Set[Int]())
+                        if (first != want2) d += s"$f:${line(o)}: $n resolves to ${first.mkString(",")}, not ${want2.mkString(",")}"
+                      case _ =>
+                    }
+                  }
+                  if (d.nonEmpty && boxPattern.findFirstIn(src).nonEmpty) boxed += f else diffs ++= d
+                }
+              }
+            }
+          }
+          println(s"[spike] oracle: files=$files (ours with errors $ours) bindings=$bindings entries=$entries uses=$uses differences=${diffs.size}; files with box patterns, which the oracle cannot see into: ${boxed.size}")
+          for (x <- diffs.take(20)) println(s"[spike] ORACLE $x")
+          assert(files > 0 && diffs.isEmpty && boxed.size <= 1, diffs.take(5))
+        case _ => println("[spike] oracle dumps not supplied (parsers.oracle); skipped")
+      }
+    }
   }
 }

@@ -2904,5 +2904,14 @@ class RustParserUnitTest extends TestSuite {
       val (i13, r13) = parse("struct_with_invariants!{ pub struct Lock { pub a: u64 } pub open spec fn wf(&self) -> bool { predicate { self.a > 0 } } }\nfn use_it(l: Lock) -> u64 { l.a }")
       assert(!r13.hasError && i13.structs.elements.exists(_.name.value == "Lock") && i13.fields(String("Lock")).size == Z(1), errs(r13))
     }
+
+    * - {
+      // found by the Phase 2 oracle: a `let` right after the parenthesis of `proof_decl!(…)` is declared in the block too
+      // (Verus at the pin accepts `x` in the later `proof!`)
+      for (src <- Vector("#[verus_spec] fn f() { proof_decl!(let ghost x = 1int;); proof! { Q1; } }", "#[verus_spec] fn f() { proof_decl! { let ghost x = 1int; } proof! { Q1; } }")) {
+        val (idx, r) = parse(src)
+        assert(!r.hasError && seesAt(idx, "Q1") == "x", (src, seesAt(idx, "Q1"), errs(r)))
+      }
+    }
   }
 }
