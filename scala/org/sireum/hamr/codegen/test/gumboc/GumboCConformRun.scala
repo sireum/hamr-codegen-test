@@ -159,6 +159,9 @@ object GumboCConformRun {
       comps :+= ((s"post:$n", ty, v.post(n), (x: Any) => v.copy(post = v.post + (n -> x))))
     }
     val ints: Seq[Any] = comps.filter(c => gen.intTypes.contains(c._2.name.value)).map(_._3)
+    // the integers the first blocking clause reads: an integer is derived from one of them first
+    // (`cnt == In(cnt) + 1`)
+    val focusedInts: Seq[Any] = comps.filter(c => focus.contains(c._1) && gen.intTypes.contains(c._2.name.value)).map(_._3)
     def same(ty: AadlType): Seq[Any] = comps.filter(_._2.name.value == ty.name.value).map(_._3)
     def change(ty: AadlType, x: Any): Any = ty match {
       case r: RecordType if r.fields.size > 0 && rnd.nextInt(4) != 0 =>
@@ -170,9 +173,14 @@ object GumboCConformRun {
         val i = rnd.nextInt(av.elems.size)
         Arr(av.elems.updated(i, change(a.baseType, av.elems(i))))
       case _ =>
-        rnd.nextInt(3) match {
+        rnd.nextInt(4) match {
           case 0 if gen.intTypes.contains(ty.name.value) && ints.nonEmpty =>
-            mkInt(gen, ty, intOf(ints(rnd.nextInt(ints.size))) + (rnd.nextInt(5) - 2), rnd.nextBoolean())
+            val from = if (focusedInts.nonEmpty && rnd.nextInt(3) != 0) focusedInts else ints
+            mkInt(gen, ty, intOf(from(rnd.nextInt(from.size))) + (rnd.nextInt(5) - 2), rnd.nextBoolean())
+          // a bound of the type (a wrap needs In(cnt) at the maximum)
+          case 3 if gen.intTypes.contains(ty.name.value) =>
+            val it = gen.intTypes(ty.name.value)
+            mkInt(gen, ty, if (rnd.nextBoolean()) it.hi else it.lo, false)
           case 1 if same(ty).size > 1 => same(ty)(rnd.nextInt(same(ty).size))
           case _ => gen.value(ty, "x")._1
         }
@@ -240,14 +248,51 @@ object GumboCConformRun {
     }
   }
 
+  /** The model's datatype invariants' harness: for each type, values (C statements for `iv`) and each
+    * value's presence, then `hamr_gx_D_Inv_<T>` and `hamr_gx_D_Inv_Guard_<T>` called; a line per call
+    * as `cHarness`'s, `R <value> <2 * type + (0: D_Inv, 1: guard)> ...`. */
+  def invHarness(types: Seq[AadlType], values: Seq[Seq[(Seq[Predef.String], scala.Boolean)]]): Predef.String = {
+    val blocks = for ((t, ti) <- types.zipWithIndex) yield {
+      val ct = GumboCTypes.cName(t).value
+      val m = GumboCTypes.mangle(t.classifier).value
+      val ptr = org.sireum.hamr.codegen.common.gumboc.GumboCEmit.byPtr(org.sireum.hamr.codegen.common.gumboc.GumboCNorm.aadlCTy(t))
+      val arg = if (ptr) "&iv" else "iv"
+      values(ti).zipWithIndex.map { case ((stmts, present), vi) =>
+        s"""  {
+           |    $ct iv;
+           |    memset(&iv, 0, sizeof iv);
+           |    ${stmts.mkString("\n    ")}
+           |    report($vi, ${2 * ti}, hamr_gx_D_Inv_$m($arg));
+           |    report($vi, ${2 * ti + 1}, hamr_gx_D_Inv_Guard_$m($present, $arg));
+           |  }""".stripMargin
+      }.mkString("\n")
+    }
+    s"""#include <stdio.h>
+       |#include <string.h>
+       |#include "hamr_gumbox_invariants.h"
+       |
+       |static void report(int v, int p, hamr_gx_result r) {
+       |  const hamr_gx_site *s = hamr_gx_error_site(r.clause, r.site);
+       |  printf("R %d %d %u %d %d %u:%u %s|%s|%s\\n", v, p, (unsigned) r.error, r.holds ? 1 : 0, (int) r.nan_site,
+       |    s != NULL ? (unsigned) s->line : 0u, s != NULL ? (unsigned) s->column : 0u,
+       |    r.clause != NULL ? r.clause->owner : "-", r.clause != NULL ? r.clause->kind : "-", r.clause != NULL ? r.clause->id : "-");
+       |}
+       |
+       |int main(void) {
+       |${blocks.mkString("\n")}
+       |  return 0;
+       |}
+       |""".stripMargin
+  }
+
   /** The C harness: for each vector, the containers filled, then every predicate called; a line
     * `R <vector> <pred> <error> <holds> <nan site> <error site line:column> <owner|kind|id or -|-|->`
     * per call. */
-  def cHarness(tf: Gen.ThreadFiles, t: AadlThread, vecs: Seq[Vec]): Predef.String = {
+  def cHarness(tf: Gen.ThreadFiles, t: AadlThread, vecs: Seq[Vec], extra: Seq[Predef.String]): Predef.String = {
     val prefix = tf.prefix.value
-    val calls = tf.preds.elements.zipWithIndex.map { case (p, i) =>
-      s"""  report(v, $i, ${p.name.value}(${p.params.elements.flatMap(q => cArgs(q, t)).mkString(", ")}));"""
-    }.mkString("\n")
+    // every predicate, then `extra` (the container wrappers), numbered after them
+    val calls = (tf.preds.elements.map(p => s"${p.name.value}(${p.params.elements.flatMap(q => cArgs(q, t)).mkString(", ")})") ++ extra)
+      .zipWithIndex.map { case (c, i) => s"  report(v, $i, $c);" }.mkString("\n")
     val vs = vecs.zipWithIndex.map { case (v, i) =>
       s"""static void vec$i(${prefix}_PreState_Container_PS *pp, ${prefix}_PostState_Container_PS *qq,
          |                  ${prefix}_PreState_Container_PS *pps, ${prefix}_PostState_Container_PS *qqs) {
@@ -348,9 +393,33 @@ object GumboCConformRun {
         val rv = v.asInstanceOf[Rec]
         construct(cls(r.classifier.elements.map(_.value)), r.fields.entries.elements.map(f => value(f._2, rv.fields(f._1.value))))
       case a: ArrayType =>
+        // an IS indexed by the array's own generated index type <Array>.I, as arsit declares it
         val av = v.asInstanceOf[Arr]
-        construct(cls(a.classifier.elements.map(_.value)), Seq(ISZ[Any](av.elems.map(x => value(a.baseType, x)): _*)))
+        val ic = loader.loadClass((arsit.basePackage +: a.classifier.elements.map(_.value)).mkString(".") + "$I$").getField("MODULE$").get(null)
+        val is = IS[Z, Any](av.elems.map(x => value(a.baseType, x)): _*)(ic.asInstanceOf[$ZCompanion[Z]])
+        construct(cls(a.classifier.elements.map(_.value)), Seq(is))
       case _: BaseType => v
+    }
+
+    /** arsit's container `name` (its constructor takes its fields in `params`' order) from a vector:
+      * `api_<p>` a port's value (an Option for an event port), `In_<x>` a state before, `<x>` after */
+    def container(name: Predef.String, pkg: Predef.String, params: Seq[Predef.String], vec: Vec, t: AadlThread,
+                  states: Seq[(Predef.String, AadlType)]): AnyRef = {
+      val args: Seq[Any] = params.map { n =>
+        if (n.startsWith("api_")) {
+          val port = t.getPorts().elements.find(_.identifier.value == n.stripPrefix("api_")).get
+          val (present, pv) = vec.ports(port.identifier.value)
+          port match {
+            case d: AadlDataPort => value(d.aadlType, pv.get)
+            case d: AadlEventDataPort => if (present) org.sireum.Some(value(d.aadlType, pv.get)) else org.sireum.None()
+            case _ => if (present) org.sireum.Some(emptyEvent) else org.sireum.None()
+          }
+        } else if (n.startsWith("In_")) {
+          val x = n.stripPrefix("In_")
+          value(states.find(_._1 == x).get._2, vec.pre(x))
+        } else value(states.find(_._1 == n).get._2, vec.post(n))
+      }
+      construct(cls(Seq(pkg, name)), args)
     }
 
     def emptyEvent: AnyRef = loader.loadClass("art.Empty").getConstructors.find(_.getParameterCount == 0).get.newInstance().asInstanceOf[AnyRef]

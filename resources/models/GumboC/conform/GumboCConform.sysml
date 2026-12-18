@@ -1,7 +1,8 @@
 // Acceptance model of milestone 1, step 3 (~/devel/archive/ros2-unit-testing/m1/step3/PLAN.md): the C
 // GUMBOX's predicates against arsit's Slang GumboX on the cases the design names -- indexing in and
 // out of range, non-wrapped z8/n8/u1/u9 beside wrapped u8/u16, signed Character intermediates,
-// eager implication, two distinguishable errors in array elements (their order), exact floats, and
+// eager implication, two distinguishable errors in array elements (their order), exact floats (signed
+// zero, NaN payloads, by bits), and
 // a handler-only thread. Errors that depend on a non-wrapped constant are guarded by a port, so they
 // occur on some vectors only.
 package GumboCConform {
@@ -41,6 +42,7 @@ package GumboCConform {
         port w8: DataPort { in :>> type : Base_Types::Unsigned_8; }
         port w16: DataPort { in :>> type : Base_Types::Unsigned_16; }
         port f: DataPort { in :>> type : Base_Types::Float_32; }
+        port f2: DataPort { in :>> type : Base_Types::Float_32; }
         port g: DataPort { in :>> type : Base_Types::Float_64; }
         port es: DataPort { in :>> type : EArr; }
         port o: EventDataPort { out :>> type : Base_Types::Integer_32; }
@@ -67,6 +69,13 @@ package GumboCConform {
                     (0 .. 1) -> forAll {in i; (if i == 0 ? (10 [i8] / arr#(0)) else arr#(arr#(1).toZ)) >= -128 [i8]};
                 guarantee floatBits "signed zero and NaN bits":
                     (f == 0.0 [f32]) | (f == -0.0 [f32]) | (f < 1.0 [f32]) | (g >= 1.0 [f64]);
+                // exact floats: == compares bits (Slang's F32.equals), so these differ from numeric ==
+                guarantee zeroSign "minus zero, by bits (plus zero is not)":
+                    f == -0.0 [f32];
+                guarantee selfEq "a float equals itself by bits, a NaN included":
+                    f == f;
+                guarantee nanBits "two floats equal by bits (NaNs with different payloads are not)":
+                    f == f2;
                 guarantee wraps "wrapped u8 arithmetic":
                     w8 * 2 [u8] >= 0 [u8];
                 compute_cases

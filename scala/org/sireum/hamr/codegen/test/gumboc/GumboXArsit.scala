@@ -129,6 +129,25 @@ object GumboXArsit {
     r
   }
 
+  /** The parameter names of every `@datatype class` (by name) in the Slang files under `dir`: arsit's
+    * containers, whose constructors take their fields in this order. */
+  def classParams(dir: Os.Path): scala.collection.immutable.Map[Predef.String, Seq[Predef.String]] = {
+    var r = scala.collection.immutable.Map[Predef.String, Seq[Predef.String]]()
+    for (f <- Os.Path.walk(dir, F, F, (p: Os.Path) => p.ext == String("scala")).elements
+         if f.read.value.trim.startsWith("// #Sireum")) {
+      val reporter = Reporter.create
+      org.sireum.lang.parser.Parser.parseTopUnit[AST.TopUnit.Program](f.read, F, F, Some(f.toUri), reporter) match {
+        case org.sireum.Some(p) =>
+          for (s <- p.body.stmts.elements) s match {
+            case a: AST.Stmt.Adt if !a.isRoot => r = r + (a.id.value.value -> a.params.elements.map(_.id.value.value))
+            case _ =>
+          }
+        case _ => sys.error(s"cannot parse $f:\n${reporter.messages.elements.map(_.text).mkString("\n")}")
+      }
+    }
+    r
+  }
+
   /** The names of the methods a body calls, in evaluation order (left to right, operands before the
     * operation), keeping those `keep` accepts; a call `A.B.m(...)` is named `m`. */
   def calls(body: AST.Body, keep: Predef.String => scala.Boolean): Seq[Predef.String] = {

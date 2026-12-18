@@ -33,9 +33,21 @@ object GumboCConformTest {
     var notes = Seq[Predef.String]()
     // a type's arsit name (its classifier's last segment) by its mangled C name
     val simple = scala.collection.immutable.Map(m.types.typeMap.values.elements.map(t => GumboCTypes.mangle(t.classifier).value -> t.classifier.elements.last.value): _*)
+    // every arsit thread object (enumerated from arsit's output, not from C's threads) has a C thread,
+    // unless C reports that thread as having none
+    def objName(t: org.sireum.hamr.codegen.common.symbols.AadlThread): Predef.String =
+      s"${t.classifier.elements.last.value}_${t.path.elements.drop(1).map(_.value).mkString("_")}_GumboX"
+    val cObjs = files.threads.elements.map(tf => objName(m.symbolTable.getThreads().elements.find(_.path == tf.path).get)).toSet
+    val summary = files.summary.render.value
+    for (t <- m.symbolTable.getThreads().elements if objs.contains(objName(t)) && !cObjs.contains(objName(t))) {
+      if (!summary.contains(s"${t.path.elements.map(_.value).mkString(".")}: none (")) diffs = diffs :+ s"arsit's ${objName(t)} has no C thread, and C does not report why"
+      else notes = notes :+ s"${objName(t)}: arsit only (${summary.linesIterator.find(_.contains(t.path.elements.map(_.value).mkString("."))).get.trim})"
+    }
+    for (o <- objs.keySet if o.endsWith("_GumboX") && !m.symbolTable.getThreads().elements.exists(t => objName(t) == o))
+      diffs = diffs :+ s"arsit's $o is no thread of the model"
     for (tf <- files.threads.elements) {
       val thread = m.symbolTable.getThreads().elements.find(_.path == tf.path).get
-      val obj = s"${thread.classifier.elements.last.value}_${tf.path.elements.drop(1).map(_.value).mkString("_")}_GumboX"
+      val obj = objName(thread)
       val ms = objs.getOrElse(obj, { diffs = diffs :+ s"no arsit object $obj"; Seq() })
       val byName = scala.collection.immutable.Map(ms.map(x => x.name -> x): _*)
       val prefix = tf.prefix.value
@@ -46,6 +58,14 @@ object GumboCConformTest {
           "compute_CEP_Post" -> "compute_CEP_Post_Container").collect { case (a, w) if preds.exists(p => short(p) == a) => w }
       val functions: SSet = m.gcl(tf.path).toSeq.flatMap(_.annex.methods.elements.map(_.id.value)).toSet
       for (n <- byName.keySet -- cNames -- functions) diffs = diffs :+ s"$obj.$n: arsit only"
+      // the container wrappers' parameters: arsit's containers, as the C wrappers take theirs
+      val base0 = obj.stripSuffix("_GumboX")
+      for ((w, ps) <- Seq(
+        "inititialize_IEP_Post_Container" -> Seq(("post", s"${base0}_PostState_Container_PS")),
+        "compute_CEP_Pre_Container" -> Seq(("pre", s"${base0}_PreState_Container_PS")),
+        "compute_CEP_Post_Container" -> Seq(("pre", s"${base0}_PreState_Container_PS"), ("post", s"${base0}_PostState_Container_PS")));
+           a <- byName.get(w) if a.params != ps)
+        diffs = diffs :+ s"$obj.$w: arsit (${a.params.mkString(", ")}), C (${ps.mkString(", ")})"
       for (n <- cNames -- byName.keySet) diffs = diffs :+ s"$obj.$n: C only"
       for (p <- preds; a <- byName.get(arsitName(short(p)))) {
         val expected = p.params.elements.map(q => (q.arsitName.value, arsitType(q)))
@@ -74,6 +94,11 @@ object GumboCConformTest {
         case scala.Some(ms) if ms.exists(_.name == s"D_Inv_$s") =>
           val dinv = ms.find(_.name == s"D_Inv_$s").get
           if (!ms.exists(_.name == s"D_Inv_Guard_$s")) diffs = diffs :+ s"$s: arsit has no D_Inv_Guard_$s"
+          // their signatures: (value: T) and (value: Option[T])
+          val tn = t.name.value.replace("::", ".")
+          if (dinv.params != Seq(("value", tn))) diffs = diffs :+ s"$s.D_Inv_$s: arsit (${dinv.params.mkString(", ")}), C (value, $tn)"
+          for (gd <- ms.find(_.name == s"D_Inv_Guard_$s") if gd.params != Seq(("value", s"Option[$tn]")))
+            diffs = diffs :+ s"$s.D_Inv_Guard_$s: arsit (${gd.params.mkString(", ")}), C (value, Option[$tn])"
           val expected: Seq[Predef.String] =
             (t match {
               case a: ArrayType if a.kind == ArraySizeKind.Fixed => Seq("__fixedArraySizeInvariant")
