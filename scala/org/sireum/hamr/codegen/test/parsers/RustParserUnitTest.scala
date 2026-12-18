@@ -1032,7 +1032,9 @@ class RustParserUnitTest extends TestSuite {
         ("pattern prefixes", n => "fn f(a: u8 " + "mut " * n + "z) {}"), ("attributes", n => "fn f(a: u8 " + "#[a] " * n + "z) {}"),
         ("label warnings", n => "#[verus_spec(ensures\n// guarantee a\n)]\nfn f() {}\n" * n), ("description", n => "verus! { fn f() ensures\n// guarantee a\n" + "//   d\n" * n + "x {} }"),
         ("labels", n => "verus! { fn f() ensures\n" + "// guarantee a\n" * n + "x {} }"), ("impl types", n => "fn f(" + "a: impl Tr + " * n + "{}"),
-        ("entries", n => "verus! { fn f() ensures\n" + "f(a,\n// guarantee a\nb),\n" * n + "{} }"), ("literals", n => "fn f() { " + "S { a: " * 100 + "x " * n + " }"))) {
+        ("entries", n => "verus! { fn f() ensures\n" + "f(a,\n// guarantee a\nb),\n" * n + "{} }"), ("literals", n => "fn f() { " + "S { a: " * 100 + "x " * n + " }"),
+        ("invariant names", n => "verus! { struct_with_invariants!{ struct L { a: u64 } spec fn wf(&self) -> bool { invariant on a with (" + (0 until n).map("b" + _).mkString(", ") +
+          ") forall |" + (0 until n).map("q" + _ + ": int").mkString(", ") + "| is (" + (0 until n).map("p" + _ + ": u64").mkString(", ") + ") { true } } } }"))) {
         val (small, large) = (ms(f(2000)), ms(f(32000)))
         assert(large < 64 * (small max 5.0), s"$name: $small ms, then $large ms for 16 times the input")
       }
@@ -1048,7 +1050,11 @@ class RustParserUnitTest extends TestSuite {
         ("x[", "]"), ("while a { ", "}"), ("loop { ", "}"), ("return ", ""), ("a = ", ""), ("a.b(", ")"), ("let x: ", ";", "Vec<", ">"), ("let x: ", ";", "(", ",)"),
         ("let x: ", ";", "[", "]"), ("let x: ", ";", "A<B: C<", ">>"), ("let x: ", ";", "fn(", ")"), ("let x: ", ";", "<T as A<u8, ", ">>::B"), ("let x: ", ";", "spec_fn(", ")"),
         ("&&& ", ""), ("forall|x| ", ""), ("while a invariant (", ") { }"), ("const A: u8 = {", "};"), ("fn f() {", "}"), ("let ", " = y;", "P(", ")"), ("let ", " = y;", "(", ",)"),
-        ("x as ", "", "fn() -> ", ""), ("a ==> ", ""), ("#[a] (", ")"), ("impl S { fn f() {", "} }"), ("const A: u8 = if x { ", "};"), ("use ", ";", "a::{", "}")).map {
+        ("x as ", "", "fn() -> ", ""), ("a ==> ", ""), ("#[a] (", ")"), ("impl S { fn f() {", "} }"), ("const A: u8 = if x { ", "};"), ("use ", ";", "a::{", "}"),
+        // the step 9 macros, with blocks and with expressions
+        ("seq![", "]"), ("map![1 => ", "]"), ("calc! { (==) 1; { ", "} 2; }"), ("calc! { (==) ", "; { } 2; }", "(", ")"), ("assert_by_contradiction!(a, { ", "});"),
+        ("open_atomic_invariant!(i => x => { ", "});"), ("open_atomic_update!(au, x => { ", "});"), ("atomic_with_ghost!(a => load(); ghost g => { ", "});"),
+        ("atomic_with_ghost!(", " => load(); ghost g => { });", "(", ")"), ("assert_seqs_equal!(a, a, i => { ", "});"), ("assert_seqs_equal!(", ", a);", "(", ")")).map {
         case (o: Predef.String, c: Predef.String) => ("", "", o, c)
         case (p: Predef.String, q: Predef.String, o: Predef.String, c: Predef.String) => (p, q, o, c)
       }
@@ -1534,7 +1540,7 @@ class RustParserUnitTest extends TestSuite {
           |    v is A, { s8(); }
           |  calc! { (==) a; { s11(); } b; }
           |  assert_seqs_equal!(a, b, i => { s12(); });
-          |  open_atomic_invariant!(c => i => x => { s13(); });
+          |  open_atomic_invariant!(i => x => { s13(); });
           |  s9();
           |}
           |exec const K: u8 ensures K > 1 { 1 }
@@ -1595,6 +1601,9 @@ class RustParserUnitTest extends TestSuite {
         (for (i <- idx.allItems.elements.toVector; c <- i.clauses.elements ++ i.innerClauses.elements; e <- c.entries.elements; g <- e.gumboOpt match { case Some(x) => Vector(x); case _ => Vector() })
           yield g.id.value -> (e.span.offset.toInt, e.span.end.toInt)).toMap
       }
+      // where the names of verus_spec attributes are: an edit there makes another attribute, which rustc resolves, and
+      // whose payload is no contract, so the ids in it are gone
+      val specSpans: Vector[(Int, Int)] = "verus_spec".r.findAllMatchIn(src).map(m => (m.start, m.end)).toVector
       def itemAt(o: Int): Int = starts.lastIndexWhere(_ <= o)
       val itemOfId = base.map(r => r.id -> itemAt(src.indexOf(s" ${r.id}\n"))).toMap
       var silent = Vector[Predef.String]()
@@ -1622,7 +1631,9 @@ class RustParserUnitTest extends TestSuite {
           def lineOf(o: Int) = src.substring(0, o).count(_ == '\n') + 1
           // (an unbalanced bracket is reported where that shows)
           val near = if (bracket) messages.nonEmpty else messages.exists(l => lineOf(starts(itemAt(a))) <= l && l <= lineOf(until))
-          if (!near && !renames && (gone.nonEmpty || (moved.nonEmpty && !(w.trim == "ensures" || w == "requires" || t.text.value == "requires" || t.text.value == "ensures" || t.text.value == "invariant")))) silent = silent :+ s"$edit: ${gone.map(_.id)} $moved"
+          // (a rename may move ids, but only that of a verus_spec attribute may lose them without a message)
+          val respec = specSpans.exists(sp => sp._1 <= b && a <= sp._2 + 1)
+          if (!near && ((gone.nonEmpty && !respec) || (moved.nonEmpty && !renames && !(w.trim == "ensures" || w == "requires" || t.text.value == "requires" || t.text.value == "ensures" || t.text.value == "invariant")))) silent = silent :+ s"$edit: ${gone.map(_.id)} $moved"
           if (!bracket) {
             val rest = base.filter(r => itemOfId(r.id) != itemAt(a))
             // (an edit of the first word of an item can give it to the one before)
@@ -1642,7 +1653,7 @@ class RustParserUnitTest extends TestSuite {
       assert(twice.isEmpty, twice.take(5))
       assert(others.isEmpty, others.take(5))
       // (most are brackets without their counterpart, which take what follows along; lower it, never raise it)
-      assert(lost <= 1581 && lostLast <= 434, s"$lost $lostLast")
+      assert(lost <= 1579 && lostLast <= 434, s"$lost $lostLast")
     }
 
     * - {
@@ -2529,8 +2540,13 @@ class RustParserUnitTest extends TestSuite {
       assert(!i3.regions.elements.exists(_.reason.value == "proof_with outside verus_spec") && i3.allBindings.elements.exists(_.name.value == "z"))
       // 4: proof_with! in an attribute's payload has no effect
       assert(!parse("#[verus_spec]\nfn f() {\n #[verus_spec(invariant ({\n proof_with!(Ghost(0));\n true\n }))]\n while false {}\n}")._2.hasError)
-      // 5: the item after a damaged prefix is uncertain
-      assert(parse("verus! {\n pub unsafe exex fn f() {}\n}")._1.allItems.elements.exists(i => i.name.value == "f" && i.uncertain.value))
+      // (and the nested items in source order, Claude review p6 finding 2: `inner_fn`'s label is not also the constant's)
+      val (i1b, r1b) = parse("#[verus_spec(ensures ({\n fn inner_fn() ensures\n // guarantee g_in\n true\n {}\n true\n}))]\nconst C: u8 = {\n fn v1() {}\n 0\n};")
+      assert(ids(i1b) == Vector("inner_fn/ensures:g_in") && !r1b.hasError && i1b.allItems.elements.map(_.name.value).toVector == Vector("C", "inner_fn", "v1"), (ids(i1b), errs(r1b)))
+      // 5: the item after a damaged prefix is uncertain, also nested in a body (Claude review p6 finding 4)
+      for (src <- Vector("verus! {\n pub unsafe exex fn f() {}\n}", "fn outer() {\n pub exex fn f() {}\n}", "verus! {\n fn outer() {\n  pub open spex fn f() -> int { 1 }\n }\n}"))
+        assert(parse(src)._1.allItems.elements.exists(i => i.name.value == "f" && i.uncertain.value), src)
+      assert(!parse("fn outer() {\n junk + ;\n fn f() {}\n}")._1.allItems.elements.exists(i => i.name.value == "f" && i.uncertain.value))
       assert(!parse("@@ junk ;\nfn b() { }")._1.allItems.elements.exists(i => i.name.value == "b" && i.uncertain.value))
       // 6: a label before the first keyword of a statement's contract is reported
       assert(parse("fn f() {\n #[verus_spec(\n // invariant lost\n invariant true\n )]\n loop {}\n}")._2.warnings.elements.exists(_.text.value.contains("lost")))
@@ -2544,7 +2560,26 @@ class RustParserUnitTest extends TestSuite {
     * - {
       // step 9: the Verus macros with Verus code (§4.J), with the verdicts of Verus itself at the pin (its macros imported
       // from `calc_macro`, `invariant`, `atomic_ghost`, `atomic`, `seq_lib`, `set_lib`, `map`, `multiset`, `pervasive`)
+      // (Claude review p6, findings 6 and 10, judged with `vstd::imap`, `iset`, and `iset_lib` imported as well)
       for (ok <- Vector(
+        "verus! { proof fn f(c: OpenInvariantCredit, i: AtomicInvariant<u8,u8,u8>) { open_atomic_invariant!(c => i => inner => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { open_atomic_invariant!(&i => inner => { }); } }",
+        "verus! { fn f(i: LocalInvariant<u8,u8,u8>) { open_local_invariant!(&i => inner => { }); } }",
+        "verus! { proof fn f(c: Tracked<OpenInvariantCredit>, i: AtomicInvariant<u8,u8,u8>) { open_atomic_invariant_in_proof!(c => &i => inner => { }); } }",
+        "verus! { proof fn f(a: bool) { let _ = vstd::assert_by_contradiction!(a, { }); } }",
+        "verus! { proof fn f(a: bool, x: u8) { match x { _ => vstd::assert_by_contradiction!(a, { }), } } }",
+        "verus! { proof fn f(a: bool) { vstd::assert_by_contradiction!(a, { }); } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _> } spec fn wf(&self) -> bool { invariant on a is (tracked v: u64, g: u64) { true } } } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _> } spec fn wf(&self) -> bool { invariant on a forall || is (v: u64, g: u64) { true } } } }",
+        "verus! { proof fn f() { calc!{ (==) 1int; { } 1int; } } }",
+        "verus! { proof fn f(s: Seq<int>) { assert_seqs_equal!(s, s); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>) { atomic_with_ghost!(a => load(); update prev -> next; ghost g => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>) { atomic_with_ghost!(a => load(); returning ret; ghost g => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>) { atomic_with_ghost!(a => load(); g => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { assert_maps_equal!(m, b, k: Seq::<int> => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { assert_maps_equal!(m, b, k: int => { }); } }",
+        "verus! { proof fn f(m: Map<(int,int),int>) { assert_maps_equal!(m, m, k: (int, int) => { }); } }",
+        "verus! { proof fn f(m: Map<&'static u8,int>) { assert_maps_equal!(m, m, k: &u8 => { }); } }",
         "#[verus_spec] fn f() { proof! { let s = seq![1int, 2]; } }",
         "#[verus_spec] fn f(i: &AtomicInvariant<u8, u8, u8>) { open_atomic_invariant!(i => inner => { }); }",
         "fn f() { let s = seq![1, 2]; }",
@@ -2697,6 +2732,26 @@ class RustParserUnitTest extends TestSuite {
         "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } } }",
         "verus! { struct_with_invariants!{ spec fn wf(&self) -> bool { predicate { true } } struct L { a: u64 } } }",
         "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a forall |i: int| is (i: u64, g: u64) { true } } } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { open_atomic_invariant!(c => &i => inner => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { open_local_invariant!(c => &i => inner => { }); } }",
+        "verus! { proof fn f(i: AtomicInvariant<u8,u8,u8>) { open_atomic_invariant!(&i => inner => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { proof { open_atomic_invariant!(&i => inner => { }); } } }",
+        "verus! { fn f(i: AtomicInvariant<u8,u8,u8>) { proof { open_atomic_invariant_in_proof!(&i => inner => { }); } } }",
+        "verus! { fn f(i: Tracked<AtomicInvariant<u8,u8,u8>>) { assert(true) by { open_atomic_invariant!(i.borrow() => inner => { }); } } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { atomic_with_ghost!(a => load(); update => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { atomic_with_ghost!(a => load(); returning => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { atomic_with_ghost!(a => load(); ghost _ => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { atomic_with_ghost!(a => load(); update _ -> next; ghost g => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { assert_maps_equal!(m, m, _ => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { open_atomic_invariant!(&i => _ => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { assert_maps_equal!(m, b, k: Seq<int> => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { open_atomic_update!(au, ref x => { }); } }",
+        "verus! { fn f(a: AtomicU64<_, u64, _>, i: AtomicInvariant<u8,u8,u8>, c: OpenInvariantCredit, m: Map<int,int>, b: Map<int,int>, au: AtomicUpdate<u8,u8,u8>, s: Seq<int>) { open_atomic_update!(au, x @ _ => { }); } }",
+        "verus! { proof fn f() { calc!((==) 1int; { } 1int) } }",
+        "verus! { proof fn f() { calc!((==) 1int; { } 1int;) } }",
+        "verus! { proof fn f(s: Seq<int>) { assert_seqs_equal!(s, s) } }",
+        "verus! { struct_with_invariants!{ struct L(AtomicU64<_, u64, _>); spec fn wf(&self) -> bool { predicate { true } } } }",
+        "verus! { proof fn f() { calc!{ (==) 1int; { } 1int } } }",
         "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _>, } spec fn wf(&self) -> bool { invariant on a forall |i| is (v: u64, g: u64) { true } } } }")) assert(parse(bad)._2.hasError, s"accepted: $bad")
     }
 
@@ -2710,7 +2765,7 @@ class RustParserUnitTest extends TestSuite {
         |  Q4;
         |}
         |fn g(c: u8, au: AtomicUpdate<u8, u8, u8>, p: &PAtomicU64) {
-        |  open_atomic_invariant!(c => &c => inner => { Q5; });
+        |  open_atomic_invariant!(&c => inner => { Q5; });
         |  open_atomic_update!(au, (x, y) => { Q6; });
         |  let r = atomic_with_ghost!(p => fetch_add(1); update prev -> next; returning ret; ghost g => { Q7; });
         |  Q8;
@@ -2720,20 +2775,23 @@ class RustParserUnitTest extends TestSuite {
       assert(!r.hasError, errs(r))
       assert(Vector("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8").map(seesAt(idx, _)) == Vector("a b i m", "a b k m", "a b m w", "a b m", "au c inner p r", "au c p r x y",
         "au c g next p prev r ret", "au c p r"), Vector("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8").map(seesAt(idx, _)))
-      assert(idx.allBindings.elements.filter(_.kind == BindingKind.Macro).map(b => s"${b.name.value}:${b.mode.value}").toVector ==
-        Vector("i:", "k:", "inner:tracked", "x:", "y:", "prev:", "next:", "ret:", "g:tracked"), idx.allBindings.elements.filter(_.kind == BindingKind.Macro))
+      // (as vstd declares them: `let (guard, mut x)`, `let ghost prev`, `let tracked (mut perm, mut g)`)
+      assert(idx.allBindings.elements.filter(_.kind == BindingKind.Macro).map(b => s"${b.name.value}:${b.mode.value}${if (b.mutable.value) ":mut" else ""}").toVector ==
+        Vector("i:", "k:", "inner:tracked:mut", "x:", "y:", "prev:ghost", "next:ghost", "ret:ghost", "g:tracked:mut"), idx.allBindings.elements.filter(_.kind == BindingKind.Macro))
       assert(!idx.regions.elements.exists(_.kind == org.sireum.hamr.codegen.common.parsers.RegionKind.Opaque))
       // outside Verus code a macro of the same name is another crate's: not parsed, no error
       assert(!parse("fn f() { let s = seq![1 2 3]; calc!(anything at all); }")._2.hasError)
     }
 
     * - {
-      // step 9: struct_with_invariants! is a struct and a method of it, whose invariant declarations bind their names
+      // step 9: struct_with_invariants! is a struct and a method of it, whose invariant declarations bind their names as
+      // `struct_decl_inv.rs` expands them: `where` and `specifically` are in the method, with the bound variables, and the
+      // predicate is the body of a function without `self`, with the names after `with`, the bound variables, and the parameters
       val src = """verus! {
         |struct_with_invariants!{
         |  pub struct Lock<T> { pub a: AtomicU64<_, u64, _>, pub b: u64 }
         |  pub open spec fn wf(&self) -> bool {
-        |    invariant on a with (b) forall |i: int| where (Q1) is (v: u64, g: u64) { Q2 }
+        |    invariant on a with (b) forall |i: int| where (Q1) specifically (Q4) is (v: u64, g: u64) { Q2 }
         |    predicate { Q3 }
         |  }
         |}
@@ -2742,8 +2800,7 @@ class RustParserUnitTest extends TestSuite {
       assert(!r.hasError, errs(r))
       assert(idx.allItems.elements.map(i => s"${i.kind} ${i.pathString.value} ${i.mode.value}").toVector.filter(!_.startsWith("MacroCall")) == Vector("Struct Lock ", "Fn <Lock<T>>::wf spec"),
         idx.allItems.elements.map(_.pathString))
-      assert(seesAt(idx, "Q1") == "b g i self v" || seesAt(idx, "Q1") == "b i self", seesAt(idx, "Q1"))
-      assert(seesAt(idx, "Q2") == "b g i self v" && seesAt(idx, "Q3") == "self", (seesAt(idx, "Q2"), seesAt(idx, "Q3")))
+      assert(Vector("Q1", "Q4", "Q2", "Q3").map(seesAt(idx, _)) == Vector("i self", "i self", "b g i v", "self"), Vector("Q1", "Q4", "Q2", "Q3").map(seesAt(idx, _)))
       assert(fn(idx, "<Lock<T>>::wf").fields.isEmpty && idx.allItems.elements.exists(i => i.name.value == "Lock" && i.fields.size == 2))
     }
 
@@ -2817,6 +2874,35 @@ class RustParserUnitTest extends TestSuite {
         "DualSpec __VERUS_SPEC_foo <- foo", "DualSpec bar <- baz", "VerifiedFunction _VERUS_VERIFIED_qux <- qux"), got)
       // derived names are no declarations
       assert(!idx.allSymbols.elements.exists(_.name.value.contains("AtomicUpdatePredicate")) && idx.derivedNamed(String("bar")).size == Z(1) && idx.derivedFrom(String("L")).size == Z(3))
+    }
+
+    * - {
+      // Claude review p6: each finding that a run shows
+      def derived(idx: RustIndex): Vector[Predef.String] = idx.derived.elements.toVector.map(d => s"${d.name.value} ${d.path.elements.map(_.value).mkString("::")} ${d.uncertain.value}")
+      // 3: a damaged relation of calc! records the rest of the argument
+      val s3 = "verus! {\nfn f(a: Seq<int>) {\n calc! { (=) a; { while true invariant\n // invariant lostinside\n true, { } } a; }\n}\n}"
+      val (i3, r3) = parse(s3)
+      val at = s3.indexOf("lostinside")
+      assert(r3.hasError && i3.regions.elements.exists(g => g.span.offset.toInt <= at && at < g.span.end.toInt), i3.regions)
+      // 5: struct_with_invariants! without a struct: its function's path is not known
+      val (i5, _) = parse("verus! {\nstruct_with_invariants!{\n pub strct Lock { pub a: AtomicU64<_, u64, _>, pub b: u64 }\n pub open spec fn wf(&self) -> bool {\n  invariant on a is (v: u64, g: u64) { v == g }\n }\n}\n}")
+      assert(fn(i5, "wf").uncertain.value)
+      // 7, 8: the predicate type is at the top of the verus! invocation; a damaged source gives uncertain records
+      val (i7, _) = parse("verus! { mod m { pub fn foo(x: u8) atomically (au) {} { } }\nfn outer() { fn inner(x: u8) atomically (au) {} { } }\nfn bad() atomically (au) { type , } {} }")
+      assert(derived(i7) == Vector("FooAtomicUpdatePredicate FooAtomicUpdatePredicate false", "InnerAtomicUpdatePredicate InnerAtomicUpdatePredicate false",
+        "BadAtomicUpdatePredicate BadAtomicUpdatePredicate true"), derived(i7))
+      val (i8, _) = parse("verus! {\nstruct_with_invariants!{\n pub struct Lock { pub a: AtomicU64<_, u64, _>, pub b: u64\n pub open spec fn wf(&self) -> bool {\n  invariant on a is (v: u64, g: u64) { v == g }\n }\n}\n}")
+      assert(derived(i8).nonEmpty && derived(i8).forall(_.endsWith("true")), derived(i8))
+      // 12: the owner of a doc comment is that item, not another with its path; negative impls implement nothing;
+      // the target of assume_specification is no declaration
+      val (i12, _) = parse("/** Compute Entrypoint Contract\n  * guarantee X\n  */\n#[cfg(a)]\npub fn f() -> bool { true }\n#[cfg(not(a))]\npub fn f() -> bool { false }\n" +
+        "verus! {\npub trait Tr {}\npub struct S;\nimpl Tr for S {}\nimpl !Tr for S {}\npub assume_specification<T> [ core::mem::swap::<T> ] (a: &mut T, b: &mut T);\n}")
+      assert(i12.gumboDocOwners(String("X")).size == Z(1) && i12.gumboDocOwners(String("X"))(0).span.offset < i12.functions(1).span.offset)
+      assert(i12.getImpl(String("S"), Some(String("Tr")), None()).elements.map(_.isNegativeImpl.value).toVector == Vector(false) && i12.implsForType(String("S")).size == Z(2))
+      assert(!i12.allSymbols.elements.exists(_.name.value == "core::mem::swap::<T>"))
+      // 13: struct_with_invariants! outside verus!, which wraps its output in verus! itself
+      val (i13, r13) = parse("struct_with_invariants!{ pub struct Lock { pub a: u64 } pub open spec fn wf(&self) -> bool { predicate { self.a > 0 } } }\nfn use_it(l: Lock) -> u64 { l.a }")
+      assert(!r13.hasError && i13.structs.elements.exists(_.name.value == "Lock") && i13.fields(String("Lock")).size == Z(1), errs(r13))
     }
   }
 }
