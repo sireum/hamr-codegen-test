@@ -249,9 +249,11 @@ object GumboCConformRun {
   }
 
   /** The model's datatype invariants' harness: for each type, values (C statements for `iv`) and each
-    * value's presence, then `hamr_gx_D_Inv_<T>` and `hamr_gx_D_Inv_Guard_<T>` called; a line per call
-    * as `cHarness`'s, `R <value> <2 * type + (0: D_Inv, 1: guard)> ...`. */
-  def invHarness(types: Seq[AadlType], values: Seq[Seq[(Seq[Predef.String], scala.Boolean)]]): Predef.String = {
+    * value's presence, then `hamr_gx_D_Inv_<T>`, `hamr_gx_D_Inv_Guard_<T>` and each of the type's own
+    * public clause functions (`clauses`) called; a line per call as `cHarness`'s,
+    * `R <value> <the call's number> ...`, the calls numbered type after type. */
+  def invHarness(types: Seq[AadlType], clauses: Seq[Seq[Predef.String]], values: Seq[Seq[(Seq[Predef.String], scala.Boolean)]]): Predef.String = {
+    val offsets = types.indices.scanLeft(0)((o, ti) => o + 2 + clauses(ti).size)
     val blocks = for ((t, ti) <- types.zipWithIndex) yield {
       val ct = GumboCTypes.cName(t).value
       val m = GumboCTypes.mangle(t.classifier).value
@@ -262,8 +264,9 @@ object GumboCConformRun {
            |    $ct iv;
            |    memset(&iv, 0, sizeof iv);
            |    ${stmts.mkString("\n    ")}
-           |    report($vi, ${2 * ti}, hamr_gx_D_Inv_$m($arg));
-           |    report($vi, ${2 * ti + 1}, hamr_gx_D_Inv_Guard_$m($present, $arg));
+           |    report($vi, ${offsets(ti)}, hamr_gx_D_Inv_$m($arg));
+           |    report($vi, ${offsets(ti) + 1}, hamr_gx_D_Inv_Guard_$m($present, $arg));
+           |    ${clauses(ti).zipWithIndex.map { case (f, ci) => s"report($vi, ${offsets(ti) + 2 + ci}, $f($arg));" }.mkString("\n    ")}
            |  }""".stripMargin
       }.mkString("\n")
     }

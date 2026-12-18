@@ -69,7 +69,9 @@ class GumboCConformRunTest extends TestSuite {
           eval(s"case $id assume") match {
             case scala.Some((_, true)) => true
             case scala.Some((scala.Right(true), _)) => eval(s"case $id guarantee").exists(_._2)
-            case _ => false
+            case scala.Some(_) => false
+            // a case without an assume: its guarantee alone
+            case _ => eval(s"case $id guarantee").exists(_._2)
           }
         case "compute assume" => eval(s"assume $id").exists(_._2)
         case "compute guarantee" => eval(s"guarantee $id").exists(_._2)
@@ -329,6 +331,11 @@ class GumboCConformRunTest extends TestSuite {
           case (Ok(a), Err(jk, jd)) => mismatch(s"C $a, arsit fails with $jk ($jd)")
         }
         if (under.leaf.nonEmpty && build == "c11-ubsan") outcomes = outcomes + (key(under) -> (outcomes(key(under)) + outcome(j)))
+        // a clause on its own names itself when it does not hold (alike on both sides)
+        if (under.leaf.nonEmpty && ((c.res, j) match { case (Ok(false), Ok(false)) => true; case (Err(a, _), Err(b, _)) => a == b; case _ => false })) {
+          if (c.clause != key(under)) mismatch(s"C names ${c.clause}, not the clause itself, ${key(under)}")
+          else count("attributed alike")
+        }
         // attribution: the clause C names against arsit's constituents
         if (under.leaf.isEmpty) {
           val (er, ek) = expect(vi, under)
@@ -421,21 +428,62 @@ class GumboCConformRunTest extends TestSuite {
       val values: Seq[Seq[(Any, Seq[Predef.String], scala.Boolean)]] = invs.map { case (t, _) =>
         (0 until nVectors).map { _ => val (v, st) = ig.value(t, "iv"); (v, st, ig.rnd.nextBoolean()) }
       }
-      for ((build, out) <- GumboCGenTest.build(g, s"conform-$dir-invariants", invHarness(invs.map(_._1), values.map(_.map(x => (x._2, x._3)))))) {
+      /** the expression oracle on one of t's own clauses for the value v: its result, and whether a
+        * value left int64_t at `site` */
+      def oracleClause(t: AadlType, p: Pred, v: Any, site: Predef.String): (Res, scala.Boolean) = {
+        val src = m.sources.find(x => x.label == s"invariant ${t.classifier.elements.last.value} ${p.leaf.get.id.value}").get
+        val (r, _, beyond) = oracle.run(src.src, Env(SMap.empty, SMap.empty, SMap.empty, SMap.empty, scala.Some(v), src.ctx.clause, false), src.ctx)
+        (r match { case scala.Right(b) => Ok(b); case scala.Left(f) => Err(f.kind, f.what) }, beyond.exists(b => s"${b.beginLine}:${b.beginColumn}" == site))
+      }
+      /** Whether a C Z_LIMIT at `site` in the invariant clause `key`, on t's value v, is the C core's
+        * limit: walking t's parts in their order (own clauses, fields, elements) up to the first part
+        * that fails, an evaluation of that clause whose value left int64_t at `site` (2b-4's rule) */
+      def invZ(t: AadlType, v: Any, key: Predef.String, site: Predef.String): scala.Boolean = {
+        var failed = false
+        def walk(t0: AadlType, v0: Any): scala.Boolean = {
+          for (p <- invOwn(t0.name.value) if !failed) {
+            val (r, beyond) = oracleClause(t0, p, v0, site)
+            if (ikey(p) == key && beyond) return true
+            if (r.isInstanceOf[Err]) failed = true
+          }
+          t0 match {
+            case r: RecordType => r.fields.entries.elements.exists { case (f, ft) => invOwn.contains(ft.name.value) && !failed && walk(ft, v0.asInstanceOf[Rec].fields(f.value)) }
+            case a: ArrayType if invOwn.contains(a.baseType.name.value) => v0.asInstanceOf[Arr].elems.exists(e => !failed && walk(a.baseType, e))
+            case _ => false
+          }
+        }
+        walk(t, v)
+      }
+      val clauseFns: Seq[Seq[Predef.String]] = invs.map(_._2.elements.map(_.name.value))
+      val offsets = invs.indices.scanLeft(0)((o, ti) => o + 2 + clauseFns(ti).size)
+      for ((build, out) <- GumboCGenTest.build(g, s"conform-$dir-invariants", invHarness(invs.map(_._1), clauseFns, values.map(_.map(x => (x._2, x._3)))))) {
         val cr = parseC(out)
-        for (((t, _), ti) <- invs.zipWithIndex; ((v, _, present), vi) <- values(ti).zipWithIndex) {
+        for (((t, ownPs), ti) <- invs.zipWithIndex; ((v, _, present), vi) <- values(ti).zipWithIndex) {
           val s0 = t.classifier.elements.last.value
+          val tm = if (arsitHas(t)) scala.Some(jvm.module(t.classifier.elements.map(_.value))) else scala.None
           val (er, ek) = inv(t, v)
-          val j: Res = if (arsitHas(t)) jvm.call(jvm.module(t.classifier.elements.map(_.value)), s"D_Inv_$s0", Seq(jvm.value(t, v))) else er
-          val jg: Res =
-            if (arsitHas(t)) jvm.call(jvm.module(t.classifier.elements.map(_.value)), s"D_Inv_Guard_$s0",
-              Seq(if (present) org.sireum.Some(jvm.value(t, v)) else org.sireum.None()))
-            else if (present) er else Ok(true)
-          for ((c, jr, label, expected) <- Seq((cr((vi, 2 * ti)), j, s"D_Inv_$s0", (er, ek)),
-                                              (cr((vi, 2 * ti + 1)), jg, s"D_Inv_Guard_$s0", if (present) (er, ek) else (Ok(true), "-|-|-")))) {
+          val j: Res = tm.map(x => jvm.call(x, s"D_Inv_$s0", Seq(jvm.value(t, v)))).getOrElse(er)
+          val jg: Res = tm.map(x => jvm.call(x, s"D_Inv_Guard_$s0", Seq(if (present) org.sireum.Some(jvm.value(t, v)) else org.sireum.None())))
+            .getOrElse(if (present) er else Ok(true))
+          // D_Inv, its guard, then each public clause function: (C, expected, label, the expected
+          // attribution, the Z_LIMIT confirmation)
+          val checks: Seq[(CRes, Res, Predef.String, (Res, Predef.String), (CRes => scala.Boolean))] =
+            Seq((cr((vi, offsets(ti))), j, s"D_Inv_$s0", (er, ek), (c: CRes) => invZ(t, v, c.clause, c.site)),
+              (cr((vi, offsets(ti) + 1)), jg, s"D_Inv_Guard_$s0", if (present) (er, ek) else (Ok(true), "-|-|-"),
+                (c: CRes) => present && invZ(t, v, c.clause, c.site))) ++
+              ownPs.elements.zipWithIndex.map { case (p, ci) =>
+                val r: Res = tm.map(x => jvm.call(x, s"${Gen.methodName(p.leaf.get.id).value}_Invariant", Seq(jvm.value(t, v))))
+                  .getOrElse(oracleClause(t, p, v, "")._1)
+                (cr((vi, offsets(ti) + 2 + ci)), r, p.name.value, (r, ikey(p)),
+                  (c: CRes) => c.clause == ikey(p) && oracleClause(t, p, v, c.site)._2)
+              }
+          for ((c, jr, label, expected, zOk) <- checks) {
             def mismatch(what: Predef.String): Unit = mismatches :+= s"$build, value $vi, $label: $what"
             (c.res, jr) match {
-              case (Ok(a), Ok(b)) => if (a == b) count("agree") else mismatch(s"C $a, ${if (arsitHas(t)) "arsit" else "the oracle"} $b")
+              case (Ok(a), Ok(b)) => if (a == b) count("agree") else mismatch(s"C $a, ${if (tm.nonEmpty) "arsit" else "the oracle"} $b")
+              case (Err("Z_LIMIT", _), x) =>
+                if (zOk(c)) count("Z_LIMIT where the value left int64_t")
+                else mismatch(s"C Z_LIMIT at ${c.site} in ${c.clause}, not confirmed on the clauses' path; expected $x")
               case (Err(ck, _), Err(jk, jd)) => if (ck == jk) count("fail alike") else mismatch(s"C fails with $ck, expected $jk ($jd)")
               case (cres, x) => mismatch(s"C $cres, expected $x")
             }
@@ -445,7 +493,8 @@ class GumboCConformRunTest extends TestSuite {
               case _ => false
             }
             if (!agrees) mismatch(s"leaf by leaf ${expected._1}, but $label gives $jr")
-            else if (c.res != Ok(true) && c.res.isInstanceOf[Ok] == jr.isInstanceOf[Ok]) {
+            else if ((c.res, jr) match { case (Ok(true), _) => false; case (Ok(a), Ok(b)) => a == b; case (Err(a, _), Err(b, _)) => a == b; case _ => false }) {
+              // the clause C names: the attributed one (a clause function's own)
               if (c.clause != expected._2) mismatch(s"C names ${c.clause}, the clauses ${expected._2}")
               else count("attributed alike")
             }

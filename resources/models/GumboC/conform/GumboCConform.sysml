@@ -1,6 +1,6 @@
 // Acceptance model of milestone 1, step 3 (~/devel/archive/ros2-unit-testing/m1/step3/PLAN.md): the C
 // GUMBOX's predicates against arsit's Slang GumboX on the cases the design names -- indexing in and
-// out of range, non-wrapped z8/n8/u1/u9 beside wrapped u8/u16, signed Character intermediates,
+// out of range, non-wrapped z8/n8/u1/u9 (each overflowing) beside wrapped u8/u16, signed Character intermediates,
 // eager implication, two distinguishable errors in array elements (their order), exact floats (signed
 // zero, NaN payloads, by bits), and
 // a handler-only thread. Errors that depend on a non-wrapped constant are guarded by a port, so they
@@ -59,6 +59,11 @@ package GumboCConform {
                     (w8 > 200 [u8]) implies (511 [u9] + 1 [u9] > 0 [u9]);
                 guarantee z8Range "z8 arithmetic past its maximum, when w8 is above 100":
                     (w8 > 100 [u8]) implies (120 [z8] + 10 [z8] > 0 [z8]);
+                // (guarded by w16, not w8: z8Range before it already fails for every w8 above 100)
+                guarantee u1Range "u1 arithmetic past its maximum (1), when w16 is above 60000":
+                    (w16 > 60000 [u16]) implies (1 [u1] + 1 [u1] > 0 [u1]);
+                guarantee n8Range "n8 arithmetic past its maximum (255), when w8 is above 50":
+                    (w8 > 50 [u8]) implies (200 [n8] + 100 [n8] > 0 [n8]);
                 guarantee smallLits "u1 and n8 literals beside wrapped u8 and u16 arithmetic":
                     (1 [u1] > 0 [u1]) & (8 [n8] > 7 [n8]) & (w8 + 1 [u8] != w8) & (w16 + 1 [u16] != w16);
                 guarantee charSigned "the complement of a Character compares signed":

@@ -99,6 +99,15 @@ object GumboCConformTest {
           if (dinv.params != Seq(("value", tn))) diffs = diffs :+ s"$s.D_Inv_$s: arsit (${dinv.params.mkString(", ")}), C (value, $tn)"
           for (gd <- ms.find(_.name == s"D_Inv_Guard_$s") if gd.params != Seq(("value", s"Option[$tn]")))
             diffs = diffs :+ s"$s.D_Inv_Guard_$s: arsit (${gd.params.mkString(", ")}), C (value, Option[$tn])"
+          // each own clause's public function: arsit's <id>_Invariant(value: T)
+          for (p <- own.elements) {
+            val n = s"${GumboCGen.methodName(p.leaf.get.id).value}_Invariant"
+            ms.find(_.name == n) match {
+              case scala.Some(x) if x.params != Seq(("value", tn)) => diffs = diffs :+ s"$s.$n: arsit (${x.params.mkString(", ")}), C (value, $tn)"
+              case scala.Some(_) =>
+              case _ => diffs = diffs :+ s"$s.$n: C only (C's ${p.name.value})"
+            }
+          }
           val expected: Seq[Predef.String] =
             (t match {
               case a: ArrayType if a.kind == ArraySizeKind.Fixed => Seq("__fixedArraySizeInvariant")
