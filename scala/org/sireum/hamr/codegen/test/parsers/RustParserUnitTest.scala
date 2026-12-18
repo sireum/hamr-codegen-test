@@ -2990,7 +2990,11 @@ class RustParserUnitTest extends TestSuite {
       // non-associative comparisons, `->`, `final`, `old`, casts to `int` and `nat`, `is`, `matches`, `has`, `@`, extended
       // equality, a leading `&&&`, `#[via_fn]`, `tracked` closure arguments (in ghost code, of `proof_fn` closures only), `proof_fn`
       // closures, a call-site `atomically`, and the function types `FnSpec`, `spec_fn`, and `proof_fn`, with the verdicts of
-      // Verus itself at the pin. (A `proof_fn` closure in exec code is left to Verus, as is whether code is ghost.)
+      // Verus itself at the pin. Step 11 added the rules its rerun of the edits judged by Verus found: `reveal_with_fuel`
+      // with its fuel, names as parameters of `assume_specification` and of invariant declarations, `-> (tracked x: T)`,
+      // a trait after `impl` and after `as`, a type as the default of a type parameter,
+      // and a clause keyword after `T:` in a where clause, which Verus reads as a bound. (A `proof_fn` closure in exec code is
+      // left to Verus, as is whether code is ghost.)
       for (ok <- Vector(
         "verus! { fn f(r: u8) ensures #![verifier::proof_note(\"n\")] r > 0 { } }",
         "verus! { fn f(r: u8) ensures #[verifier::custom_err(\"m\")] r > 0 { } }",
@@ -3017,7 +3021,22 @@ class RustParserUnitTest extends TestSuite {
         "verus! { proof fn f(tracked g: proof_fn(tracked u8) -> u8) { } }",
         "verus! { fn f() { let c = |tracked x| x; } }",
         "verus! { struct Foo { a: u8 } fn f(x: Foo) requires x == (Foo { a: 5 }) { } }",
-        "verus! { struct Foo { a: u8 } proof fn f(x: Foo) { assert(x == Foo { a: 5 }); } }"))
+        "verus! { struct Foo { a: u8 } proof fn f(x: Foo) { assert(x == Foo { a: 5 }); } }",
+        "verus! { spec fn h() -> int { 1 } proof fn f() { reveal_with_fuel(h, 3) < hide(h); } }",
+        "verus! { spec fn h() -> int { 1 } proof fn f() { reveal(h) | hide(h); } }",
+        "verus! { #[cfg_attr = (all())] fn f() { } }",
+        "verus! { fn f() requires ensures true { } }",
+        "fn f() { let m!() = 1; }",
+        "verus! { proof fn f(m: Map<int, int>) { assert_maps_equal!(m, m, k: int => { }); } }",
+        "verus! { fn f(ghost: u8) { } }",
+        "verus! { proof fn f() { let c = |ghost| ghost; } }",
+        "verus! { fn f() { ghost!{ } } }",
+        "verus! { fn f() { foo!{ } } }",
+        "verus! { foo!{ struct L { a: u8 } } }",
+        "verus! { fn f<T>() where T: ensures { } }",
+        "verus! { fn f<T>() where T: { } }",
+        "verus! { proof fn f() ensures #![trigger requires(1)] true { } }",
+        "verus! { spec fn requires2(x: int) -> bool { true } proof fn f() ensures #![trigger requires2(1)] true { } }"))
         assert(!parse(ok)._2.hasError, s"$ok: ${errs(parse(ok)._2)}")
       for (bad <- Vector(
         "verus! { fn f(r: u8) ensures r > #![verifier::proof_note(\"n\")] 0 { } }",
@@ -3032,7 +3051,21 @@ class RustParserUnitTest extends TestSuite {
         "verus! { struct Foo { a: u8 } fn f(x: Foo) requires x == Foo { a: 5 } { } }",
         "verus! { struct Foo { a: u8 } fn f(x: Foo) ensures x == Foo { a: 5 }, { } }",
         "verus! { struct Foo { a: u8 } fn f(x: Foo) { while x == Foo { a: 5 } invariant true { } } }",
-        "verus! { struct Foo { a: u8 } fn f(x: Foo) { while true invariant x == Foo { a: 5 }, { } } }"))
+        "verus! { struct Foo { a: u8 } fn f(x: Foo) { while true invariant x == Foo { a: 5 }, { } } }",
+        "verus! { spec fn h() -> int { 1 } proof fn f() { reveal_with_fuel(h, ); } }",
+        "verus! { spec fn h() -> int { 1 } proof fn f() { reveal(h) hide(h); } }",
+        "verus! { pub assume_specification[ core::mem::swap::<u8> ](&&&x: &mut u8, y: &mut u8); }",
+        "verus! { pub assume_specification[ core::mem::swap::<u8> ]((x, z): &mut u8, y: &mut u8); }",
+        "verus! { fn f(x: u8) -> (tracked : u8) { x } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _> } spec fn wf(&self) -> bool { invariant on a is (ghost: u64, g: u64) { true } } } }",
+        "verus! { trait Q<T> {} struct S<T>(T); impl<T> &Q<T> for S<T> {} }",
+        "verus! { trait A { type B; } fn f<T: A>() { let x: <T as >::B; } }",
+        "verus! { fn f<N: u8 = 3>() { } }",
+        "verus! { fn f() { } ; fn g() { } }",
+        "verus! { fn f<T>() where T: requires true { } }",
+        "verus! { fn f(tracked: u8) { } }",
+        "verus! { fn f() { let ghost = 1u8; } }",
+        "verus! { struct_with_invariants!{ struct L { a: AtomicU64<_, u64, _> } spec fn wf(&self) -> bool { invariant on a is (tracked: u64, g: u64) { true } } } }"))
         assert(parse(bad)._2.hasError, s"accepted: $bad")
     }
 
