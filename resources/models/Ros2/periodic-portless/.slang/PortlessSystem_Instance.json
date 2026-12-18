@@ -12,7 +12,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+              "value" : "\/PeriodicPortless.sysml"
             },
             "beginLine" : 18,
             "beginColumn" : 4,
@@ -48,7 +48,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                  "value" : "\/PeriodicPortless.sysml"
                 },
                 "beginLine" : 19,
                 "beginColumn" : 8,
@@ -84,7 +84,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                      "value" : "\/PeriodicPortless.sysml"
                     },
                     "beginLine" : 23,
                     "beginColumn" : 8,
@@ -126,7 +126,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 32,
                         "beginColumn" : 8,
@@ -157,7 +157,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 33,
                         "beginColumn" : 8,
@@ -201,7 +201,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                      "value" : "\/PeriodicPortless.sysml"
                     },
                     "beginLine" : 24,
                     "beginColumn" : 8,
@@ -235,7 +235,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 37,
                         "beginColumn" : 8,
@@ -269,7 +269,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                              "value" : "\/PeriodicPortless.sysml"
                             },
                             "beginLine" : 37,
                             "beginColumn" : 8,
@@ -314,7 +314,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 39,
                         "beginColumn" : 8,
@@ -345,7 +345,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 40,
                         "beginColumn" : 8,
@@ -389,7 +389,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                      "value" : "\/PeriodicPortless.sysml"
                     },
                     "beginLine" : 25,
                     "beginColumn" : 8,
@@ -423,7 +423,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 44,
                         "beginColumn" : 8,
@@ -457,7 +457,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                              "value" : "\/PeriodicPortless.sysml"
                             },
                             "beginLine" : 44,
                             "beginColumn" : 8,
@@ -502,7 +502,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 46,
                         "beginColumn" : 8,
@@ -544,7 +544,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                      "value" : "\/PeriodicPortless.sysml"
                     },
                     "beginLine" : 27,
                     "beginColumn" : 8,
@@ -567,7 +567,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 27,
                         "beginColumn" : 50,
@@ -589,7 +589,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                            "value" : "\/PeriodicPortless.sysml"
                           },
                           "beginLine" : 27,
                           "beginColumn" : 50,
@@ -622,7 +622,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 27,
                         "beginColumn" : 65,
@@ -644,7 +644,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                            "value" : "\/PeriodicPortless.sysml"
                           },
                           "beginLine" : 27,
                           "beginColumn" : 65,
@@ -698,7 +698,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                        "value" : "\/PeriodicPortless.sysml"
                       },
                       "beginLine" : 27,
                       "beginColumn" : 50,
@@ -720,7 +720,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 27,
                         "beginColumn" : 50,
@@ -751,7 +751,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                        "value" : "\/PeriodicPortless.sysml"
                       },
                       "beginLine" : 27,
                       "beginColumn" : 65,
@@ -773,7 +773,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 27,
                         "beginColumn" : 65,
@@ -809,7 +809,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 27,
                         "beginColumn" : 8,
@@ -829,7 +829,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/periodic-portless\/PeriodicPortless.sysml"
+                          "value" : "\/PeriodicPortless.sysml"
                         },
                         "beginLine" : 19,
                         "beginColumn" : 8,

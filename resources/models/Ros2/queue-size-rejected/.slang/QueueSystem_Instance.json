@@ -12,7 +12,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+              "value" : "\/QueueSizeRejected.sysml"
             },
             "beginLine" : 18,
             "beginColumn" : 4,
@@ -48,7 +48,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                  "value" : "\/QueueSizeRejected.sysml"
                 },
                 "beginLine" : 19,
                 "beginColumn" : 8,
@@ -84,7 +84,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                      "value" : "\/QueueSizeRejected.sysml"
                     },
                     "beginLine" : 23,
                     "beginColumn" : 8,
@@ -118,7 +118,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 30,
                         "beginColumn" : 8,
@@ -156,7 +156,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                              "value" : "\/QueueSizeRejected.sysml"
                             },
                             "beginLine" : 30,
                             "beginColumn" : 8,
@@ -201,7 +201,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 32,
                         "beginColumn" : 8,
@@ -232,7 +232,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 33,
                         "beginColumn" : 8,
@@ -276,7 +276,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                      "value" : "\/QueueSizeRejected.sysml"
                     },
                     "beginLine" : 24,
                     "beginColumn" : 8,
@@ -310,7 +310,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 37,
                         "beginColumn" : 8,
@@ -348,7 +348,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                              "value" : "\/QueueSizeRejected.sysml"
                             },
                             "beginLine" : 37,
                             "beginColumn" : 8,
@@ -393,7 +393,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 39,
                         "beginColumn" : 8,
@@ -424,7 +424,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 40,
                         "beginColumn" : 8,
@@ -470,7 +470,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                      "value" : "\/QueueSizeRejected.sysml"
                     },
                     "beginLine" : 26,
                     "beginColumn" : 8,
@@ -493,7 +493,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 26,
                         "beginColumn" : 53,
@@ -515,7 +515,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                            "value" : "\/QueueSizeRejected.sysml"
                           },
                           "beginLine" : 26,
                           "beginColumn" : 53,
@@ -548,7 +548,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 26,
                         "beginColumn" : 71,
@@ -570,7 +570,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                            "value" : "\/QueueSizeRejected.sysml"
                           },
                           "beginLine" : 26,
                           "beginColumn" : 71,
@@ -624,7 +624,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                        "value" : "\/QueueSizeRejected.sysml"
                       },
                       "beginLine" : 26,
                       "beginColumn" : 53,
@@ -646,7 +646,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 26,
                         "beginColumn" : 53,
@@ -677,7 +677,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                        "value" : "\/QueueSizeRejected.sysml"
                       },
                       "beginLine" : 26,
                       "beginColumn" : 71,
@@ -699,7 +699,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 26,
                         "beginColumn" : 71,
@@ -735,7 +735,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 26,
                         "beginColumn" : 8,
@@ -755,7 +755,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "file:\/\/\/Users\/belt\/devel\/sireum\/kekinian\/hamr\/codegen\/jvm\/src\/test\/resources\/models\/Ros2\/queue-size-rejected\/QueueSizeRejected.sysml"
+                          "value" : "\/QueueSizeRejected.sysml"
                         },
                         "beginLine" : 19,
                         "beginColumn" : 8,
@@ -891,7 +891,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "file:\/\/\/Users\/belt\/provers\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+              "value" : "\/aadl.library\/Base_Types.sysml"
             },
             "beginLine" : 54,
             "beginColumn" : 2,

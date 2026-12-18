@@ -11,8 +11,11 @@ import org.sireum.message.Reporter
 
 object Pretty extends App {
 
-  val a: (Z, Os.Path) = (960, Os.path("/Users/belt/devel/sireum/kekinian/hamr/codegen/jvm/src/test/resources/models/GumboTest/compute-entrypoint/.slang/Compute_Entrypoint_s_impl_Instance_OLD.json"))
-  val b: (Z, Os.Path) = (960, Os.path("/Users/belt/devel/sireum/kekinian/hamr/codegen/jvm/src/test/resources/models/GumboTest/compute-entrypoint/.slang/Compute_Entrypoint_s_impl_Instance.json"))
+  // jvm/src/test/resources/models, found from this file rather than from a path on one machine
+  val models: Os.Path = Os.path(implicitly[sourcecode.File].value).up.up.up.up.up.up.up.up.up.up / "resources" / "models"
+
+  val a: (Z, Os.Path) = (960, models / "GumboTest" / "compute-entrypoint" / ".slang" / "Compute_Entrypoint_s_impl_Instance_OLD.json")
+  val b: (Z, Os.Path) = (960, models / "GumboTest" / "compute-entrypoint" / ".slang" / "Compute_Entrypoint_s_impl_Instance.json")
   val c: Option[String] = Some(
     st"""
        				 z"1" > z"0" && z8"8" > z8"7" && z16"16" > z16"15" && z32"32" > z32"31" && z64"64" > z64"63" &&
