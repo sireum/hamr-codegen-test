@@ -526,12 +526,15 @@ class RustParserSpikeTest extends TestSuite {
       // form with verus_syn's `SignatureSpecAttr`, `LoopSpec`, and `WithSpecOnExpr`, and the arguments of `calc!`,
       // `atomic_with_ghost!`, and `struct_with_invariants!` with the parsers of `builtin_macros` (`orc5`, in the review
       // archive). Each directory in the `parsers.oracle` system property (separated by the path separator) holds `files.txt` and the dump
-      // `<i>.o` of its i-th file. Bindings (name, kind, mutability, mode), clause entries, and what each name use sees and
-      // resolves to must agree. The oracle cannot see into `box` patterns (nightly, which syn keeps as tokens), and it binds
-      // the names of `with`, `by`, and `atomically (au)` where they are entries here; a constant keeps only `ensures`.
+      // `<i>.o` of its i-th file. Bindings (name, kind, mutability, mode), clause entries, what each name use sees and
+      // resolves to, and the trees (node kinds and spans, but of patterns, which the bindings compare) must agree. The oracle
+      // cannot see into `box` patterns (nightly, which syn keeps as tokens), and it binds the names of `with`, `by`, and
+      // `atomically (au)` where they are entries here; a constant keeps only `ensures`. Our trees keep three shapes
+      // otherwise: `&&x` is one reference and `x.0.0` one field access (the lexer's `&&` and `0.0` are one token each), and
+      // the generic arguments of a turbofish are types; and a bodiless function has no block, where syn has one.
       scala.Option(System.getProperty("parsers.oracle")) match {
         case scala.Some(dirs) =>
-          var (files, ours, bindings, entries, uses) = (0, 0, 0, 0, 0)
+          var (files, ours, bindings, entries, uses, nodes, shapes) = (0, 0, 0, 0, 0, 0, 0)
           val diffs = scala.collection.mutable.ArrayBuffer[Predef.String]()
           val boxed = scala.collection.mutable.TreeSet[Predef.String]()
           val boxPattern = "(Some|Ok|Err)?\\(box |box \\[".r
@@ -568,6 +571,43 @@ class RustParserSpikeTest extends TestSuite {
                   val (eo, eu) = (multi(oe), multi(ue))
                   for ((x, n) <- eo if eu.getOrElse(x, 0) < n) d += s"$f:${line(x.split(":")(0).toInt)}: entry missing at $x"
                   for ((x, n) <- eu if eo.getOrElse(x, 0) < n) d += s"$f:${line(x.split(":")(0).toInt)}: entry extra at $x"
+                  // trees, from after leading attributes and doc comments on both sides
+                  val cps = src.codePoints().toArray
+                  def rr(lo: Int, e: Int): Predef.String = { var a = lo; var go = true
+                    def ws(i0: Int): Int = { var i = i0; while (i < e && Character.isWhitespace(cps(i))) i += 1; i }
+                    while (go) { var i = a
+                      if (i + 2 < e && cps(i) == '/' && cps(i + 1) == '/' && (cps(i + 2) == '/' || cps(i + 2) == '!')) { while (i < e && cps(i) != '\n') i += 1; i = ws(i); if (i < e) a = i else go = false }
+                      else if (i + 2 < e && cps(i) == '/' && cps(i + 1) == '*' && (cps(i + 2) == '*' || cps(i + 2) == '!')) { i += 2; while (i + 1 < e && !(cps(i) == '*' && cps(i + 1) == '/')) i += 1; i = ws(i + 2); if (i < e) a = i else go = false }
+                      else if (i < e && cps(i) == '#') { i += 1; if (cps(i) == '!') i += 1
+                        if (cps(i) == '[') { var dd = 0; var more = true; while (more && i < e) { if (cps(i) == '[') dd += 1 else if (cps(i) == ']') dd -= 1; i += 1; if (dd == 0) more = false }; i = ws(i); if (i < e) a = i else go = false } else go = false }
+                      else go = false }
+                    s"$a:$e" }
+                  def shape(x: Predef.String): Boolean = { val w = x.split(" "); val ab = w(2).split(":"); val (lo, hi) = (ab(0).toInt, ab(1).toInt)
+                    (w(1) == "Block" && cps(lo) != '{' && cps(lo) != '\'') || (w(1) == "Unary" && lo > 0 && cps(lo - 1) == '&' && cps(lo) == '&') ||
+                      (w(1) == "Field" && hi + 1 < cps.length && cps(hi) == '.' && Character.isDigit(cps(hi + 1)) && Character.isDigit(cps(hi - 1))) || {
+                      val before = new Predef.String(cps, scala.math.max(0, lo - 120), lo - scala.math.max(0, lo - 120)); val t = before.lastIndexOf("::<")
+                      t >= 0 && !before.substring(t).contains(">") } }
+                  val onlyOurs = scala.collection.immutable.Set("Type", "EmptyStmt", "Quantifier", "BulletList", "View", "Error", "Trigger", "Atomically", "ProofFn")
+                  val ns = scala.collection.mutable.ArrayBuffer[Predef.String]()
+                  for (it <- idx.allItems.elements) it.body match {
+                    case Some(b) =>
+                      val st = scala.collection.mutable.Stack[org.sireum.hamr.codegen.common.parsers.SyntaxNode[RustNodeKind.Type]]()
+                      b.nodeOpt match { case Some(n) => st.push(n); case _ => }
+                      for (c <- it.clauses.elements ++ it.innerClauses.elements; e <- c.entries.elements ++ (if (c.context == ClauseContext.Call) Vector() else c.parts.elements.toVector).map(_.entry)
+                           if !(c.keyword.value == "with" && c.context != ClauseContext.Call) && c.keyword.value != "by" && c.keyword.value != "atomically" &&
+                             !(c.context == ClauseContext.Constant && c.keyword.value != "ensures")) e.nodeOpt match { case Some(n) => st.push(n); case _ => }
+                      while (st.nonEmpty) {
+                        val n = st.pop()
+                        if (!onlyOurs.contains(n.kind.toString) && !n.kind.toString.startsWith("Pat")) ns += s"N ${n.kind} ${rr(n.span.offset.toInt, n.span.end.toInt)}"
+                        if (!(n.kind == RustNodeKind.Trigger && cps(n.span.offset.toInt + 1) == '!')) n.children.elements.foreach(st.push(_))
+                      }
+                    case _ =>
+                  }
+                  val on = O.filter(l => l.startsWith("N ") && !l.split(" ")(1).startsWith("Pat")).map { l => val w = l.trim.split(" "); val ab = w(2).split(":"); s"N ${w(1)} ${rr(ab(0).toInt, ab(1).toInt)}" }
+                  nodes += on.size
+                  val (no, nu) = (multi(on), multi(ns.toVector))
+                  for ((x, n) <- no if nu.getOrElse(x, 0) < n) { if (shape(x)) shapes += 1 else d += s"$f:${line(x.split(" ")(2).split(":")(0).toInt)}: node missing: $x" }
+                  for ((x, n) <- nu if no.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(2).split(":")(0).toInt)}: node extra: $x"
                   // what each name use sees (V) and resolves to (R)
                   val byScope = bs.groupBy(_._1.scope.toBigInt.toInt).map(x => x._1 -> x._2.map(_._2))
                   val sc = idx.allScopes.elements.toArray.map(s => (s.id.toInt, s.parent.toInt, s.sees.elements.map(_.toInt).toVector))
@@ -594,7 +634,7 @@ class RustParserSpikeTest extends TestSuite {
               }
             }
           }
-          println(s"[spike] oracle: files=$files (ours with errors $ours) bindings=$bindings entries=$entries uses=$uses differences=${diffs.size}; files with box patterns, which the oracle cannot see into: ${boxed.size}")
+          println(s"[spike] oracle: files=$files (ours with errors $ours) bindings=$bindings entries=$entries uses=$uses nodes=$nodes (kept otherwise $shapes) differences=${diffs.size}; files with box patterns, which the oracle cannot see into: ${boxed.size}")
           for (x <- diffs.take(20)) println(s"[spike] ORACLE $x")
           assert(files > 0 && diffs.isEmpty && boxed.size <= 1, diffs.take(5))
         case _ => println("[spike] oracle dumps not supplied (parsers.oracle); skipped")

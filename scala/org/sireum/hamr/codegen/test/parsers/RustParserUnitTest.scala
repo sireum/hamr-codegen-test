@@ -1301,11 +1301,12 @@ class RustParserUnitTest extends TestSuite {
         assert(r.hasError, s"accepted: $bad")
         assert(idx.parameters(String("f")).elements.map(_.name.value) == Vector("x", "y") && idx.fnsByPath(String("next")).size == 1, bad)
       }
-      for (ok <- Vector("|tracked x| x", "forall|tracked x| x", "proof_fn |tracked #[a] x: A, y| x", "move proof_fn[Mut] |x| -> tracked A { x }", "proof_fn[ReqEns<A>] |x| x", "|x| ensures a, b { x }", "|ghost| ghost", "async move || x")) {
+      // (in proof code, as here, a closure that is not `proof_fn` has no `tracked` arguments: Verus at the pin)
+      for (ok <- Vector("forall|tracked x| x", "proof_fn |tracked #[a] x: A, y| x", "move proof_fn[Mut] |x| -> tracked A { x }", "proof_fn[ReqEns<A>] |x| x", "|x| ensures a, b { x }", "|ghost| ghost", "async move || x")) {
         val (_, _, r) = stmts(s"let c = $ok;")
         assert(!r.hasError, s"$ok: ${errs(r)}")
       }
-      for (bad <- Vector("|ghost x| x", "proof_fn |#[a] tracked x| x", "|x| -> tracked A { x }", "proof_fn[ReqEns<A>] |x| requires a { x }", "proof_fn[Foo] |x| x", "|x| requires a x")) {
+      for (bad <- Vector("|tracked x| x", "|ghost x| x", "proof_fn |#[a] tracked x| x", "|x| -> tracked A { x }", "proof_fn[ReqEns<A>] |x| requires a { x }", "proof_fn[Foo] |x| x", "|x| requires a x")) {
         val (_, idx, r) = stmts(s"let c = $bad; let after = 1;")
         assert(r.hasError && idx.locals(String("f")).elements.exists(_.name.value == "after"), bad)
       }
@@ -2981,6 +2982,58 @@ class RustParserUnitTest extends TestSuite {
         def forms(idx: RustIndex) = idx.allItems.elements.toVector.flatMap(i => (i.clauses.elements ++ i.innerClauses.elements).map(_.form)).distinct
         if (!name.startsWith("call")) assert(forms(im) == Vector(SpecForm.Macro) && forms(it) == Vector(SpecForm.Attribute), (name, forms(im), forms(it)))
       }
+    }
+
+    * - {
+      // The productions of inventory §4 with few verdicts of their own (plan, "Production mapping"): per-entry attributes,
+      // the struct-literal restriction in clause heads and loop conditions, `choose`, an outer `#[trigger]`, chained and
+      // non-associative comparisons, `->`, `final`, `old`, casts to `int` and `nat`, `is`, `matches`, `has`, `@`, extended
+      // equality, a leading `&&&`, `#[via_fn]`, `tracked` closure arguments (in ghost code, of `proof_fn` closures only), `proof_fn`
+      // closures, a call-site `atomically`, and the function types `FnSpec`, `spec_fn`, and `proof_fn`, with the verdicts of
+      // Verus itself at the pin. (A `proof_fn` closure in exec code is left to Verus, as is whether code is ghost.)
+      for (ok <- Vector(
+        "verus! { fn f(r: u8) ensures #![verifier::proof_note(\"n\")] r > 0 { } }",
+        "verus! { fn f(r: u8) ensures #[verifier::custom_err(\"m\")] r > 0 { } }",
+        "#[verus_spec(ensures #![verifier::proof_note(\"n\")] r > 0)] fn f(r: u8) { }",
+        "verus! { proof fn f() { let x = choose|i: int| i > 0; } }",
+        "verus! { proof fn f() { let (x, y) = choose|i: int, j: int| i > j; } }",
+        "verus! { proof fn f(s: Seq<int>) { assert(forall|i: int| #[trigger] s[i] == 0 ==> true); } }",
+        "verus! { proof fn f(a: int, b: int, c: int) { assert(a <= b < c ==> a < c); } }",
+        "verus! { enum E { V { x: u8 } } proof fn f(e: E) { assert(e->x == 0); } }",
+        "verus! { fn f(x: &mut u8) ensures *final(x) == 1 { *x = 1; } }",
+        "verus! { fn f(x: &mut u8) ensures *final(x) == *old(x) { } }",
+        "verus! { proof fn f(x: u8) { assert(x as int >= 0 && x as nat >= 0); } }",
+        "verus! { enum E { A, B } proof fn f(e: E) { assert(e is A || !(e is B)); } }",
+        "verus! { enum E { A(u8), B } proof fn f(e: E) { assert(e matches E::A(x) ==> x > 0); } }",
+        "verus! { proof fn f(s: Set<int>) { assert(s has 1 ==> true); } }",
+        "verus! { proof fn f(v: Vec<u8>) { assert(v@.len() >= 0); } }",
+        "verus! { proof fn f(a: Seq<int>) { assert(a =~= a); assert(a =~~= a); } }",
+        "verus! { spec fn f(x: nat) -> nat decreases x via v { 0 } #[via_fn] proof fn v(x: nat) { } }",
+        "verus! { proof fn f() { let c = proof_fn|x: u8| -> u8 { x }; } }",
+        "verus! { proof fn f() { let c = proof_fn[Copy]|x: u8| -> u8 { x }; } }",
+        "verus! { fn g(x: u8) -> u8 atomically (au) { (a: u8) -> (b: u8), } { x } fn f() { g(1) atomically |u| { }; } }",
+        "verus! { spec fn f(g: FnSpec(u8) -> u8) -> u8 { g(1) } }",
+        "verus! { spec fn f(g: spec_fn(u8) -> u8) -> u8 { g(1) } }",
+        "verus! { proof fn f(tracked g: proof_fn(tracked u8) -> u8) { } }",
+        "verus! { fn f() { let c = |tracked x| x; } }",
+        "verus! { struct Foo { a: u8 } fn f(x: Foo) requires x == (Foo { a: 5 }) { } }",
+        "verus! { struct Foo { a: u8 } proof fn f(x: Foo) { assert(x == Foo { a: 5 }); } }"))
+        assert(!parse(ok)._2.hasError, s"$ok: ${errs(parse(ok)._2)}")
+      for (bad <- Vector(
+        "verus! { fn f(r: u8) ensures r > #![verifier::proof_note(\"n\")] 0 { } }",
+        "verus! { proof fn f() { let x = choose(i: int) i > 0; } }",
+        "verus! { proof fn f(a: bool, b: bool) { assert(&&& a &&& b ==> a); } }",
+        "verus! { proof fn f(a: bool, b: bool) { assert(a <==> b <==> a); } }",
+        "verus! { proof fn f(a: int) { assert(a is 1); } }",
+        "verus! { proof fn f() { let c = |tracked x: u8| -> u8 { x }; } }",
+        "verus! { proof fn f(tracked g: proof_fn<'static, ()>[Copy](u8) -> tracked u8) { } }",
+        "verus! { proof fn f() { let c = |tracked x| x; } }",
+        "verus! { spec fn f() -> int { let c = |tracked x: int| x; 1 } }",
+        "verus! { struct Foo { a: u8 } fn f(x: Foo) requires x == Foo { a: 5 } { } }",
+        "verus! { struct Foo { a: u8 } fn f(x: Foo) ensures x == Foo { a: 5 }, { } }",
+        "verus! { struct Foo { a: u8 } fn f(x: Foo) { while x == Foo { a: 5 } invariant true { } } }",
+        "verus! { struct Foo { a: u8 } fn f(x: Foo) { while true invariant x == Foo { a: 5 }, { } } }"))
+        assert(parse(bad)._2.hasError, s"accepted: $bad")
     }
 
     * - {
