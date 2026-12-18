@@ -526,8 +526,9 @@ class RustParserSpikeTest extends TestSuite {
       // form with verus_syn's `SignatureSpecAttr`, `LoopSpec`, and `WithSpecOnExpr`, and the arguments of `calc!`,
       // `atomic_with_ghost!`, and `struct_with_invariants!` with the parsers of `builtin_macros` (`orc5`, in the review
       // archive). Each directory in the `parsers.oracle` system property (separated by the path separator) holds `files.txt` and the dump
-      // `<i>.o` of its i-th file. Bindings (name, kind, mutability, mode), clause entries, what each name use sees and
-      // resolves to, and the trees (node kinds and spans, but of patterns, which the bindings compare) must agree. The oracle
+      // `<i>.o` of its i-th file. Bindings (name, kind, mutability, mode), clause entries (span, keyword, and owner), what each
+      // name use sees and resolves to, and the trees (node kinds and spans, but of patterns, which the bindings compare) must
+      // agree, and only the files listed in `expectedErrors` may be left out for an error here. The oracle
       // cannot see into `box` patterns (nightly, which syn keeps as tokens), and it binds the names of `with`, `by`, and
       // `atomically (au)` where they are entries here; a constant keeps only `ensures`. Our trees keep three shapes
       // otherwise: `&&x` is one reference and `x.0.0` one field access (the lexer's `&&` and `0.0` are one token each), and
@@ -535,6 +536,10 @@ class RustParserSpikeTest extends TestSuite {
       scala.Option(System.getProperty("parsers.oracle")) match {
         case scala.Some(dirs) =>
           var (files, ours, bindings, entries, uses, nodes, shapes) = (0, 0, 0, 0, 0, 0, 0)
+          // the files that syn accepts and this parser rejects, each for a reason recorded in the plan (step 11): nightly
+          // syntax in rustc, and probes with `cfg_attr(any(), …)`; another one would leave the comparison unseen
+          val expectedErrors = Vector("rustc_hir_analysis/src/check/compare_impl_item.rs", "rustc_mir_build/src/builder/matches/mod.rs",
+            "rustc_mir_build/src/builder/custom/mod.rs", "rustc_mir_build/src/thir/pattern/check_match.rs", "orc5w/pr/5.rs", "orc5w/pr/7.rs")
           val diffs = scala.collection.mutable.ArrayBuffer[Predef.String]()
           val boxed = scala.collection.mutable.TreeSet[Predef.String]()
           val boxPattern = "(Some|Ok|Err)?\\(box |box \\[".r
@@ -546,7 +551,7 @@ class RustParserSpikeTest extends TestSuite {
                 val src = new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(f)), "UTF-8")
                 val r = Reporter.create
                 val idx = RustItemParser.parseText(None(), String(src), r)
-                if (r.hasError.value) ours += 1 else {
+                if (r.hasError.value) { ours += 1; if (!expectedErrors.exists(x => f.endsWith(x))) diffs += s"$f: rejected here, not by the oracle: ${r.errors.elements.head.text.value}" } else {
                   files += 1
                   val d = scala.collection.mutable.ArrayBuffer[Predef.String]()
                   def line(o: Int): Int = src.codePoints().limit(o.toLong).filter(_ == '\n').count().toInt + 1
@@ -559,18 +564,32 @@ class RustParserSpikeTest extends TestSuite {
                   val (cx, cy) = (multi(theirs), multi(mine))
                   for ((x, n) <- cx if cy.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).toInt)}: binding missing: $x"
                   for ((x, n) <- cy if cx.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).toInt)}: binding extra: $x"
-                  // clause entries, and the `when` and `via` parts, which the oracle takes as entries
-                  val oe = O.filter(_.startsWith("S Clause ")).map { l => val w = l.split(" ")(2).split(":"); s"${w(0)}:${w(1)}" }
+                  // clause entries with their keywords, and the `when` and `via` parts, which the oracle takes as entries
+                  // (`S Clause lo:hi parent`, then `K lo:hi keyword`)
+                  val oe = O.filter(_.startsWith("K ")).map(_.trim)
                   val skip = scala.collection.immutable.Set("with", "by", "atomically")
                   val ue = (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements
                                  if !skip.contains(c.keyword.value) && !(c.context == ClauseContext.Constant && c.keyword.value != "ensures"); e <- c.entries.elements)
-                    yield s"${e.span.offset}:${e.span.end}") ++
+                    yield s"K ${e.span.offset}:${e.span.end} ${c.keyword.value}") ++
                     (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements if c.context != ClauseContext.Constant;
-                          q <- c.parts.elements if q.keyword.value == "when" || q.keyword.value == "via") yield s"${q.entry.span.offset}:${q.entry.span.end}")
+                          q <- c.parts.elements if q.keyword.value == "when" || q.keyword.value == "via") yield s"K ${q.entry.span.offset}:${q.entry.span.end} ${q.keyword.value}")
                   entries += oe.size
                   val (eo, eu) = (multi(oe), multi(ue))
-                  for ((x, n) <- eo if eu.getOrElse(x, 0) < n) d += s"$f:${line(x.split(":")(0).toInt)}: entry missing at $x"
-                  for ((x, n) <- eu if eo.getOrElse(x, 0) < n) d += s"$f:${line(x.split(":")(0).toInt)}: entry extra at $x"
+                  for ((x, n) <- eo if eu.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).split(":")(0).toInt)}: entry missing: $x"
+                  for ((x, n) <- eu if eo.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).split(":")(0).toInt)}: entry extra: $x"
+                  // the owner of each entry: the nearest scope around it that is not one a contract adds (a result, the names
+                  // of `with`, an atomic spec's permissions, a loop's iterator), by its kind and start
+                  val added = scala.collection.immutable.Set("Return", "With", "AtomicSpec", "AtomicUpdate", "LoopIterator", "Iterated", "Clause")
+                  val oOwner = { val last = scala.collection.mutable.HashMap[Predef.String, (Predef.String, Predef.String)](); val r = scala.collection.mutable.ArrayBuffer[(Predef.String, Predef.String)]()
+                    for (w <- O.filter(_.startsWith("S ")).map(_.trim.split(" "))) {
+                      if (w(1) == "Clause") { var p = w(3); var k = last.get(p); while (k.exists(x => added.contains(x._1))) { p = k.get._2; k = last.get(p) }; r += (w(2) -> s"${k.map(_._1).getOrElse("-")} ${p.split(":")(0)}") }
+                      last(w(2)) = (w(1), w(3)) }
+                    r.toVector }
+                  val scopeById = idx.allScopes.elements.toVector.map(x => x.id.toInt -> x).toMap
+                  def owner(id: Int): Predef.String = { var o = scopeById.get(id).flatMap(x => scopeById.get(x.parent.toInt)); while (o.exists(x => added.contains(x.kind.toString))) o = scopeById.get(o.get.parent.toInt); o.map(x => s"${x.kind} ${x.span.offset}").getOrElse("- -") }
+                  val uOwner = (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements; e <- c.entries.elements ++ c.parts.elements.map(_.entry)) yield
+                    s"${e.span.offset}:${e.span.end}" -> owner(e.scope.toInt)).groupBy(_._1).map(x => x._1 -> x._2.map(_._2).toSet)
+                  for ((e, o) <- oOwner if !uOwner.getOrElse(e, scala.collection.immutable.Set[Predef.String]()).contains(o)) d += s"$f:${line(e.split(":")(0).toInt)}: the entry at $e belongs to $o, not ${uOwner.getOrElse(e, scala.collection.immutable.Set[Predef.String]()).mkString(", ")}"
                   // trees, from after leading attributes and doc comments on both sides
                   val cps = src.codePoints().toArray
                   def rr(lo: Int, e: Int): Predef.String = { var a = lo; var go = true

@@ -2845,7 +2845,7 @@ class RustParserUnitTest extends TestSuite {
         idx.getImpl(String("S<T>"), Some(String("Tr")), Some(String("T : Clone"))).size == Z(1) && idx.getImpl(String("S<T>"), Some(String("Tr")), Some(String("T"))).isEmpty)
       assert(idx.implsForType(String("S<T>")).size == Z(2) && idx.implMethod(String("S<T>"), String("m")).elements.map(_.pathString.value).toVector == Vector("<S<T>>::m", "<Tr for S<T>>::m"))
       assert(idx.traitMethod(String("Tr"), String("n")).size == Z(1) && idx.traitMethod(String("Tr"), String("z")).isEmpty)
-      assert(idx.fields(String("S")).elements.map(_.name.value).toVector == Vector("a", "b") && idx.fields(String("E::C")).elements.map(_.name.value).toVector == Vector("c") &&
+      assert(idx.fields(String("S")).elements.flatMap(_._2.elements).map(_.name.value).toVector == Vector("a", "b") && idx.fields(String("E::C")).elements.flatMap(_._2.elements).map(_.name.value).toVector == Vector("c") &&
         idx.field(String("E::B"), String("0")).size == Z(1) && idx.fields(String("Nope")).isEmpty)
       assert(idx.marker(String("M1")).size == Z(1) && idx.marker(String("M2")).isEmpty)
       assert(idx.gumboDocOwners(String("g1")).elements.map(_.name.value).toVector == Vector("gx"))
@@ -2903,7 +2903,89 @@ class RustParserUnitTest extends TestSuite {
       assert(!i12.allSymbols.elements.exists(_.name.value == "core::mem::swap::<T>"))
       // 13: struct_with_invariants! outside verus!, which wraps its output in verus! itself
       val (i13, r13) = parse("struct_with_invariants!{ pub struct Lock { pub a: u64 } pub open spec fn wf(&self) -> bool { predicate { self.a > 0 } } }\nfn use_it(l: Lock) -> u64 { l.a }")
-      assert(!r13.hasError && i13.structs.elements.exists(_.name.value == "Lock") && i13.fields(String("Lock")).size == Z(1), errs(r13))
+      assert(!r13.hasError && i13.structs.elements.exists(_.name.value == "Lock") && i13.fields(String("Lock")).size == Z(1) && i13.fields(String("Lock"))(0)._2.size == Z(1), errs(r13))
+    }
+
+    * - {
+      // Claude review p7, 1: an uncertain item gives uncertain derived records, also when it is uncertain because it runs
+      // into damage, and also in a struct_with_invariants! that is not a struct and a function. 1,000 single-token edits
+      // of a source with every kind of derived record.
+      val (i1, _) = parse("verus! {\n#[verus_spec(with Tracked(x): Tracked<u8>)]\nfn f() {}\nfn g() -> u8 atomically (au) { type P, (x: u8) -> (y: u8), } { 0 }\n)\n}")
+      assert(i1.derived.size == Z(2) && i1.derived.elements.forall(_.uncertain.value), i1.derived)
+      val src =
+        """verus! {
+struct_with_invariants!{
+    pub struct Lock {
+        pub a: AtomicU64<_, u64, _>,
+        pub b: u64,
+    }
+    pub open spec fn wf(&self) -> bool {
+        invariant on a with (b) forall |i: int| where (i > 0) specifically (i) is (v: u64, g: u64) {
+            // guarantee G1
+            v == g && b == 0 }
+        predicate { self.b == 0 }
+    }
+}
+proof fn f(a: Seq<int>, b: Seq<int>, m: Map<int, int>, Tracked(c): Tracked<OpenInvariantCredit>, i: &AtomicInvariant<u8, u8, u8>) {
+    let s = seq![1int, 2int, 3int];
+    let t = set![1int, 2int];
+    let n = map![1int => 2int, 3int => 4int];
+    let u = seq![0int; 3];
+    assert_seqs_equal!(s, s, i => { assert(s[i] == s[i]); });
+    assert_maps_equal!(m, m, k: int => { });
+    assert_by_contradiction!(true, { assert(false); });
+    open_atomic_invariant!(c => i => inner => { let x = 1u8; });
+    calc! {
+        (<=)
+        1int; (==) { assert(true); }
+        1int; (<) { }
+        2int;
+    }
+}
+fn g(i: &AtomicInvariant<u8, u8, u8>) -> (r: u8)
+    atomically (au) { type FooPred, (x: u8) -> (y: u8), requires x > 0, ensures y > 0, }
+{
+    open_atomic_invariant!(i => inner => { let x = 1u8; });
+    let r = atomic_with_ghost!(a => fetch_add(1); update prev -> next; returning ret; ghost g => { assert(prev == next); });
+    open_atomic_update!(au, p => { p });
+    0
+}
+#[verus_verify(dual_spec(spec_h))]
+#[verus_spec(r => requires x > 0 ensures r > 0)]
+fn h(x: u8) -> u8 { x }
+#[verus_spec(with Tracked(t): Tracked<u8>)]
+fn k() {}
+}
+"""
+      val toks = RustLexer.lex(org.sireum.hamr.codegen.common.parsers.SourceText.create(None(), String(src)), Reporter.create).tokens.elements.toVector.filter(_.kind != RustTokenKind.Eof)
+      val words = Vector("{", "}", "(", ")", "[", "]", ";", ",", "=>", "|", "<", ">", "fn", "ghost", "tracked", "invariant", "predicate", "update", "type", "#", "!", "x")
+      val rnd = new scala.util.Random(20261218L)
+      var bad = Vector[Predef.String]()
+      for (_ <- 0 until 1000) {
+        val t = toks(rnd.nextInt(toks.size))
+        val (o, e) = (t.span.offset.toInt, t.span.end.toInt)
+        val w = words(rnd.nextInt(words.size))
+        val m = rnd.nextInt(3) match {
+          case 0 => src.substring(0, o) + src.substring(e)
+          case 1 => src.substring(0, o) + w + " " + src.substring(o)
+          case _ => src.substring(0, o) + w + src.substring(e)
+        }
+        val (idx, _) = parse(m)
+        val unc = idx.allItems.elements.filter(_.uncertain.value).map(i => (i.path, i.span)).toSet
+        for (d <- idx.derived.elements if !d.uncertain.value && unc.contains((d.sourcePath, d.sourceSpan))) bad :+= s"${d.name.value} in: $m"
+      }
+      assert(bad.isEmpty, bad.take(3))
+      // 4: cfg-gated alternatives are separate candidates; the fields and symbols of an uncertain item say so
+      val (i4, _) = parse("#[cfg(feature = \"a\")]\nstruct S { x: u8 }\n#[cfg(not(feature = \"a\"))]\nstruct S { x: u16, y: u8 }\nstruct T { a: u8 \nfn g() {}")
+      assert(i4.fields(String("S")).elements.map(o => o._2.elements.map(f => s"${f.name.value}:${f.typeText.value}").mkString(",")).toVector == Vector("x:u8", "x:u16,y:u8"))
+      assert(i4.field(String("S"), String("y")).size == Z(1) && i4.fields(String("T")).elements.forall(_._1.uncertain.value))
+      assert(i4.allSymbols.elements.filter(_.name.value.startsWith("T")).forall(_.uncertain.value) && !i4.allSymbols.elements.exists(x => x.name.value == "S::x" && x.uncertain.value))
+      // 5: a type macro and a qualified path are expressions as the macro reads the element type (Verus judged each)
+      for ((t, ok) <- Seq("tk!(Option<u8>)" -> true, "<S as T>::A" -> true, "<Vec<u8> as T>::A" -> true, "Option::<u8>" -> true, "Option<u8>" -> false,
+        "(Option<u8>, u8)" -> false, "<S as T>::A<u8>" -> false)) {
+        val (_, r5) = parse(s"verus! { proof fn f(a: Map<u8, u8>, b: Map<u8, u8>) { assert_maps_equal!(a, b, k: $t => { }); } }")
+        assert(r5.hasError.value != ok, s"$t: ${errs(r5)}")
+      }
     }
 
     * - {
