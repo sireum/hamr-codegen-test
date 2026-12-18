@@ -2906,6 +2906,84 @@ class RustParserUnitTest extends TestSuite {
     }
 
     * - {
+      // Paired fixtures (exit criterion): the macro form and the attribute form of one contract give the same index but for
+      // the recorded form, for each owner and clause kind: functions (every clause, and an atomic spec), constants, statics,
+      // `while`, `loop`, `for` with its iterator, and closures. Calls have no macro form: `proof_with!` and `verus_spec(with …)`
+      // are paired. The view of an owner: its clauses by keyword (the forms order them differently), and for each entry and part
+      // its text, id, mode, type, and what it sees, its tree and what `symbolAt` gives at each offset, relative to the entry's
+      // start, and `gumboClause` for each id. Verus at the pin accepts all 20 sources (a name that is unknown aside).
+      def vis(idx: RustIndex, s: Option[Scope]): Predef.String = s match {
+        case Some(sc) => val ss = idx.visibleScopes(sc.id).elements.toSet; idx.allBindings.elements.filter(b => ss(b.scope)).map(_.name.value).distinct.sorted.mkString(" ")
+        case _ => "-"
+      }
+      def scopeOf(idx: RustIndex, id: Z): Option[Scope] = idx.allScopes.elements.find(_.id == id) match { case scala.Some(s) => Some(s); case _ => None() }
+      def view(idx: RustIndex, path: Predef.String): Vector[Predef.String] = {
+        val it = idx.allItems.elements.find(_.pathString.value == path).get
+        def tree(n: org.sireum.hamr.codegen.common.parsers.SyntaxNode[RustNodeKind.Type], base: Int): Vector[Predef.String] =
+          s"${n.kind}@${n.span.offset.toInt - base}+${n.span.length}" +: n.children.elements.toVector.flatMap(tree(_, base))
+        def entry(e: ClauseEntry, tag: Predef.String): Vector[Predef.String] = {
+          val base = e.span.offset.toInt
+          val head = s"  $tag '${text(idx, e.span).replaceAll("\\s+", " ")}' id=${e.gumboOpt.map(_.id.value)} mode=${e.mode.value} type=${e.typeText.value} sees=[${vis(idx, scopeOf(idx, e.scope))}]"
+          var last = ""
+          val at = scala.collection.mutable.ArrayBuffer[Predef.String]()
+          for (k <- 0 until e.span.length.toInt) {
+            val d = idx.symbolAt(Z(base + k)) match {
+              case Some(a) => s"${a.kind} own=${a.entryOpt.map(_.span == e.span)} b=${a.bindingOpt.map(b => s"${b.name.value}/${b.kind}/${b.nameSpan.offset.toInt - base}")} sees=[${vis(idx, a.scopeOpt)}]"
+              case _ => "none"
+            }
+            if (d != last) { at += s"    @$k $d"; last = d }
+          }
+          (head +: (e.nodeOpt match { case Some(n) => tree(n, base); case _ => Vector() }).map("    " + _)) ++ at
+        }
+        val cs = (it.clauses.elements ++ it.innerClauses.elements).toVector.map { c =>
+          s"${c.context} ${c.keyword.value} owner='${text(idx, c.ownerSpan)}' triggers=${c.triggers.size}" +:
+            (c.entries.elements.toVector.flatMap(entry(_, "entry")) ++ c.parts.elements.toVector.flatMap(q => entry(q.entry, s"part ${q.keyword.value}")))
+        }
+        val ids = for (c <- (it.clauses.elements ++ it.innerClauses.elements).toVector; e <- c.entries.elements.toVector; g <- (e.gumboOpt match { case Some(x) => Vector(x); case _ => Vector() }))
+          yield { val (one, n) = idx.gumboClause(String(path), g.id); s"gumboClause(${g.id.value}) = ${one.map(x => s"${x._1.value} '${text(idx, x._2.span)}'")} of $n" }
+        cs.sortBy(_.head).flatten ++ ids
+      }
+      val pairs: Vector[(Predef.String, Predef.String, Predef.String, Predef.String)] = Vector(
+        ("function", "f",
+          "verus! { fn f(q: u8, x: u8) -> (r: u8) by(nonlinear_arith) requires\n// assume fa\nq > 0, { q }, q > 3 recommends q > 1, via v ensures #![trigger g(x)] #![auto]\n// guarantee fb\ng(x) == r, default_ensures r > 0 returns q decreases q, x when q > 0 via w opens_invariants any / [q, x] no_unwind when q > 2 { q } }",
+          "#[verus_spec(r => by(nonlinear_arith) requires\n// assume fa\nq > 0, { q }, q > 3 recommends q > 1, via v ensures #![trigger g(x)] #![auto]\n// guarantee fb\ng(x) == r, default_ensures r > 0 returns q decreases q, x when q > 0 via w opens_invariants any / [q, x] no_unwind when q > 2)] fn f(q: u8, x: u8) -> u8 { q }"),
+        ("atomic spec", "f",
+          "verus! { fn f(q: u8) -> (r: u8) atomically (au) { type P, (a: u8) -> (b: u8), requires\n// assume aa\na > q, ensures b > a, outer_mask any, inner_mask [q], } { q } }",
+          "#[verus_spec(r => atomically (au) { type P, (a: u8) -> (b: u8), requires\n// assume aa\na > q, ensures b > a, outer_mask any, inner_mask [q], })] fn f(q: u8) -> u8 { q }"),
+        ("constant", "K", "verus! { exec const K: u8 ensures\n// guarantee ka\nK > 0, { 1 } }", "#[verus_spec(ensures\n// guarantee ka\nK > 0)] const K: u8 = 1;"),
+        ("static", "S", "verus! { exec static S: u8 ensures\n// guarantee sa\nS > 0, { 1 } }", "#[verus_spec(ensures\n// guarantee sa\nS > 0)] static S: u8 = 1;"),
+        ("while", "f",
+          "verus! { fn f(a: u8, o: Option<u8>) { while let Some(y) = o invariant_except_break\n// invariant wa\ny > 1, invariant a > y, ensures a > 3, decreases a, { } } }",
+          "#[verus_spec] fn f(a: u8, o: Option<u8>) { #[verus_spec(invariant a > y, invariant_except_break\n// invariant wa\ny > 1, ensures a > 3, decreases a)] while let Some(y) = o { } }"),
+        ("loop", "f",
+          "verus! { fn f(a: u8) { loop invariant_except_break\n// invariant la\na > 1, invariant a > 2, ensures a > 3, decreases a, { } } }",
+          "#[verus_spec] fn f(a: u8) { #[verus_spec(invariant a > 2, invariant_except_break\n// invariant la\na > 1, ensures a > 3, decreases a)] loop { } }"),
+        ("for", "f",
+          "verus! { fn f(a: u8) { for x in it: 0..a invariant_except_break\n// invariant ra\nx > 1, invariant it.pos > x, ensures a > 3, decreases a, { } } }",
+          "#[verus_spec] fn f(a: u8) { #[verus_spec(it => invariant it.pos > x, invariant_except_break\n// invariant ra\nx > 1, ensures a > 3, decreases a)] for x in 0..a { } }"),
+        ("closure", "f",
+          "verus! { fn f(a: u8) { let c = |p: u8| -> (r: u8) requires\n// assume ca\np > a, ensures r > p, { p }; } }",
+          "#[verus_spec] fn f(a: u8) { let c = #[verus_spec(r => requires\n// assume ca\np > a, ensures r > p)] |p: u8| -> u8 { p }; }"),
+        ("call on a let", "f",
+          "#[verus_spec] fn f(t: u8) { proof_with!(Tracked(t), Ghost(1) => (Ghost(z), w) |= Ghost(v)); let y = g(t); }",
+          "#[verus_spec] fn f(t: u8) { #[verus_spec(with Tracked(t), Ghost(1) => (Ghost(z), w) |= Ghost(v))] let y = g(t); }"),
+        ("call", "f",
+          "#[verus_spec] fn f(t: u8) { proof_with!(Tracked(t) => Ghost(n)); g(t); }",
+          "#[verus_spec] fn f(t: u8) { #[verus_spec(with Tracked(t) => Ghost(n))] g(t); }")
+  )
+      for ((name, path, m, t) <- pairs) {
+        val ((im, rm), (it, rt)) = (parse(m), parse(t))
+        assert(!rm.hasError && !rt.hasError, (name, errs(rm), errs(rt)))
+        val (vm, vt) = (view(im, path), view(it, path))
+        // (each has an id, but calls: `with` has no labels)
+        assert(vm == vt && (name.startsWith("call") || vm.exists(_.contains("id=Some"))), (name, vm.diff(vt), vt.diff(vm)))
+        // (only the recorded form differs)
+        def forms(idx: RustIndex) = idx.allItems.elements.toVector.flatMap(i => (i.clauses.elements ++ i.innerClauses.elements).map(_.form)).distinct
+        if (!name.startsWith("call")) assert(forms(im) == Vector(SpecForm.Macro) && forms(it) == Vector(SpecForm.Attribute), (name, forms(im), forms(it)))
+      }
+    }
+
+    * - {
       // found by the Phase 2 oracle: a `let` right after the parenthesis of `proof_decl!(…)` is declared in the block too
       // (Verus at the pin accepts `x` in the later `proof!`)
       for (src <- Vector("#[verus_spec] fn f() { proof_decl!(let ghost x = 1int;); proof! { Q1; } }", "#[verus_spec] fn f() { proof_decl! { let ghost x = 1int; } proof! { Q1; } }")) {
