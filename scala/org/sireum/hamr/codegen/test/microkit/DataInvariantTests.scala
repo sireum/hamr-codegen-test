@@ -7,6 +7,9 @@ package org.sireum.hamr.codegen.test.microkit
 // of it (Temps, also used directly as a port), and a struct holding that array with an invariant
 // of its own (Reading).  models/DataInvariants/sysml-libcall has an invariant that calls a GUMBO
 // library function, which codegen rejects until the library specs move into data_inv (step 8).
+// sysml-names and sysml-clash cover names (Codex's review of step 1): an enum path of a package
+// that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
+// GUMBO library named data_inv.
 //
 // The tests check the generated Verus text (whitespace-normalized), verify the crate with Verus
 // when cargo-verus is on the PATH (cancelled otherwise), together with a small proof that
@@ -36,6 +39,8 @@ class DataInvariantTests extends TestSuite with TestScratch {
   val modelDir: Os.Path = MicrokitTestUtil.resourcesDir / "models" / "DataInvariants"
   val sysmlDir: Os.Path = modelDir / "sysml"
   val libCallDir: Os.Path = modelDir / "sysml-libcall"
+  val namesDir: Os.Path = modelDir / "sysml-names"
+  val clashDir: Os.Path = modelDir / "sysml-clash"
   val scratch: Os.Path = scratchBase / "hamr-data-invariant-test"
 
   def loadModel(dir: Os.Path, packageName: String): Aadl =
@@ -149,8 +154,20 @@ class DataInvariantTests extends TestSuite with TestScratch {
         |}
         |""".stripMargin))
     val verus = proc"make verus".at(crates / "data_inv").run()
+    (crates / "data_inv" / "target").removeAll()
     assert(verus.ok, s"make verus failed:\n${verus.out}\n${verus.err}")
+  }
+
+  // plain cargo, which erases the spec functions; separate from Verus so it runs without
+  // cargo-verus too (Codex step 1 review)
+  "Cargo: data_inv builds without Verus" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "check" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    (generated / "crates").copyOverTo(crates)
     val check = proc"make check".at(crates / "data_inv").run()
+    (crates / "data_inv" / "target").removeAll()
     assert(check.ok, s"make check failed:\n${check.out}\n${check.err}")
   }
 
@@ -162,5 +179,46 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(e.text.value.contains("Data invariant NonNegative of DataInvariantsLibCall::Level"), e.text.value)
     assert(e.text.value.contains("LevelLib::nonNegative"), e.text.value)
     assert(e.posOpt.nonEmpty, "the error has no position")
+  }
+
+  // models/DataInvariants/sysml-names (Codex step 1 review): an enum path of a package that also
+  // holds a GUMBO library is not a library call, and a nested field named `size` is a field
+  lazy val namesGenerated: Os.Path = {
+    val out = scratch / "names"
+    val r = runCodegen(namesDir, "din", out)
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/DataInvariants/sysml-names reported errors")
+    out / "microkit"
+  }
+
+  "an enum path of a package holding a GUMBO library is not a library call" in {
+    val text = (namesGenerated / "crates" / "data_inv" / "src" / "Shared.rs").read.value.replaceAll("\\s+", " ")
+    assert(text.contains("pub open spec fn Item_IsGood_spec(value: data::Shared::Item) -> bool {"), text)
+    assert(text.contains("Shared::Kind::Good"), text)
+  }
+
+  "a nested field named like a collection method is a field" in {
+    val text = (namesGenerated / "crates" / "data_inv" / "src" / "Shared.rs").read.value.replaceAll("\\s+", " ")
+    assert(text.contains("value.child.size"), text)
+    assert(!text.contains("value.child.len()"), text)
+  }
+
+  "Verus: the names model's data_inv verifies" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crate = namesGenerated / "crates" / "data_inv"
+    val verus = proc"make verus".at(crate).run()
+    (crate / "target").removeAll()
+    assert(verus.ok, s"make verus failed:\n${verus.out}\n${verus.err}")
+  }
+
+  // models/DataInvariants/sysml-clash (Codex step 1 review)
+  "colliding predicate names and a library named data_inv are positioned codegen errors" in {
+    val r = runCodegen(clashDir, "dic", scratch / "clash")
+    val collision = r.errors.elements.filter(m => m.text.value.contains("D_Inv_Guard_T_spec is generated both for"))
+    assert(collision.size == 1, s"expected one name-collision error, got: ${r.errors}")
+    assert(collision(0).posOpt.nonEmpty, "the collision error has no position")
+    val reserved = r.errors.elements.filter(m => m.text.value.contains("A GUMBO library named data_inv collides"))
+    assert(reserved.size == 1, s"expected one reserved-name error, got: ${r.errors}")
+    assert(reserved(0).posOpt.nonEmpty, "the reserved-name error has no position")
   }
 }
