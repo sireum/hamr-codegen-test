@@ -3020,6 +3020,179 @@ fn k() {}
     }
 
     * - {
+      // Criterion 7, position spot checks (Phase 3, step 8): the name, item, and body spans of a representative item of every
+      // indexed kind, and of fields, variants, parameters, locals, shadowing, destructuring, and duplicate impl methods. An
+      // item's span starts at its attributes (not its doc comment); a tuple field is named by position, at its type. The
+      // spans are pinned by offset and length as well as text.
+      val src = Vector(
+        "use a::b;",
+        "extern crate c;",
+        "/// doc",
+        "#[inline]",
+        "pub const A: u8 = 1;",
+        "static B: u8 = 2;",
+        "type T = Vec<u8>;",
+        "pub struct S { pub a: u8, b: Vec<u8> }",
+        "struct P(u8, pub u16);",
+        "enum E { X, Y(u8), Z { z: u8 } }",
+        "union U { u: u8 }",
+        "trait Tr { fn q(&self) -> u8; }",
+        "impl S { fn m(&self) {} fn m(&self, k: u8) {} }",
+        "mod md { fn inner() {} }",
+        "macro_rules! mm { () => {} }",
+        "foo!(a);",
+        "extern \"C\" { fn ext(x: u8); }",
+        "verus! {",
+        "pub open spec fn sp(x: u8) -> bool { x > 0 }",
+        "proof fn pf(t: (u8, u8)) ensures true { let (a, b) = t; let a = a; }",
+        "broadcast group bg { sp }",
+        "broadcast use bg;",
+        "assume_specification[ f ](x: u8) -> u8;",
+        "global size_of usize == 8;",
+        "}",
+        "fn g(x: u8, (y, z): (u8, u8)) -> u8 { let x = x + 1; let x = x * 2; let Some(w) = Some(y) else { return 0; }; x + w + z }").mkString("\n")
+      val (idx, r) = parse(src)
+      assert(!r.hasError, errs(r))
+      // (offset and length with the text, so that two spans with the same text are told apart)
+      def t(s: Span): Predef.String = s"${s.offset}+${s.length} " + idx.source.text(s).value.replace("\n", "\\n")
+      def lc(o: Z): Predef.String = s"${idx.source.lineOf(o)}:${idx.source.columnOf(o)}"
+      val got = idx.allItems.elements.toVector.flatMap { i =>
+        Vector(s"${i.kind} ${i.pathString} | span[${t(i.span)}] | name[${i.nameSpanOpt.map(t).getOrElse("-")}] | body[${i.bodySpanOpt.map(t).getOrElse("-")}]") ++
+          i.fields.elements.map(f => s"   field ${f.name} name[${t(f.nameSpan)}] span[${t(f.span)}]") ++
+          i.variants.elements.map(v => s"   variant ${v.name} name[${t(v.nameSpan)}] span[${t(v.span)}]") ++
+          i.params.elements.map(p => s"   param [${p.patternText}] span[${t(p.span)}] name[${p.nameSpanOpt.map(t).getOrElse("-")}]") ++
+          (i.body match {
+            case Some(b) => b.bindings.elements.map(x => s"   binding ${x.name} ${x.kind} at ${lc(x.nameSpan.offset)} name[${t(x.nameSpan)}] pattern[${t(x.patternSpan)}] scope ${x.scope}")
+            case _ => Vector()
+          })
+      }
+      val expected = Vector(
+        "Use  | span[0+9 use a::b;] | name[-] | body[-]",
+        "ExternCrate  | span[10+15 extern crate c;] | name[-] | body[-]",
+        "Const A | span[34+30 #[inline]\\npub const A: u8 = 1;] | name[54+1 A] | body[-]",
+        "Static B | span[65+17 static B: u8 = 2;] | name[72+1 B] | body[-]",
+        "TypeAlias T | span[83+17 type T = Vec<u8>;] | name[88+1 T] | body[-]",
+        "Struct S | span[101+38 pub struct S { pub a: u8, b: Vec<u8> }] | name[112+1 S] | body[114+25 { pub a: u8, b: Vec<u8> }]",
+        "   field a name[120+1 a] span[116+9 pub a: u8]",
+        "   field b name[127+1 b] span[127+10 b: Vec<u8>]",
+        "Struct P | span[140+22 struct P(u8, pub u16);] | name[147+1 P] | body[-]",
+        "   field 0 name[149+2 u8] span[149+2 u8]",
+        "   field 1 name[157+3 u16] span[153+7 pub u16]",
+        "Enum E | span[163+32 enum E { X, Y(u8), Z { z: u8 } }] | name[168+1 E] | body[170+25 { X, Y(u8), Z { z: u8 } }]",
+        "   variant X name[172+1 X] span[172+1 X]",
+        "   variant Y name[175+1 Y] span[175+5 Y(u8)]",
+        "   variant Z name[182+1 Z] span[182+11 Z { z: u8 }]",
+        "Union U | span[196+17 union U { u: u8 }] | name[202+1 U] | body[204+9 { u: u8 }]",
+        "   field u name[206+1 u] span[206+5 u: u8]",
+        "Trait Tr | span[214+31 trait Tr { fn q(&self) -> u8; }] | name[220+2 Tr] | body[223+22 { fn q(&self) -> u8; }]",
+        "Fn Tr::q | span[225+18 fn q(&self) -> u8;] | name[228+1 q] | body[-]",
+        "   param [&self] span[230+5 &self] name[231+4 self]",
+        "   binding self Param at 12:18 name[231+4 self] pattern[230+5 &self] scope 0",
+        "Impl  | span[246+47 impl S { fn m(&self) {} fn m(&self, k: u8) {} }] | name[-] | body[253+40 { fn m(&self) {} fn m(&self, k: u8) {} }]",
+        "Fn <S>::m | span[255+14 fn m(&self) {}] | name[258+1 m] | body[267+2 {}]",
+        "   param [&self] span[260+5 &self] name[261+4 self]",
+        "   binding self Param at 13:16 name[261+4 self] pattern[260+5 &self] scope 1",
+        "Fn <S>::m | span[270+21 fn m(&self, k: u8) {}] | name[273+1 m] | body[289+2 {}]",
+        "   param [&self] span[275+5 &self] name[276+4 self]",
+        "   param [k] span[282+5 k: u8] name[282+1 k]",
+        "   binding self Param at 13:31 name[276+4 self] pattern[275+5 &self] scope 3",
+        "   binding k Param at 13:37 name[282+1 k] pattern[282+1 k] scope 3",
+        "Module md | span[294+24 mod md { fn inner() {} }] | name[298+2 md] | body[301+17 { fn inner() {} }]",
+        "Fn md::inner | span[303+13 fn inner() {}] | name[306+5 inner] | body[314+2 {}]",
+        "MacroRules mm | span[319+28 macro_rules! mm { () => {} }] | name[332+2 mm] | body[-]",
+        "MacroCall foo | span[348+8 foo!(a);] | name[-] | body[-]",
+        "ExternBlock  | span[357+29 extern \"C\" { fn ext(x: u8); }] | name[-] | body[368+18 { fn ext(x: u8); }]",
+        "Fn ext | span[370+14 fn ext(x: u8);] | name[373+3 ext] | body[-]",
+        "   param [x] span[377+5 x: u8] name[377+1 x]",
+        "   binding x Param at 17:21 name[377+1 x] pattern[377+1 x] scope 7",
+        "Fn sp | span[396+44 pub open spec fn sp(x: u8) -> bool { x > 0 }] | name[413+2 sp] | body[431+9 { x > 0 }]",
+        "   param [x] span[416+5 x: u8] name[416+1 x]",
+        "   binding x Param at 19:21 name[416+1 x] pattern[416+1 x] scope 8",
+        "Fn pf | span[441+68 proof fn pf(t: (u8, u8)) ensures true { let (a, b) = t; let a = a; }] | name[450+2 pf] | body[479+30 { let (a, b) = t; let a = a; }]",
+        "   param [t] span[453+11 t: (u8, u8)] name[453+1 t]",
+        "   binding t Param at 20:13 name[453+1 t] pattern[453+1 t] scope 10",
+        "   binding a Let at 20:46 name[486+1 a] pattern[485+6 (a, b)] scope 12",
+        "   binding b Let at 20:49 name[489+1 b] pattern[485+6 (a, b)] scope 12",
+        "   binding a Let at 20:61 name[501+1 a] pattern[501+1 a] scope 12",
+        "BroadcastGroup bg | span[510+25 broadcast group bg { sp }] | name[526+2 bg] | body[-]",
+        "BroadcastUse  | span[536+17 broadcast use bg;] | name[-] | body[-]",
+        "AssumeSpecification f | span[554+39 assume_specification[ f ](x: u8) -> u8;] | name[576+1 f] | body[-]",
+        "   param [x] span[580+5 x: u8] name[580+1 x]",
+        "   binding x Param at 23:27 name[580+1 x] pattern[580+1 x] scope 13",
+        "GlobalLayout  | span[594+26 global size_of usize == 8;] | name[-] | body[-]",
+        "Fn g | span[623+121 fn g(x: u8, (y, z): (u8, u8)) -> u8 { let x = x + 1; let x = x * 2; let Some(w) = Some(y) else { return 0; }; x + w + z }] | name[626+1 g] | body[659+85 { let x = x + 1; let x = x * 2; let Some(w) = Some(y) else { return 0; }; x + w + z }]",
+        "   param [x] span[628+5 x: u8] name[628+1 x]",
+        "   param [(y, z)] span[635+16 (y, z): (u8, u8)] name[-]",
+        "   binding x Param at 26:6 name[628+1 x] pattern[628+1 x] scope 14",
+        "   binding y Param at 26:14 name[636+1 y] pattern[635+6 (y, z)] scope 14",
+        "   binding z Param at 26:17 name[639+1 z] pattern[635+6 (y, z)] scope 14",
+        "   binding x Let at 26:43 name[665+1 x] pattern[665+1 x] scope 15",
+        "   binding x Let at 26:58 name[680+1 x] pattern[680+1 x] scope 15",
+        "   binding w Let at 26:78 name[700+1 w] pattern[695+7 Some(w)] scope 15")
+      assert(got == expected, got.zipAll(expected, "", "").filter(p => p._1 != p._2).take(5))
+      // and the comment metadata (criterion 7's markers): an edit-policy header, a keyword and a positional marker pair, a
+      // placeholder, and a GUMBO id with its description on the clause entry it labels
+      val src2 = Vector(
+        "// Do not edit this file as it will be overwritten if codegen is rerun",
+        "verus! {",
+        "fn f(x: u8) -> (r: u8)",
+        "  requires",
+        "    // BEGIN MARKER F REQUIRES",
+        "    // assume A1",
+        "    //   x is positive",
+        "    x > 0,",
+        "    // END MARKER F REQUIRES",
+        "{",
+        "  // Additions within these tags will be preserved when re-running Codegen",
+        "  let y = x;",
+        "  // Additions within these tags will be preserved when re-running Codegen",
+        "  // PLACEHOLDER MARKER BODY",
+        "  y",
+        "}",
+        "}").mkString("\n")
+      val (idx2, r2) = parse(src2)
+      assert(!r2.hasError, errs(r2))
+      def t2(s: Span): Predef.String = s"${idx2.source.lineOf(s.offset)}:${idx2.source.columnOf(s.offset)} " + idx2.source.text(s).value.replace("\n", "\\n")
+      val got2 = idx2.headers.elements.toVector.map(h => s"header ${h.policy} [${t2(h.span)}]") ++
+        idx2.markers.elements.map(m => s"marker ${m.form} '${m.id}' begin[${t2(m.beginSpan)}] end[${m.endSpanOpt.map(t2).getOrElse("-")}]") ++
+        idx2.placeholders.elements.map(p => s"placeholder '${p.id}' [${t2(p.span)}]") ++
+        (for (i <- idx2.allItems.elements; c <- i.clauses.elements; e <- c.entries.elements) yield
+          s"entry ${c.keyword} [${t2(e.span)}] gumbo ${e.gumboOpt.map(g => s"${g.kind} ${g.id} id[${t2(g.idSpan)}] description ${g.description.elements.mkString("|")}").getOrElse("-")} marker ${e.markerOpt.getOrElse("-")}")
+      val expected2 = Vector(
+        "header DoNotEdit [1:1 // Do not edit this file as it will be overwritten if codegen is rerun]",
+        "marker Keyword 'MARKER F REQUIRES' begin[5:5 // BEGIN MARKER F REQUIRES] end[9:5 // END MARKER F REQUIRES]",
+        "marker Positional 'Additions within these tags will be preserved when re-running Codegen' begin[11:3 // Additions within these tags will be preserved when re-running Codegen] end[13:3 // Additions within these tags will be preserved when re-running Codegen]",
+        "placeholder 'MARKER BODY' [14:3 // PLACEHOLDER MARKER BODY]",
+        "entry requires [8:5 x > 0] gumbo Assume A1 id[6:5 // assume A1] description x is positive marker MARKER F REQUIRES")
+      assert(got2 == expected2, got2.zipAll(expected2, "", "").filter(p => p._1 != p._2).take(5))
+      // a `*/` inside a GUMBOX descriptor (requirements §5.4) ends the doc comment early: what follows it is reported as no
+      // item and recovered, the function after it is exact, and the comment's id stays in the index, owned by no function
+      val src3 = Vector(
+        "/** guarantee G1",
+        "  *   the rate is a */ b",
+        "  */",
+        "pub fn compute_case_G1(x: u8) -> bool {",
+        "  x > 0",
+        "}",
+        "pub fn after() -> bool { true }").mkString("\n")
+      val (idx3, r3) = parse(src3)
+      def t3(s: Span): Predef.String = s"${idx3.source.lineOf(s.offset)}:${idx3.source.columnOf(s.offset)}@${s.offset}+${s.length} " + idx3.source.text(s).value.replace("\n", "\\n")
+      val got3 = r3.messages.elements.toVector.map(m => s"MSG ${m.level} ${m.posOpt.map(q => s"${q.beginLine}:${q.beginColumn}").getOrElse("")} ${m.text}") ++
+        idx3.docIds.elements.map(d => s"docid ${d.kind} '${d.id}' section ${d.section} id[${t3(d.idSpan)}] owner ${d.ownerPath.elements.mkString("::")} ownerSpan[${t3(d.ownerSpan)}]") ++
+        idx3.allItems.elements.map(i => s"item ${i.kind} ${i.pathString} uncertain=${i.uncertain} span[${t3(i.span)}]") ++
+        idx3.regions.elements.map(g => s"region ${g.kind} ${g.reason} [${t3(g.span)}]")
+      val expected3 = Vector(
+        "MSG Error 2:24 Expected an item, found 'b'",
+        "docid guarantee 'G1' section Case id[1:1@0+39 /** guarantee G1\\n  *   the rate is a */] owner  ownerSpan[2:24@40+6 b\\n  */]",
+        "item Error  uncertain=false span[2:24@40+6 b\\n  */]",
+        "item Fn compute_case_G1 uncertain=false span[4:1@47+49 pub fn compute_case_G1(x: u8) -> bool {\\n  x > 0\\n}]",
+        "item Fn after uncertain=false span[7:1@97+31 pub fn after() -> bool { true }]",
+        "region Recovered item recovery [2:24@40+6 b\\n  */]")
+      assert(got3 == expected3, got3.zipAll(expected3, "", "").filter(p => p._1 != p._2).take(5))
+      assert(idx3.gumboDocOwners(String("G1")).isEmpty)
+    }
+
+    * - {
       // Paired fixtures (exit criterion): the macro form and the attribute form of one contract give the same index but for
       // the recorded form, for each owner and clause kind: functions (every clause, and an atomic spec), constants, statics,
       // `while`, `loop`, `for` with its iterator, and closures. Calls have no macro form: `proof_with!` and `verus_spec(with …)`
