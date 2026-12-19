@@ -1,0 +1,565 @@
+package org.sireum.hamr.codegen.test.parsers
+
+import org.sireum._
+import org.sireum.hamr.codegen.common.parsers.{RegionKind, SourceText, Span, TriviaKind}
+import org.sireum.hamr.codegen.common.parsers.c._
+import org.sireum.message.Reporter
+import org.sireum.test.TestSuite
+
+/** Phase 4 unit fixtures for the C parser (`RobustParsers-requirements.md` §6, `RobustParsers-phase4-plan.md`). */
+class CParserUnitTest extends TestSuite {
+
+  def lex(src: Predef.String): (CTokens, Reporter) = {
+    val r = Reporter.create
+    (CLexer.lex(SourceText.create(None(), String(src)), r), r)
+  }
+
+  def texts(t: CTokens): Vector[Predef.String] = t.tokens.elements.toVector.filter(_.kind != CTokenKind.Eof).map(x =>
+    if (x.kind == CTokenKind.Ident || x.kind == CTokenKind.Punct) x.text.value else t.source.text(x.span).value)
+
+  def parse(src: Predef.String): (CIndex, Reporter) = {
+    val r = Reporter.create
+    (CSyntax.parse(SourceText.create(None(), String(src)), r), r)
+  }
+
+  /** the symbols as `kind name`, in source order */
+  def kinds(idx: CIndex): Vector[Predef.String] = idx.symbols.elements.toVector.map(s => s"${s.kind} ${s.name}")
+
+  def sym(idx: CIndex, kind: CSymbolKind.Type, name: Predef.String): CSymbol = {
+    val c = idx.symbols.elements.filter(s => s.kind == kind && s.name.value == name)
+    assert(c.size == 1, s"$kind $name: ${c.size}")
+    c.head
+  }
+
+  def text(idx: CIndex, sp: Span): Predef.String = idx.source.text(sp).value
+
+  def noErrors(r: Reporter): Unit = assert(!r.hasError.value, r.messages)
+
+  val tests = Tests {
+
+    * - {
+      // §6.1: universal character names are part of identifiers, and both spellings are one identifier
+      val (t, r) = lex("int caf\\u00e9 = café + \\U0001F600x;")
+      assert(!r.hasError.value, r.messages)
+      val ids = t.tokens.elements.toVector.filter(_.kind == CTokenKind.Ident).map(_.text.value)
+      assert(ids == Vector("int", "café", "café", "😀x"), ids)
+      // the physical spans keep the spelling as written
+      assert(t.source.text(t.tokens(Z(1)).span).value == "caf\\u00e9")
+    }
+
+    * - {
+      // §6.1: trigraphs are not replaced; one outside a comment is warned about, one inside a comment is not
+      val (t, r) = lex("char *s = \"what??!\"; /* ??= */ int x = a ??- b;\n#define Q ??=\n// ??(\n")
+      val ws = r.warnings.elements.toVector.map(_.text.value)
+      assert(ws == Vector("Trigraph '??!' is not replaced", "Trigraph '??-' is not replaced", "Trigraph '??=' is not replaced"), ws)
+      assert(texts(t).contains("\"what??!\""))
+    }
+
+    * - {
+      // §6.1: a splice inside an identifier, a literal, and a comment delimiter; tokens on the logical text, spans physical
+      val (t, r) = lex("int fo\\\no = 1; char *s = \"a\\\nb\"; /\\\n* c *\\\n/ int y;")
+      assert(!r.hasError.value, r.messages)
+      assert(texts(t) == Vector("int", "foo", "=", "1", ";", "char", "*", "s", "=", "\"a\\\nb\"", ";", "int", "y", ";"), texts(t))
+      assert(t.source.text(t.tokens(Z(1)).span).value == "fo\\\no")
+      assert(t.trivia.elements.exists(_.kind == TriviaKind.BlockComment))
+    }
+
+    * - {
+      // §6.1: literal prefixes and suffixes, digraphs, directives as trivia, `_Pragma` as trivia with tokens around it
+      val (t, r) = lex("x = u8\"a\" L'b' U\"c\" u'd' 0x1p-3f 10ULL 1.5e+3L; <: :> <% %> %: %:%:\n#include <stdio.h>\nint a; _Pragma(\"once\") int b;")
+      assert(!r.hasError.value, r.messages)
+      assert(texts(t) == Vector("x", "=", "u8\"a\"", "L'b'", "U\"c\"", "u'd'", "0x1p-3f", "10ULL", "1.5e+3L", ";", "<:", ":>", "<%", "%>", "%:", "%:%:",
+        "int", "a", ";", "int", "b", ";"), texts(t))
+      assert(t.trivia.elements.count(_.kind == TriviaKind.Directive) == 1 && t.trivia.elements.count(_.kind == TriviaKind.Pragma) == 1)
+    }
+
+    * - {
+      // §6.1/§6.2: directives with their names and texts; groups with each branch's condition and tokens
+      val src =
+        """#include <sys/types.h>
+          |#include "x.h" // local
+          |#define MAX(a, b) ((a) > (b) ? \
+          |  (a) : (b))
+          |#define ONE /* c */ 1
+          |#define PAREN (x)
+          |#if A > 1
+          |int a;
+          |#elif defined(B)
+          |  #ifdef C
+          |int c;
+          |  #endif
+          |#else
+          |int z;
+          |#endif
+          |#ifndef D
+          |int d;
+          |#endif
+          |%:define DIG 2
+          |int e;
+          |""".stripMargin
+      val (t, r) = lex(src)
+      val d = CDirectives.build(t, r)
+      assert(!r.hasError.value, r.messages)
+      val ds = d.directives.elements.toVector
+      assert(d.includes.elements.map(i => (i.name.value, i.isSystemInclude.value)) == Seq(("<sys/types.h>", true), ("\"x.h\"", false)))
+      val ms = d.macros.elements.map(m => (m.name.value, m.isFunctionLike.value, m.params.elements.map(_.value), m.text.value))
+      assert(ms == Seq(("MAX", true, Seq("a", "b"), "((a) > (b) ? (a) : (b))"), ("ONE", false, Seq(), "1"), ("PAREN", false, Seq(), "(x)"),
+        ("DIG", false, Seq(), "2")), ms)
+      assert(d.groups.size == 3)
+      val g0 = d.groups(Z(0))
+      assert(g0.branches.elements.map(_.condition.value) == Seq("A > 1", "!(A > 1) && defined(B)", "!(A > 1) && !defined(B)"))
+      assert(g0.hasElse.value && g0.noneCondition.value == "")
+      // the nested group is in branch 1 of group 0
+      val g1 = d.groups(Z(1))
+      assert(g1.parent == CCond(0, 1) && d.conditionOf(CCond(1, 0)).value == "(!(A > 1) && defined(B)) && defined(C)", d.conditionOf(CCond(1, 0)))
+      val g2 = d.groups(Z(2))
+      assert(!g2.hasElse.value && g2.noneCondition.value == "defined(D)" && g2.branches(Z(0)).condition.value == "!defined(D)")
+      // each branch's tokens are the declaration it holds
+      def toks(b: CBranch): Seq[Predef.String] = (b.tokStart.toInt until b.tokEnd.toInt).map(k => t.tokens(Z(k)).text.value)
+      assert(g0.branches.elements.map(toks) == Seq(Seq("int", "a", ";"), Seq("int", "c", ";"), Seq("int", "z", ";")))
+      assert(t.tokens(g0.tokEnd).text.value == "int" && t.tokens(g0.tokEnd + 1).text.value == "d")
+      assert(ds.exists(x => x.kind == CDirectiveKind.Define && x.name.value == "DIG"))
+    }
+
+    * - {
+      // a line starting with `##` is not a directive; unmatched and unterminated conditionals are errors, never halts
+      val (t, r) = lex("## x\n#endif\n#if X\nint a;\n#else\nint b;\n#elif Y\nint c;\n")
+      val d = CDirectives.build(t, r)
+      assert(texts(t).take(2) == Vector("##", "x"))
+      val es = r.errors.elements.map(_.text.value)
+      assert(es == Seq("#endif without #if", "#elif after #else", "Unterminated conditional group: no #endif"), es)
+      assert(d.groups.size == 1 && d.groups(Z(0)).branches.size == 3 && d.groups(Z(0)).endif == Z(-1))
+    }
+
+    * - {
+      // §6.2/§6.3: declarations and their spans: several declarators, tags with members, an anonymous member, bit fields,
+      // a function pointer, prototypes and a definition with parameters
+      val src =
+        """typedef struct point { int x, y; } point_t;
+          |static volatile unsigned int a, *b = 0, c[3];
+          |struct node { struct node *next; union { int i; float f; }; unsigned flags : 3; int : 0; };
+          |enum color { RED, GREEN = 2, BLUE, };
+          |int (*handler)(int code, void *arg);
+          |extern int g(int n, char *s);
+          |static inline point_t *mk(point_t *p, int n) { return p + n; }
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val b = sym(idx, CSymbolKind.Global, "b")
+      assert(text(idx, b.nameSpan) == "b" && text(idx, b.declSpan) == "*b = 0" && b.hasInit.value)
+      assert(text(idx, b.span) == "static volatile unsigned int a, *b = 0, c[3];")
+      assert(b.storage.value == "static" && b.qualifiers.elements.map(_.value) == Seq("volatile"))
+      assert(sym(idx, CSymbolKind.Global, "c").typeText.value == "volatile unsigned int [3]")
+      val pt = sym(idx, CSymbolKind.Typedef, "point_t")
+      assert(pt.typeText.value == "struct point" && pt.ref == sym(idx, CSymbolKind.Struct, "point").id)
+      // the anonymous union's members are members of `struct node`; the unnamed bit field is not a member
+      val node = sym(idx, CSymbolKind.Struct, "node")
+      assert(idx.membersOf(node.id).elements.map(_.name.value) == Seq("next", "i", "f", "flags"))
+      assert(idx.field(String("node"), String("f")).size == 1)
+      assert(text(idx, node.bodySpanOpt.get).startsWith("{ struct node *next;"))
+      assert(idx.membersOf(sym(idx, CSymbolKind.Enum, "color").id).elements.map(_.name.value) == Seq("RED", "GREEN", "BLUE"))
+      // a function pointer variable is a global, its parameters belong to no function
+      val h = sym(idx, CSymbolKind.Global, "handler")
+      assert(h.typeText.value == "int (*)(int code, void *arg)")
+      assert(idx.symbols.elements.filter(_.kind == CSymbolKind.Param).filter(_.name.value == "code").forall(_.owner == Z(-1)))
+      val gf = sym(idx, CSymbolKind.Function, "g")
+      assert(!gf.isDefinition.value && gf.storage.value == "extern" && idx.parameters(gf.id).elements.map(_.name.value) == Seq("n", "s"))
+      val mk = sym(idx, CSymbolKind.Function, "mk")
+      assert(mk.isDefinition.value && mk.typeText.value == "point_t *" && mk.qualifiers.elements.map(_.value) == Seq("inline"))
+      assert(text(idx, mk.sigSpanOpt.get) == "static inline point_t *mk(point_t *p, int n)")
+      assert(text(idx, mk.bodySpanOpt.get) == "{ return p + n; }")
+      assert(text(idx, mk.declSpan) == "*mk(point_t *p, int n) { return p + n; }")
+      assert(idx.function(String("mk")).size == 1 && idx.functionDefinition(String("g")).isEmpty)
+    }
+
+    * - {
+      // §6.3: parameters, locals (in `for` and statement expressions), labels, scopes, shadowing, bindings, symbolAt
+      val src =
+        """int x;
+          |int f(int x, int n) {
+          |  int y = x;
+          |  for (int i = 0; i < n; i++) { int x = i; y += x; }
+          |  int z = ({ int t = y; t * 2; });
+          |  again: if (z > 0) goto again;
+          |  return z;
+          |}
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val f = sym(idx, CSymbolKind.Function, "f")
+      assert(idx.parameters(f.id).elements.map(_.name.value) == Seq("x", "n"))
+      assert(idx.locals(f.id).elements.map(_.name.value) == Seq("y", "i", "x", "z", "t"))
+      assert(idx.symbols.elements.exists(s => s.kind == CSymbolKind.Label && s.name.value == "again" && s.owner == f.id))
+      // `x` inside the loop body is the local; at `int y = x` it is the parameter; at file scope the global
+      val inner = src.indexOf("int x = i") + 4
+      assert(idx.bindings(idx.scopeAt(inner).id, String("x")).elements.map(_.kind) == Seq(CSymbolKind.Local))
+      val atY = src.indexOf("= x;") + 2
+      assert(idx.bindings(idx.scopeAt(atY).id, String("x")).elements.map(_.kind) == Seq(CSymbolKind.Param))
+      assert(idx.bindings(Z(0), String("x")).elements.map(_.kind) == Seq(CSymbolKind.Global))
+      // the `for` declaration is in the `for` scope
+      val i = idx.locals(f.id).elements.find(_.name.value == "i").get
+      assert(idx.scopes(i.scope).kind == CScopeKind.For)
+      // inside `z`'s initializer the innermost symbol is `z`; in the body outside any declaration it is `f`
+      assert(idx.symbolAt(src.indexOf("t * 2")).get.name.value == "z")
+      assert(idx.symbolAt(src.indexOf("return z")).get.name.value == "f")
+      assert(idx.symbolAt(src.indexOf("int t") + 4).get.name.value == "t")
+    }
+
+    * - {
+      // §6.2: each branch parsed on its own, duplicates kept with their conditions; the typedef join after #endif
+      val src =
+        """#ifdef BIG
+          |typedef long word;
+          |int f(long v);
+          |#elif defined(MID)
+          |typedef int word;
+          |int f(int v);
+          |#else
+          |typedef short word;
+          |#endif
+          |#ifdef OPT
+          |typedef int opt_t;
+          |#endif
+          |word w;
+          |void g(int *q) {
+          |  opt_t * q2;
+          |  word * w2;
+          |}
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val words = idx.typedef(String("word")).elements.map(s => idx.directives.conditionOf(s.cond).value)
+      assert(words == Seq("defined(BIG)", "!defined(BIG) && defined(MID)", "!defined(BIG) && !defined(MID)"), words)
+      assert(idx.function(String("f")).size == 2)
+      // `word` is a typedef on every path: `word * w2;` is a plain declaration
+      assert(!sym(idx, CSymbolKind.Local, "w2").ambiguous.value)
+      // `opt_t` is a typedef only when OPT is defined: `opt_t * q2;` is read both ways
+      assert(idx.typeNames.elements.map(t => (t.name.value, t.cls, t.cond.value)) == Seq(("opt_t", CNameClass.CondTypedef, "defined(OPT)")))
+      val q2 = sym(idx, CSymbolKind.Local, "q2")
+      assert(q2.ambiguous.value)
+      val a = idx.ambiguities(Z(0))
+      assert(a.name.value == "opt_t" && a.typedefCond.value == "defined(OPT)" && a.readings.elements.map(_.value) == Seq("declaration", "expression"))
+      // no region: every group was parsed branch by branch
+      assert(idx.regions.isEmpty, idx.regions)
+    }
+
+    * - {
+      // §6.2: a guess in one branch does not leak into a sibling branch
+      val src =
+        """#ifdef A
+          |static seL4_Word a1;
+          |#else
+          |void g(void) { seL4_Word (q); }
+          |#endif
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val a1 = sym(idx, CSymbolKind.Global, "a1")
+      assert(a1.guessed.value && a1.typeText.value == "seL4_Word")
+      // in the #else branch `seL4_Word` is unknown, so `seL4_Word (q);` is a call; a leaked guess would declare `q`
+      assert(!kinds(idx).contains("Local q"), kinds(idx))
+    }
+
+    * - {
+      // §6.2: groups that are not parseable branch by branch: `extern "C" {` and its `}` in two groups, and an `if`
+      // head split across branches inside a body; best effort reads one branch and keeps the others opaque
+      val src =
+        """#ifdef __cplusplus
+          |extern "C" {
+          |#endif
+          |int api(void);
+          |#ifdef __cplusplus
+          |}
+          |#endif
+          |void h(int a, int b) {
+          |#ifdef FAST
+          |  if (a) {
+          |#else
+          |  if (b) {
+          |#endif
+          |    a = b;
+          |  }
+          |}
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Function, "api").scope == Z(0))
+      assert(sym(idx, CSymbolKind.Function, "h").isDefinition.value)
+      val opaque = idx.regions.elements.filter(_.kind == RegionKind.Opaque).map(g => text(idx, g.span).trim)
+      assert(opaque.contains("if (b) {"), opaque)
+      assert(idx.regions.elements.exists(g => g.kind == RegionKind.Uncertain && g.reason.value.endsWith("#if defined(FAST)")))
+    }
+
+    * - {
+      // §6.2: `#if 0` holding prose is skipped, not reported; the C++ branch of a header too
+      val src =
+        """#if 0
+          |This isn't C; it's a note.
+          |#endif
+          |#if defined(__cplusplus)
+          |template <typename T> class X {};
+          |#endif
+          |int after;
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      assert(!r.errors.elements.exists(_.kind.value == "CParser"), r.messages)
+      assert(sym(idx, CSymbolKind.Global, "after").cond.isNone.value)
+    }
+
+    * - {
+      // §6.2 macros used as syntax, the named generated-code fixtures: arsit's STACK_FRAME in parameter lists, SF in
+      // argument lists, DeclNew*(x);, and DEFINE_MODULE without `;`
+      val src =
+        """DEFINE_MODULE(art_bridge)
+          |void art_put(STACK_FRAME Z port, MBox2 out) {
+          |  DeclNewString(s);
+          |  art_send(SF port, &s);
+          |  other(CALLER (T) this);
+          |}
+          |Unit only(STACK_FRAME_ONLY) { }
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val f = sym(idx, CSymbolKind.Function, "art_put")
+      assert(idx.parameters(f.id).elements.map(p => (p.name.value, p.typeText.value)) == Seq(("port", "Z"), ("out", "MBox2")))
+      assert(f.attributes.elements.isEmpty && idx.parameters(f.id)(Z(0)).guessed.value)
+      assert(sym(idx, CSymbolKind.Function, "only").isDefinition.value)
+      val reasons = idx.regions.elements.map(_.reason.value)
+      assert(reasons.count(_.startsWith("macro taken as a leading argument")) == 2, reasons)
+      assert(reasons.exists(_.startsWith("macro invocation used as a declaration")))
+    }
+
+    * - {
+      // §6.2 macros used as syntax, forms from seL4, newlib, lwIP, and Python headers
+      val src =
+        """__BEGIN_DECLS
+          |char *strdup(const char *) __malloc_like __result_use_check;
+          |int select __P((int n, void *r));
+          |double EXFUN(fast_sin, (double));
+          |__PYX_EXTERN_C DL_IMPORT(PyTypeObject) DocType;
+          |static inline SEL4_DEPRECATED("use other") seL4_Word
+          |old_api(void) { return 0; }
+          |VISIBLE ALIGN(64) char stack[4096];
+          |typedef struct SEL4_PACKED entry { int path: 3; } entry_t;
+          |struct Dummy { PyObject_HEAD };
+          |enum ids { ID_A, FORCE_LONG_ENUM(ids) };
+          |void k(tcb_t *t) {
+          |  tcb_t *UNUSED tp = t;
+          |  HOSTENT_STORAGE struct hostent h;
+          |  NETIF_FOREACH(t) { k(t); }
+          |  SMP_COND_STATEMENT(flush(t);)
+          |  if (a != b SMP_COND_STATEMENT(|| c)) { }
+          |  printf("usage" NEWLINE);
+          |}
+          |__END_DECLS
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val names = kinds(idx)
+      for (n <- Seq("Function strdup", "Function select", "Global DocType", "Function old_api", "Global stack",
+        "Struct entry", "Typedef entry_t", "Struct Dummy", "Enumerator ID_A", "Local tp", "Local h", "Function k"))
+        assert(names.contains(n), s"$n in $names")
+      assert(sym(idx, CSymbolKind.Function, "strdup").attributes.elements.map(_.value) == Seq("__malloc_like", "__result_use_check"))
+      assert(sym(idx, CSymbolKind.Global, "DocType").typeText.value == "DL_IMPORT(PyTypeObject)")
+      assert(sym(idx, CSymbolKind.Function, "old_api").typeText.value == "seL4_Word")
+      // a qualifier macro after `*` stays in the type as written, as `const` would
+      assert(sym(idx, CSymbolKind.Local, "tp").typeText.value == "tcb_t *UNUSED" && sym(idx, CSymbolKind.Local, "tp").guessed.value)
+      // the EXFUN declaration has no name to index
+      assert(!names.exists(_.contains("fast_sin")))
+    }
+
+    * - {
+      // §6.2 GNU/C11 constructs "policy, not corpus": attributes, asm with operands and goto, typeof, statement
+      // expressions, __extension__, builtins with types, case ranges, labels as values, zero-length arrays, empty
+      // structs, _Generic, _Static_assert, _Alignas, _Atomic, compound literals, designated initializers
+      val src =
+        """struct empty {};
+          |struct flex { int n; int data[0]; } __attribute__((packed));
+          |_Static_assert(sizeof(int) == 4, "int");
+          |_Alignas(16) static _Atomic(int) counter;
+          |__extension__ typedef unsigned long long u64;
+          |int arr[10] = { [0 ... 4] = 1, [5] = 2 };
+          |struct pt { int x, y; } origin = { .y = 1, .x = 0 };
+          |int pick(int v) __attribute__((const));
+          |int pick(int v) {
+          |  static void *tbl[] = { &&one, &&two };
+          |  __typeof__(v) w = ({ int q = v; q + 1; });
+          |  switch (w) { case 1 ... 3: goto *tbl[0]; default: break; }
+          |  one: __asm__ volatile ("nop" : "=r"(w) : "r"(v) : "memory");
+          |  two: asm goto ("b %l0" :::: one);
+          |  struct pt p = (struct pt){ .x = 1 };
+          |  size_t off = __builtin_offsetof(struct pt, y) + offsetof(struct flex, data[2]);
+          |  int k = _Generic(v, int: 1, default: 0) + __builtin_types_compatible_p(int, long);
+          |  return k + _Alignof(double) + sizeof(struct pt) + (int) off + p.x;
+          |}
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val f = idx.functionDefinition(String("pick"))
+      assert(f.size == 1 && idx.function(String("pick")).size == 2)
+      assert(idx.locals(f(Z(0)).id).elements.map(_.name.value) == Seq("tbl", "w", "q", "p", "off", "k"))
+      assert(sym(idx, CSymbolKind.Global, "counter").typeText.value == "_Atomic(int)")
+      assert(sym(idx, CSymbolKind.Typedef, "u64").typeText.value == "unsigned long long")
+    }
+
+    * - {
+      // §4 recovery: a damaged declaration is an Error item; the declarations after it survive; never halts
+      val src =
+        """int ok1;
+          |int broken = ;
+          |struct s { int a; int ; };
+          |void f(void) { int x = (1 + ; x = 2; }
+          |int ok2;
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      assert(r.errors.elements.count(_.kind.value == "CParser") >= 3)
+      assert(kinds(idx).contains("Global ok1") && kinds(idx).contains("Global ok2"))
+      assert(sym(idx, CSymbolKind.Function, "f").uncertain.value)
+      assert(!sym(idx, CSymbolKind.Global, "ok2").uncertain.value)
+    }
+
+    * - {
+      // K&R definitions (§6.2 needs none): recovered, the declaration list types the parameters
+      val src =
+        """static int
+          |loop_chars(p, n)
+          |    unsigned char *p;
+          |    int n;
+          |{
+          |  return n;
+          |}
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val f = sym(idx, CSymbolKind.Function, "loop_chars")
+      assert(f.isDefinition.value && idx.parameters(f.id).elements.map(p => (p.name.value, p.typeText.value)) ==
+        Seq(("p", "unsigned char *"), ("n", "int")))
+    }
+
+    * - {
+      // Codex p4a 1: an invalid universal character name is an error, never a crash; the spelling is kept
+      val (t, r) = lex("int \\U00110000; int \\uD800x;")
+      assert(r.errors.elements.count(_.text.value.startsWith("Invalid universal character name")) == 2, r.messages)
+      assert(t.tokens.elements.exists(x => x.kind == CTokenKind.Ident && x.text.value == "\\U00110000"))
+    }
+
+    * - {
+      // Codex p4a 2: every recursive path has the nesting limit: chained `sizeof`, prefix `++`, nested tag
+      // definitions, nested conditional groups; deep input is reported, never a stack overflow
+      val n = 5000
+      val deepSizeof = "void f(void) { " + ("sizeof " * n) + "0; ++" + ("++" * n) + "x; }\n"
+      val deepTags = ("struct S { " * n) + "int x;" + (" } s;" * n) + "\n"
+      val deepIfs = ("#if A\n" * n) + "int y;\n" + ("#endif\n" * n)
+      for (src <- Seq(deepSizeof, deepTags, deepIfs)) {
+        val (idx, r) = parse(src)
+        assert(idx.source.size.toInt == src.length)
+      }
+      val (idx, r) = parse(deepSizeof)
+      assert(r.errors.elements.exists(_.text.value.startsWith("Nesting deeper")), r.messages)
+    }
+
+    * - {
+      // Codex p4a 3: looking past a macro call does not decide the group after it
+      val (idx, r) = parse("#define MODULE(x)\nMODULE(x)\n#if A\nint a;\n#else\nint b;\n#endif\n")
+      noErrors(r)
+      assert(kinds(idx).contains("Global a") && kinds(idx).contains("Global b"), kinds(idx))
+      assert(!idx.regions.elements.exists(_.reason.value.startsWith("conditional branch")), idx.regions)
+    }
+
+    * - {
+      // Codex p4a 4: a declaration whose type comes from a branch read with the source around it is uncertain
+      val (idx, r) = parse("#if A\nint\n#else\nlong\n#endif\nx;\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Global, "x").uncertain.value)
+    }
+
+    * - {
+      // Codex p4a 5: the ambiguity keeps its condition when the declaration reading redeclares the name (`T(T);`, whose
+      // declaration reading makes `T` a local in `f`); in `g`, `sizeof(T)` and `(T)(x)` record both readings
+      val src =
+        """#if A
+          |typedef int T;
+          |#else
+          |int T();
+          |#endif
+          |void f(void) { T(T); }
+          |void g(int x) { int n = sizeof(T) + (T)(x); }
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val as = idx.ambiguities.elements.map(a => (a.typedefCond.value, a.readings.elements.map(_.value)))
+      assert(as == Seq(("A", Seq("declaration", "expression")), ("A", Seq("type", "expression")), ("A", Seq("cast", "expression"))), as)
+      assert(text(idx, idx.ambiguities(Z(2)).span) == "(T)(x)")
+    }
+
+    * - {
+      // Codex p4a 6: a guessed type joined with a path where it is undeclared stays marked guessed
+      val (idx, r) = parse("#if A\nHeaderType a;\n#endif\nvoid f(void) { HeaderType *p; }\n")
+      noErrors(r)
+      val t = idx.typeNames.elements.find(_.name.value == "HeaderType").get
+      assert(t.cls == CNameClass.CondTypedef && t.guessed.value)
+      assert(sym(idx, CSymbolKind.Local, "p").guessed.value)
+    }
+
+    * - {
+      // Codex p4a 7: an enumerator declared in a member's enum is a file-scope name after the struct
+      val (idx, r) = parse("struct S { enum { A = 1 } e; };\nvoid f(int x) { A * x; }\n")
+      noErrors(r)
+      assert(!kinds(idx).contains("Local x"), kinds(idx))
+      assert(sym(idx, CSymbolKind.Enumerator, "A").scope == Z(0))
+    }
+
+    * - {
+      // Codex p4a 8: a type on its own line, standard or not, is no standalone macro when the declaration parses
+      val (idx, r) = parse("#include <fenv.h>\nfenv_t\nenvironment;\nmy_handle_t\nhandle;\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Global, "environment").typeText.value == "fenv_t")
+      assert(sym(idx, CSymbolKind.Global, "handle").typeText.value == "my_handle_t")
+    }
+
+    * - {
+      // Codex p4a 9: an enum bit field is no macro before a tag
+      val (idx, r) = parse("enum E { E0 };\nstruct S { enum E x : 1; };\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Field, "x").typeText.value == "enum E")
+    }
+
+    * - {
+      // Codex p4a 10: declarations inside `_Atomic(…)` and `typeof(…)` are kept
+      val (idx, r) = parse("_Atomic(struct S { int x; }) object;\nvoid f(void) { typeof(({ int t = 1; t; })) u = 0; }\n")
+      noErrors(r)
+      assert(kinds(idx).contains("Struct S") && kinds(idx).contains("Field x") && kinds(idx).contains("Local t"), kinds(idx))
+      assert(sym(idx, CSymbolKind.Global, "object").typeText.value == "_Atomic(struct S { int x; })")
+    }
+
+    * - {
+      // Codex p4a 11: a function's return type keeps the layers around its own parameter list
+      val (idx, r) = parse("int (*factory(void))(int);\nint *plain(void);\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Function, "factory").typeText.value == "int (*)(int)")
+      assert(sym(idx, CSymbolKind.Function, "plain").typeText.value == "int *")
+    }
+
+    * - {
+      // Codex p4a 12: attributes of parameters and tags are kept
+      val (idx, r) = parse("int f(int x __attribute__((unused)));\nstruct __attribute__((packed)) S { int y; } __attribute__((aligned(4)));\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Param, "x").attributes.elements.map(_.value) == Seq("__attribute__((unused))"))
+      assert(sym(idx, CSymbolKind.Struct, "S").attributes.elements.map(_.value) == Seq("__attribute__((packed))", "__attribute__((aligned(4)))"))
+    }
+
+    * - {
+      // Codex p4a 13: a tag's declSpan is its specifier, its span the whole declaration
+      val (idx, r) = parse("struct S { int x; } object;\n")
+      noErrors(r)
+      val t = sym(idx, CSymbolKind.Struct, "S")
+      assert(text(idx, t.declSpan) == "struct S { int x; }" && text(idx, t.span) == "struct S { int x; } object;")
+    }
+
+    * - {
+      // Codex p4a 14: an initializer makes an `extern` declaration a definition
+      val (idx, r) = parse("extern int x = 1;\nextern int y;\n")
+      assert(sym(idx, CSymbolKind.Global, "x").isDefinition.value && !sym(idx, CSymbolKind.Global, "y").isDefinition.value)
+    }
+  }
+}

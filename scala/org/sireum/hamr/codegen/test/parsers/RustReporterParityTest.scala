@@ -124,6 +124,23 @@ class RustReporterParityTest extends TestSuite {
         // the index's labelled entries of this function's `kw` clauses
         val entries = nItem.toVector.flatMap(_.clauses.elements.filter(_.keyword.value == kw)).flatMap(c => c.entries.elements.map(e => (c, e)))
           .filter(_._2.gumboOpt.nonEmpty)
+        // what the projection must give, derived from the index on its own, whatever the old scanner gives: the entries
+        // with an id comment (inside markers in a user-modifiable file), one per id comment, each at its D2 position
+        val expected = {
+          var lastId = -1
+          entries.filter(x => !um.value || x._2.markerOpt.nonEmpty).filter { x =>
+            val o = x._2.gumboOpt.get.idSpan.offset.toInt
+            val keep = o != lastId
+            lastId = o
+            keep
+          }.map(_._2)
+        }
+        if (ni != expected.map(_.gumboOpt.get.id.value)) add("projected clause ids not the index's", s"$fs ${o.name} $kw new $ni")
+        else for ((y, e) <- nc.zip(expected)) {
+          val g = e.gumboOpt.get
+          if (y.pos.offset.toInt != g.idSpan.offset.toInt + 2 || (y.pos.offset + y.pos.length).toInt != e.span.end.toInt)
+            add("projected clause position not the D2 one", s"$fs ${o.name} ${y.id} new ${p(y.pos)}")
+        }
         if (oi != ni) {
           // matrix row 18: this function's `#[verus_spec(…)]` contracts are read now
           if (oi.isEmpty && entries.nonEmpty && entries.forall(_._1.form == SpecForm.Attribute))
@@ -234,7 +251,10 @@ class RustReporterParityTest extends TestSuite {
     ("quals.rs", "pub (crate) fn f() {}\npub(crate) fn g() {}\npub open spec fn h() -> bool { true }\n", scala.collection.immutable.Set[Predef.String]()),
     ("externs.rs", "extern crate alloc;\nextern \"C\" {\n  fn e(x: u8);\n}\nextern \"C\" fn x() {}\nfn y() {}\n", scala.collection.immutable.Set[Predef.String]("~ items: extern fn or extern crate read as an extern block by the old scanner",
       "~ extern: the old scanner starts it at an earlier `extern crate`")),
-    ("qualified_verus.rs", "vstd::prelude::verus! { fn hidden() {} }\nverus! { fn seen() {} }\n", scala.collection.immutable.Set[Predef.String]()))
+    ("qualified_verus.rs", "vstd::prelude::verus! { fn hidden() {} }\nverus! { fn seen() {} }\n", scala.collection.immutable.Set[Predef.String]()),
+    // an attribute-form contract: the old scanner reads none, the projection gives the index's id at its D2 position
+    ("attr_form.rs", "verus! {\nimpl T {\n  #[verus_spec(\n    ensures\n      // guarantee G\n      true,\n  )]\n  pub fn f() {\n  }\n}\n}\n",
+      scala.collection.immutable.Set[Predef.String]("~ clause ids: attribute-form contract now read")))
 
   val tests = Tests {
 
@@ -295,6 +315,11 @@ class RustReporterParityTest extends TestSuite {
       val fn = RustFn(name = String("f"), visibility = Visibility.Public, isConst = F, isOpen = F, kind = RustFnKind.Rust,
         requires = Some(VerusBlock(T, ISZ(GumboClause(String("A"), rf.file.items(0).pos), GumboClause(String("B"), rf.file.items(0).pos),
           GumboClause(String("B"), rf.file.items(0).pos)))), ensures = None(), pos = rf.file.items(0).pos)
+      // a C function or variable by name (Phase 4 step 0): one candidate is linked, none or several are not
+      for ((cands, linked) <- Seq(ISZ[Int]() -> false, ISZ(1) -> true, ISZ(1, 2) -> false)) {
+        val r = Reporter.create
+        assert(ReportLookup.unique(cands = cands, what = String("the C function get_p"), path = String("T.c"), reporter = r).nonEmpty.value == linked && r.warnings.size == (if (linked) 0 else 1), cands)
+      }
       for ((id, linked) <- Seq("A" -> true, "B" -> false, "C" -> false)) {
         val r = Reporter.create
         assert(ReportLookup.clausePos(fn, T, String(id), String("x.rs"), r).nonEmpty.value == linked && r.warnings.size == (if (linked) 0 else 1), id)
