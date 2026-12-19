@@ -561,5 +561,40 @@ class CParserUnitTest extends TestSuite {
       val (idx, r) = parse("extern int x = 1;\nextern int y;\n")
       assert(sym(idx, CSymbolKind.Global, "x").isDefinition.value && !sym(idx, CSymbolKind.Global, "y").isDefinition.value)
     }
+
+    * - {
+      // step 8 (clang oracle): the first mention of an undeclared tag declares it, as an incomplete type (C17 6.7.2.3):
+      // a non-definition symbol, once per scope; a later definition is its own symbol
+      val (idx, r) = parse("typedef struct r2u2_file FILE;\nstruct arch_tcb { struct vcpu *v; };\nstruct vcpu *w;\nstruct vcpu { int k; };\n")
+      noErrors(r)
+      val vcpu = idx.struct(String("vcpu")).elements
+      assert(vcpu.map(_.isDefinition.value) == Seq(false, true), vcpu)
+      assert(vcpu(0).scope == Z(0) && text(idx, vcpu(0).nameSpan) == "vcpu")
+      assert(idx.struct(String("r2u2_file")).size == 1 && !idx.struct(String("r2u2_file"))(Z(0)).isDefinition.value)
+    }
+
+    * - {
+      // step 8 (clang oracle): `A B MACRO(…);` has A the type, B the name, and a trailing attribute macro; a lowercase
+      // macro call alone on its line at file scope is a macro invocation, not an attribute of what follows
+      val (idx, r) = parse("typedef seL4_CapRights_t seL4_CapRights SEL4_DEPRECATED(\"use seL4_CapRights_t\");\n" +
+        "compile_assert(n_eq_4, n == 4)\nstatic inline int check(int m) { return m; }\n")
+      noErrors(r)
+      val t = sym(idx, CSymbolKind.Typedef, "seL4_CapRights")
+      assert(t.typeText.value == "seL4_CapRights_t" && t.attributes.elements.map(_.value) == Seq("SEL4_DEPRECATED(\"use seL4_CapRights_t\")"))
+      assert(sym(idx, CSymbolKind.Function, "check").attributes.isEmpty)
+      assert(idx.regions.elements.exists(g => text(idx, g.span).startsWith("compile_assert(")))
+    }
+
+    * - {
+      // step 8 (clang oracle): `* A B`: A is a qualifier macro unless B is spelled like a macro and A is not; two names
+      // after a type with `)` or `,` after them: the name and a trailing attribute of a parameter
+      val (idx, r) = parse("extern struct _reent *_impure_ptr __ATTRIBUTE_IMPURE_PTR__;\n" +
+        "void f(void) { cte_t *rootSlot UNUSED; tcb_t *UNUSED tp; }\n" +
+        "typedef int memory_order;\nstatic void fence(memory_order __order __unused) { }\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Global, "_impure_ptr").typeText.value == "struct _reent *")
+      assert(kinds(idx).contains("Local rootSlot") && kinds(idx).contains("Local tp"), kinds(idx))
+      assert(sym(idx, CSymbolKind.Param, "__order").typeText.value == "memory_order")
+    }
   }
 }
