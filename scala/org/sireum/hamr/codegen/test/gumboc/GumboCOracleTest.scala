@@ -50,8 +50,12 @@ class GumboCGen(seed: Long, stringCapacity: Int, literals: Seq[scala.BigInt], st
   val f64Edges: Seq[scala.BigInt] = Seq("0", "8000000000000000", "3ff0000000000000", "bff0000000000000", "7ff0000000000000",
     "fff0000000000000", "7ff8000000000000", "7ff8000000000001", "7ff0000000000001", "7ff4000000000000", "0000000000000001",
     "7fefffffffffffff").map(h => scala.BigInt(h, 16))
-  val charEdges: Seq[Long] = Seq(0L, 0x41L, 0x61L, 0x7FL, 0x80L, 0xFFL, 0xFFFFL, 0x10FFFFL, 0x110000L, 0x7FFFFFFFL, 0x80000000L, 0xFFFFFFFFL)
+  val charEdges: Seq[Long] = Seq(0L, 0x41L, 0x61L, 0x7FL, 0x80L, 0xFFL, 0xFFFFL, 0x10FFFFL, 0x110000L, 0x7FFFFFFFL, 0x80000000L, 0xFFFFFFFFL,
+    // lone surrogates (a Character's value, representable everywhere), escape rows, U+00A0, U+00FE
+    0xD800L, 0xDBFFL, 0xDC00L, 0xDFFFL, 0x22L, 0x5CL, 0x2FL, 0x08L, 0x0AL, 0x1FL, 0xA0L, 0xFEL, 0x1F600L)
   val strings: Seq[Predef.String] = Seq("", "a", "ab", "héllo", "\u0000", "x" * 8, "€", "😀",
+    // every escape row of sergen's printString, and the raw/escaped boundary U+00FE/U+00FF
+    "\b\f\n\r\t", "q\"b\\s/", "\u007f\u00a0\u00fe\u00ff\u0100", "\u001f",
     "x" * stringCapacity, "x" * (stringCapacity - 1)) ++ stringLiterals
 
   def randomString: Predef.String = {

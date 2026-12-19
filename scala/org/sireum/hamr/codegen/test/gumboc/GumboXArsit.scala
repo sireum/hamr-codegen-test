@@ -35,12 +35,13 @@ object GumboXArsit {
   /** arsit's project for a model: its Slang source directory, its compiled classes and their loader. */
   case class Project(slang: Os.Path, classes: Os.Path, loader: ClassLoader, basePackage: Predef.String)
 
-  /** arsit codegen (JVM platform, GumboX) of the model in `modelDir` into a fresh directory. */
-  def generate(modelDir: Os.Path, basePackage: Predef.String): Os.Path = {
+  /** arsit codegen (JVM platform, GumboX) of the model in `modelDir` (its AIR `.slang/<json>`) into
+    * a fresh directory. */
+  def generate(modelDir: Os.Path, basePackage: Predef.String, json: Predef.String = "top_impl_Instance.json"): Os.Path = {
     val o = Os.tempFix(s"gumbox-arsit-$basePackage-", "")
     o.removeAll()
     o.mkdirAll()
-    val model = TestUtil.getModel(Some(modelDir / ".slang" / "top_impl_Instance.json"), None(), modelDir, ISZ(), basePackage, F)
+    val model = TestUtil.getModel(Some(modelDir / ".slang" / json), None(), modelDir, ISZ(), basePackage, F)
     val opts = MicrokitTests.baseOptions(
       platform = HamrCli.CodegenHamrPlatform.JVM,
       workspaceRootDir = Some(modelDir.canon.value),
@@ -56,6 +57,24 @@ object GumboXArsit {
 
   /** The Sireum home of this checkout. */
   def sireumHome: Os.Path = TestUtil.getSireum.up.up
+
+  /** Runs sergen on arsit's project in `slang` as its `bin/sergen.cmd` would, JSON only (`-m json`):
+    * its file list, its `-p` package and its output directory (under `src/main`, so `compile` builds
+    * the generated `JSON.scala`). Returns a line saying what ran and the Sireum version. */
+  def sergen(slang: Os.Path): Predef.String = {
+    val cmd = (slang / "bin" / "sergen.cmd").read.value
+    val files = "\"(\\.\\./src/main/[^\"]+\\.scala)\"".r.findAllMatchIn(cmd).map(_.group(1)).toSeq
+    val pkg = "sergen -p (\\S+)".r.findFirstMatchIn(cmd).get.group(1)
+    val outRel = "-o \\$\\{Os.slashDir.up\\}/(\\S+)".r.findFirstMatchIn(cmd).get.group(1)
+    val out = slang / outRel
+    out.mkdirAll()
+    val sireum = sireumHome / "bin" / "sireum"
+    val r = Os.proc(ISZ[String](sireum.value, "tools", "sergen", "-p", pkg, "-m", "json", "-o", out.value) ++
+      ISZ[String](files.map(String(_)): _*)).at(slang / "bin").redirectErr.run()
+    assert(r.ok, s"sergen failed:\n${r.out}")
+    val v = Os.proc(ISZ[String](sireum.value, "--version")).redirectErr.run()
+    s"sergen -p $pkg (${files.size} files) -> $outRel; ${v.out.value.trim.linesIterator.toSeq.headOption.getOrElse("")}"
+  }
 
   /** Compiles the project's main sources (not the inspector, which needs hamr-vision) with scalac and
     * the Slang plugin, against the test JVM's class path: the working tree's runtime. */

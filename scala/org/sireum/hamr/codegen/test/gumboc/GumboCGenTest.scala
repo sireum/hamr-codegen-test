@@ -5,7 +5,7 @@ package org.sireum.hamr.codegen.test.gumboc
 // -O2, all -Wall -Wextra -Werror) and run with a harness.
 
 import org.sireum._
-import org.sireum.hamr.codegen.common.gumboc.GumboCGen
+import org.sireum.hamr.codegen.common.gumboc.{GumboCDesc, GumboCGen}
 import org.sireum.hamr.codegen.test.microkit.MicrokitTestUtil
 import org.sireum.message.Reporter
 import org.sireum.test.TestSuite
@@ -24,7 +24,14 @@ object GumboCGenTest {
       opt(f.invariantsSource).map(h => s"${GumboCGen.invariantsName}.c" -> h.render.value).toSeq ++
       opt(f.invariantsCppHeader).map(h => s"${GumboCGen.invariantsName}.hpp" -> h.render.value).toSeq ++
       f.threads.elements.flatMap(t => Seq(s"${t.prefix}_gumbox.h" -> t.header.render.value, s"${t.prefix}_gumbox.c" -> t.source.render.value,
-        s"${t.prefix}_gumbox.hpp" -> t.cppHeader.render.value))
+        s"${t.prefix}_gumbox.hpp" -> t.cppHeader.render.value, s"${t.prefix}_codec.h" -> t.codecHeader.render.value)) ++
+      opt(f.descHeader).map(h => GumboCDesc.headerName.value -> h.render.value).toSeq ++
+      opt(f.descSource).map(h => GumboCDesc.sourceName.value -> h.render.value).toSeq ++
+      opt(f.descModel).map(d => GumboCDesc.schemaName.value -> d.schema.value).toSeq ++
+      f.codecs.elements.flatMap(c => c.files.elements.map(x => x._1.value -> x._2.render.value)) ++
+      // the codec runtime's sources the backends need (built with the generated files)
+      f.codecs.elements.flatMap(_.deps.runtimeSources.elements.map(_.value)).distinct
+        .map(n => n -> (GumboCProgram.runtimeDir / n).read.value)
     def text(x: org.sireum.message.Message): Predef.String =
       s"${if (x.isError) "error" else if (x.isWarning) "warning" else "info"}: ${opt(x.posOpt).map(p => s"[${p.beginLine}, ${p.beginColumn}] ").getOrElse("")}${x.text}"
     Gen(files, reporter.messages.elements.map(text), f)
@@ -37,7 +44,7 @@ object GumboCGenTest {
     dir.removeAll()
     dir.mkdirAll()
     for ((n, t) <- g.files) (dir / n).writeOver(t)
-    GumboCProgram.runtimeHeader.copyOverTo(dir / "hamr_gumbox_rt.h")
+    GumboCProgram.copyRuntime(dir)
     (dir / "main.c").writeOver(main)
     println(s"generated C GUMBOX in ${dir.value}")
     val sources = (g.files.map(_._1).filter(_.endsWith(".c")) :+ "main.c").map(n => (dir / n).value.value)
@@ -87,7 +94,7 @@ object GumboCGenTest {
     dir.removeAll()
     dir.mkdirAll()
     for ((n, t) <- g.files) (dir / n).writeOver(t)
-    GumboCProgram.runtimeHeader.copyOverTo(dir / "hamr_gumbox_rt.h")
+    GumboCProgram.copyRuntime(dir)
     (dir / "main.cpp").writeOver(cppMain)
     (dir / "other.cpp").writeOver(
       g.files.map(_._1).filter(_.endsWith(".hpp")).map(h => s"#include \"$h\"\n").mkString +

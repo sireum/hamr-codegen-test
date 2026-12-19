@@ -65,10 +65,10 @@ object GumboCTestSupport {
 /** A resolved model of the C GUMBOX tests, and its clauses: each with its label, source and
   * normalization context; `clauses` normalizes all of them with one normalizer (NaN sites numbered
   * across clauses). */
-class GumboCModel(dir: Os.Path, pkg: Predef.String) {
+class GumboCModel(dir: Os.Path, pkg: Predef.String, json: Predef.String = "top_impl_Instance.json") {
   import GumboCTestSupport._
   val (symbolTable, types, store): (SymbolTable, AadlTypes, Store) = {
-    val model = TestUtil.getModel(Some(dir / ".slang" / "top_impl_Instance.json"), None(), dir, ISZ(), pkg, F)
+    val model = TestUtil.getModel(Some(dir / ".slang" / json), None(), dir, ISZ(), pkg, F)
     val reporter = Reporter.create
     val opts = MicrokitTests.baseOptions(workspaceRootDir = Some(dir.canon.value), packageName = Some(pkg))
     val (me, st) = ModelUtil.resolve(model, model.components(0).identifier.pos, pkg, opts, Map.empty, reporter)

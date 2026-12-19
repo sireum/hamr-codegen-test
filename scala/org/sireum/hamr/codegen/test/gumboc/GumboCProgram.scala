@@ -17,6 +17,14 @@ object GumboCProgram {
   // (located through a test class whose file has its name)
   val runtimeHeader: Os.Path = TestUtil.getRootDirectory(classOf[GumboCEmitTest]).up / "main" / "resources" / "gumbox-c" / "hamr_gumbox_rt.h"
 
+  /** the C GUMBOX runtime's files (headers, and the codec's sources) */
+  val runtimeDir: Os.Path = runtimeHeader.up
+
+  /** Copies the runtime's headers into dir. */
+  def copyRuntime(dir: Os.Path): Unit = {
+    for (f <- runtimeDir.list.elements if f.ext == String("h")) f.copyOverTo(dir / f.name)
+  }
+
   /** the C name of a clause's function */
   def fnName(label: Predef.String): Predef.String = s"clause_${GumboCTypes.mangle(ISZ(String(label)))}"
 

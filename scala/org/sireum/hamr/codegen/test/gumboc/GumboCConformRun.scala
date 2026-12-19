@@ -386,21 +386,25 @@ object GumboCConformRun {
       ctor.newInstance(args.zip(ctor.getParameterTypes).map { case (a, pt) => arg(a, pt) }: _*).asInstanceOf[AnyRef]
     }
 
+    /** arsit's qualified name of a model type (below the base package): its name provider's,
+      * sanitized as arsit's (`TempWstatus.impl` -> `TempWstatus_impl`) */
+    def typeName(t: AadlType): Seq[Predef.String] = t.nameProvider.qualifiedTypeNameI.elements.map(_.value)
+
     /** the oracle's runtime value of type t as arsit's generated value */
     def value(t: AadlType, v: Any): Any = t match {
       case e: EnumType =>
         val o = v.asInstanceOf[EnumV].ordinal
-        val mod = module(e.classifier.elements.map(_.value))
+        val mod = module(typeName(e))
         mod.getClass.getMethod("elements").invoke(mod).asInstanceOf[IS[Z, Any]](Z(o))
       case r: RecordType =>
         val rv = v.asInstanceOf[Rec]
-        construct(cls(r.classifier.elements.map(_.value)), r.fields.entries.elements.map(f => value(f._2, rv.fields(f._1.value))))
+        construct(cls(typeName(r)), r.fields.entries.elements.map(f => value(f._2, rv.fields(f._1.value))))
       case a: ArrayType =>
         // an IS indexed by the array's own generated index type <Array>.I, as arsit declares it
         val av = v.asInstanceOf[Arr]
-        val ic = loader.loadClass((arsit.basePackage +: a.classifier.elements.map(_.value)).mkString(".") + "$I$").getField("MODULE$").get(null)
+        val ic = loader.loadClass((arsit.basePackage +: typeName(a)).mkString(".") + "$I$").getField("MODULE$").get(null)
         val is = IS[Z, Any](av.elems.map(x => value(a.baseType, x)): _*)(ic.asInstanceOf[$ZCompanion[Z]])
-        construct(cls(a.classifier.elements.map(_.value)), Seq(is))
+        construct(cls(typeName(a)), Seq(is))
       case _: BaseType => v
     }
 

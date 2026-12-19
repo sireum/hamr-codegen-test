@@ -12,6 +12,9 @@ import org.sireum.test.TestSuite
 import scala.collection.immutable.{Map => SMap}
 
 class GumboCConformRunTest extends TestSuite {
+
+  /** arsit's sanitized name of a classifier segment (`.impl` -> `_impl`), as its name providers' */
+  def san(x: Predef.String): Predef.String = org.sireum.hamr.codegen.common.StringUtil.sanitizeName(String(x)).value
   import GumboCConformRun._
   import GumboCOracle._
   import GumboCTestSupport._
@@ -99,7 +102,7 @@ class GumboCConformRunTest extends TestSuite {
       val gen = newGen(seed)
       var vecs = vectors(gen, thread, states, nVectors)
       val module = jvm.module(Seq(thread.classifier.elements.head.value,
-        s"${thread.classifier.elements.last.value}_${tf.path.elements.drop(1).map(_.value).mkString("_")}_GumboX"))
+        s"${san(thread.classifier.elements.last.value)}_${tf.path.elements.drop(1).map(_.value).mkString("_")}_GumboX"))
       val prefix = tf.prefix.value
       val preds = tf.preds.elements
       def short(p: Pred): Predef.String = p.name.value.stripPrefix(prefix + "_")
@@ -299,7 +302,7 @@ class GumboCConformRunTest extends TestSuite {
       vecs = vecs ++ searched
 
       // the container wrappers: arsit's container predicates, with arsit's containers
-      val base0 = s"${thread.classifier.elements.last.value}_${tf.path.elements.drop(1).map(_.value).mkString("_")}"
+      val base0 = s"${san(thread.classifier.elements.last.value)}_${tf.path.elements.drop(1).map(_.value).mkString("_")}"
       val aadlPkg = thread.classifier.elements.head.value
       def preC(v: Vec): AnyRef = jvm.container(s"${base0}_PreState_Container_PS", aadlPkg, containerParams(s"${base0}_PreState_Container_PS"), v, thread, states)
       def postC(v: Vec): AnyRef = jvm.container(s"${base0}_PostState_Container_PS", aadlPkg, containerParams(s"${base0}_PostState_Container_PS"), v, thread, states)
@@ -391,7 +394,7 @@ class GumboCConformRunTest extends TestSuite {
       def ikey(p: Pred): Predef.String = s"${p.leaf.get.owner.value}|${p.leaf.get.kind.value}|${p.leaf.get.id.value}"
       val objs = GumboXArsit.objects(arsit.slang / "src" / "main")
       def arsitHas(t: AadlType): scala.Boolean =
-        objs.get(t.classifier.elements.last.value).exists(_.exists(_.name == s"D_Inv_${t.classifier.elements.last.value}"))
+        objs.get(san(t.classifier.elements.last.value)).exists(_.exists(_.name == s"D_Inv_${san(t.classifier.elements.last.value)}"))
       def combine(parts: Seq[() => (Res, Predef.String)]): (Res, Predef.String) = {
         var firstFalse: scala.Option[(Res, Predef.String)] = scala.None
         for (part <- parts) {
@@ -459,8 +462,8 @@ class GumboCConformRunTest extends TestSuite {
       for ((build, out) <- GumboCGenTest.build(g, s"conform-$dir-invariants", invHarness(invs.map(_._1), clauseFns, values.map(_.map(x => (x._2, x._3)))))) {
         val cr = parseC(out)
         for (((t, ownPs), ti) <- invs.zipWithIndex; ((v, _, present), vi) <- values(ti).zipWithIndex) {
-          val s0 = t.classifier.elements.last.value
-          val tm = if (arsitHas(t)) scala.Some(jvm.module(t.classifier.elements.map(_.value))) else scala.None
+          val s0 = san(t.classifier.elements.last.value)
+          val tm = if (arsitHas(t)) scala.Some(jvm.module(jvm.typeName(t))) else scala.None
           val (er, ek) = inv(t, v)
           val j: Res = tm.map(x => jvm.call(x, s"D_Inv_$s0", Seq(jvm.value(t, v)))).getOrElse(er)
           val jg: Res = tm.map(x => jvm.call(x, s"D_Inv_Guard_$s0", Seq(if (present) org.sireum.Some(jvm.value(t, v)) else org.sireum.None())))
