@@ -2989,6 +2989,37 @@ fn k() {}
     }
 
     * - {
+      // Codex review p8, 1-3, each program judged by the pinned Verus (true: accepted, or rejected only for a mode, which is
+      // left to Verus): the arguments of seq!, assert_*_equal!, assert_by_contradiction!, and calc! are ghost code wherever
+      // the macro is; the invariant and atomic-update macros make the invariant or update ghost and the block as their form;
+      // atomic_with_ghost! makes its operands exec and its block ghost; Ghost and Tracked are wrappers only as one segment
+      // with one argument; a turbofish in an element type holds types.
+      val programs = Vector[(Predef.String, Boolean)](
+        ("verus! { fn f(Tracked(c): Tracked<OpenInvariantCredit>, Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { let s = seq![{ open_local_invariant!(c => inv => x => {}); 0u8 }]; } }", true),
+        ("verus! { fn f(Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { let s = seq![{ open_local_invariant!(inv => x => {}); 0u8 }]; } }", false),
+        ("verus! { fn f(Tracked(c): Tracked<OpenInvariantCredit>, Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { let s = set![{ open_local_invariant!(c => inv => x => {}); 0u8 }]; } }", true),
+        ("verus! { fn f() { let s = seq![(|tracked x: u8| x)(1u8)]; } }", false),
+        ("verus! { fn f(Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { open_local_invariant!(inv => x => { let g = |tracked y: u8| y; }); } }", true),
+        ("verus! { fn f(Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { open_local_invariant!({ let g = |tracked y: u8| y; inv } => x => { }); } }", false),
+        ("verus! { proof fn f(Tracked(c): Tracked<OpenInvariantCredit>, Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { open_local_invariant!(c => inv => x => { let g = |tracked y: u8| y; }); } }", false),
+        ("verus! { fn f() { let g = Ghost::<_>::new(|tracked x: u8| x); } }", true),
+        ("verus! { fn f() { let g = ::Ghost(|tracked x: u8| x); } }", false),
+        ("verus! { fn f() { let g = Ghost::<u8>(|tracked x: u8| x); } }", false),
+        ("verus! { fn f() { let g = Ghost(|tracked x: u8| x, 1); } }", true),
+        ("verus! { fn f() { let g = Ghost(|tracked x: u8| x,); } }", false),
+        ("struct S; trait T { type A; } impl T for S { type A = u8; }\nverus! { proof fn f(a: Map<Option<Option<u8>>, u8>, b: Map<Option<Option<u8>>, u8>) { assert_maps_equal!(a, b, k: Option::<Option<u8>> => {}); } }", true),
+        ("struct S; trait T { type A; } impl T for S { type A = u8; }\nverus! { proof fn f(a: Map<Option<Option<u8>>, u8>, b: Map<Option<Option<u8>>, u8>) { assert_maps_equal!(a, b, k: Option::<Option<u8>>::A => {}); } }", true),
+        ("verus! { fn f(x: &AtomicU64<(), u64, ()>) { let r = atomic_with_ghost!(x => load(); ghost g => { let h = |tracked y: u8| y; }); } }", false),
+        ("verus! { fn f(x: &AtomicU64<(), u64, ()>) { let r = atomic_with_ghost!(x => store({ let h = |tracked y: u8| y; 1u64 }); ghost g => { }); } }", true),
+        ("verus! { proof fn f(tracked au: AtomicUpdate<u8, u8, ()>) { open_atomic_update!(au, p => { let h = |tracked y: u8| y; p }); } }", false),
+        ("verus! { fn f(tracked au: AtomicUpdate<u8, u8, ()>) { open_atomic_update!(au, p => { let h = |tracked y: u8| y; p }); } }", true),
+        ("verus! { proof fn f(Tracked(c): Tracked<OpenInvariantCredit>, Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { vstd::assert_by_contradiction!(true, { open_local_invariant!(c => inv => x => {}); }); } }", true),
+        ("verus! { proof fn f(Tracked(c): Tracked<OpenInvariantCredit>, Tracked(inv): Tracked<&LocalInvariant<(), u8, ()>>) { vstd::assert_by_contradiction!(true, { open_local_invariant!(inv => x => {}); }); } }", false))
+      val wrong = for ((p, ok) <- programs; (_, r) = parse(p) if r.hasError.value == ok) yield s"${if (ok) "rejected" else "accepted"}: $p ${errs(r)}"
+      assert(wrong.isEmpty, wrong.mkString("\n"))
+    }
+
+    * - {
       // Paired fixtures (exit criterion): the macro form and the attribute form of one contract give the same index but for
       // the recorded form, for each owner and clause kind: functions (every clause, and an atomic spec), constants, statics,
       // `while`, `loop`, `for` with its iterator, and closures. Calls have no macro form: `proof_with!` and `verus_spec(with …)`

@@ -414,7 +414,11 @@ class RustParserSpikeTest extends TestSuite {
         ("cfg_attr arguments", n => "#[cfg_attr(all(), " + "allow(dead_code), " * n + "inline)] fn f() {}\n"),
         ("expression attributes", n => "fn f() { let _ = " + "#[verus_spec(with)] " * n + "g(); }\n"),
         ("attributed closures", n => "fn f() {\n" + "let _ = #[verus_spec(ensures true)] |x: u8| -> u8 { x };\n" * n + "}\n"),
-        ("loop attributes", n => "#[verus_spec] fn f() { " + "#[verus_spec(invariant true)] " * n + "loop { } }\n"))
+        ("loop attributes", n => "#[verus_spec] fn f() { " + "#[verus_spec(invariant true)] " * n + "loop { } }\n"),
+        // (Codex review p8, findings 4 and 6: uncertain items with a derived record among them, and the records of one item
+        // with an error in each attribute)
+        ("uncertain items", n => "#[verus_verify(dual_spec)] fn g() {}\n" + "fn f() {}\n" * n + ")\n"),
+        ("dual_spec attributes", n => "#[verus_verify(dual_spec(s), bad)]\n" * n + "fn f() {}\n"))
       val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for ((label, gen) <- shapes) {
         def time(n: Int): Long = {
@@ -442,7 +446,10 @@ class RustParserSpikeTest extends TestSuite {
         ("repeated bindings", n => "fn f() {\n" + "let x = 1;\n" * n + "}\n", idx => idx.bindings(Z(1), String("x"))),
         ("distinct bindings", n => "fn f() {\n" + (0 until n).map(i => s"let x$i = 1;\n").mkString + "}\n", idx => idx.bindings(Z(1), String("x1"))),
         ("repeated functions", n => "fn f() {}\n" * n, idx => idx.fnsByPath(String("f"))),
-        ("distinct functions", n => (0 until n).map(i => s"fn f$i() {}\n").mkString, idx => idx.fnsByPath(String("f1"))))) {
+        ("distinct functions", n => (0 until n).map(i => s"fn f$i() {}\n").mkString, idx => idx.fnsByPath(String("f1"))),
+        // (Codex review p8, finding 5: `symbolAt` at every entry of one function with many clauses)
+        ("symbolAt in one item", n => "verus! { proof fn f() {\n" + "loop invariant true { break; }\n" * n + "} }\n",
+          idx => for (c <- idx.allItems(Z(0)).innerClauses; e <- c.entries) idx.symbolAt(e.span.offset)))) {
         def time(n: Int): Long = (0 until 5).map { _ =>
           val idx = RustItemParser.parseText(None(), String(gen(n)), Reporter.create)
           idx.allBindings
@@ -526,9 +533,10 @@ class RustParserSpikeTest extends TestSuite {
       // form with verus_syn's `SignatureSpecAttr`, `LoopSpec`, and `WithSpecOnExpr`, and the arguments of `calc!`,
       // `atomic_with_ghost!`, and `struct_with_invariants!` with the parsers of `builtin_macros` (`orc5`, in the review
       // archive). Each directory in the `parsers.oracle` system property (separated by the path separator) holds `files.txt` and the dump
-      // `<i>.o` of its i-th file. Bindings (name, kind, mutability, mode), clause entries (span, keyword, and owner), what each
-      // name use sees and resolves to, and the trees (node kinds and spans, but of patterns, which the bindings compare) must
-      // agree, and only the files listed in `expectedErrors` may be left out for an error here. The oracle
+      // `<i>.o` of its i-th file. Bindings (name, kind, mutability, mode), clause entries (span, keyword, the recorded owner,
+      // and the scope around it), what each name use sees and resolves to, and the trees (node kinds and spans, but of
+      // patterns, which the bindings compare) must agree, and only the files listed in `expectedErrors` may be left out for
+      // an error here. The oracle
       // cannot see into `box` patterns (nightly, which syn keeps as tokens), and it binds the names of `with`, `by`, and
       // `atomically (au)` where they are entries here; a constant keeps only `ensures`. Our trees keep three shapes
       // otherwise: `&&x` is one reference and `x.0.0` one field access (the lexer's `&&` and `0.0` are one token each), and
@@ -565,8 +573,9 @@ class RustParserSpikeTest extends TestSuite {
                   for ((x, n) <- cx if cy.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).toInt)}: binding missing: $x"
                   for ((x, n) <- cy if cx.getOrElse(x, 0) < n) d += s"$f:${line(x.split(" ")(1).toInt)}: binding extra: $x"
                   // clause entries with their keywords, and the `when` and `via` parts, which the oracle takes as entries
-                  // (`S Clause lo:hi parent`, then `K lo:hi keyword`)
-                  val oe = O.filter(_.startsWith("K ")).map(_.trim)
+                  // (`S Clause lo:hi parent`, then `K lo:hi keyword context:offset`)
+                  val ok = O.filter(_.startsWith("K ")).map(_.trim.split(" "))
+                  val oe = ok.map(w => s"K ${w(1)} ${w(2)}")
                   val skip = scala.collection.immutable.Set("with", "by", "atomically")
                   val ue = (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements
                                  if !skip.contains(c.keyword.value) && !(c.context == ClauseContext.Constant && c.keyword.value != "ensures"); e <- c.entries.elements)
@@ -590,6 +599,12 @@ class RustParserSpikeTest extends TestSuite {
                   val uOwner = (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements; e <- c.entries.elements ++ c.parts.elements.map(_.entry)) yield
                     s"${e.span.offset}:${e.span.end}" -> owner(e.scope.toInt)).groupBy(_._1).map(x => x._1 -> x._2.map(_._2).toSet)
                   for ((e, o) <- oOwner if !uOwner.getOrElse(e, scala.collection.immutable.Set[Predef.String]()).contains(o)) d += s"$f:${line(e.split(":")(0).toInt)}: the entry at $e belongs to $o, not ${uOwner.getOrElse(e, scala.collection.immutable.Set[Predef.String]()).mkString(", ")}"
+                  // the owner the clause records: its context and the first token of `ownerSpan`, against the construct the oracle
+                  // was in (`fn`, `atomically` of an atomic spec or a call, the loop's keyword, the closure's first token, `assert`,
+                  // `const` or `static`, `assume_specification`)
+                  val uRec = (for (it <- idx.allItems.elements.toVector; c <- it.clauses.elements ++ it.innerClauses.elements; e <- c.entries.elements ++ c.parts.elements.map(_.entry)) yield
+                    s"${e.span.offset}:${e.span.end}" -> s"${c.context}:${c.ownerSpan.offset}").groupBy(_._1).map(x => x._1 -> x._2.map(_._2).toSet)
+                  for (w <- ok if !uRec.getOrElse(w(1), scala.collection.immutable.Set[Predef.String]()).contains(w(3))) d += s"$f:${line(w(1).split(":")(0).toInt)}: the entry at ${w(1)} is recorded as ${uRec.getOrElse(w(1), scala.collection.immutable.Set[Predef.String]()).mkString(", ")}, not ${w(3)}"
                   // trees, from after leading attributes and doc comments on both sides
                   val cps = src.codePoints().toArray
                   def rr(lo: Int, e: Int): Predef.String = { var a = lo; var go = true
