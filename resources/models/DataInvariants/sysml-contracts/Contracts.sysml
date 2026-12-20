@@ -41,6 +41,45 @@ package Contracts {
         }*/
     }
 
+    // plan step 5: a guarded unsigned division, whose checker verifies only because the guard
+    // short-circuits (the witness, d == 0, comes from the recognized disjunct)
+    part def Ratio :> Struct {
+        part d: Base_Types::Unsigned_32;
+
+        language "GUMBO" /*{
+            invariants
+                inv Guarded:
+                    (d == 0 [u32]) | (100 [u32] / d >= 1 [u32]);
+        }*/
+    }
+
+    // plan step 5: temp-control's SetPoint shape (bounds on nested fields and a relation between
+    // them), which full-range test generators can't meet
+    part def Band :> Struct {
+        part low: Temp;
+        part high: Temp;
+        part r: Ratio;
+
+        language "GUMBO" /*{
+            invariants
+                inv Ordered:
+                    (low.degrees >= 50 [i32]) & (high.degrees <= 110 [i32]) & (low.degrees <= high.degrees);
+        }*/
+    }
+
+    // plan step 5 implementation review: an equality between full-range fields, which a filter
+    // would almost never meet (the generator copies one side to the other instead)
+    part def Same :> Struct {
+        part x: Base_Types::Integer_32;
+        part y: Base_Types::Integer_32;
+
+        language "GUMBO" /*{
+            invariants
+                inv Equal:
+                    x == y;
+        }*/
+    }
+
     part def Periodic_Rust_Thread :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
@@ -59,6 +98,8 @@ package Contracts {
         language "GUMBO" /*{
             state
                 last: Reading;
+                band: Band;
+                same: Same;
 
             integration
                 guarantee FewReadings:

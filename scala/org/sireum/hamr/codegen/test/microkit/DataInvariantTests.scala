@@ -101,7 +101,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     }
     val crates: scala.collection.immutable.Set[Predef.String] =
       (generated / "crates").list.elements.map(_.name.value).toSet
-    assert(crates == scala.collection.immutable.Set("data", "data_inv", "producer_producer", "consumer_consumer"),
+    assert(crates == scala.collection.immutable.Set("data", "data_inv", "data_inv_exec", "producer_producer", "consumer_consumer"),
       s"unexpected crates: $crates")
     assert((generated / "system.mk").read.value.contains("make -C ${CRATES_DIR}/data_inv verus"),
       "the system verus target does not verify data_inv")
@@ -472,11 +472,14 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(prod.contains("final(api).temps_put, " +
       "// D-Inv Contracts::Reading::CountInRange, state variable last data_inv::Contracts::Reading_CountInRange_spec(final(self).last), " +
       "// D-Inv Contracts::Temp (field t), state variable last data_inv::Contracts::D_Inv_Temp_spec(final(self).last.t), " +
-      "// D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(final(self).last), " +
+      "// D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(final(self).last), "), prod)
+    assert(prod.contains("// D-Inv Contracts::Same, state variable same data_inv::Contracts::D_Inv_Same_spec(final(self).same), " +
       "// D-Inv Contracts::Reading::CountInRange, out port reading data_inv::Contracts::Reading_CountInRange_spec(final(api).reading), "), prod)
     // compute: combined at entry, on the state variable, the in port and the out data ports
     assert(prod.contains("old(api).alarm.is_none(), " +
       "// D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(old(self).last), " +
+      "// D-Inv Contracts::Band, state variable band data_inv::Contracts::D_Inv_Band_spec(old(self).band), " +
+      "// D-Inv Contracts::Same, state variable same data_inv::Contracts::D_Inv_Same_spec(old(self).same), " +
       "// D-Inv Contracts::Temp, in port setting data_inv::Contracts::D_Inv_Temp_spec(old(api).setting), " +
       "// D-Inv Contracts::Reading, out port reading data_inv::Contracts::D_Inv_Reading_spec(old(api).reading), " +
       "// D-Inv Contracts::Temps, out port temps data_inv::Contracts::D_Inv_Temps_spec(old(api).temps), // END MARKER TIME TRIGGERED REQUIRES"), prod)
@@ -484,8 +487,10 @@ class DataInvariantTests extends TestSuite with TestScratch {
     // no entry-point clause for the out event data port: its setter covers every value it carries
     assert(!prod.contains("out port alarm"), prod)
     // notify keeps the state variable's D-Inv (Codex step 3 review)
-    assert(prod.contains("// BEGIN MARKER NOTIFY REQUIRES // D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(old(self).last), // END MARKER NOTIFY REQUIRES"), prod)
-    assert(prod.contains("// D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(final(self).last), // END MARKER NOTIFY ENSURES"), prod)
+    assert(prod.contains("// BEGIN MARKER NOTIFY REQUIRES // D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(old(self).last), " +
+      "// D-Inv Contracts::Band, state variable band data_inv::Contracts::D_Inv_Band_spec(old(self).band), " +
+      "// D-Inv Contracts::Same, state variable same data_inv::Contracts::D_Inv_Same_spec(old(self).same), // END MARKER NOTIFY REQUIRES"), prod)
+    assert(prod.contains("// D-Inv Contracts::Same, state variable same data_inv::Contracts::D_Inv_Same_spec(final(self).same), // END MARKER NOTIFY ENSURES"), prod)
     // without a GUMBO subclause: the in ports and the out data port, no state, notify placeholders
     val cons = squash(app(contractCrates, "consumer_consumer"))
     assert(cons.contains("// BEGIN MARKER TIME TRIGGERED REQUIRES // D-Inv Contracts::Reading, in port reading data_inv::Contracts::D_Inv_Reading_spec(old(api).reading), " +
@@ -520,7 +525,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
   "contracts: components that mention a D-Inv depend on data_inv, in the GUMBO CARGO DEPENDENCIES region" in {
     for (c <- Seq("producer_producer", "consumer_consumer", "watcher_watcher")) {
       val cargo = squash(contractCrates / c / "Cargo.toml")
-      assert(cargo.contains("""# BEGIN MARKER GUMBO CARGO DEPENDENCIES data_inv = { path = "../data_inv" } # END MARKER GUMBO CARGO DEPENDENCIES"""), s"$c: $cargo")
+      assert(cargo.contains("""# BEGIN MARKER GUMBO CARGO DEPENDENCIES data_inv = { path = "../data_inv" } data_inv_exec = { path = "../data_inv_exec" } # END MARKER GUMBO CARGO DEPENDENCIES"""), s"$c: $cargo")
     }
   }
 
@@ -624,17 +629,16 @@ class DataInvariantTests extends TestSuite with TestScratch {
     f.writeOver(String(text.replace(from, to)))
   }
 
-  "Verus: components that keep the D-Inv verify; a bad put, state or notify does not" in {
-    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
-    val crates = scratch / "contracts-verify" / "crates"
-    crates.removeAll()
-    crates.up.mkdirAll()
-    contractCrates.copyOverTo(crates)
-
+  // Hand-written producer and consumer bodies that keep every contract (plan steps 3-5): the
+  // generated stubs don't put the out data ports yet (O3), which Verus and the GUMBOX harness
+  // both need.  Returns the producer's app text.
+  def writeComponentBodies(crates: Os.Path): Predef.String = {
     val prod = app(crates, "producer_producer")
     // initialize sets the state variable and puts the out data ports (the array via its witness)
     edit(prod, "log_info(\"initialize entrypoint invoked\");",
       """self.last = Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 0i32 };
+        |      self.band = Contracts::Band { low: Contracts::Temp { degrees: 60i32 }, high: Contracts::Temp { degrees: 70i32 }, r: Contracts::Ratio { d: 50u32 } };
+        |      self.same = Contracts::Same { x: 3i32, y: 3i32 };
         |      api.put_reading(Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 1i32 });
         |      proof { data_inv::Contracts::lemma_Temps_witness_inv(); }
         |      api.put_temps(Contracts::Temps_default());""".stripMargin)
@@ -665,6 +669,18 @@ class DataInvariantTests extends TestSuite with TestScratch {
         |      assert(r.count <= 3i32);
         |      let t = api.get_temps();
         |      assert(data_inv::Contracts::Temp_Bounds_spec(t[0]));""".stripMargin)
+    good
+  }
+
+  "Verus: components that keep the D-Inv verify; a bad put, state or notify does not" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crates = scratch / "contracts-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+
+    val prod = app(crates, "producer_producer")
+    val good = writeComponentBodies(crates)
 
     try {
       val (consOk, consOut) = verus(crates / "consumer_consumer")
@@ -737,5 +753,138 @@ class DataInvariantTests extends TestSuite with TestScratch {
     } finally {
       crates.up.removeAll()
     }
+  }
+
+  // ---- Rust GUMBOX with data invariants (plan step 5) ----
+
+  lazy val execCheckers: Predef.String = squash(contractCrates / "data_inv_exec" / "src" / "Contracts.rs")
+
+  "GUMBOX: verified exec checkers short-circuit and compute in i128" in {
+    assert(execCheckers.contains("pub fn Temp_Bounds(value: data::Contracts::Temp) -> (r: bool) ensures r == data_inv::Contracts::Temp_Bounds_spec(value), { " +
+      "(((value.degrees as i128) >= -128i128) && ((value.degrees as i128) <= 134i128)) }"), execCheckers)
+    // the guard protects the division only because && short-circuits (O6)
+    assert(execCheckers.contains("(((value.d as i128) == 0i128) || ((100i128 / (value.d as i128)) >= 1i128))"), execCheckers)
+    assert(execCheckers.contains("pub fn D_Inv_Band(value: data::Contracts::Band) -> (r: bool) ensures r == data_inv::Contracts::D_Inv_Band_spec(value), { " +
+      "Band_Ordered(value) && crate::Contracts::D_Inv_Temp(value.low) && crate::Contracts::D_Inv_Temp(value.high) && crate::Contracts::D_Inv_Ratio(value.r) }"), execCheckers)
+    // an array: a loop whose invariant is the spec's element quantifier
+    assert(execCheckers.contains("forall|j: int| 0 <= j < i ==> data_inv::Contracts::D_Inv_Temp_spec(#[trigger] value[j])"), execCheckers)
+    assert((contractsRun._2 / "system.mk").read.value.contains("make -C ${CRATES_DIR}/data_inv_exec verus"), "the system verus target does not verify data_inv_exec")
+  }
+
+  "Verus: the checkers equal their specs; without the short-circuit the guarded division doesn't verify" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crates = scratch / "exec-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    try {
+      val (ok, out) = verus(crates / "data_inv_exec")
+      assert(ok, s"data_inv_exec does not verify:\n$out")
+      edit(crates / "data_inv_exec" / "src" / "Contracts.rs",
+        "((value.d as i128) == 0i128) || ((100i128", "((value.d as i128) == 0i128) | ((100i128")
+      val (badOk, badOut) = verus(crates / "data_inv_exec")
+      assert(!badOk && badOut.contains("division by zero"), s"an unguarded division verified:\n$badOut")
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "GUMBOX: D-Inv first, as an early return; the state variables' apart from CEP-Pre" in {
+    val prod = squash(contractCrates / "producer_producer" / "src" / "bridge" / "producer_producer_GUMBOX.rs")
+    assert(prod.contains("// D-Inv-Guard: Datatype invariants for the types associated with producer's state variables and outgoing ports " +
+      "if !(data_inv_exec::Contracts::D_Inv_Band(band) && data_inv_exec::Contracts::D_Inv_Reading(last) && data_inv_exec::Contracts::D_Inv_Same(same) && " +
+      "data_inv_exec::Contracts::D_Inv_Guard_Temp(api_alarm) && data_inv_exec::Contracts::D_Inv_Reading(api_reading) && " +
+      "data_inv_exec::Contracts::D_Inv_Temps(api_temps)) { return false; }"), prod)
+    // CEP-Pre: the in ports only
+    assert(prod.contains("// D-Inv-Guard: Datatype invariants for the types associated with producer's incoming ports " +
+      "if !(data_inv_exec::Contracts::D_Inv_Temp(api_setting)) { return false; }"), prod)
+    assert(prod.contains("pub fn compute_CEP_Pre_State_DInv( In_band: Contracts::Band, In_last: Contracts::Reading, In_same: Contracts::Same) -> bool { " +
+      "data_inv_exec::Contracts::D_Inv_Band(In_band) && data_inv_exec::Contracts::D_Inv_Reading(In_last) && data_inv_exec::Contracts::D_Inv_Same(In_same) }"), prod)
+    // the observers' gate: in ports and pre-state together (implementation review)
+    assert(prod.contains("pub fn compute_CEP_Pre_Inputs_DInv( In_band: Contracts::Band, In_last: Contracts::Reading, In_same: Contracts::Same, api_setting: Contracts::Temp) -> bool { "), prod)
+    val cbs = squash(contractCrates / "producer_producer" / "src" / "test" / "util" / "cb_apis.rs")
+    // taken from initialize: a failure; generated: a rejection
+    assert(cbs.contains("if !GUMBOX::compute_CEP_Pre_State_DInv(In_band, In_last, In_same) { return HarnessResult::FailedPostcondition("), cbs)
+    assert(cbs.contains("if !GUMBOX::compute_CEP_Pre_State_DInv(In_band, In_last, In_same) { return HarnessResult::RejectedPrecondition; }"), cbs)
+    val cons = squash(contractCrates / "consumer_consumer" / "src" / "bridge" / "consumer_consumer_GUMBOX.rs")
+    assert(cons.contains("if !(data_inv_exec::Contracts::D_Inv_Reading(api_reading) && data_inv_exec::Contracts::D_Inv_Temps(api_temps)) { return false; }"), cons)
+  }
+
+  "GUMBOX: the default generators produce values that satisfy the D-Inv, without filtering" in {
+    val gen = squash(contractCrates / "producer_producer" / "src" / "test" / "util" / "generators.rs")
+    // bounds, then a failing value becomes the witness (never filtered: implementation review)
+    assert(gen.contains("Contracts_Temp_strategy_cust( (-128i32..=134i32) ) .prop_map(|v| if data_inv_exec::Contracts::D_Inv_Temp(v) { v } else { Contracts::Temp_WITNESS })"), gen)
+    assert(!gen.contains("prop_filter"), gen)
+    // nested bounds tightened through the relation low <= high (temp-control's SetPoint shape),
+    // and a violated ordering swapped
+    assert(gen.contains("Contracts_Band_strategy_cust( Contracts_Temp_strategy_cust( (50i32..=110i32) ), Contracts_Temp_strategy_cust( (50i32..=110i32) ), Contracts_Ratio_strategy_default() )"), gen)
+    assert(gen.contains("if (v.low.degrees as i128) > (v.high.degrees as i128) { let t = v.low.degrees; v.low.degrees = v.high.degrees as i32; v.high.degrees = t as i32; }"), gen)
+    // an equality between full-range fields: one side copied to the other
+    assert(gen.contains("v.y = v.x as i32;"), gen)
+    // a disjunct not recognized: the generator says what it covers
+    assert(gen.contains("// note: this covers only the alternatives of Contracts::Ratio's invariants that codegen recognized;"), gen)
+    // a clause not (completely) recognized: a failing value becomes the witness
+    val wgen = squash(witnessRun._2 / "crates" / "consumer_consumer" / "src" / "test" / "util" / "generators.rs")
+    assert(wgen.contains(".prop_map(|v| if data_inv_exec::Witness::D_Inv_Range(v) { v } else { Witness::Range_WITNESS })"), wgen)
+  }
+
+  "Cargo: a checker evaluates both sides of a guarded division on the host" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "exec-host" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    val lib = crates / "data_inv_exec" / "src" / "lib.rs"
+    lib.writeOver(String(lib.read.value +
+      """
+        |#[cfg(test)]
+        |mod both_sides {
+        |  use data::Contracts::{Ratio, Same};
+        |  #[test]
+        |  fn checkers() {
+        |    assert!(crate::Contracts::D_Inv_Ratio(Ratio { d: 0 }));
+        |    assert!(crate::Contracts::D_Inv_Ratio(Ratio { d: 50 }));
+        |    assert!(!crate::Contracts::D_Inv_Ratio(Ratio { d: 200 }));
+        |    assert!(crate::Contracts::D_Inv_Same(Same { x: i32::MIN, y: i32::MIN }));
+        |    assert!(!crate::Contracts::D_Inv_Same(Same { x: 1, y: 2 }));
+        |  }
+        |}
+        |""".stripMargin))
+    try {
+      val r = Os.proc(ISZ[String]("cargo", "test")).at(crates / "data_inv_exec").env(ISZ[(String, String)]((String("RUSTC_BOOTSTRAP"), String("1")))).run()
+      assert(r.ok && s"${r.out}${r.err}".contains("test both_sides::checkers ... ok"), s"cargo test in data_inv_exec failed:\n${r.out}\n${r.err}")
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "Cargo: the generated GUMBOX tests pass (no rejection exhaustion)" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "gumbox-test" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    writeComponentBodies(crates)
+    try {
+      for (c <- Seq("producer_producer", "consumer_consumer")) {
+        val r = proc"make test".at(crates / c).run()
+        assert(r.ok, s"make test in $c failed:\n${r.out}\n${r.err}")
+      }
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "data invariants a checker can't (yet) be generated for are positioned codegen errors" in {
+    val r = runCodegen(dir = modelDir / "sysml-unsupported", packageName = "diu", out = scratch / "unsupported")
+    val errs = r.errors.elements.filter(m => m.text.value.contains("can't be checked at run time yet"))
+    for (what <- Seq("Halves of Unsupported::SignedDiv", "Product of Unsupported::BigMul", "Same of Unsupported::Pair", "Shifted of Unsupported::Cond")) {
+      val e = errs.filter(m => m.text.value.contains(what))
+      assert(e.size == 1 && e(0).posOpt.nonEmpty, s"expected one positioned error for $what: $errs")
+    }
+    assert(errs.exists(m => m.text.value.contains("signed division")), s"$errs")
+    assert(errs.exists(m => m.text.value.contains("128-bit")), s"$errs")
+    assert(errs.exists(m => m.text.value.contains("equality of records")), s"$errs")
+    assert(errs.exists(m => m.text.value.contains("integer-valued conditional")), s"$errs")
   }
 }
