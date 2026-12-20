@@ -36,24 +36,24 @@ class CParserCorpusTest extends TestSuite {
 
   def notC(p: Predef.String): Boolean = exclusion(p).nonEmpty
 
-  /** the C files under `root` and the files left out, by reason */
-  def walkWith(root: Os.Path): (Vector[Predef.String], scala.collection.immutable.Map[Predef.String, Int]) = {
+  /** the C files under `root` and the files left out, each with its reason */
+  def walkWith(root: Os.Path): (Vector[Predef.String], Vector[(Predef.String, Predef.String)]) = {
     val skip = scala.collection.immutable.Set("target", ".git", "out")
     val r = scala.collection.mutable.ArrayBuffer[Predef.String]()
-    val ex = scala.collection.mutable.TreeMap[Predef.String, Int]()
+    val ex = scala.collection.mutable.ArrayBuffer[(Predef.String, Predef.String)]()
     def rec(d: java.io.File): Unit = {
       val es = d.listFiles()
       if (es != null) for (e <- es.sortBy(_.getName) if !java.nio.file.Files.isSymbolicLink(e.toPath)) {
         if (e.isDirectory) {
           if (!skip.contains(e.getName)) rec(e)
         } else if (e.getName.endsWith(".c") || e.getName.endsWith(".h")) exclusion(e.getPath) match {
-          case scala.Some(why) => ex(why) = ex.getOrElse(why, 0) + 1
+          case scala.Some(why) => ex += ((e.getPath, why))
           case _ => r += e.getPath
         }
       }
     }
     if (root.exists) rec(new java.io.File(root.value.value))
-    (r.toVector, ex.toMap)
+    (r.toVector, ex.toVector)
   }
 
   def walk(root: Os.Path): Vector[Predef.String] = walkWith(root)._1
@@ -86,9 +86,10 @@ class CParserCorpusTest extends TestSuite {
   def knownDefect(path: Predef.String): scala.Option[scala.collection.immutable.Set[Int]] =
     knownDefects.find(d => path.endsWith("/" + d._1)).map(_._2)
 
-  /** per file: (path, bytes, tokens, symbols, parse errors and the first few, their lines, regions by kind and the
-    * tokens in them, guessed symbols, ambiguities, the opaque regions' reasons) */
-  case class Result(path: Predef.String, bytes: Int, tokens: Long, symbols: Int, errors: Int, firstErrors: Seq[Predef.String],
+  /** per file: (path, SHA-256 of its text, UTF-8 bytes, tokens, symbols, errors (lexer, directive, and parser) and the
+    * first few, their lines, regions by kind and the tokens in them (each token in one category: recovered, else
+    * opaque, else uncertain, else parsed), guessed symbols, ambiguities, the opaque regions' reasons) */
+  case class Result(path: Predef.String, sha: Predef.String, bytes: Int, tokens: Long, symbols: Int, errors: Int, firstErrors: Seq[Predef.String],
                     errorLines: scala.collection.immutable.Set[Int], opaque: Int, recovered: Int, uncertain: Int,
                     opaqueTokens: Long, recoveredTokens: Long, uncertainTokens: Long, guessed: Int, ambiguities: Int,
                     opaqueReasons: Seq[Predef.String])
@@ -102,46 +103,64 @@ class CParserCorpusTest extends TestSuite {
   def parseText(path: Predef.String, text: Predef.String): Result = {
     val r = Reporter.create
     val idx = CSyntax.parse(SourceText.create(Some(String(path)), String(text)), r)
-    val pe = r.errors.elements.filter(_.kind.value == "CParser")
+    // (every error: the lexer's and the directives' too, Codex p4c 11)
+    val pe = r.errors.elements
     val rs = idx.regions.elements
     val offs = idx.tokens.tokens.elements.filter(_.kind != CTokenKind.Eof).map(_.span.offset.toLong).toArray
-    /** the tokens in the regions of `kind`, overlapping regions merged */
-    def inRegions(kind: RegionKind.Type): Long = {
-      val spans = rs.filter(_.kind == kind).map(g => (g.span.offset.toLong, g.span.offset.toLong + g.span.length.toLong)).sortBy(_._1)
-      var n = 0L
-      var end = -1L
-      for ((a0, b) <- spans) {
-        val a = scala.math.max(a0, end)
-        if (b > a) {
-          val lo = java.util.Arrays.binarySearch(offs, a) match { case i if i >= 0 => i; case i => -i - 1 }
-          val hi = java.util.Arrays.binarySearch(offs, b) match { case i if i >= 0 => i; case i => -i - 1 }
-          n += hi - lo
-          end = b
+    // each token's category, by precedence: 3 recovered, 2 opaque, 1 uncertain, 0 parsed
+    val cat = new Array[Int](offs.length)
+    def mark(kind: RegionKind.Type, c: Int): Unit =
+      for (g <- rs if g.kind == kind) {
+        val a = g.span.offset.toLong
+        val b = a + g.span.length.toLong
+        var i = java.util.Arrays.binarySearch(offs, a) match { case x if x >= 0 => x; case x => -x - 1 }
+        while (i < offs.length && offs(i) < b) {
+          if (cat(i) < c) cat(i) = c
+          i += 1
         }
       }
-      n
-    }
-    Result(path = path, bytes = text.length, tokens = offs.length.toLong, symbols = idx.symbols.size.toInt, errors = pe.size,
-      firstErrors = pe.take(3).map(m => s"${m.posOpt.get.beginLine}:${m.posOpt.get.beginColumn} ${m.text}"),
-      errorLines = pe.map(_.posOpt.get.beginLine.toInt).toSet,
+    mark(RegionKind.Uncertain, 1)
+    mark(RegionKind.Opaque, 2)
+    mark(RegionKind.Recovered, 3)
+    val bytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+    val sha = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).map(b => f"${b & 0xff}%02x").mkString
+    Result(path = path, sha = sha, bytes = bytes.length, tokens = offs.length.toLong, symbols = idx.symbols.size.toInt,
+      errors = pe.size, firstErrors = pe.take(3).map(m => m.posOpt match {
+        case Some(pos) => s"${pos.beginLine}:${pos.beginColumn} ${m.kind}: ${m.text}"
+        case _ => s"${m.kind}: ${m.text}"
+      }),
+      errorLines = pe.flatMap(m => m.posOpt match {
+        case Some(pos) => Seq(pos.beginLine.toInt)
+        case _ => Seq(-1)
+      }).toSet,
       opaque = rs.count(_.kind == RegionKind.Opaque), recovered = rs.count(_.kind == RegionKind.Recovered),
-      uncertain = rs.count(_.kind == RegionKind.Uncertain), opaqueTokens = inRegions(RegionKind.Opaque),
-      recoveredTokens = inRegions(RegionKind.Recovered), uncertainTokens = inRegions(RegionKind.Uncertain),
+      uncertain = rs.count(_.kind == RegionKind.Uncertain), opaqueTokens = cat.count(_ == 2).toLong,
+      recoveredTokens = cat.count(_ == 3).toLong, uncertainTokens = cat.count(_ == 1).toLong,
       guessed = idx.symbols.elements.count(_.guessed.value), ambiguities = idx.ambiguities.size.toInt,
       opaqueReasons = rs.filter(_.kind == RegionKind.Opaque).map(g => reasonKind(g.reason.value)))
   }
 
   def parseFile(path: Predef.String): Result = parseText(path, read(path))
 
-  /** parses `files` (or, for bundle entries, the given texts), prints the counts and the manifest, and fails on any
-    * error or crash but the known defects */
+  /** where the inventories go (`-Dorg.sireum.hamr.codegen.ccorpus.inventory=<dir>`); not written without it */
+  val inventoryDir: scala.Option[Predef.String] = scala.Option(System.getProperty("org.sireum.hamr.codegen.ccorpus.inventory"))
+
+  /** parses `files` (with their texts when given, for bundle entries: label and text), prints the counts and the
+    * manifest, and fails on any error or crash but the known defects. The inventory lists every input with its SHA-256
+    * and counts, and every file left out with its reason; its digest is printed, and the file written to
+    * `inventoryDir` when set */
   def run(label: Predef.String, files: Vector[Predef.String], roots: Seq[(Predef.String, Os.Path)] = Seq(),
-          excluded: scala.collection.immutable.Map[Predef.String, Int] = scala.collection.immutable.Map(),
-          texts: scala.collection.immutable.Map[Predef.String, Predef.String] = scala.collection.immutable.Map()): Unit = {
+          excluded: Vector[(Predef.String, Predef.String)] = Vector(),
+          texts: Vector[(Predef.String, Predef.String)] = Vector()): Unit = {
     val t0 = System.nanoTime
     // (in parallel across files; the results are reported in path order)
-    val rs = files.par.map(f => try (if (texts.contains(f)) parseText(f, texts(f)) else parseFile(f)) catch {
-      case e: Throwable => Result(path = f, bytes = 0, tokens = 0, symbols = 0, errors = -1, firstErrors = Seq(s"CRASH $e"),
+    val inputs: Vector[(Predef.String, scala.Option[Predef.String])] =
+      if (texts.nonEmpty) texts.map(e => (e._1, scala.Some(e._2))) else files.map(f => (f, scala.None))
+    val rs = inputs.par.map(f => try (f._2 match {
+      case scala.Some(t) => parseText(f._1, t)
+      case _ => parseFile(f._1)
+    }) catch {
+      case e: Throwable => Result(path = f._1, sha = "", bytes = 0, tokens = 0, symbols = 0, errors = -1, firstErrors = Seq(s"CRASH $e"),
         errorLines = scala.collection.immutable.Set(), opaque = 0, recovered = 0, uncertain = 0, opaqueTokens = 0,
         recoveredTokens = 0, uncertainTokens = 0, guessed = 0, ambiguities = 0, opaqueReasons = Seq())
     }).seq.sortBy(_.path)
@@ -159,11 +178,25 @@ class CParserCorpusTest extends TestSuite {
     val (ot, rt, ut) = (rs.map(_.opaqueTokens).sum, rs.map(_.recoveredTokens).sum, rs.map(_.uncertainTokens).sum)
     def pct(n: Long): Predef.String = f"${if (toks == 0) 0.0 else 100.0 * n / toks}%.2f%%"
     for ((name, root) <- roots) println(s"[ccorpus] manifest $label: root $name ${root.value} at ${revision(root)}")
+    // (disjoint: a token is recovered, else opaque, else uncertain, else parsed)
     println(s"[ccorpus] manifest $label: files=${rs.size} bytes=${rs.map(_.bytes.toLong).sum} tokens=$toks " +
-      s"parsedTokens=${toks - ot - rt} (outside opaque and recovered regions; uncertain among them: $ut, ${pct(ut)}) " +
+      s"parsedTokens=${toks - ot - rt - ut} (${pct(toks - ot - rt - ut)}) uncertainTokens=$ut (${pct(ut)}) " +
       s"opaqueTokens=$ot (${pct(ot)}) recoveredTokens=$rt (${pct(rt)}) errorFiles=${rs.count(_.errors != 0)} " +
       s"knownDefectFiles=$defects")
-    for ((why, n) <- excluded) println(s"[ccorpus] manifest $label: left out $n files: $why")
+    for ((why, n) <- excluded.groupBy(_._2).map(e => (e._1, e._2.size)).toVector.sortBy(_._1))
+      println(s"[ccorpus] manifest $label: left out $n files: $why")
+    // the inventory (Codex p4c 13): what exactly was parsed, so the counts can be reproduced
+    val inventory = (rs.map(x => s"${x.path}\t${x.sha}\t${x.bytes}\t${x.tokens}\t${x.tokens - x.opaqueTokens - x.recoveredTokens - x.uncertainTokens}\t" +
+      s"${x.uncertainTokens}\t${x.opaqueTokens}\t${x.recoveredTokens}\t${x.errors}") ++
+      excluded.sortBy(_._1).map(e => s"${e._1}\tleft out\t${e._2}")).mkString("", "\n", "\n")
+    val digest = java.security.MessageDigest.getInstance("SHA-256").digest(inventory.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+      .map(b => f"${b & 0xff}%02x").mkString
+    println(s"[ccorpus] manifest $label: inventory ${rs.size + excluded.size} lines, sha256 $digest" +
+      inventoryDir.map(d => s", written to $d/$label.tsv").getOrElse(""))
+    for (d <- inventoryDir) {
+      java.nio.file.Files.createDirectories(java.nio.file.Paths.get(d))
+      java.nio.file.Files.write(java.nio.file.Paths.get(d, s"$label.tsv"), inventory.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+    }
     val reasons = rs.flatMap(_.opaqueReasons).groupBy(x => x).map(e => (e._1, e._2.size)).toVector.sortBy(e => (-e._2, e._1))
     for ((why, n) <- reasons) println(s"[ccorpus] manifest $label: opaque $n: $why")
     assert(bad.isEmpty, s"$label: ${bad.size} files with parse errors or crashes")
@@ -199,8 +232,9 @@ class CParserCorpusTest extends TestSuite {
     * - {
       // the generated C that is not on disk: the expected-result bundles (§10, corpus construction)
       val entries = ParserCorpus.bundleEntries(testRoot, Vector(".c", ".h"))
-      run("bundles", entries.map(_._1), Seq(("test resources", testRoot / "resources")), scala.collection.immutable.Map(), entries.toMap)
-      assert(entries.nonEmpty)
+      // (each entry by its bundle's path and its own: no two may share a label, Codex p4c 10)
+      assert(entries.nonEmpty && entries.map(_._1).distinct.size == entries.size, "bundle entry labels are not unique")
+      run("bundles", entries.map(_._1), Seq(("test resources", testRoot / "resources")), Vector(), entries)
     }
 
     * - {
@@ -214,7 +248,7 @@ class CParserCorpusTest extends TestSuite {
       val home = Os.home / "devel" / "git"
       val (s, sx) = walkWith(home / "sddf")
       val (m, mx) = walkWith(home / "microkit")
-      val ex = (sx.keySet ++ mx.keySet).map(k => (k, sx.getOrElse(k, 0) + mx.getOrElse(k, 0))).toMap
+      val ex = sx ++ mx
       if (s.isEmpty && m.isEmpty) println("[ccorpus] sDDF+Microkit: not checked out; skipped")
       else run("sDDF+Microkit", s ++ m, Seq(("sDDF", home / "sddf"), ("Microkit", home / "microkit")), ex)
     }

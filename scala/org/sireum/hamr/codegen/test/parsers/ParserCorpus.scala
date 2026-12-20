@@ -32,7 +32,8 @@ object ParserCorpus {
     ""
   }
 
-  /** (bundle-relative label, content) of every inline bundle entry whose path ends with one of `exts` */
+  /** (label: the bundle's path under `expected/` and the entry's path, content) of every inline bundle entry whose path
+    * ends with one of `exts` */
   def bundleEntries(testRoot: Os.Path, exts: Vector[Predef.String]): Vector[(Predef.String, Predef.String)] = {
     val expected = testRoot / "resources" / "expected"
     val r = scala.collection.mutable.ArrayBuffer[(Predef.String, Predef.String)]()
@@ -47,7 +48,8 @@ object ParserCorpus {
             case Either.Left(tr) =>
               for ((path, res) <- tr.map.entries.elements) res match {
                 case i: ITestResource if exts.exists(x => path.value.endsWith(x)) =>
-                  r += ((s"${e.getName}::${path.value}", i.content.value))
+                  // (labelled by the bundle's path under `expected/`: bundles in different folders share file names)
+                  r += ((s"${e.getPath.stripPrefix(expected.value.value).stripPrefix("/")}::${path.value}", i.content.value))
                 case _ =>
               }
             case _ =>

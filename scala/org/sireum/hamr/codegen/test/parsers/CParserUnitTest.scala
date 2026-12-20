@@ -842,5 +842,58 @@ class CParserUnitTest extends TestSuite {
       assert(sym(idx, CSymbolKind.Function, "f").isDefinition.value && sym(idx, CSymbolKind.Function, "g").isDefinition.value)
       assert(!sym(idx, CSymbolKind.Global, "h").uncertain.value)
     }
+
+    * - {
+      // Codex p4c 1: an implication between conditions is claimed only when it holds: `||` binds weaker than `&&`, and
+      // `defined X` is no `definedX`
+      def impl(m: Predef.String, t: Predef.String): Boolean = CSyntax.condImplies(String(m), String(t)).value
+      assert(!impl("A || B && C", "C") && !impl("A || B && C", "A"))
+      assert(!impl("definedX", "defined X") && impl("defined X", "defined(X)") && impl("defined ( X ) && Y", "defined X"))
+      assert(impl("(((A && B)))", "B") && impl("!(defined(A) || B)", "!defined(A)") && !impl("!(A && B)", "!A"))
+      assert(impl("A && (B || C)", "B || C") && !impl("A && (B || C)", "B"))
+      def tagLines(src: Predef.String): Vector[Int] = {
+        val (idx, r) = parse(src)
+        noErrors(r)
+        idx.symbols.elements.toVector.filter(s => s.kind == CSymbolKind.Struct && s.name.value == "S").map(s =>
+          src.substring(0, s.nameSpan.offset.toInt).count(_ == '\n') + 1)
+      }
+      assert(tagLines("#if C\nstruct S { int member; };\n#endif\n#if A || B && C\nstruct S *p;\n#endif\n") == Vector(2, 5))
+      assert(tagLines("#define definedX 1\n#if defined X\nstruct S { int member; };\n#endif\n#if definedX\nstruct S *p;\n#endif\n") ==
+        Vector(3, 6))
+      // nested parentheses are stripped in one pass (linear)
+      val deep = "(" * 20000 + "A" + ")" * 20000
+      assert(CSyntax.condNorm(String(deep)).value == "A")
+    }
+
+    * - {
+      // Codex p4c 2: `#undef` ends a definition, a definition in an `#if 0` branch does not apply, and an alias is resolved
+      // with the definitions before the use only
+      def names(src: Predef.String, kind: CSymbolKind.Type): Vector[Predef.String] = {
+        val (idx, r) = parse(src)
+        noErrors(r)
+        idx.symbols.elements.toVector.filter(_.kind == kind).map(_.name.value)
+      }
+      assert(names("#define qual 1\n#undef qual\n#define qual\nint *qual VALUE;\n", CSymbolKind.Global) == Vector("VALUE"))
+      assert(names("#define qual\n#undef qual\nint *qual;\n", CSymbolKind.Global) == Vector("qual"))
+      assert(names("#if 0\n#define f()\n#endif\nvoid f(void) {}\n", CSymbolKind.Function) == Vector("f"))
+      assert(names("#define Q T\nvoid f(int T, int x) { __extension__ Q * x; }\n#define T int\n", CSymbolKind.Local).isEmpty)
+      // repeated identical definitions cost one entry
+      val many = "#define A\n" * 5000 + (0 until 5000).map(i => s"int v$i A;\n").mkString
+      assert(names(many, CSymbolKind.Global).size == 5000)
+    }
+
+    * - {
+      // Codex p4c 3, 4: a declaration does not hide a function-like macro that is called; an empty object-like macro does
+      // not take the parentheses after it
+      val (idx, r) = parse("#define align(n) __attribute__((aligned(n)))\nint align;\nalign(16)\nvoid f(void) {}\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Function, "f").attributes.elements.map(_.value) == Seq("align(16)"))
+      val (idx2, r2) = parse("#define E\nint g(int);\nint f(void) {\n  return g E(({ int x = 1; x; }));\n}\n")
+      noErrors(r2)
+      assert(sym(idx2, CSymbolKind.Local, "x").owner == sym(idx2, CSymbolKind.Function, "f").id)
+      val (idx3, r3) = parse("#define API\nint API (*fp)(void);\n")
+      noErrors(r3)
+      assert(kinds(idx3) == Vector("Global fp"), kinds(idx3))
+    }
   }
 }

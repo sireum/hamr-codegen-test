@@ -60,12 +60,26 @@ class CReporterParityTest extends TestSuite {
     val text = idx.source
     val directives = idx.tokens.trivia.elements.filter(_.kind == TriviaKind.Directive).map(_.span)
     def inDirective(off: Long): Boolean = directives.exists(s => s.offset.toLong <= off && off < s.offset.toLong + s.length.toLong)
-    /** where the old scanner starts a function, computed from the tokens alone: the first `bool` or `void` of its
-      * declaration before its name */
-    def wordStart(s: org.sireum.hamr.codegen.common.parsers.c.CSymbol): Long =
+    /** where the old scanner starts a function, computed from the tokens and characters alone: the first `bool` or
+      * `void` of its declaration before its name with whitespace (or the start of the file) before it and whitespace or a
+      * comment after it, as the old scanner matches keywords */
+    def wordStart(s: org.sireum.hamr.codegen.common.parsers.c.CSymbol): Long = {
+      def sp(i: Long): Boolean = i >= 0 && i < text.size.toLong && Character.isWhitespace(text.cis(Z(i)).value)
       idx.tokens.tokens.elements.find(t => t.kind == org.sireum.hamr.codegen.common.parsers.c.CTokenKind.Ident &&
-        (t.text.value == "bool" || t.text.value == "void") && s.span.offset <= t.span.offset && t.span.offset < s.nameSpan.offset)
-        .map(_.span.offset.toLong).getOrElse(-1L)
+        (t.text.value == "bool" || t.text.value == "void") && s.span.offset <= t.span.offset && t.span.offset < s.nameSpan.offset && {
+          val b = t.span.offset.toLong
+          val e = b + t.span.length.toLong
+          (b == 0 || sp(b - 1)) && (sp(e) || (e + 1 < text.size.toLong && text.cis(Z(e)).value == '/' &&
+            (text.cis(Z(e + 1)).value == '/' || text.cis(Z(e + 1)).value == '*')))
+        }).map(_.span.offset.toLong).getOrElse(-1L)
+    }
+    /** every definition of `name` the index has is in the projection (an old item at a prototype excuses no missing one) */
+    def allProjected(name: Predef.String): Boolean =
+      idx.symbols.elements.count(s => s.isFunctionDefinition.value && s.bodySpanOpt.nonEmpty && s.name.value == name) <=
+        n.items.elements.count {
+          case m: CContainers.CMethod => m.identifier.value == name
+          case _ => false
+        }
     /** a prototype of `name` the old scanner starts at `at` */
     def prototypeAt(name: Predef.String, at: Long): scala.Option[org.sireum.hamr.codegen.common.parsers.c.CSymbol] =
       idx.symbols.elements.find(s => s.kind == CSymbolKind.Function && !s.isDefinition.value && s.name.value == name && wordStart(s) == at)
@@ -74,7 +88,7 @@ class CReporterParityTest extends TestSuite {
       val syms = idx.symbols.elements
       if (name.isEmpty) s"~ old $what: empty name"
       else if (inDirective(at)) s"~ old $what: inside a directive"
-      else if (what == "method" && prototypeAt(name, at).nonEmpty)
+      else if (what == "method" && prototypeAt(name, at).nonEmpty && allProjected(name))
         "~ old method: a prototype, read through the next body"
       else if (what == "field" && syms.exists(s => s.name.value == name && s.scope == Z(0) && (s.kind == CSymbolKind.Function || s.kind == CSymbolKind.Typedef)))
         "~ old field: the declaration after a volatile one, read as a variable"
@@ -120,16 +134,22 @@ class CReporterParityTest extends TestSuite {
         lit.contains("{") || lit.contains("}")
       })
     }
+    /** the projection `np` ends where the function definition it starts in ends: at its body's `}` */
+    def nativeEnd(np: org.sireum.message.Position): Boolean = idx.symbols.elements.exists(s => s.isFunctionDefinition.value &&
+      s.bodySpanOpt.nonEmpty && s.span.offset <= np.offset && np.offset < s.span.offset + s.span.length &&
+      s.bodySpanOpt.get.offset + s.bodySpanOpt.get.length - 1 == np.offset + np.length)
     for (((what, name, pos), j) <- oItems.zipWithIndex) matched.get(j) match {
       case scala.Some(i) =>
         val np = nItems(i).pos
         if (equalPos(pos, np)) add(s"= $what positions equal", "")
         else if (what == "method" && (pos.offset + pos.length).toLong < text.size.toLong &&
-          text.cis(pos.offset + pos.length).value == '}' && pos.offset == np.offset && pos.length > np.length && literalBrace(np.offset.toLong))
+          text.cis(pos.offset + pos.length).value == '}' && pos.offset == np.offset && pos.length > np.length && literalBrace(np.offset.toLong) &&
+          nativeEnd(np))
           // the old scanner counts a brace in a string or character literal of the body, and runs on to a later `}`
           add("~ old method: ran past its body (a brace in a literal)", s"$fs $name")
         else if (what == "method" && (pos.offset + pos.length).toLong < text.size.toLong &&
-          text.cis(pos.offset + pos.length).value == '}' && pos.offset == np.offset && pos.length < np.length && literalBrace(np.offset.toLong))
+          text.cis(pos.offset + pos.length).value == '}' && pos.offset == np.offset && pos.length < np.length && literalBrace(np.offset.toLong) &&
+          nativeEnd(np))
           // a `}` in a string or character literal of the body evens the old scanner's count early: it stops at an inner `}`
           add("~ old method: stopped inside its body (a brace in a literal)", s"$fs $name")
         else if (what == "method" && pos.offset + pos.length == np.offset + np.length && pos.offset < np.offset &&
@@ -172,6 +192,10 @@ class CReporterParityTest extends TestSuite {
     // Codex p4b 1: a qualifier before `void`
     ("qualified.c",
       "#define X 0\nvolatile void *f(void) { return 0; }\nconst bool g(void) { return 0; }\n",
+      scala.collection.immutable.Set[Predef.String]()),
+    // Codex p4c 6: a `void` inside an attribute macro's arguments is not where the old scanner starts
+    ("attr_arg.c",
+      "#define X 0\n#define ATTR(x)\nATTR(void) void f(void) {}\nvoid g(void) {\n}\n",
       scala.collection.immutable.Set[Predef.String]()),
     ("qualified_proto.c",
       "#define X 0\nvolatile void *f(void);\nvolatile void *f(void) { return 0; }\nvoid g(void) {\n}\n",
@@ -232,13 +256,39 @@ class CReporterParityTest extends TestSuite {
         case _ => true
       })))
       assert(got2.contains("method missing"), got2)
+      // Codex p4c 7: the prototype right before its definition excuses no missing definition
+      val f3 = dir / "proto_adjacent.c"
+      f3.writeOver(String("#define X 0\nvoid f(void);\nvoid f(void) {}\nvoid g(void) {}\n"))
+      val got3 = scala.collection.mutable.TreeSet[Predef.String]()
+      assert(compare(f3, (k, _) => got3 += k, c => CContainers.CFile(items = c.items.filter {
+        case m: CContainers.CMethod => m.identifier.value != "f"
+        case _ => true
+      })))
+      assert(got3.contains("method missing"), got3)
+      // and a brace in a literal excuses no projected end past the body
+      val f4 = dir / "literal_brace.c"
+      val src4 = "#define X 0\nvoid f(void) { (void)\"}\"; }\nvoid g(void) {}\n"
+      f4.writeOver(String(src4))
+      val got4 = scala.collection.mutable.TreeSet[Predef.String]()
+      assert(compare(f4, (k, _) => got4 += k, c => CContainers.CFile(items = c.items.map {
+        case m: CContainers.CMethod if m.identifier.value == "f" =>
+          val end = Z(src4.lastIndexOf("}").toLong)
+          m(pos = org.sireum.message.FlatPos(uriOpt = m.pos.uriOpt, beginLine32 = conversions.Z.toU32(m.pos.beginLine),
+            beginColumn32 = conversions.Z.toU32(m.pos.beginColumn), endLine32 = conversions.Z.toU32(3),
+            endColumn32 = conversions.Z.toU32(16), offset32 = conversions.Z.toU32(m.pos.offset),
+            length32 = conversions.Z.toU32(end - m.pos.offset)))
+        case x => x
+      })))
+      assert(got4.contains("method position differs"), got4)
       dir.removeAll()
     }
 
     * - {
-      // Codex p4b 8: projecting a declaration of many variables is linear
-      def time(n: Int): Long = {
-        val src = "#define X 0\nint " + (0 until n).map(i => s"a$i").mkString(", ") + ";\n"
+      // Codex p4b 8 and p4c 5: projecting a declaration of many variables is linear, with a short prefix and with one as
+      // long as the variables (an attribute of n words)
+      def time(n: Int, longPrefix: Boolean): Long = {
+        val prefix = if (longPrefix) "__attribute__((" + ("unused, " * n) + "unused)) " else ""
+        val src = "#define X 0\n" + prefix + "int " + (0 until n).map(i => s"a$i").mkString(", ") + ";\n"
         val idx = CSyntax.parse(SourceText.create(None(), String(src)), Reporter.create)
         val t0 = System.nanoTime
         var k = 0
@@ -248,12 +298,14 @@ class CReporterParityTest extends TestSuite {
         }
         System.nanoTime - t0
       }
-      time(20000)
-      val small = (0 until 3).map(_ => time(20000)).min
-      val large = (0 until 3).map(_ => time(160000)).min
-      val ratio = large.toDouble / small.toDouble
-      println(f"[cparity] many-variable projection: x8 input, x$ratio%.1f time")
-      assert(ratio < 20.0, ratio)
+      for (longPrefix <- Seq(false, true)) {
+        time(20000, longPrefix)
+        val small = (0 until 3).map(_ => time(20000, longPrefix)).min
+        val large = (0 until 3).map(_ => time(160000, longPrefix)).min
+        val ratio = large.toDouble / small.toDouble
+        println(f"[cparity] many-variable projection${if (longPrefix) " (prefix as long)" else ""}: x8 input, x$ratio%.1f time")
+        assert(ratio < 20.0, ratio)
+      }
     }
 
     * - {
