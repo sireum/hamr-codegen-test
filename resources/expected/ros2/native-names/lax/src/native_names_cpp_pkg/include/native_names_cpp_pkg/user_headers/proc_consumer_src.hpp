@@ -1,9 +1,14 @@
+#pragma once
+
 #include "native_names_cpp_pkg/base_headers/proc_consumer_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class proc_consumer : public proc_consumer_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class proc_consumer_test_access;
+
 public:
     proc_consumer();
 

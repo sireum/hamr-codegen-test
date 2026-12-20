@@ -34,7 +34,7 @@ TERMINAL_BG_terminator       := &
 TERMINAL_EXEC = $(TERMINAL_EXEC_$(NODE_TERMINAL))
 TERMINAL_BG   = $(TERMINAL_BG_$(NODE_TERMINAL))
 
-.PHONY: all build build-microros build-ros2 microros-config launch launch-py launch-xml launch-terminals run stop clean check-ros2 check-terminal
+.PHONY: all build build-microros build-ros2 microros-config test launch launch-py launch-xml launch-terminals run stop clean check-ros2 check-terminal
 
 # `make` only builds; `make launch` or `make launch-terminals` brings the system up
 all: build
@@ -95,8 +95,15 @@ build-microros:
 	cd "$(MICROROS_WS)" && env -i HOME="$$HOME" PATH="$$PATH" ROS_DISTRO="$${ROS_DISTRO}" \
 	  bash --noprofile --norc -c "$(SOURCE_BASE) && colcon build --packages-select $(INTERFACES_PKG) $(MICROROS_PKG)"
 
+# `make build` leaves the tests out (BUILD_TESTING=OFF); `make test` builds them (BUILD_TESTING=ON), deletes the
+# results of earlier runs, runs the tests (colcon test) and fails if any failed (colcon test-result) or if none
+# ran.  Run it after `make build`: it needs the micro-ROS packages built in MICROROS_WS.
 build-ros2:
-	bash -c "$(SOURCE_BASE) && colcon build && $(SOURCE_LOCAL)"
+	bash -c "$(SOURCE_BASE) && colcon build --cmake-args -DBUILD_TESTING=OFF && $(SOURCE_LOCAL)"
+
+test: check-ros2
+	bash -c "$(SOURCE_BASE) && colcon build --cmake-args -DBUILD_TESTING=ON && colcon test-result --delete-yes > /dev/null && colcon test && colcon test-result --verbose"
+	@bash -c "$(SOURCE_BASE) && colcon test-result" | grep -q '^Summary: [1-9]' || { echo "ERROR: no test ran: no package here defines a test."; exit 1; }
 
 check-terminal:
 	@test -n "$(TERMINAL_EXEC)" || { echo "ERROR: NODE_TERMINAL=$(NODE_TERMINAL) is not supported; use gnome-terminal or terminator, or run 'make launch', which needs no terminal program."; exit 1; }

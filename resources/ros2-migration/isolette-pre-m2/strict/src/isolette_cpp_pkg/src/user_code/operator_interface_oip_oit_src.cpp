@@ -1,0 +1,57 @@
+#include "isolette_cpp_pkg/user_headers/operator_interface_oip_oit_src.hpp"
+#include "isolette_cpp_pkg/base_headers/enum_converter.hpp"
+
+// This file will not be overwritten if HAMR codegen is rerun
+
+//=================================================
+//  I n i t i a l i z e    E n t r y    P o i n t
+//=================================================
+void operator_interface_oip_oit::initialize()
+{
+    LOG_INFO("Initialize Entry Point invoked");
+
+    // Initialize the node
+    // Optional: override the default-constructed values of the node's incoming data ports.
+    // The generated constructor already gives every incoming data port a default value.
+    isolette_cpp_pkg_interfaces::msg::Status regulator_status = isolette_cpp_pkg_interfaces::msg::Status();
+    init_regulator_status(regulator_status);
+
+    isolette_cpp_pkg_interfaces::msg::Status monitor_status = isolette_cpp_pkg_interfaces::msg::Status();
+    init_monitor_status(monitor_status);
+
+    isolette_cpp_pkg_interfaces::msg::Tempimpl display_temperature = example_Tempimpl();
+    init_display_temperature(display_temperature);
+
+    isolette_cpp_pkg_interfaces::msg::OnOff alarm_control = isolette_cpp_pkg_interfaces::msg::OnOff();
+    init_alarm_control(alarm_control);
+
+}
+
+//=================================================
+//  C o m p u t e    E n t r y    P o i n t
+//=================================================
+void operator_interface_oip_oit::timeTriggered()
+{
+    // Handle communication
+
+    // example receiving messages on data ports
+    isolette_cpp_pkg_interfaces::msg::Status regulator_status = get_regulator_status();
+    LOG_INFO("Received regulator_status: %s", MESSAGE_TO_STRING(regulator_status));
+    isolette_cpp_pkg_interfaces::msg::Status monitor_status = get_monitor_status();
+    LOG_INFO("Received monitor_status: %s", MESSAGE_TO_STRING(monitor_status));
+    isolette_cpp_pkg_interfaces::msg::Tempimpl display_temperature = get_display_temperature();
+    LOG_INFO("Received display_temperature: %s", MESSAGE_TO_STRING(display_temperature));
+    isolette_cpp_pkg_interfaces::msg::OnOff alarm_control = get_alarm_control();
+    LOG_INFO("Received alarm_control: %s", MESSAGE_TO_STRING(alarm_control));
+
+    // Example publishing messages
+    isolette_cpp_pkg_interfaces::msg::TempWstatusimpl lower_desired_tempWstatus = example_TempWstatusimpl();
+    put_lower_desired_tempWstatus(lower_desired_tempWstatus);
+    isolette_cpp_pkg_interfaces::msg::TempWstatusimpl upper_desired_tempWstatus = example_TempWstatusimpl();
+    put_upper_desired_tempWstatus(upper_desired_tempWstatus);
+    isolette_cpp_pkg_interfaces::msg::TempWstatusimpl lower_alarm_tempWstatus = example_TempWstatusimpl();
+    put_lower_alarm_tempWstatus(lower_alarm_tempWstatus);
+    isolette_cpp_pkg_interfaces::msg::TempWstatusimpl upper_alarm_tempWstatus = example_TempWstatusimpl();
+    put_upper_alarm_tempWstatus(upper_alarm_tempWstatus);
+}
+

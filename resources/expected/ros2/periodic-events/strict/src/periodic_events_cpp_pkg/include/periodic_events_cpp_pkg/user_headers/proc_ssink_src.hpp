@@ -1,9 +1,14 @@
+#pragma once
+
 #include "periodic_events_cpp_pkg/base_headers/proc_ssink_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class proc_ssink : public proc_ssink_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class proc_ssink_test_access;
+
 public:
     proc_ssink();
 

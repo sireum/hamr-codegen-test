@@ -65,8 +65,9 @@ Run from this directory with `MICROROS_WS` set.
 
 | Target | Description |
 |---|---|
-| `make build` | Build the micro-ROS app in `MICROROS_WS` and the ROS2 packages here |
+| `make build` | Build the micro-ROS app in `MICROROS_WS` and the ROS2 packages here (without their tests) |
 | `make` | Same as `make build` |
+| `make test` | After `make build`: build the ROS2 packages here with their tests, run them (`colcon test`) and report each result (`colcon test-result --verbose`); fails if a test fails or none ran.  The micro-ROS app is not tested |
 | `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) in this terminal |
 | `make launch-xml` | Same as `make launch`, using the XML launch file |
 | `make launch-terminals` | Build, then start the agent and each node in a terminal window of its own |
@@ -188,14 +189,21 @@ overwrites:
 - A micro-ROS node's header, `microros_apps/uros_demo_naming_microros_pkg/include/uros_demo_naming_microros_pkg/user_headers/<node>_src.h`,
   is regenerated whole: keep your own declarations in the `.c` file.
 - Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
-  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+  the dispatch, the C++ nodes' constructors (`<node>_ctor.cpp`), the shared support and
+  message-printing headers, and the runners -- is regenerated on every run: do not edit it.
+- Each C++ node is built as a library, `<node>_lib` (the base class, the constructor and your
+  code), and an executable, `<node>_exe`, with only the runner's `main`.  A test of the node links
+  the library: add it in the `CMakeLists.txt` block, under `if(BUILD_TESTING)`.
 - The exceptions are the marked blocks in a micro-ROS node's `base_code/<node>_base_src.c`,
   which codegen preserves: NODE OPTIONS (rcl arguments, such as remap rules), and USER
   DECLARATIONS and USER INIT (storage for message fields codegen cannot size from the
   model, and attaching it).
 - What a node package needs beyond the generated code goes between the markers of its
-  `package.xml` (`<depend>`) and `CMakeLists.txt` (`find_package`, extra sources and
-  libraries); codegen preserves those blocks.
+  `package.xml` (`<depend>`) and `CMakeLists.txt`; codegen preserves those blocks.  The
+  `CMakeLists.txt` block comes before the node targets: there go `find_package` calls, a
+  node's extra sources and libraries as `set(<node>_EXTRA_SOURCES src/user_code/helper.cpp)`
+  and `set(<node>_EXTRA_LIBRARIES ...)` (the generated targets add them to the node's
+  library), and tests, under `if(BUILD_TESTING)`.
 
 ## Manual Steps
 

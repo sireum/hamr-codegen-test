@@ -1,9 +1,14 @@
+#pragma once
+
 #include "isolette_cpp_pkg/base_headers/temperature_sensor_cpi_thermostat_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class temperature_sensor_cpi_thermostat : public temperature_sensor_cpi_thermostat_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class temperature_sensor_cpi_thermostat_test_access;
+
 public:
     temperature_sensor_cpi_thermostat();
 

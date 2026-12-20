@@ -1,9 +1,14 @@
+#pragma once
+
 #include "building_control_cpp_pkg/base_headers/tcp_tempSensor_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class tcp_tempSensor : public tcp_tempSensor_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class tcp_tempSensor_test_access;
+
 public:
     tcp_tempSensor();
 

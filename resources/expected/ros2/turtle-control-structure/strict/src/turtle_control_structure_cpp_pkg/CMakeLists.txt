@@ -25,7 +25,23 @@ find_package(geometry_msgs REQUIRED)
 
 include_directories(include)
 
-add_executable(proc_pilot_exe src/base_code/proc_pilot_runner.cpp src/user_code/proc_pilot_src.cpp src/base_code/proc_pilot_base_src.cpp src/base_code/enum_converter.cpp)
+add_library(turtle_control_structure_cpp_pkg_enum_converter STATIC src/base_code/enum_converter.cpp)
+set_target_properties(turtle_control_structure_cpp_pkg_enum_converter PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ament_target_dependencies(turtle_control_structure_cpp_pkg_enum_converter rclcpp turtle_control_structure_cpp_pkg_interfaces turtlesim geometry_msgs)
+
+add_library(proc_pilot_lib STATIC src/base_code/proc_pilot_base_src.cpp src/base_code/proc_pilot_ctor.cpp src/user_code/proc_pilot_src.cpp)
+set_target_properties(proc_pilot_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ament_target_dependencies(proc_pilot_lib rclcpp turtle_control_structure_cpp_pkg_interfaces turtlesim geometry_msgs)
+target_include_directories(proc_pilot_lib PUBLIC include)
+target_link_libraries(proc_pilot_lib turtle_control_structure_cpp_pkg_enum_converter)
+if(DEFINED proc_pilot_EXTRA_SOURCES)
+    target_sources(proc_pilot_lib PRIVATE ${proc_pilot_EXTRA_SOURCES})
+endif()
+if(DEFINED proc_pilot_EXTRA_LIBRARIES)
+    target_link_libraries(proc_pilot_lib ${proc_pilot_EXTRA_LIBRARIES})
+endif()
+add_executable(proc_pilot_exe src/base_code/proc_pilot_runner.cpp)
+target_link_libraries(proc_pilot_exe proc_pilot_lib)
 ament_target_dependencies(proc_pilot_exe rclcpp turtle_control_structure_cpp_pkg_interfaces turtlesim geometry_msgs)
 
 install(TARGETS

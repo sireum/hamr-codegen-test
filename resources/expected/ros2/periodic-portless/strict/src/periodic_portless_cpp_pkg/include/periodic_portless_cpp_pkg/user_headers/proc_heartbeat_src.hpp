@@ -1,9 +1,14 @@
+#pragma once
+
 #include "periodic_portless_cpp_pkg/base_headers/proc_heartbeat_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class proc_heartbeat : public proc_heartbeat_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class proc_heartbeat_test_access;
+
 public:
     proc_heartbeat();
 

@@ -1,9 +1,14 @@
+#pragma once
+
 #include "temp_control_mixed_u_ros_cpp_pkg/base_headers/tcp_fan_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class tcp_fan : public tcp_fan_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class tcp_fan_test_access;
+
 public:
     tcp_fan();
 

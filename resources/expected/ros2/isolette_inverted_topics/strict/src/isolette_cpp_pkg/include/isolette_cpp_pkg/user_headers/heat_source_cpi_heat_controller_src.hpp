@@ -1,9 +1,14 @@
+#pragma once
+
 #include "isolette_cpp_pkg/base_headers/heat_source_cpi_heat_controller_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class heat_source_cpi_heat_controller : public heat_source_cpi_heat_controller_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class heat_source_cpi_heat_controller_test_access;
+
 public:
     heat_source_cpi_heat_controller();
 

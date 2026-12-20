@@ -1,9 +1,14 @@
+#pragma once
+
 #include "isolette_cpp_pkg/base_headers/operator_interface_oip_oit_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class operator_interface_oip_oit : public operator_interface_oip_oit_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class operator_interface_oip_oit_test_access;
+
 public:
     operator_interface_oip_oit();
 

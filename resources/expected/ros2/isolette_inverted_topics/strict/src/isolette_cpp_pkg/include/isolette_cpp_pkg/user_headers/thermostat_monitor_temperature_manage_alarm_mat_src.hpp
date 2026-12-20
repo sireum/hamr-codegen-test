@@ -1,9 +1,14 @@
+#pragma once
+
 #include "isolette_cpp_pkg/base_headers/thermostat_monitor_temperature_manage_alarm_mat_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class thermostat_monitor_temperature_manage_alarm_mat : public thermostat_monitor_temperature_manage_alarm_mat_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class thermostat_monitor_temperature_manage_alarm_mat_test_access;
+
 public:
     thermostat_monitor_temperature_manage_alarm_mat();
 

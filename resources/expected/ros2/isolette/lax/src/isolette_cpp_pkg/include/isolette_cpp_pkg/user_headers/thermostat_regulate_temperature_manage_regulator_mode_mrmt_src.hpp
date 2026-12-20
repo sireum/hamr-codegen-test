@@ -1,9 +1,14 @@
+#pragma once
+
 #include "isolette_cpp_pkg/base_headers/thermostat_regulate_temperature_manage_regulator_mode_mrmt_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class thermostat_regulate_temperature_manage_regulator_mode_mrmt : public thermostat_regulate_temperature_manage_regulator_mode_mrmt_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class thermostat_regulate_temperature_manage_regulator_mode_mrmt_test_access;
+
 public:
     thermostat_regulate_temperature_manage_regulator_mode_mrmt();
 

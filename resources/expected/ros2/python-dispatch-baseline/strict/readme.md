@@ -1,0 +1,115 @@
+<!-- This file will not be overwritten if HAMR codegen is rerun -->
+
+# dispatch_baseline — ROS2 Workspace
+
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Quick Start](#quick-start)
+- [Application Code](#application-code)
+- [Manual Steps](#manual-steps)
+  - [Build](#build)
+  - [Run](#run)
+
+| Node | Package | Dispatch |
+|---|---|---|
+| `proc_source_exe` | `dispatch_baseline_py_pkg` | Periodic |
+| `proc_ssink_exe` | `dispatch_baseline_py_pkg` | Sporadic |
+| `proc_psink_exe` | `dispatch_baseline_py_pkg` | Periodic |
+| `proc_monitor_exe` | `dispatch_baseline_py_pkg` | Sporadic |
+
+## Prerequisites
+
+- [ROS2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (the Python nodes target its Python 3.12)
+
+## Quick Start
+
+| Target | Description |
+|---|---|
+| `make build` | Build the ROS2 packages (without their tests) |
+| `make` | Same as `make build` |
+| `make test` | Build the ROS2 packages with their tests, run them (`colcon test`) and report each result (`colcon test-result --verbose`); fails if a test fails or none ran |
+| `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) in this terminal |
+| `make launch-xml` | Same as `make launch`, using the XML launch file |
+| `make launch-terminals` | Build, then start each node in a terminal window of its own |
+| `make stop` | Send SIGTERM to processes whose command line matches the nodes' `ros2 run` commands; the match is not limited to this workspace or ROS domain |
+| `make clean` | Remove build artifacts |
+
+`make launch` and `make launch-terminals` both bring up the whole system.  `launch` runs
+one launch file in the foreground, with every node's output in this terminal; Ctrl-C
+stops it.  `launch-terminals` opens a window per node in `NODE_TERMINAL`
+(`gnome-terminal`, the default, or `terminator`); `make stop` sends SIGTERM to
+processes whose command line matches the nodes (see the table), and child processes
+whose own command line does not match can keep running.  `make run`, its former name,
+still works.  Set launch arguments with `LAUNCH_ARGS`:
+
+```bash
+make launch LAUNCH_ARGS="log_file:=run1.txt"
+make launch-terminals NODE_TERMINAL=terminator
+```
+
+## Application Code
+
+Each node's behavior goes in its user file, which codegen creates once and never
+overwrites:
+
+| Node | User code |
+|---|---|
+| `proc_source` | `src/dispatch_baseline_py_pkg/dispatch_baseline_py_pkg/user_code/proc_source_src.py` |
+| `proc_ssink` | `src/dispatch_baseline_py_pkg/dispatch_baseline_py_pkg/user_code/proc_ssink_src.py` |
+| `proc_psink` | `src/dispatch_baseline_py_pkg/dispatch_baseline_py_pkg/user_code/proc_psink_src.py` |
+| `proc_monitor` | `src/dispatch_baseline_py_pkg/dispatch_baseline_py_pkg/user_code/proc_monitor_src.py` |
+
+- Everything under `base_code/` -- the base classes, which hold the ports and
+  the dispatch, and the runners -- is regenerated on every run: do not edit it.
+- What the package needs beyond the generated code goes between the markers of its
+  `package.xml` (`<depend>`, `<exec_depend>`) and `setup.py` (`extra_data_files`,
+  `extra_install_requires`, `extra_console_scripts`, which the generated `setup()` call
+  appends to its own); codegen preserves those blocks.
+- `colcon test --packages-select dispatch_baseline_py_pkg` runs the package's flake8 and pep257
+  tests, and `colcon test-result --verbose` lists what failed.  The generated code passes
+  them; keep your code passing them too.
+
+## Manual Steps
+
+The Makefile targets automate the following steps.
+
+### Build
+
+```bash
+source /opt/ros/$ROS_DISTRO/setup.bash
+colcon build --cmake-args -DBUILD_TESTING=OFF
+source install/setup.bash
+```
+
+### Test
+
+```bash
+source /opt/ros/$ROS_DISTRO/setup.bash
+colcon build --cmake-args -DBUILD_TESTING=ON
+colcon test-result --delete-yes
+colcon test
+colcon test-result --verbose
+```
+
+### Run
+
+Each terminal requires:
+
+```bash
+source /opt/ros/$ROS_DISTRO/setup.bash && source install/setup.bash
+```
+
+```bash
+# proc_source
+ros2 run dispatch_baseline_py_pkg proc_source_exe
+
+# proc_ssink
+ros2 run dispatch_baseline_py_pkg proc_ssink_exe
+
+# proc_psink
+ros2 run dispatch_baseline_py_pkg proc_psink_exe
+
+# proc_monitor
+ros2 run dispatch_baseline_py_pkg proc_monitor_exe
+```

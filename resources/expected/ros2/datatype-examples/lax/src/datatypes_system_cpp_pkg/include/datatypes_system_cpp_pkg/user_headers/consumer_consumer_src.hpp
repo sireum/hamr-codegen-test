@@ -1,9 +1,14 @@
+#pragma once
+
 #include "datatypes_system_cpp_pkg/base_headers/consumer_consumer_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class consumer_consumer : public consumer_consumer_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class consumer_consumer_test_access;
+
 public:
     consumer_consumer();
 

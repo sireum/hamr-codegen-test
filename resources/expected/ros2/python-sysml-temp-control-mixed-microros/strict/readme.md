@@ -67,8 +67,9 @@ Run from this directory with `MICROROS_WS` set.
 
 | Target | Description |
 |---|---|
-| `make build` | Build the micro-ROS app in `MICROROS_WS` and the ROS2 packages here |
+| `make build` | Build the micro-ROS app in `MICROROS_WS` and the ROS2 packages here (without their tests) |
 | `make` | Same as `make build` |
+| `make test` | After `make build`: build the ROS2 packages here with their tests, run them (`colcon test`) and report each result (`colcon test-result --verbose`); fails if a test fails or none ran.  The micro-ROS app is not tested |
 | `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) in this terminal |
 | `make launch-xml` | Same as `make launch`, using the XML launch file |
 | `make launch-terminals` | Build, then start the agent and each node in a terminal window of its own |

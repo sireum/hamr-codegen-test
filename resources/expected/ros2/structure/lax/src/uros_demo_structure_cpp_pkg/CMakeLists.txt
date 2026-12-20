@@ -24,7 +24,18 @@ find_package(rcl_interfaces REQUIRED)
 
 include_directories(include)
 
-add_executable(proc_logger_exe src/base_code/proc_logger_runner.cpp src/user_code/proc_logger_src.cpp src/base_code/proc_logger_base_src.cpp)
+add_library(proc_logger_lib STATIC src/base_code/proc_logger_base_src.cpp src/base_code/proc_logger_ctor.cpp src/user_code/proc_logger_src.cpp)
+set_target_properties(proc_logger_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ament_target_dependencies(proc_logger_lib rclcpp uros_demo_structure_cpp_pkg_interfaces rcl_interfaces)
+target_include_directories(proc_logger_lib PUBLIC include)
+if(DEFINED proc_logger_EXTRA_SOURCES)
+    target_sources(proc_logger_lib PRIVATE ${proc_logger_EXTRA_SOURCES})
+endif()
+if(DEFINED proc_logger_EXTRA_LIBRARIES)
+    target_link_libraries(proc_logger_lib ${proc_logger_EXTRA_LIBRARIES})
+endif()
+add_executable(proc_logger_exe src/base_code/proc_logger_runner.cpp)
+target_link_libraries(proc_logger_exe proc_logger_lib)
 ament_target_dependencies(proc_logger_exe rclcpp uros_demo_structure_cpp_pkg_interfaces rcl_interfaces)
 
 install(TARGETS
