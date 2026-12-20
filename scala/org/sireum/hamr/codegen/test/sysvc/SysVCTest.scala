@@ -310,7 +310,8 @@ class SysVCTest extends TestSuite {
       val fakeTp = DefaultCRustTypeProvider(
         rustTypeDefs = HashSMap.empty[String, ISZ[RAST.Item]],
         PRIVATE_typeNameProvider = tnpMap,
-        PRIVATE_substitutions = Map.empty[String, AadlType])
+        PRIVATE_substitutions = Map.empty[String, AadlType],
+        PRIVATE_witnesses = Map.empty[String, String])
 
       val contracts = VerusVCSerializer.buildComponentContracts(symbolTable, aadlTypes, resolvedComponentAliasMap, fakeTp, baseOptions, store, reporter)
       assert(!reporter.hasError, s"Contract construction failed: ${reporter.messages}")

@@ -9,7 +9,9 @@ package org.sireum.hamr.codegen.test.microkit
 // library function, which codegen rejects until the library specs move into data_inv (step 8).
 // sysml-names and sysml-clash cover names (Codex's review of step 1): an enum path of a package
 // that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
-// GUMBO library named data_inv.
+// GUMBO library named data_inv.  sysml-witness and sysml-witness-infeasible cover the witness
+// defaults (plan step 2): one type per derivation rule, a candidate in its editable file, and an
+// invariant no value satisfies.
 //
 // The tests check the generated Verus text (whitespace-normalized), verify the crate with Verus
 // when cargo-verus is on the PATH (cancelled otherwise), together with a small proof that
@@ -29,6 +31,7 @@ import org.sireum.hamr.codegen.arsit.plugin.ArsitPlugin
 import org.sireum.hamr.codegen.common.CommonUtil.Store
 import org.sireum.hamr.codegen.common.reporting.CodegenReporting
 import org.sireum.hamr.codegen.microkit.plugins.MicrokitPlugins
+import org.sireum.hamr.codegen.microkit.plugins.gumbo.VerusVCSerializer
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.hamr.ir.Aadl
 import org.sireum.message.Reporter
@@ -46,8 +49,12 @@ class DataInvariantTests extends TestSuite with TestScratch {
   def loadModel(dir: Os.Path, packageName: String): Aadl =
     TestUtil.getModel(Some(dir / ".slang" / "Top_impl_Instance.json"), None(), dir, ISZ(), packageName, F)
 
-  def runCodegen(dir: Os.Path, packageName: String, out: Os.Path): Reporter = {
-    out.removeAll()
+  def runCodegen(dir: Os.Path, packageName: String, out: Os.Path, clean: Boolean = true,
+                 plugins: ISZ[org.sireum.hamr.codegen.common.plugin.Plugin] =
+                   ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins): Reporter = {
+    if (clean) {
+      out.removeAll()
+    }
     val opts = MicrokitTests.baseOptions(
       workspaceRootDir = Some(dir.canon.value),
       packageName = Some(packageName),
@@ -59,7 +66,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT,
       CodegenReporting.emptyToolReport, Map.empty)
     CodeGen.codeGen(loadModel(dir, packageName), T, opts,
-      ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
+      plugins,
       store, reporter, (_, _) => 0, _ => 0, (_, _) => 0, (_, _) => 0)
     return reporter
   }
@@ -156,6 +163,10 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val verus = proc"make verus".at(crates / "data_inv").run()
     (crates / "data_inv" / "target").removeAll()
     assert(verus.ok, s"make verus failed:\n${verus.out}\n${verus.err}")
+    // data: the record Defaults' and the array's Temps_default()'s `ensures` (plan step 2)
+    val dataVerus = proc"make verus".at(crates / "data").run()
+    (crates / "data" / "target").removeAll()
+    assert(dataVerus.ok, s"make verus in data failed:\n${dataVerus.out}\n${dataVerus.err}")
   }
 
   // plain cargo, which erases the spec functions; separate from Verus so it runs without
@@ -220,5 +231,195 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val reserved = r.errors.elements.filter(m => m.text.value.contains("A GUMBO library named data_inv collides"))
     assert(reserved.size == 1, s"expected one reserved-name error, got: ${r.errors}")
     assert(reserved(0).posOpt.nonEmpty, "the reserved-name error has no position")
+  }
+
+  // ---- witness defaults (plan step 2) ----
+
+  def squash(p: Os.Path): Predef.String = p.read.value.replaceAll("\\s+", " ")
+
+  // `make <target>` in a crate; its target/ is removed afterwards
+  def make(crate: Os.Path, target: Predef.String): (Boolean, Predef.String) = {
+    val r = Os.proc(ISZ[String]("make", String(target))).at(crate).run()
+    (crate / "target").removeAll()
+    (r.ok, s"${r.out}\n${r.err}")
+  }
+
+  "the existing model: witness constants, Defaults that return them, and their lemmas" in {
+    val data = generated / "crates" / "data" / "src" / "DataInvariants"
+    val temp = squash(data / "Temp.rs")
+    assert(temp.contains("pub const Temp_WITNESS: Temp = DataInvariants::Temp { degrees: 0 };"), temp)
+    assert(temp.contains("fn default() -> (r: Self) ensures r == Temp_WITNESS, { Temp_WITNESS }"), temp)
+    val temps = squash(data / "Temps.rs")
+    assert(temps.contains("pub const Temps_WITNESS: Temps = [DataInvariants::Temp_WITNESS, DataInvariants::Temp_WITNESS, DataInvariants::Temp_WITNESS];"), temps)
+    assert(temps.contains("pub fn Temps_default() -> (r: Temps) ensures r == Temps_WITNESS, { Temps_WITNESS }"), temps)
+    val reading = squash(data / "Reading.rs")
+    assert(reading.contains("pub const Reading_WITNESS: Reading = DataInvariants::Reading { temps: DataInvariants::Temps_WITNESS, count: 0 };"), reading)
+    assert(predicates.contains("pub proof fn lemma_Reading_witness_inv() ensures D_Inv_Reading_spec(data::DataInvariants::Reading_WITNESS), { crate::DataInvariants::lemma_Temps_witness_inv(); }"),
+      "lemma_Reading_witness_inv does not call the lemma of the witness it uses")
+    // the system target verifies data (the Defaults' ensures) before data_inv
+    val mk = (generated / "system.mk").read.value
+    val iData = mk.indexOf("make -C ${CRATES_DIR}/data verus")
+    assert(iData >= 0 && iData < mk.indexOf("make -C ${CRATES_DIR}/data_inv verus"), "system.mk does not verify data, then data_inv")
+    assert((generated / "crates" / "data" / "Makefile").exists, "data has no Makefile")
+    // the component ghost initializers use the constants
+    val api = squash(generated / "crates" / "producer_producer" / "src" / "bridge" / "producer_producer_api.rs")
+    assert(api.contains("reading: DataInvariants::Reading_WITNESS"), "the ghost initializer does not use Reading's witness")
+  }
+
+  // models/DataInvariants/sysml-witness: one type per derivation rule (see Witness.sysml)
+  lazy val witnessRun: (Reporter, Os.Path) = {
+    val out = scratch / "witness"
+    val r = runCodegen(dir = modelDir / "sysml-witness", packageName = "diw", out = out)
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/DataInvariants/sysml-witness reported errors")
+    (r, out / "microkit")
+  }
+
+  lazy val witnessData: Os.Path = witnessRun._2 / "crates" / "data" / "src" / "Witness"
+
+  "derived witnesses: bounds, bool and enum equalities, coupled disjunctions" in {
+    assert(squash(witnessData / "Neg.rs").contains("pub const Neg_WITNESS: Neg = Witness::Neg { m: -3 };"))
+    assert(squash(witnessData / "Child.rs").contains("pub const Child_WITNESS: Child = Witness::Child { n: 5, k: 2 };"))
+    val flags = squash(witnessData / "Flags.rs")
+    for (f <- Seq("armed: true", "ready: false", "mode: Witness::Mode::Run")) {
+      assert(flags.contains(f), s"Flags_WITNESS lacks $f: $flags")
+    }
+    assert(squash(witnessData / "Coupled.rs").contains("pub const Coupled_WITNESS: Coupled = Witness::Coupled { x: 1, y: 1 };"))
+  }
+
+  "a parent clause on a nested path solves the child with the child's own clauses" in {
+    val parent = squash(witnessData / "Parent.rs")
+    // child.n <= 7 with Child's 5 <= n <= 9: 5, not 0; k keeps Child's k >= 2; other is untouched
+    assert(parent.contains("pub const Parent_WITNESS: Parent = Witness::Parent { child: Witness::Child { n: 5, k: 2 }, other: Witness::Child_WITNESS };"), parent)
+    val lemmas = squash(witnessRun._2 / "crates" / "data_inv" / "src" / "Witness.rs")
+    assert(lemmas.contains("pub proof fn lemma_Parent_witness_inv() ensures D_Inv_Parent_spec(data::Witness::Parent_WITNESS), { crate::Witness::lemma_Child_witness_inv(); }"), lemmas)
+  }
+
+  "an unrecognized clause gives a candidate in an editable file, with a proof hint and a warning" in {
+    val all = witnessRun._1.warnings.elements.filter(m => m.text.value.contains("The witness default of"))
+    val names = all.map(m => m.text.value.split(" ")(4)).toSet
+    assert(names == scala.collection.immutable.Set("Witness::Range", "Witness::Partial"),
+      s"expected candidate warnings for Range and Partial only: $all")
+    val warns = all.filter(m => m.text.value.contains("Witness::Range"))
+    assert(warns.size == 1 && warns(0).text.value.contains("invariant Ordered"),
+      s"expected one candidate warning for Range's Ordered: $warns")
+    assert(warns(0).posOpt.nonEmpty, "the candidate warning has no position")
+    assert(!squash(witnessData / "Range.rs").contains("pub const Range_WITNESS"), "Range.rs defines the candidate constant")
+    assert(squash(witnessData / "Range.witness.rs").contains("pub const Range_WITNESS: Range = Witness::Range { lo: 0, hi: 1 };"))
+    assert((witnessData / "mod.rs").read.value.contains("""include!("Range.witness.rs");"""), "mod.rs does not include Range.witness.rs")
+    val dataInvSrc = witnessRun._2 / "crates" / "data_inv" / "src"
+    assert((dataInvSrc / "Witness" / "Range.witness_hint.rs").exists, "no proof-hint file for Range")
+    val lemmas = squash(dataInvSrc / "Witness.rs")
+    assert(lemmas.contains("""include!("Witness/Range.witness_hint.rs");"""), "Witness.rs does not include the hint")
+    assert(lemmas.contains("pub proof fn lemma_Range_witness_inv() ensures D_Inv_Range_spec(data::Witness::Range_WITNESS), { lemma_Range_witness_hint(); }"), lemmas)
+  }
+
+  "relations between fields are met; a clause recognized in part still constrains the candidate" in {
+    // (lo >= 50) & (hi <= 110) & (lo <= hi), temp-control's SetPoint shape: solved, hi moved up to lo
+    assert(squash(witnessData / "Band.rs").contains("pub const Band_WITNESS: Band = Witness::Band { lo: 50, hi: 50 };"))
+    assert(!(witnessData / "Band.witness.rs").exists, "Band got a candidate file")
+    // (lo >= 50) & (hi <= 110) & (lo - hi >= 0): the bounds apply although the arithmetic isn't recognized
+    assert(squash(witnessData / "Partial.witness.rs").contains("pub const Partial_WITNESS: Partial = Witness::Partial { lo: 50, hi: 0 };"))
+    // (a <= b) | (a == 7): a == 7 alone satisfies the clause, so the witness is solved
+    assert(squash(witnessData / "Pick.rs").contains("pub const Pick_WITNESS: Pick = Witness::Pick { a: 7, b: 0 };"))
+    assert(!(witnessData / "Pick.witness.rs").exists, "Pick got a candidate file")
+    // no clauses of its own: the fields' witnesses
+    assert(squash(witnessData / "Extra.rs").contains("pub const Extra_WITNESS: Extra = Witness::Extra { band: Witness::Band_WITNESS, pick: Witness::Pick_WITNESS, partial: Witness::Partial_WITNESS, top3: Witness::Top3_WITNESS, wide: Witness::Wide_WITNESS };"))
+  }
+
+  // Codex step 2 implementation review
+  "a clause two levels down brings in the grandchild's clauses; relation values stay out of array elements" in {
+    // mid.grand.n <= 7 with Grand's 5 <= n <= 9: 5, not 0
+    assert(squash(witnessData / "Top3.rs").contains("pub const Top3_WITNESS: Top3 = Witness::Top3 { mid: Witness::Mid { grand: Witness::Grand { n: 5 } } };"))
+    // Wide's n = m = 300 must not reach Small's i8 n
+    assert(squash(witnessData / "Wide.rs").contains("pub const Wide_WITNESS: Wide = Witness::Wide { n: 300, m: 300, items: [Witness::Small { n: 0 }] };"))
+  }
+
+  "the editable witness and hint files survive regeneration" in {
+    val out = scratch / "witness-regen"
+    runCodegen(dir = modelDir / "sysml-witness", packageName = "diw", out = out)
+    val w = out / "microkit" / "crates" / "data" / "src" / "Witness" / "Range.witness.rs"
+    val h = out / "microkit" / "crates" / "data_inv" / "src" / "Witness" / "Range.witness_hint.rs"
+    w.writeOver(String(w.read.value.replace("lo: 0, hi: 1", "lo: 1, hi: 2")))
+    h.writeOver(String(h.read.value + "// edited\n"))
+    val r = runCodegen(dir = modelDir / "sysml-witness", packageName = "diw", out = out, clean = false)
+    assert(!r.hasError, s"regeneration failed: ${r.errors}")
+    assert(w.read.value.contains("lo: 1, hi: 2"), "regeneration overwrote the edited witness")
+    assert(h.read.value.contains("// edited"), "regeneration overwrote the edited hint")
+  }
+
+  "Verus: the witness model's data and data_inv verify; a bad witness or Default does not" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crates = scratch / "witness-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    (witnessRun._2 / "crates").copyOverTo(crates)
+    val (dataOk, dataOut) = make(crates / "data", "verus")
+    assert(dataOk, s"make verus in data failed:\n$dataOut")
+    val (invOk, invOut) = make(crates / "data_inv", "verus")
+    assert(invOk, s"make verus in data_inv failed:\n$invOut")
+
+    // a bad edited candidate: lemma_Range_witness_inv fails
+    val w = crates / "data" / "src" / "Witness" / "Range.witness.rs"
+    w.writeOver(String(w.read.value.replace("lo: 0, hi: 1", "lo: 5, hi: 1")))
+    val (badOk, badOut) = make(crates / "data_inv", "verus")
+    assert(!badOk && badOut.contains("lemma_Range_witness_inv"), s"a bad witness verified:\n$badOut")
+
+    // a Default whose body is not the witness: data fails
+    val neg = crates / "data" / "src" / "Witness" / "Neg.rs"
+    val text = neg.read.value
+    // the line holding only the body's expression
+    val edited = text.replaceAll("(?m)^(\\s*)Neg_WITNESS\\s*$", "$1Witness::Neg { m: 0 }")
+    assert(edited != text, s"unexpected Default body:\n$text")
+    neg.writeOver(String(edited))
+    val (badDefOk, badDefOut) = make(crates / "data", "verus")
+    assert(!badDefOk, s"a bad Default verified:\n$badDefOut")
+    crates.up.removeAll()
+  }
+
+  "a recognized invariant that no value satisfies is a positioned codegen error" in {
+    val r = runCodegen(dir = modelDir / "sysml-witness-infeasible", packageName = "dii", out = scratch / "infeasible")
+    val errs = r.errors.elements.filter(m => m.text.value.contains("No value of Infeasible::Empty satisfies"))
+    assert(errs.size == 1, s"expected one infeasibility error, got: ${r.errors}")
+    assert(errs(0).posOpt.nonEmpty, "the infeasibility error has no position")
+  }
+
+  "without the GUMBO Rust plugin there are no witnesses (and no data_inv to prove them)" in {
+    val out = scratch / "no-gumbo-rust"
+    val r = runCodegen(dir = sysmlDir, packageName = "di", out = out,
+      plugins = (ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins).filter(p => p.name.value != "DefaultGumboRustPlugin"))
+    assert(!r.hasError, s"codegen without the GUMBO Rust plugin failed: ${r.errors}")
+    val crates = out / "microkit" / "crates"
+    assert(!(crates / "data_inv").exists, "data_inv was generated without the GUMBO Rust plugin")
+    assert(!(crates / "data" / "Makefile").exists, "data got a Makefile without witnesses")
+    assert(!(crates / "data" / "src" / "DataInvariants" / "Temp.rs").read.value.contains("WITNESS"), "a witness without its proof")
+  }
+
+  "the system-proof Makefile's targets verify the witnesses first, only when there are any" in {
+    val withW = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("p1"), ISZ[String]("vc_init"))), ISZ(),
+      ISZ[String]("data", "data_inv")).render.value
+    assert(withW.contains("all: verify-witnesses"), withW)
+    assert(withW.contains("p1: verify-witnesses"), withW)
+    // a property named witnesses keeps its own recipe (Codex step 2 implementation review)
+    val named = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("witnesses"), ISZ[String]("vc_init"))), ISZ(),
+      ISZ[String]("data", "data_inv")).render.value
+    assert(named.contains("witnesses: verify-witnesses") && named.contains("--verify-module witnesses::vc_init"), named)
+    assert("(?m)^witnesses:".r.findAllIn(named).size == 1, named)
+    assert(withW.contains("$(MAKE) -C ../data verus") && withW.contains("$(MAKE) -C ../data_inv verus"), withW)
+    val without = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("p1"), ISZ[String]("vc_init"))), ISZ(),
+      ISZ[String]()).render.value
+    assert(!without.contains("verify-witnesses"), without)
+  }
+
+  // TestSchedulerPlugin ~3655, ~3727, ContractObserverPlugin ~294: a never-written data port reads
+  // as zeros in the thread, so the harness mirrors zeros, which a witness type's Default isn't.
+  // Not covered end to end: no system-testing model with contract observers has a data invariant.
+  "a harness reads a never-written port of a witness type as zeros, others as Default" in {
+    val info = org.sireum.hamr.codegen.microkit.plugins.gumbo.ContractObserverInfo(
+      witnessRustTypes = ISZ[String]("Witness::Neg"), threads = ISZ(), hasComponentLayer = F,
+      compositionIds = ISZ(), compositionProperties = ISZ(), getters = ISZ(), eventGetters = ISZ(),
+      pureEventGetters = ISZ(), receivedGetters = ISZ())
+    assert(info.zeroValueOf(String("Witness::Neg")) == String("unsafe { core::mem::zeroed() }"))
+    assert(info.zeroValueOf(String("Witness::Mode")) == String("Default::default()"))
   }
 }
