@@ -11,7 +11,9 @@ package org.sireum.hamr.codegen.test.microkit
 // that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
 // GUMBO library named data_inv.  sysml-witness and sysml-witness-infeasible cover the witness
 // defaults (plan step 2): one type per derivation rule, a candidate in its editable file, and an
-// invariant no value satisfies.
+// invariant no value satisfies.  sysml-contracts covers the D-Inv clauses of the component
+// contracts (plan step 3): a GUMBO component, one without a subclause and an R2U2-monitored one,
+// with data and event data ports and state variables of D-Inv types.
 //
 // The tests check the generated Verus text (whitespace-normalized), verify the crate with Verus
 // when cargo-verus is on the PATH (cancelled otherwise), together with a small proof that
@@ -21,9 +23,10 @@ package org.sireum.hamr.codegen.test.microkit
 // The models' AIR (<dir>/.slang/Top_impl_Instance.json) is checked in; to regenerate it, run
 // `sireum hamr sysml codegen --platform Microkit` on the model with the AADL/HAMR SysML libraries
 // (hamr/sysml/frontend/jvm/src/test/resources/models/sysmlv2-models/sysml-aadl-libraries) on the
-// sourcepath, `--system-name DataInvariants::Top_impl` (DataInvariantsLibCall::Top_impl) and
-// `--air-output`, then rewrite the absolute file:/// source URIs to `/sysml/DataInvariants.sysml`
-// (`/sysml-libcall/DataInvariantsLibCall.sysml`) and `/sysml-aadl-libraries/...`.
+// sourcepath, `--system-name <Package>::Top_impl` (e.g. DataInvariants::Top_impl) and
+// `--air-output`, then rewrite the absolute file:/// source URIs to `/<dir>/<file>.sysml` (e.g.
+// `/sysml/DataInvariants.sysml`) and `/sysml-aadl-libraries/...`, so that no local path is
+// checked in.
 
 import org.sireum._
 import org.sireum.hamr.codegen.CodeGen
@@ -421,5 +424,299 @@ class DataInvariantTests extends TestSuite with TestScratch {
       pureEventGetters = ISZ(), receivedGetters = ISZ())
     assert(info.zeroValueOf(String("Witness::Neg")) == String("unsafe { core::mem::zeroed() }"))
     assert(info.zeroValueOf(String("Witness::Mode")) == String("Default::default()"))
+  }
+
+  // ---- data invariants in the component contracts (plan step 3) ----
+
+  // models/DataInvariants/sysml-contracts (see Contracts.sysml)
+  lazy val contractsRun: (Reporter, Os.Path) = {
+    val out = scratch / "contracts"
+    val r = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out)
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/DataInvariants/sysml-contracts reported errors")
+    (r, out / "microkit")
+  }
+
+  lazy val contractCrates: Os.Path = contractsRun._2 / "crates"
+
+  def app(crates: Os.Path, comp: Predef.String): Os.Path = crates / comp / "src" / "component" / s"${comp}_app.rs"
+
+  def bridge(crates: Os.Path, comp: Predef.String): Os.Path = crates / comp / "src" / "bridge" / s"${comp}_api.rs"
+
+  "contracts: getters assume D-Inv; setters require it clause by clause, after an integration guarantee" in {
+    val prod = squash(bridge(contractCrates, "producer_producer"))
+    // the integration guarantee first, then the split D-Inv (own clause, nested field), no summary
+    assert(prod.contains("value: Contracts::Reading) requires // guarantee FewReadings value.count <= 2i32, " +
+      "// D-Inv Contracts::Reading::CountInRange data_inv::Contracts::Reading_CountInRange_spec(value), " +
+      "// D-Inv Contracts::Temp (field t) data_inv::Contracts::D_Inv_Temp_spec(value.t), ensures"), prod)
+    // an array: one combined (quantified) clause
+    assert(prod.contains("value: Contracts::Temps) requires // D-Inv Contracts::Temps data_inv::Contracts::D_Inv_Temps_spec(value), ensures"), prod)
+    // an out event data port's setter too
+    assert(prod.contains("value: Contracts::Temp) requires // D-Inv Contracts::Temp::Bounds data_inv::Contracts::Temp_Bounds_spec(value), ensures"), prod)
+    // the raw and the public getter of an in data port
+    assert("data_inv::Contracts::D_Inv_Temp_spec\\(res\\)".r.findAllIn(prod).size == 2, prod)
+    val cons = squash(bridge(contractCrates, "consumer_consumer"))
+    assert("data_inv::Contracts::D_Inv_Reading_spec\\(res\\)".r.findAllIn(cons).size == 2, cons)
+    assert("data_inv::Contracts::D_Inv_Temps_spec\\(res\\)".r.findAllIn(cons).size == 2, cons)
+    // an in event data port's getter and input peek, guarded; nothing on the output peek
+    val watch = squash(bridge(contractCrates, "watcher_watcher"))
+    assert("data_inv::Contracts::D_Inv_Guard_Temp_spec\\(res\\)".r.findAllIn(watch).size == 4, watch)
+    assert(watch.contains("pub fn peek_alarm(&self) -> (res : Option<Contracts::Temp>) ensures res == self.alarm, // D-Inv Contracts::Temp data_inv::Contracts::D_Inv_Guard_Temp_spec(res), {"), watch)
+    assert(watch.contains("pub fn peek_alarm_alert(&self) -> (res : bool) ensures res == self.alarm_alert.is_some(), {"), watch)
+  }
+
+  "contracts: entry points assume D-Inv at entry and establish it at exit (O4)" in {
+    val prod = squash(app(contractCrates, "producer_producer"))
+    // initialize: state variable and out data ports, split + summary
+    assert(prod.contains("final(api).temps_put, " +
+      "// D-Inv Contracts::Reading::CountInRange, state variable last data_inv::Contracts::Reading_CountInRange_spec(final(self).last), " +
+      "// D-Inv Contracts::Temp (field t), state variable last data_inv::Contracts::D_Inv_Temp_spec(final(self).last.t), " +
+      "// D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(final(self).last), " +
+      "// D-Inv Contracts::Reading::CountInRange, out port reading data_inv::Contracts::Reading_CountInRange_spec(final(api).reading), "), prod)
+    // compute: combined at entry, on the state variable, the in port and the out data ports
+    assert(prod.contains("old(api).alarm.is_none(), " +
+      "// D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(old(self).last), " +
+      "// D-Inv Contracts::Temp, in port setting data_inv::Contracts::D_Inv_Temp_spec(old(api).setting), " +
+      "// D-Inv Contracts::Reading, out port reading data_inv::Contracts::D_Inv_Reading_spec(old(api).reading), " +
+      "// D-Inv Contracts::Temps, out port temps data_inv::Contracts::D_Inv_Temps_spec(old(api).temps), // END MARKER TIME TRIGGERED REQUIRES"), prod)
+    assert(prod.contains("// D-Inv Contracts::Temps, out port temps data_inv::Contracts::D_Inv_Temps_spec(final(api).temps), // END MARKER TIME TRIGGERED ENSURES"), prod)
+    // no entry-point clause for the out event data port: its setter covers every value it carries
+    assert(!prod.contains("out port alarm"), prod)
+    // notify keeps the state variable's D-Inv (Codex step 3 review)
+    assert(prod.contains("// BEGIN MARKER NOTIFY REQUIRES // D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(old(self).last), // END MARKER NOTIFY REQUIRES"), prod)
+    assert(prod.contains("// D-Inv Contracts::Reading, state variable last data_inv::Contracts::D_Inv_Reading_spec(final(self).last), // END MARKER NOTIFY ENSURES"), prod)
+    // without a GUMBO subclause: the in ports and the out data port, no state, notify placeholders
+    val cons = squash(app(contractCrates, "consumer_consumer"))
+    assert(cons.contains("// BEGIN MARKER TIME TRIGGERED REQUIRES // D-Inv Contracts::Reading, in port reading data_inv::Contracts::D_Inv_Reading_spec(old(api).reading), " +
+      "// D-Inv Contracts::Temps, in port temps data_inv::Contracts::D_Inv_Temps_spec(old(api).temps), " +
+      "// D-Inv Contracts::Temp, out port setting data_inv::Contracts::D_Inv_Temp_spec(old(api).setting), // END MARKER TIME TRIGGERED REQUIRES"), cons)
+    assert(cons.contains("final(api).setting_put, // D-Inv Contracts::Temp::Bounds, out port setting data_inv::Contracts::Temp_Bounds_spec(final(api).setting), " +
+      "// D-Inv Contracts::Temp, out port setting data_inv::Contracts::D_Inv_Temp_spec(final(api).setting), // END MARKER INITIALIZATION ENSURES"), cons)
+    assert(cons.contains("requires // PLACEHOLDER MARKER NOTIFY REQUIRES ensures // PLACEHOLDER MARKER NOTIFY ENSURES"), cons)
+  }
+
+  "contracts: the R2U2 verdict handler keeps the D-Inv of state and in ports" in {
+    val mon = squash(contractCrates / "watcher_watcher" / "src" / "component" / "r2u2_monitor.rs")
+    assert(mon.contains("verdict: Option<bool>) requires // D-Inv Contracts::Temp, state variable seen data_inv::Contracts::D_Inv_Temp_spec(old(self).seen), " +
+      "// D-Inv Contracts::Temp, in port alarm data_inv::Contracts::D_Inv_Guard_Temp_spec(old(api).alarm), ensures"), mon)
+    assert(mon.contains("// D-Inv Contracts::Temp, state variable seen data_inv::Contracts::D_Inv_Temp_spec(final(self).seen), " +
+      "// D-Inv Contracts::Temp, in port alarm data_inv::Contracts::D_Inv_Guard_Temp_spec(final(api).alarm), {"), mon)
+  }
+
+  "contracts: components that mention a D-Inv depend on data_inv, in the GUMBO CARGO DEPENDENCIES region" in {
+    for (c <- Seq("producer_producer", "consumer_consumer", "watcher_watcher")) {
+      val cargo = squash(contractCrates / c / "Cargo.toml")
+      assert(cargo.contains("""# BEGIN MARKER GUMBO CARGO DEPENDENCIES data_inv = { path = "../data_inv" } # END MARKER GUMBO CARGO DEPENDENCIES"""), s"$c: $cargo")
+    }
+  }
+
+  "contracts: regeneration keeps the regions current, and an old manifest gets the missing-marker error" in {
+    val out = scratch / "contracts-regen"
+    val first = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out)
+    assert(!first.hasError, s"codegen failed: ${first.errors}")
+    val crates = out / "microkit" / "crates"
+    // a stale clause inside a region is replaced
+    val prod = app(crates, "producer_producer")
+    prod.writeOver(String(prod.read.value.replace("D_Inv_Temp_spec(old(api).setting)", "true")))
+    val again = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out, clean = false)
+    assert(!again.hasError, s"regeneration failed: ${again.errors}")
+    assert(prod.read.value.contains("D_Inv_Temp_spec(old(api).setting)"), "the region was not regenerated")
+    // a manifest written before step 3 has no region
+    val cargo = crates / "consumer_consumer" / "Cargo.toml"
+    cargo.writeOver(String(cargo.read.value.replaceAll("(?s)# BEGIN MARKER GUMBO CARGO DEPENDENCIES.*# END MARKER GUMBO CARGO DEPENDENCIES\n", "")))
+    val old = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out, clean = false)
+    assert(old.errors.elements.exists(m => m.text.value.contains("MARKER GUMBO CARGO DEPENDENCIES")), s"no missing-marker error: ${old.errors}")
+    val fixme = crates / "consumer_consumer" / "Cargo.toml_fixme"
+    assert(fixme.exists && fixme.read.value.contains("""data_inv = { path = "../data_inv" }"""), "no Cargo.toml_fixme with the region")
+  }
+
+  "writer: a region that went back to a placeholder loses its stale block (Codex step 3 review)" in {
+    import org.sireum.hamr.codegen.common.containers.Marker
+    import org.sireum.hamr.codegen.common.util.ResourceUtil
+    val f = scratch / "demote" / "x.rs"
+    f.up.mkdirAll()
+    f.writeOver(String("a\n// BEGIN MARKER X\nstale clause\n// END MARKER X\nb\n"))
+    val placeholder = Marker.createSlashPlaceholderMarker("MARKER X")
+    val reporter = Reporter.create
+    CodeGen.writeOutResources(ISZ(ResourceUtil.createResourceWithMarkersI(path = f.value, isDatatype = F, skipConsistencyChecks = T,
+      content = st"""a
+                    |// PLACEHOLDER MARKER X
+                    |b
+                    |""", markers = ISZ(placeholder), invertMarkers = F, overwrite = F)), reporter)
+    assert(!reporter.hasError, s"${reporter.errors}")
+    assert(f.read.value == "a\n// PLACEHOLDER MARKER X\nb\n", f.read.value)
+    // and back: the placeholder is promoted to the block
+    val block = Marker.createSlashMarker("MARKER X")
+    CodeGen.writeOutResources(ISZ(ResourceUtil.createResourceWithMarkersI(path = f.value, isDatatype = F, skipConsistencyChecks = T,
+      content = st"""a
+                    |// BEGIN MARKER X
+                    |new clause
+                    |// END MARKER X
+                    |b
+                    |""", markers = ISZ(block), invertMarkers = F, overwrite = F)), reporter)
+    assert(!reporter.hasError, s"${reporter.errors}")
+    assert(f.read.value == "a\n// BEGIN MARKER X\nnew clause\n// END MARKER X\nb\n", f.read.value)
+  }
+
+  // write `content` with `markers` over `existing` at f; (reporter, the file afterwards)
+  def writeOver(f: Os.Path, existing: Predef.String, content: Predef.String,
+                markers: ISZ[org.sireum.hamr.codegen.common.containers.Marker]): (Reporter, Predef.String) = {
+    import org.sireum.hamr.codegen.common.util.ResourceUtil
+    f.up.mkdirAll()
+    f.writeOver(String(existing))
+    val reporter = Reporter.create
+    CodeGen.writeOutResources(ISZ(ResourceUtil.createResourceWithMarkersI(path = f.value, isDatatype = F,
+      skipConsistencyChecks = T, content = st"${String(content)}", markers = markers, invertMarkers = F,
+      overwrite = F)), reporter)
+    (reporter, f.read.value)
+  }
+
+  // Codex step 3 implementation review
+  "writer: XML regions demote and promote too" in {
+    import org.sireum.hamr.codegen.common.containers.Marker
+    val f = scratch / "demote" / "x.xml"
+    val (r1, t1) = writeOver(f, "a\n<!-- BEGIN MARKER X -->\nstale\n<!-- END MARKER X -->\nb\n",
+      "a\n<!-- PLACEHOLDER MARKER X -->\nb\n", ISZ(org.sireum.hamr.codegen.common.containers.PlaceholderMarker(String("MARKER X"), String("<!--"), Some(String("-->")))))
+    assert(!r1.hasError && t1 == "a\n<!-- PLACEHOLDER MARKER X -->\nb\n", s"${r1.errors}\n$t1")
+    val (r2, t2) = writeOver(f, t1, "a\n<!-- BEGIN MARKER X -->\nnew\n<!-- END MARKER X -->\nb\n",
+      ISZ(Marker.createXmlMarker("MARKER X")))
+    assert(!r2.hasError && t2 == "a\n<!-- BEGIN MARKER X -->\nnew\n<!-- END MARKER X -->\nb\n", s"${r2.errors}\n$t2")
+  }
+
+  "writer: a block without its end marker is an error, and the file is left alone" in {
+    import org.sireum.hamr.codegen.common.containers.Marker
+    val f = scratch / "demote" / "open.rs"
+    val placeholder = Marker.createSlashPlaceholderMarker("MARKER X")
+    // the file ends inside the block
+    val open = "a\n// BEGIN MARKER X\nstale\n"
+    val (r1, t1) = writeOver(f, open, "a\n// PLACEHOLDER MARKER X\n", ISZ(placeholder))
+    assert(r1.hasError && t1 == open, s"${r1.errors}\n$t1")
+    // another marker before the end
+    val nested = "a\n// BEGIN MARKER X\nstale\n// BEGIN MARKER Y\ny\n// END MARKER Y\n"
+    val (r2, t2) = writeOver(f, nested, "a\n// PLACEHOLDER MARKER X\n// BEGIN MARKER Y\nnew\n// END MARKER Y\n",
+      ISZ(placeholder, Marker.createSlashMarker("MARKER Y")))
+    assert(r2.hasError && t2 == nested, s"${r2.errors}\n$t2")
+  }
+
+  // `make verus` in a crate, keeping target/ for the next run on the same crate
+  def verus(crate: Os.Path): (Boolean, Predef.String) = {
+    val r = proc"make verus".at(crate).run()
+    (r.ok, s"${r.out}\n${r.err}")
+  }
+
+  def edit(f: Os.Path, from: Predef.String, to: Predef.String): Unit = {
+    val text = f.read.value
+    assert(text.contains(from), s"$from is not in $f")
+    f.writeOver(String(text.replace(from, to)))
+  }
+
+  "Verus: components that keep the D-Inv verify; a bad put, state or notify does not" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crates = scratch / "contracts-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+
+    val prod = app(crates, "producer_producer")
+    // initialize sets the state variable and puts the out data ports (the array via its witness)
+    edit(prod, "log_info(\"initialize entrypoint invoked\");",
+      """self.last = Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 0i32 };
+        |      api.put_reading(Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 1i32 });
+        |      proof { data_inv::Contracts::lemma_Temps_witness_inv(); }
+        |      api.put_temps(Contracts::Temps_default());""".stripMargin)
+    // compute puts no out data port (their D-Inv carries over) and forwards a getter's value
+    edit(prod, "log_info(\"compute entrypoint invoked\");",
+      """let s = read_setting(api);
+        |      if s.degrees > 0i32 { api.put_alarm(s); }""".stripMargin)
+    // a helper gets the D-Inv from the getter
+    edit(prod, "// PLACEHOLDER MARKER GUMBO METHODS",
+      """pub fn read_setting<API: producer_producer_Full_Api>(api: &mut producer_producer_Application_Api<API>) -> (r: Contracts::Temp)
+        |    ensures
+        |      data_inv::Contracts::Temp_Bounds_spec(r),
+        |      // a helper holding `&mut api` must keep the out data ports (or their D-Inv): compute
+        |      // re-establishes their D-Inv at exit
+        |      final(api).reading == old(api).reading,
+        |      final(api).temps == old(api).temps,
+        |  {
+        |    api.get_setting()
+        |  }
+        |
+        |  // PLACEHOLDER MARKER GUMBO METHODS""".stripMargin)
+    val good = prod.read.value
+
+    val cons = app(crates, "consumer_consumer")
+    edit(cons, "log_info(\"initialize entrypoint invoked\");", "api.put_setting(Contracts::Temp { degrees: 20i32 });")
+    edit(cons, "log_info(\"compute entrypoint invoked\");",
+      """let r = api.get_reading();
+        |      assert(r.count <= 3i32);
+        |      let t = api.get_temps();
+        |      assert(data_inv::Contracts::Temp_Bounds_spec(t[0]));""".stripMargin)
+
+    try {
+      val (consOk, consOut) = verus(crates / "consumer_consumer")
+      assert(consOk, s"the consumer does not verify:\n$consOut")
+      val (prodOk, prodOut) = verus(crates / "producer_producer")
+      assert(prodOk, s"the producer does not verify:\n$prodOut")
+
+      // a put of a value that breaks a clause: the error names the clause
+      prod.writeOver(String(good.replace("if s.degrees > 0i32 { api.put_alarm(s); }",
+        "api.put_alarm(Contracts::Temp { degrees: 500i32 });")))
+      val (putOk, putOut) = verus(crates / "producer_producer")
+      assert(!putOk && putOut.contains("Temp_Bounds_spec"), s"a bad put verified:\n$putOut")
+
+      // compute leaves the state variable outside its D-Inv
+      prod.writeOver(String(good.replace("if s.degrees > 0i32 { api.put_alarm(s); }",
+        "self.last = Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 3i32 }; self.last.t = Contracts::Temp { degrees: 900i32 };")))
+      val (stateOk, stateOut) = verus(crates / "producer_producer")
+      assert(!stateOk && stateOut.contains("postcondition not satisfied") && stateOut.contains("final(self).last"), s"a bad state verified:\n$stateOut")
+
+      // notify breaks the state variable between dispatches (Codex step 3 review)
+      prod.writeOver(String(good.replace("// this method is called when the monitor does not handle the passed in channel",
+        "self.last = Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 9i32 };")))
+      val (notifyOk, notifyOut) = verus(crates / "producer_producer")
+      assert(!notifyOk && notifyOut.contains("postcondition not satisfied") && notifyOut.contains("final(self).last"), s"a bad notify verified:\n$notifyOut")
+
+      // initialize that meets its GUMBO guarantee (count == 0) but not the nested Temp's D-Inv
+      // (Codex step 3 implementation review: fails only because of the D-Inv)
+      prod.writeOver(String(good.replace(
+        "self.last = Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 0i32 };",
+        "self.last = Contracts::Reading { t: Contracts::Temp { degrees: 900i32 }, count: 0i32 };")))
+      val (initOk, initOut) = verus(crates / "producer_producer")
+      assert(!initOk && initOut.contains("postcondition not satisfied") && initOut.contains("final(self).last") &&
+        !initOut.contains("final(self).last.count == 0i32"), s"an initialize that breaks the D-Inv verified:\n$initOut")
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  // Codex step 3 implementation review: the R2U2 verdict handler keeps the state variable's
+  // D-Inv.  The crate's spec.bin comes from r2u2_cli; an empty one stands in (make -o), since
+  // only verification runs here.
+  "Verus: the R2U2 verdict handler must keep the state variable's D-Inv" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crates = scratch / "watcher-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    val crate = crates / "watcher_watcher"
+    val spec = crate / "src" / "component" / "spec.bin"
+    spec.writeOver(String(""))
+    edit(app(crates, "watcher_watcher"), "log_info(\"initialize entrypoint invoked\");",
+      "self.seen = Contracts::Temp { degrees: 0i32 };")
+    def run(): (Boolean, Predef.String) = {
+      val r = Os.proc(ISZ[String]("make", "-o", "src/component/spec.bin", "-o", "r2u2_cli", "verus")).at(crate).run()
+      (r.ok, s"${r.out}\n${r.err}")
+    }
+    try {
+      val (ok, out) = run()
+      assert(ok, s"the watcher does not verify:\n$out")
+      edit(crate / "src" / "component" / "r2u2_monitor.rs", "// Optional implementation placeholder for handling R2U2 verdicts.",
+        "self.seen = Contracts::Temp { degrees: 900i32 };")
+      val (badOk, badOut) = run()
+      assert(!badOk && badOut.contains("postcondition not satisfied") && badOut.contains("final(self).seen"),
+        s"a verdict handler that breaks the state variable verified:\n$badOut")
+    } finally {
+      crates.up.removeAll()
+    }
   }
 }
