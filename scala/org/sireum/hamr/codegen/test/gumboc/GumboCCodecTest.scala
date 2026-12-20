@@ -196,7 +196,7 @@ object GumboCCodecTest {
       "ca" -> obj("type" -> str("P.CA"), "value" -> printIS(T, ISZ(ch('/'), ch(0), ch(0xD800), ch(0xFFFD), ch(0xFFFD)))),
       "sa" -> obj("type" -> str("P.SA"), "value" -> printIS(T, ISZ(str("x y"), str(""), str("\b\f\n\r\u001F")))),
       "ba" -> obj("type" -> str("P.BA"), "value" -> printIS(T, ISZ(printB(T), printB(F)))),
-      "ea" -> obj("type" -> str("P.EA"), "value" -> printIS(F, ISZ(enm("Idle"), enm("Stop")))),
+      "ea" -> obj("type" -> str("P.EA"), "value" -> printIS(F, ISZ(enm("Idle"), enm("\u03A9")))),
       "fa" -> obj("type" -> str("P.FA"), "value" -> printIS(T, ISZ(printF32(F32(Float.NaN)), printF32(F32(Float.PositiveInfinity)),
         printF32(F32(Float.NegativeInfinity))))),
       "g" -> printF64(F64(Double.NegativeInfinity)))
@@ -488,7 +488,9 @@ class GumboCCodecTest extends TestSuite {
     c(mode, OK, "{  \"type\" : \"GumboCCodec.Mode\",\"value\" : \"Run\"}", le(1, 4))
     c(mode, OK, "{\"type\":\"GumboCCodec.Mode\",\"value\":\"Stop\"}", le(2, 4))
     c(mode, RANGE, "{  \"type\" : \"GumboCCodec.Mode\",\"value\" : \"Walk\"}")
-    c(mode, RANGE, "{  \"type\" : \"GumboCCodec.Mode\",\"value\" : \"R\\u0075n\"}")
+    // an escaped name is read as its characters (sergen and the writer escape names at U+00FF and above)
+    c(mode, OK, "{  \"type\" : \"GumboCCodec.Mode\",\"value\" : \"R\\u0075n\"}", le(1, 4))
+    c(mode, RANGE, "{  \"type\" : \"GumboCCodec.Mode\",\"value\" : \"R\\u0075x\"}")
     c(mode, SYNTAX, "{  \"type\" : \"GumboCCodec.Mode\",\"value\" : 1}")
     c(mode, TAG, "{  \"type\" : \"Mode\",\"value\" : \"Run\"}")
     c(mode, TAG, "{  \"type\" : \"GumboCCodec.Mod\\u0065\",\"value\" : \"Run\"}")
@@ -578,7 +580,30 @@ class GumboCCodecTest extends TestSuite {
     dir.removeAll()
   }
 
+  /** the float reader's C locale made once under eight threads decoding their first floats at the same
+    * time (ThreadSanitizer: no race), with and without hamr_codec_init */
+  def threads(): Unit = {
+    val dir = Os.tempFix("gumboc-threads-", "")
+    dir.removeAll()
+    dir.mkdirAll()
+    GumboCProgram.copyRuntime(dir)
+    val srcs = Seq("hamr_desc.c", "hamr_codec.c", "hamr_codec_sergen_json.c")
+    for (n <- srcs) (GumboCProgram.runtimeDir / n).copyOverTo(dir / n)
+    (MicrokitTestUtil.resourcesDir / "gumboc" / "threads_main.c").copyOverTo(dir / "threads_main.c")
+    val cc = Os.env("CC").getOrElse(String("cc")).value
+    for (init <- Seq(F, T)) {
+      val build = Os.proc(ISZ((Seq(cc, "-std=c11", "-Wall", "-Wextra", "-Werror", "-O1", "-g", "-fsanitize=thread", "-pthread", "-I.") ++
+        (if (init) Seq("-DINIT_FIRST") else Seq()) ++ Seq("-o", "threads", "threads_main.c") ++ srcs).map(x => String(x)): _*)).at(dir).redirectErr.run()
+      assert(build.ok, s"threads_main.c does not build:\n${build.out}")
+      val run = Os.proc(ISZ[String]((dir / "threads").value)).at(dir).env(ISZ("TSAN_OPTIONS" ~> "halt_on_error=1 exitcode=66")).redirectErr.run()
+      assert(run.ok && run.out.value.contains("; 0 failures"), s"threads (init first: $init):\n${run.out.value.linesIterator.take(30).mkString("\n")}")
+      println(s"threads (init first: $init): ${run.out.value.trim}")
+    }
+    dir.removeAll()
+  }
+
   val tests = Tests {
+    * - threads()
     * - decodeCases()
     * - layout()
 

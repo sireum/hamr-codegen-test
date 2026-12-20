@@ -295,11 +295,8 @@ class GumboCCodecConformTest extends TestSuite {
         ("a trailing , at the end of input", base.dropRight(1) + ",", FIELD),
         // (",," after a field, which 4a's record listed here, is rejected by sergen too: not in this table)
         ("{} before \"type\"", "{}" + base.drop(1).dropWhile(_ == ' '), SYNTAX),
-        ("a float written -.5e3", sub("\"api_f\" : ([^,]+),", "-.5e3"), SYNTAX),
-        ("an escaped enum name", {
-          val mm = "\"value\" : \"(Idle|Run|Stop)\"".r.findFirstMatchIn(base).get
-          base.substring(0, mm.start(1)) + f"\\u${mm.group(1).charAt(0).toInt}%04X" + mm.group(1).drop(1) + base.substring(mm.end(1))
-        }, RANGE))
+        ("a float written -.5e3", sub("\"api_f\" : ([^,]+),", "-.5e3"), SYNTAX))
+      // (an escaped enum name is read as its characters by both: among the valid variants below)
       val rowsIn = rows.zipWithIndex.map { case ((_, t, _), n) => s"$n $k 0 ${hex(t.getBytes(UTF_8))}\n" }
       (dir / "table-in.txt").writeOver(rowsIn.mkString)
       runC("acc", "table-in.txt", "table-out.txt")
@@ -334,7 +331,11 @@ class GumboCCodecConformTest extends TestSuite {
         ("a float written -0", sub("\"api_f\" : ([^,]+),", "-0")),
         ("a subnormal F64", sub("\"api_g\" : ([^,]+),", "4.9e-324")),
         ("the largest F64", sub("\"api_g\" : ([^,]+),", "1.7976931348623157e308")),
-        ("an F32 rounding up", sub("\"api_f\" : ([^,]+),", "1.00000005960464477550")))
+        ("an F32 rounding up", sub("\"api_f\" : ([^,]+),", "1.00000005960464477550")),
+        ("an escaped enum name", {
+          val mm = "\"value\" : \"(Idle|Run|Stop)\"".r.findFirstMatchIn(base).get
+          base.substring(0, mm.start(1)) + f"\\u${mm.group(1).charAt(0).toInt}%04X" + mm.group(1).drop(1) + base.substring(mm.end(1))
+        }))
       (dir / "variants-in.txt").writeOver(variants.zipWithIndex.map { case ((_, t), n) => s"$n $k 0 ${hex(t.getBytes(UTF_8))}\n" }.mkString)
       runC("acc", "variants-in.txt", "variants-out.txt")
       val varOut = (dir / "variants-out.txt").read.value.linesIterator.toSeq

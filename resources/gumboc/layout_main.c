@@ -38,12 +38,12 @@ typedef struct {
 #define NS HAMR_DESC_NO_STORAGE
 extern const hamr_desc D_S32, D_STR, D_CHR, D_EMP, D_MODE, D_ARR, D_REC, D_RA, D_AA, D_AAA, D_CA, D_SA, D_B, D_BA, D_EA, D_F32,
   D_FA, D_F64, D_C;
-static const char *const modes[] = {"Idle", "Stop"};
+static const char *const modes[] = {"Idle", "Stop", "\xCE\xA9"}; /* Omega: escaped by both printers */
 const hamr_desc D_S32 = {.id = 0, .kind = HAMR_K_S32, .name = "S32", .size = 4};
 const hamr_desc D_STR = {.id = 1, .kind = HAMR_K_STRING, .name = "String", .size = sizeof(Str), .capacity = 64, .bytes_offset = offsetof(Str, bytes)};
 const hamr_desc D_CHR = {.id = 2, .kind = HAMR_K_CHAR, .name = "C", .size = 4};
 const hamr_desc D_EMP = {.id = 3, .kind = HAMR_K_EMPTY, .name = "Empty", .size = 0};
-const hamr_desc D_MODE = {.id = 4, .kind = HAMR_K_ENUM, .name = "Mode", .size = 4, .n_names = 2, .names = modes};
+const hamr_desc D_MODE = {.id = 4, .kind = HAMR_K_ENUM, .name = "Mode", .size = 4, .n_names = 3, .names = modes};
 const hamr_desc D_ARR = {.id = 5, .kind = HAMR_K_ARRAY, .name = "Arr", .size = sizeof(Arr), .length = 3, .elem = &D_S32};
 static const hamr_field recf[] = {{"x", &D_S32, offsetof(Rec, x), NS}, {"m", &D_MODE, offsetof(Rec, m), NS}, {"arr", &D_ARR, offsetof(Rec, arr), NS}};
 const hamr_desc D_REC = {.id = 6, .kind = HAMR_K_RECORD, .name = "Rec", .size = sizeof(Rec), .n_fields = 3, .fields = recf};
@@ -178,7 +178,7 @@ int main(int argc, char **argv) {
   v.ca.elems[0] = '/'; v.ca.elems[1] = 0; v.ca.elems[2] = 0xD800; v.ca.elems[3] = 0x110000; v.ca.elems[4] = 0xFFFFFFFFu;
   setstr(&v.sa.elems[0], "x y"); setstr(&v.sa.elems[1], ""); setstr(&v.sa.elems[2], "\b\f\n\r\x1f");
   v.ba.elems[0] = true; v.ba.elems[1] = false;
-  v.ea.elems[0] = 0; v.ea.elems[1] = 1;
+  v.ea.elems[0] = 0; v.ea.elems[1] = 2;
   {
     uint32_t nan = 0x7fc00001u; /* a NaN with a payload: written NaN */
     memcpy(&v.fa.elems[0], &nan, 4);
@@ -216,6 +216,17 @@ int main(int argc, char **argv) {
     }
   }
   tokens();
+  {
+    /* max_size: exact where it fits size_t, 0 (unsupported) where it does not, never a wrapped bound */
+    static const hamr_desc huge_str = {.id = 0, .kind = HAMR_K_STRING, .name = "HugeString", .size = 8, .capacity = UINT32_MAX, .bytes_offset = 4};
+    static const hamr_desc huge_arr = {.id = 1, .kind = HAMR_K_ARRAY, .name = "HugeArray", .size = 8, .length = UINT32_MAX, .elem = &huge_str};
+    static const char *const huge_tags[] = {NULL, "P.HugeArray"};
+    static const hamr_sergen_json_annotations huge_ann = {2, huge_tags, NULL};
+    hamr_codec hc = hamr_sergen_json_codec(&huge_ann, NULL);
+    size_t want = SIZE_MAX >= 25769803772ull ? (size_t) 25769803772ull : (size_t) 0;
+    if (hamr_codec_max_size(&hc, &huge_str) != want) { printf("max_size of a huge String: %zu\n", hamr_codec_max_size(&hc, &huge_str)); failures++; }
+    if (hamr_codec_max_size(&hc, &huge_arr) != 0) { printf("max_size of a huge array: %zu, not 0\n", hamr_codec_max_size(&hc, &huge_arr)); failures++; }
+  }
   /* the float seam under other locales: the same text */
   static const char *const locales[] = {"de_DE.UTF-8", "fa_IR.UTF-8", "ar_SA.UTF-8", "fr_FR.UTF-8"};
   for (size_t i = 0; i < sizeof locales / sizeof locales[0]; i++) {
