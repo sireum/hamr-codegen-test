@@ -1,6 +1,8 @@
 package org.sireum.hamr.codegen.test.gumboc
 
 // Milestone 1, step 4 (~/devel/archive/ros2-unit-testing/m1/step4/PLAN.md): the container codec.
+// 4d: the rawBits sidecar (rawbits(); exact round trips in roundtrip()); the CBOR test backend (cbor();
+// roundtrip() runs it too, exact and with each capability masked); the replay envelope (envelope()).
 // 4b-1: the value descriptors (GumboCDesc) and the sergen JSON backend's tags (SergenJsonCodecGen),
 // over the GumboC models (the codec model has keyword-named fields, a port and a state variable) and
 // two AADL GumboTest models (.impl classifiers, several packages):
@@ -203,6 +205,10 @@ object GumboCCodecTest {
     (top.renderCompact.value, top.render.value.replace("\r\n", "\n"))
   }
 
+  /** the CBOR test backend (4d-2), test resources */
+  lazy val cborSources: Seq[(Predef.String, Predef.String)] =
+    Seq("hamr_codec_cbor.h", "hamr_codec_cbor.c").map(n => n -> (MicrokitTestUtil.resourcesDir / "gumboc" / n).read.value)
+
   /** the reader check's C program (test resources gumboc/roundtrip_main.c) */
   lazy val roundtripMain: Predef.String = (MicrokitTestUtil.resourcesDir / "gumboc" / "roundtrip_main.c").read.value
 
@@ -386,11 +392,11 @@ class GumboCCodecTest extends TestSuite {
     dir.removeAll()
   }
 
-  /** 4b-3: round trips, framing, prefixes and mutation fuzz through the reader (roundtrip_main.c's
-    * header), under ASan and UBSan */
+  /** 4b-3: round trips, framing, prefixes and mutation fuzz through the reader; 4d: exact with the rawBits
+    * sidecar (roundtrip_main.c's header), under ASan and UBSan */
   def roundtrip(spec: Spec): Unit = {
     val g = GumboCGenTest.generate(new GumboCModel(spec.dir, spec.pkg, spec.json))
-    val outs = GumboCGenTest.build(g, s"roundtrip-${spec.name}", roundtripMain, Seq("-fsanitize=address"))
+    val outs = GumboCGenTest.build(g, s"roundtrip-${spec.name}", roundtripMain, Seq("-fsanitize=address"), cborSources)
     for ((b, out) <- outs) assert(out.contains("; 0 failures"), s"${spec.name}, $b:\n$out")
   }
 
@@ -580,6 +586,84 @@ class GumboCCodecTest extends TestSuite {
     dir.removeAll()
   }
 
+  /** 4d: the rawBits sidecar on hand-written descriptors (rawbits_main.c's header), C11 under ASan and
+    * UBSan, and the runtime source as C++17 */
+  def rawbits(): Unit = {
+    val dir = Os.tempFix("gumboc-rawbits-", "")
+    dir.removeAll()
+    dir.mkdirAll()
+    GumboCProgram.copyRuntime(dir)
+    val srcs = Seq("hamr_desc.c", "hamr_codec.c", "hamr_rawbits.c")
+    for (n <- srcs) (GumboCProgram.runtimeDir / n).copyOverTo(dir / n)
+    (MicrokitTestUtil.resourcesDir / "gumboc" / "rawbits_main.c").copyOverTo(dir / "rawbits_main.c")
+    val cc = Os.env("CC").getOrElse(String("cc")).value
+    val cxx = Os.env("CXX").getOrElse(String("c++")).value
+    val build = Os.proc(ISZ((Seq(cc, "-std=c11", "-pedantic-errors", "-Wall", "-Wextra", "-Werror", "-O0", "-g",
+      "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-I.", "-o", "rawbits", "rawbits_main.c") ++ srcs).map(x => String(x)): _*))
+      .at(dir).redirectErr.run()
+    assert(build.ok, s"rawbits_main.c does not build:\n${build.out}")
+    val cxxBuild = Os.proc(ISZ[String](cxx, "-std=c++17", "-x", "c++", "-pedantic-errors", "-Wall", "-Wextra", "-Werror", "-I.", "-c",
+      "-o", "rawbits_cxx.o", "hamr_rawbits.c")).at(dir).redirectErr.run()
+    assert(cxxBuild.ok, s"hamr_rawbits.c does not build as C++17:\n${cxxBuild.out}")
+    val run = Os.proc(ISZ[String]((dir / "rawbits").value)).at(dir).redirectErr.run()
+    assert(run.ok && run.out.value.contains("; 0 failures"), s"rawbits:\n${run.out}")
+    println(run.out.value.trim)
+    dir.removeAll()
+  }
+
+  /** 4d-2: the CBOR test backend against golden bytes and its strict reader (cbor_main.c's header), C11
+    * under ASan and UBSan, and the backend as C++17 */
+  def cbor(): Unit = {
+    val dir = Os.tempFix("gumboc-cbor-", "")
+    dir.removeAll()
+    dir.mkdirAll()
+    GumboCProgram.copyRuntime(dir)
+    val srcs = Seq("hamr_desc.c", "hamr_codec.c")
+    for (n <- srcs) (GumboCProgram.runtimeDir / n).copyOverTo(dir / n)
+    for ((n, t) <- cborSources) (dir / n).writeOver(t)
+    (MicrokitTestUtil.resourcesDir / "gumboc" / "cbor_main.c").copyOverTo(dir / "cbor_main.c")
+    val cc = Os.env("CC").getOrElse(String("cc")).value
+    val cxx = Os.env("CXX").getOrElse(String("c++")).value
+    val build = Os.proc(ISZ((Seq(cc, "-std=c11", "-pedantic-errors", "-Wall", "-Wextra", "-Werror", "-O0", "-g",
+      "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-I.", "-o", "cbor", "cbor_main.c", "hamr_codec_cbor.c") ++ srcs)
+      .map(x => String(x)): _*)).at(dir).redirectErr.run()
+    assert(build.ok, s"cbor_main.c does not build:\n${build.out}")
+    val cxxBuild = Os.proc(ISZ[String](cxx, "-std=c++17", "-x", "c++", "-pedantic-errors", "-Wall", "-Wextra", "-Werror", "-I.", "-c",
+      "-o", "cbor_cxx.o", "hamr_codec_cbor.c")).at(dir).redirectErr.run()
+    assert(cxxBuild.ok, s"hamr_codec_cbor.c does not build as C++17:\n${cxxBuild.out}")
+    val run = Os.proc(ISZ[String]((dir / "cbor").value)).at(dir).redirectErr.run()
+    assert(run.ok && run.out.value.contains("; 0 failures"), s"cbor:\n${run.out}")
+    println(run.out.value.trim)
+    dir.removeAll()
+  }
+
+  /** 4d-3: the replay envelope on hand-written containers through sergen JSON (compact, pretty, as TEXT)
+    * and CBOR (exact, masked) (envelope_main.c's header), C11 under ASan and UBSan, and the runtime source
+    * as C++17 */
+  def envelope(): Unit = {
+    val dir = Os.tempFix("gumboc-envelope-", "")
+    dir.removeAll()
+    dir.mkdirAll()
+    GumboCProgram.copyRuntime(dir)
+    val srcs = Seq("hamr_desc.c", "hamr_codec.c", "hamr_rawbits.c", "hamr_replay.c", "hamr_codec_sergen_json.c")
+    for (n <- srcs) (GumboCProgram.runtimeDir / n).copyOverTo(dir / n)
+    for ((n, t) <- cborSources) (dir / n).writeOver(t)
+    (MicrokitTestUtil.resourcesDir / "gumboc" / "envelope_main.c").copyOverTo(dir / "envelope_main.c")
+    val cc = Os.env("CC").getOrElse(String("cc")).value
+    val cxx = Os.env("CXX").getOrElse(String("c++")).value
+    val build = Os.proc(ISZ((Seq(cc, "-std=c11", "-pedantic-errors", "-Wall", "-Wextra", "-Werror", "-O0", "-g",
+      "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-I.", "-o", "envelope", "envelope_main.c", "hamr_codec_cbor.c") ++ srcs ++
+      Seq("-lm")).map(x => String(x)): _*)).at(dir).redirectErr.run()
+    assert(build.ok, s"envelope_main.c does not build:\n${build.out}")
+    val cxxBuild = Os.proc(ISZ[String](cxx, "-std=c++17", "-x", "c++", "-pedantic-errors", "-Wall", "-Wextra", "-Werror", "-I.", "-c",
+      "-o", "replay_cxx.o", "hamr_replay.c")).at(dir).redirectErr.run()
+    assert(cxxBuild.ok, s"hamr_replay.c does not build as C++17:\n${cxxBuild.out}")
+    val run = Os.proc(ISZ[String]((dir / "envelope").value)).at(dir).redirectErr.run()
+    assert(run.ok && run.out.value.contains("; 0 failures"), s"envelope:\n${run.out}")
+    println(run.out.value.trim)
+    dir.removeAll()
+  }
+
   /** the float reader's C locale made once under eight threads decoding their first floats at the same
     * time (ThreadSanitizer: no race), with and without hamr_codec_init */
   def threads(): Unit = {
@@ -603,6 +687,9 @@ class GumboCCodecTest extends TestSuite {
   }
 
   val tests = Tests {
+    * - rawbits()
+    * - cbor()
+    * - envelope()
     * - threads()
     * - decodeCases()
     * - layout()

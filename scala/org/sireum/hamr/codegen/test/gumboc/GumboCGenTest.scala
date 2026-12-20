@@ -37,17 +37,18 @@ object GumboCGenTest {
     Gen(files, reporter.messages.elements.map(text), f)
   }
 
-  /** Writes the files, the runtime header and `main.c` to a fresh directory, and builds every .c
-    * file three ways; each build must compile and its program exit 0. */
-  def build(g: Gen, name: Predef.String, main: Predef.String, extraWarn: Seq[Predef.String] = Seq()): Seq[(Predef.String, Predef.String)] = {
+  /** Writes the files, the runtime header, `extra` (test-only sources and headers) and `main.c` to a fresh
+    * directory, and builds every .c file three ways; each build must compile and its program exit 0. */
+  def build(g: Gen, name: Predef.String, main: Predef.String, extraWarn: Seq[Predef.String] = Seq(),
+            extra: Seq[(Predef.String, Predef.String)] = Seq()): Seq[(Predef.String, Predef.String)] = {
     val dir = Os.tempFix(s"gumbox-c-gen-$name-", "")
     dir.removeAll()
     dir.mkdirAll()
-    for ((n, t) <- g.files) (dir / n).writeOver(t)
+    for ((n, t) <- g.files ++ extra) (dir / n).writeOver(t)
     GumboCProgram.copyRuntime(dir)
     (dir / "main.c").writeOver(main)
     println(s"generated C GUMBOX in ${dir.value}")
-    val sources = (g.files.map(_._1).filter(_.endsWith(".c")) :+ "main.c").map(n => (dir / n).value.value)
+    val sources = ((g.files ++ extra).map(_._1).filter(_.endsWith(".c")) :+ "main.c").map(n => (dir / n).value.value)
     val cc = Os.env("CC").getOrElse(String("cc")).value
     val cxx = Os.env("CXX").getOrElse(String("c++")).value
     val warn = Seq("-Wall", "-Wextra", "-Werror", "-ffp-contract=off", s"-I${dir.value}") ++ extraWarn
