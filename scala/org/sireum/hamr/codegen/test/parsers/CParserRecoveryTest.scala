@@ -295,8 +295,8 @@ class CParserRecoveryTest extends TestSuite {
           val brace = t.kind == CTokenKind.Punct && (t.text.value == "{" || t.text.value == "}")
           if (!brace) {
             // excused: the edited item (the conditional group, when the edit is in one of its branches); the first item
-            // that starts after it only when the edit removes or replaces a token that ends or delimits the item at its
-            // own level (a lost `;` joins them, a lost bracket reads on); and later items that use, by an identifier token, a
+            // that starts after it only when the edit removes or replaces a token that ends the item at its own level or
+            // a closer (a lost `;` joins them, a lost closer reads on); and later items that use, by an identifier token, a
             // typedef name the edit lost (deleting `typedef` changes what that name is). Every other item, expected or
             // not, is compared (Codex p4b 10)
             val g = idx.directives.groups.elements.filter(gr => gr.span.offset.toLong <= o && o < gr.span.offset.toLong + gr.span.length.toLong)
@@ -306,13 +306,15 @@ class CParserRecoveryTest extends TestSuite {
               else if (k >= 0) (items(k).span.offset.toLong, items(k).span.offset.toLong + items(k).span.length.toLong)
               else (o.toLong, o.toLong + l)
             val lo = scala.math.min(eFrom, if (k >= 0) items(k).span.offset.toLong else eFrom)
-            // (a token that ends or delimits the item itself: a `;` at the item's own level, or a bracket of that level,
-            // whose loss reads on; punctuation inside its braces or parentheses stays inside it: Codex p4c 9)
+            // (a token that ends the item itself: a `;` at the item's own level; or a closer, whose loss reads on;
+            // other punctuation inside the item stays inside it: Codex p4c 9)
             val itemFrom: Long = if (k >= 0) items(k).span.offset.toLong else o.toLong
             val depth: Int = toks.filter(x => x.kind == CTokenKind.Punct && x.span.offset.toLong >= itemFrom && x.span.offset.toLong < o)
               .map(x => if (Set("(", "[", "{").contains(x.text.value)) 1 else if (Set(")", "]", "}").contains(x.text.value)) -1 else 0).sum
-            val boundary = t.kind == CTokenKind.Punct && (if (Set(")", "]").contains(t.text.value)) depth == 1
-              else Set(";", "(", "[").contains(t.text.value) && depth == 0)
+            // (an opener's loss leaves a stray closer, which the item's own recovery skips; a closer's loss leaves an
+            // opener that reads on: Codex p4d 8)
+            val boundary = t.kind == CTokenKind.Punct && (Set(")", "]").contains(t.text.value) ||
+              (t.text.value == ";" && depth == 0))
             // (the first item after the edited one; when that is in a conditional group, the whole group: a damaged end
             // can read into a group, `CSyntax`'s envelope)
             val hi: Long = if (!boundary) scala.math.max(eUntil, lo + 1) else items.find(_.span.offset.toLong >= eUntil) match {

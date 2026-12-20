@@ -134,8 +134,16 @@ class CReporterParityTest extends TestSuite {
         lit.contains("{") || lit.contains("}")
       })
     }
+    /** `np`'s lines and columns are those of its offsets in the source (and its uri the file's): a position the scanner
+      * categories may then compare by offsets */
+    def consistent(np: org.sireum.message.Position): Boolean = {
+      val b = Z(np.offset.toLong)
+      val e = Z((np.offset + np.length).toLong)
+      np.uriOpt == Some(String(f.up.relativize(f).value.value)) && np.beginLine == text.lineOf(b) && np.beginColumn == text.columnOf(b) &&
+        np.endLine == text.lineOf(e) && np.endColumn == text.columnOf(e)
+    }
     /** the projection `np` ends where the function definition it starts in ends: at its body's `}` */
-    def nativeEnd(np: org.sireum.message.Position): Boolean = idx.symbols.elements.exists(s => s.isFunctionDefinition.value &&
+    def nativeEnd(np: org.sireum.message.Position): Boolean = consistent(np) && idx.symbols.elements.exists(s => s.isFunctionDefinition.value &&
       s.bodySpanOpt.nonEmpty && s.span.offset <= np.offset && np.offset < s.span.offset + s.span.length &&
       s.bodySpanOpt.get.offset + s.bodySpanOpt.get.length - 1 == np.offset + np.length)
     for (((what, name, pos), j) <- oItems.zipWithIndex) matched.get(j) match {
@@ -152,7 +160,7 @@ class CReporterParityTest extends TestSuite {
           nativeEnd(np))
           // a `}` in a string or character literal of the body evens the old scanner's count early: it stops at an inner `}`
           add("~ old method: stopped inside its body (a brace in a literal)", s"$fs $name")
-        else if (what == "method" && pos.offset + pos.length == np.offset + np.length && pos.offset < np.offset &&
+        else if (what == "method" && pos.offset + pos.length == np.offset + np.length && pos.offset < np.offset && consistent(np) &&
           prototypeAt(name, pos.offset.toLong).exists(pr => idx.symbols.elements.exists(d => d.kind == CSymbolKind.Function &&
             d.isDefinition.value && d.name.value == name && wordStart(d) == np.offset.toLong && d.bodySpanOpt.exists(b =>
               b.offset + b.length - 1 == np.offset + np.length &&
@@ -280,6 +288,17 @@ class CReporterParityTest extends TestSuite {
         case x => x
       })))
       assert(got4.contains("method position differs"), got4)
+      // nor a projected end line that is not where its offset is (Codex p4d 9)
+      val got5 = scala.collection.mutable.TreeSet[Predef.String]()
+      assert(compare(f4, (k, _) => got5 += k, c => CContainers.CFile(items = c.items.map {
+        case m: CContainers.CMethod if m.identifier.value == "f" =>
+          m(pos = org.sireum.message.FlatPos(uriOpt = m.pos.uriOpt, beginLine32 = conversions.Z.toU32(m.pos.beginLine),
+            beginColumn32 = conversions.Z.toU32(m.pos.beginColumn), endLine32 = conversions.Z.toU32(999),
+            endColumn32 = conversions.Z.toU32(m.pos.endColumn), offset32 = conversions.Z.toU32(m.pos.offset),
+            length32 = conversions.Z.toU32(m.pos.length)))
+        case x => x
+      })))
+      assert(got5.contains("method position differs"), got5)
       dir.removeAll()
     }
 

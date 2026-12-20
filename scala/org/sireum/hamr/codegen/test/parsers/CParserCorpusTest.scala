@@ -142,8 +142,10 @@ class CParserCorpusTest extends TestSuite {
 
   def parseFile(path: Predef.String): Result = parseText(path, read(path))
 
-  /** where the inventories go (`-Dorg.sireum.hamr.codegen.ccorpus.inventory=<dir>`); not written without it */
-  val inventoryDir: scala.Option[Predef.String] = scala.Option(System.getProperty("org.sireum.hamr.codegen.ccorpus.inventory"))
+  /** where the inventories go: `-Dorg.sireum.hamr.codegen.ccorpus.inventory=<dir>`, else the git-ignored
+    * `results/ccorpus-inventory` (always written, Codex p4d 10) */
+  val inventoryDir: scala.Option[Predef.String] = scala.Some(scala.Option(System.getProperty("org.sireum.hamr.codegen.ccorpus.inventory"))
+    .getOrElse((testRoot / "results" / "ccorpus-inventory").value.value))
 
   /** parses `files` (with their texts when given, for bundle entries: label and text), prints the counts and the
     * manifest, and fails on any error or crash but the known defects. The inventory lists every input with its SHA-256

@@ -895,5 +895,31 @@ class CParserUnitTest extends TestSuite {
       noErrors(r3)
       assert(kinds(idx3) == Vector("Global fp"), kinds(idx3))
     }
+
+    * - {
+      // Codex p4d 1-5: `?:` and `,` make a condition opaque; a definition replaced inside a branch no longer counts; a
+      // called attribute macro after `*` despite a declared name; an empty macro before a parameter list; `#if 0`
+      // definitions cost nothing
+      def impl(m: Predef.String, t: Predef.String): Boolean = CSyntax.condImplies(String(m), String(t)).value
+      assert(!impl("A ? B : C && D", "D") && !impl("D", "A ? B : C || D") && !impl("(A, D)", "D") && impl("A ? B : C", "A ? B : C"))
+      def kindsOf(src: Predef.String): Vector[Predef.String] = {
+        val (idx, r) = parse(src)
+        noErrors(r)
+        kinds(idx)
+      }
+      assert(kindsOf("#define qual\n#if A\n#undef qual\n#define qual 1\n#undef qual\n#define qual\n#endif\nint *qual VALUE;\n") ==
+        Vector("Global VALUE"))
+      assert(kindsOf("#define align(n) __attribute__((aligned(n)))\nint align;\nint *align(16) p;\n") ==
+        Vector("Global align", "Global p"))
+      assert(kindsOf("#define E\nint f E(int x);\n") == Vector("Param x", "Function f"))
+      val inactive = "#if 0\n#define A\n#endif\n" * 5000 + "int A;\n" * 2 + (0 until 5000).map(i => s"int v$i;\n").mkString
+      val (idxI, rI) = parse(inactive)
+      noErrors(rI)
+      assert(idxI.symbols.size.toInt == 5002)
+      // more undecided history than the window: no role (spelling decides), and no quadratic work
+      val many = (0 until 3000).map(i => s"#ifdef X$i\n#define api\n#endif\n").mkString + (0 until 3000).map(i => s"api int v$i;\n").mkString
+      val (idxM, rM) = parse(many)
+      assert(idxM.symbols.size.toInt >= 3000, idxM.symbols.size)
+    }
   }
 }
