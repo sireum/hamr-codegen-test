@@ -9,7 +9,9 @@
  * Then, where the case has a twin thread (the same container shapes, another contract), the record read
  * with the twin's containers, and read under another predicate; neither may succeed (no predicate is
  * evaluated on a rejected record):
- *   B <case> <codec> <status> <message>    P <case> <codec> <status> <message> */
+ *   B <case> <codec> <status> <evaluations> <message>    P <case> <codec> <status> <evaluations> <message>
+ * where <evaluations> counts the predicate calls the attempt made (a replayer evaluates what it accepts;
+ * a rejected record must give 0). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,6 +20,14 @@
 #include "hamr_gumbox_sergen_json.h"
 #include "hamr_replay.h"
 #include "replay_cases.h"
+
+/* every predicate evaluation goes through here: a rejected record must add none */
+static long evals = 0;
+
+static hamr_gx_result evaluate(const replay_case *rc, const void *p, const void *q) {
+  evals++;
+  return rc->eval(p, q);
+}
 
 #define ENTRIES 256
 static hamr_rawbits_entry entries[ENTRIES];
@@ -66,7 +76,7 @@ int main(void) {
       uint8_t *p = (uint8_t *) calloc(1, rc->pre->size), *q = (uint8_t *) calloc(1, rc->post->size);
       uint8_t *p2 = (uint8_t *) calloc(1, rc->pre->size), *q2 = (uint8_t *) calloc(1, rc->post->size);
       rc->fill(p, q);
-      hamr_gx_result r1 = rc->eval(p, q);
+      hamr_gx_result r1 = evaluate(rc, p, q);
       hamr_replay_roots r = roots(rc->pred, rc->pre, p, rc->post, q);
       size_t cap = hamr_envelope_max_size(c, rc->pred, &r);
       uint8_t *text = (uint8_t *) malloc(cap > 0 ? cap : 1);
@@ -81,7 +91,7 @@ int main(void) {
       int equal = 0;
       hamr_gx_result r2 = r1;
       if (rs == HAMR_CODEC_OK) {
-        r2 = rc->eval(p2, q2);
+        r2 = evaluate(rc, p2, q2);
         equal = (!hamr_replay_needs_pre(rc->pred) || hamr_desc_equal(rc->pre, p, p2)) && (!hamr_replay_needs_post(rc->pred) || hamr_desc_equal(rc->post, q, q2));
       } else {
         fprintf(stderr, "case %s %s: %u %s at %zu %s\n", rc->name, labels[ci], (unsigned) rs, err.message ? err.message : "", err.offset, err.path);
@@ -93,14 +103,18 @@ int main(void) {
       if (ws == HAMR_CODEC_OK) {
         if (rc->twin_pre != NULL) {
           uint8_t *tp = (uint8_t *) calloc(1, rc->twin_pre->size), *tq = (uint8_t *) calloc(1, rc->twin_post->size);
+          long before = evals;
           hamr_codec_status s = rd(c, 0, rc->pred, rc->twin_pre, tp, rc->twin_post, tq, text, bw.len, scratch, scap, NULL, &err);
-          printf("B %d %s %u %s\n", k, labels[ci], (unsigned) s, s != HAMR_CODEC_OK && err.message ? err.message : "-");
+          if (s == HAMR_CODEC_OK) (void) evaluate(rc, tp, tq); /* what a replayer does with an accepted record */
+          printf("B %d %s %u %ld %s\n", k, labels[ci], (unsigned) s, evals - before, s != HAMR_CODEC_OK && err.message ? err.message : "-");
           free(tp);
           free(tq);
         }
         uint32_t other = rc->pred == HAMR_PRED_CEP_POST ? HAMR_PRED_CEP_PRE : HAMR_PRED_CEP_POST;
+        long before = evals;
         hamr_codec_status s = rd(c, other, rc->pred, rc->pre, p2, rc->post, q2, text, bw.len, scratch, scap, NULL, &err);
-        printf("P %d %s %u %s\n", k, labels[ci], (unsigned) s, s != HAMR_CODEC_OK && err.message ? err.message : "-");
+        if (s == HAMR_CODEC_OK) (void) evaluate(rc, p2, q2);
+        printf("P %d %s %u %ld %s\n", k, labels[ci], (unsigned) s, evals - before, s != HAMR_CODEC_OK && err.message ? err.message : "-");
       }
       free(p); free(q); free(p2); free(q2); free(text); free(scratch);
     }

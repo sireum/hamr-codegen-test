@@ -664,6 +664,19 @@ class GumboCCodecTest extends TestSuite {
     dir.removeAll()
   }
 
+  /** every `hamr_<family>` name the runtime headers declare (and the test CBOR backend's) is a reserved
+    * family, so no generated type name can collide with it (Codex 4d review: `replay::roots` gave
+    * `hamr_replay_roots`) */
+  def reservedFamilies(): Unit = {
+    val headers = GumboCProgram.runtimeDir.list.elements.filter(_.ext == String("h")).map(_.read.value) :+
+      cborSources.find(_._1.endsWith(".h")).get._2
+    val families = headers.flatMap(h => "\\bhamr_([A-Za-z0-9]+)".r.findAllMatchIn(h).map(_.group(1))).toSet
+    val reserved = GumboCTypes.runtimeFamilies.elements.map(_.value).toSet
+    val missing = families -- reserved
+    assert(missing.isEmpty, s"runtime families not reserved: ${missing.toSeq.sorted.mkString(", ")}")
+    println(s"reserved families: the ${families.size} of the runtime headers are all reserved")
+  }
+
   /** the float reader's C locale made once under eight threads decoding their first floats at the same
     * time (ThreadSanitizer: no race), with and without hamr_codec_init */
   def threads(): Unit = {
@@ -687,6 +700,7 @@ class GumboCCodecTest extends TestSuite {
   }
 
   val tests = Tests {
+    * - reservedFamilies()
     * - rawbits()
     * - cbor()
     * - envelope()

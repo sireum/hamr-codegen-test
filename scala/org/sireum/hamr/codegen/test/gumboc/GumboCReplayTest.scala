@@ -14,7 +14,8 @@ package org.sireum.hamr.codegen.test.gumboc
 // envelope (Json.Parser for its keys, the generated JSON parser for each payload in place), the payloads
 // carry canonical NaNs and U+FFFD, and arsit's predicate holds: the JVM replay is inexact, as the
 // non-empty sidecar says; for the control case the sidecar is empty and both sides agree. The JVM reader
-// also refuses the twin's reading of a record and a record of another thread.
+// also refuses the twin's reading of a record and a record of another thread, before decoding any payload;
+// the values the JVM reads are the placeholders bit for bit; no rejected record is evaluated in C.
 
 import org.sireum._
 import org.sireum.hamr.codegen.common.StringUtil
@@ -38,29 +39,34 @@ class GumboCReplayTest extends TestSuite {
     * clause C reports, the number of sidecar entries sergen JSON needs (NaNs, Characters), whether the
     * JVM's verdict differs from C's (the bits are lost), the twin thread */
   case class RCase(name: Predef.String, thread: Predef.String, pred: Int, stmts: Seq[Predef.String], clause: Predef.String,
-                   nans: Int, chars: Int, lost: scala.Boolean, twin: scala.Option[Predef.String] = scala.None)
+                   nans: Int, chars: Int, lost: scala.Boolean, twin: scala.Option[Predef.String] = scala.None,
+                   canon: Seq[(Predef.String, Predef.String)] = Seq())
+
+  /** the values the JVM must read as the placeholder: (`pre:` or `post:` and arsit's field path, the kind:
+    * f32 / f64 canonical NaN, or U+FFFD) */
+  def canonOf(c: RCase): Seq[(Predef.String, Predef.String)] = c.canon
 
   def nan32(lv: Predef.String, bits: Long): Predef.String = f"set32(&$lv, 0x${bits}%08xu);"
   def nan64(lv: Predef.String, bits: Long): Predef.String = f"set64(&$lv, 0x${bits}%016xu);"
 
   val cases: Seq[RCase] = Seq(
-    RCase("two NaNs", "cp", CepPost, Seq(nan32("pre->api_f", 0x7fc00001L), nan32("pre->api_f2", 0x7fc00002L)), "nanTop", 2, 0, true),
-    RCase("a canonical and a negative NaN", "cp", CepPost, Seq(nan32("pre->api_f", 0x7fc00000L), nan32("pre->api_f2", 0xffc00000L)), "nanTop", 1, 0, true),
-    RCase("two signaling NaNs", "cp", CepPost, Seq(nan32("pre->api_f", 0x7f800001L), nan32("pre->api_f2", 0x7f800002L)), "nanTop", 2, 0, true),
-    RCase("two Float_64 NaNs", "cp", CepPost, Seq(nan64("pre->api_g", 0x7ff8000000000001L), nan64("pre->api_g2", 0xfff8000000000000L)), "nanTop64", 2, 0, true),
-    RCase("NaNs in a record and a nested record", "cp", CepPost, Seq(nan32("pre->api_r.f", 0x7fc00003L), nan32("pre->api_nst.rec.f", 0x7fc00004L)), "nanRec", 2, 0, true),
-    RCase("NaNs in an array of records", "cp", CepPost, Seq(nan64("pre->api_ra.elems[0].g", 0x7ff0000000000001L), nan64("pre->api_ra.elems[1].g", 0x7ff0000000000002L)), "nanRecArr", 2, 0, true),
-    RCase("NaNs in an array", "cp", CepPost, Seq(nan32("pre->api_fa.elems[0]", 0xff800001L), nan32("pre->api_fa.elems[1]", 0x7f800001L)), "nanArr", 2, 0, true),
-    RCase("NaNs in an array of arrays", "cp", CepPost, Seq(nan32("pre->api_faa.elems[0].elems[2]", 0x7fc0beefL), nan32("pre->api_faa.elems[1].elems[2]", 0x7fc0cafeL)), "nanArrArr", 2, 0, true),
+    RCase("two NaNs", "cp", CepPost, Seq(nan32("pre->api_f", 0x7fc00001L), nan32("pre->api_f2", 0x7fc00002L)), "nanTop", 2, 0, true, canon = Seq("pre:api_f" -> "f32", "pre:api_f2" -> "f32")),
+    RCase("a canonical and a negative NaN", "cp", CepPost, Seq(nan32("pre->api_f", 0x7fc00000L), nan32("pre->api_f2", 0xffc00000L)), "nanTop", 1, 0, true, canon = Seq("pre:api_f" -> "f32", "pre:api_f2" -> "f32")),
+    RCase("two signaling NaNs", "cp", CepPost, Seq(nan32("pre->api_f", 0x7f800001L), nan32("pre->api_f2", 0x7f800002L)), "nanTop", 2, 0, true, canon = Seq("pre:api_f" -> "f32", "pre:api_f2" -> "f32")),
+    RCase("two Float_64 NaNs", "cp", CepPost, Seq(nan64("pre->api_g", 0x7ff8000000000001L), nan64("pre->api_g2", 0xfff8000000000000L)), "nanTop64", 2, 0, true, canon = Seq("pre:api_g" -> "f64", "pre:api_g2" -> "f64")),
+    RCase("NaNs in a record and a nested record", "cp", CepPost, Seq(nan32("pre->api_r.f", 0x7fc00003L), nan32("pre->api_nst.rec.f", 0x7fc00004L)), "nanRec", 2, 0, true, canon = Seq("pre:api_r.f" -> "f32", "pre:api_nst.rec.f" -> "f32")),
+    RCase("NaNs in an array of records", "cp", CepPost, Seq(nan64("pre->api_ra.elems[0].g", 0x7ff0000000000001L), nan64("pre->api_ra.elems[1].g", 0x7ff0000000000002L)), "nanRecArr", 2, 0, true, canon = Seq("pre:api_ra[0].g" -> "f64", "pre:api_ra[1].g" -> "f64")),
+    RCase("NaNs in an array", "cp", CepPost, Seq(nan32("pre->api_fa.elems[0]", 0xff800001L), nan32("pre->api_fa.elems[1]", 0x7f800001L)), "nanArr", 2, 0, true, canon = Seq("pre:api_fa[0]" -> "f32", "pre:api_fa[1]" -> "f32")),
+    RCase("NaNs in an array of arrays", "cp", CepPost, Seq(nan32("pre->api_faa.elems[0].elems[2]", 0x7fc0beefL), nan32("pre->api_faa.elems[1].elems[2]", 0x7fc0cafeL)), "nanArrArr", 2, 0, true, canon = Seq("pre:api_faa[0][2]" -> "f32", "pre:api_faa[1][2]" -> "f32")),
     // nanRec must hold: r.f and nst.rec.f share the bits
     RCase("a NaN in an event's record", "cp", CepPost, Seq("pre->api_er_present = true;", nan32("pre->api_er.f", 0x7fc00005L),
-      nan32("pre->api_r.f", 0x7fc00006L), nan32("pre->api_nst.rec.f", 0x7fc00006L)), "nanEvent", 3, 0, true),
-    RCase("NaNs sent and in a state variable", "cp", CepPost, Seq(nan32("post->api_fo", 0x7fc00007L), nan32("post->post_sfa.elems[0]", 0x7fc00008L)), "nanPost", 2, 0, true),
-    RCase("two Characters outside Unicode", "cp", CepPost, Seq("pre->api_c = 0x110000u;", "pre->api_c2 = 0x110001u;"), "chars", 0, 2, true),
-    RCase("a Character in a record", "cp", CepPost, Seq("pre->api_r.c = 0xFFFFFFFFu;", "post->post_sr.c = 0x7FFFFFFFu;"), "charRec", 0, 2, true),
-    RCase("NaNs before the dispatch", "cp", CepPre, Seq(nan64("pre->api_r.g", 0x7ff8000000000009L), nan64("pre->api_nst.rec.g", 0x7ff800000000000aL)), "preNan", 2, 0, true),
-    RCase("NaNs at initialization", "cp", IepPost, Seq(nan32("post->post_sfa.elems[0]", 0x7fc0000bL), nan32("post->post_sfa.elems[1]", 0x7fc0000cL)), "initNan", 2, 0, true),
-    RCase("the twin's NaNs", "ta", CepPost, Seq(nan32("pre->api_x", 0x7fc0000dL), nan32("pre->api_y", 0x7fc0000eL)), "twinEq", 2, 0, true, scala.Some("tb")),
+      nan32("pre->api_r.f", 0x7fc00006L), nan32("pre->api_nst.rec.f", 0x7fc00006L)), "nanEvent", 3, 0, true, canon = Seq("pre:api_er.f" -> "f32", "pre:api_r.f" -> "f32", "pre:api_nst.rec.f" -> "f32")),
+    RCase("NaNs sent and in a state variable", "cp", CepPost, Seq(nan32("post->api_fo", 0x7fc00007L), nan32("post->post_sfa.elems[0]", 0x7fc00008L)), "nanPost", 2, 0, true, canon = Seq("post:api_fo" -> "f32", "post:sfa[0]" -> "f32")),
+    RCase("two Characters outside Unicode", "cp", CepPost, Seq("pre->api_c = 0x110000u;", "pre->api_c2 = 0x110001u;"), "chars", 0, 2, true, canon = Seq("pre:api_c" -> "char", "pre:api_c2" -> "char")),
+    RCase("a Character in a record", "cp", CepPost, Seq("pre->api_r.c = 0xFFFFFFFFu;", "post->post_sr.c = 0x7FFFFFFFu;"), "charRec", 0, 2, true, canon = Seq("pre:api_r.c" -> "char", "post:sr.c" -> "char")),
+    RCase("NaNs before the dispatch", "cp", CepPre, Seq(nan64("pre->api_r.g", 0x7ff8000000000009L), nan64("pre->api_nst.rec.g", 0x7ff800000000000aL)), "preNan", 2, 0, true, canon = Seq("pre:api_r.g" -> "f64", "pre:api_nst.rec.g" -> "f64")),
+    RCase("NaNs at initialization", "cp", IepPost, Seq(nan32("post->post_sfa.elems[0]", 0x7fc0000bL), nan32("post->post_sfa.elems[1]", 0x7fc0000cL)), "initNan", 2, 0, true, canon = Seq("post:sfa[0]" -> "f32", "post:sfa[1]" -> "f32")),
+    RCase("the twin's NaNs", "ta", CepPost, Seq(nan32("pre->api_x", 0x7fc0000dL), nan32("pre->api_y", 0x7fc0000eL)), "twinEq", 2, 0, true, scala.Some("tb"), canon = Seq("pre:api_x" -> "f32", "pre:api_y" -> "f32")),
     RCase("control: ordinary values", "cp", CepPost, Seq("pre->api_f = 1.5f;", "pre->api_f2 = 2.5f;"), "nanTop", 0, 0, false))
 
   def unhex(h: Predef.String): Predef.String = new Predef.String(h.grouped(2).map(x => Integer.parseInt(x, 16).toByte).toArray, UTF_8)
@@ -172,6 +178,7 @@ class GumboCReplayTest extends TestSuite {
     if (rLines.size != cases.size * codecs.size) fail(s"${rLines.size} R lines, expected ${cases.size * codecs.size}")
     var jvmReplays = 0
     var jvmRefusals = 0
+    var jvmCanon = 0
     for (l <- rLines) {
       val f = l.split(" ", 12)
       val (k, codec) = (f(1).toInt, f(2))
@@ -211,16 +218,29 @@ class GumboCReplayTest extends TestSuite {
           if (res != wantJvm) fail(s"$who, JVM: arsit gives $res, expected $wantJvm")
           if (c.lost != rawBits.nonEmpty) fail(s"$who, JVM: the sidecar ${if (rawBits.isEmpty) "is empty" else "is not"}, yet the bits are ${if (c.lost) "" else "not "}lost")
           jvmReplays += 1
+          // the values the JVM read: the placeholders, bit for bit (not merely an equal pair)
+          for ((at, kind) <- canonOf(c)) {
+            val (role, path) = (at.takeWhile(_ != ':'), at.dropWhile(_ != ':').drop(1))
+            val got = jvmField(if (role == "pre") pre.get else post.get, path)
+            val ok = kind match {
+              case "f32" => java.lang.Float.floatToRawIntBits(got.asInstanceOf[java.lang.Float].floatValue) == 0x7fc00000
+              case "f64" => java.lang.Double.doubleToRawLongBits(got.asInstanceOf[java.lang.Double].doubleValue) == 0x7ff8000000000000L
+              case _ => got.asInstanceOf[java.lang.Integer].intValue == 0xFFFD
+            }
+            if (!ok) fail(s"$who, JVM: $at is $got, not the placeholder ($kind)")
+            else jvmCanon += 1
+          }
           // the sidecar's keys and bits as section 4 writes them
           for ((k, v) <- rawBits if !k.matches("(pre|post):[A-Za-z0-9_.\\[\\]]+") || !v.matches("0x([0-9a-f]{8}|[0-9a-f]{16})"))
             fail(s"$who, JVM: a sidecar entry $k : $v")
         }
         // the JVM reader refuses what C refuses: the twin's record, a tampered thread
         def refuses(t: Predef.String, seg: Predef.String, what: Predef.String): Unit = {
-          val (_, _, _, ps) = jvmRead(arsit.loader, t, spec.pkg, aadlPkg(seg), base(seg), p, thread(seg).path.elements.map(_.value).mkString("."),
+          val (pv, qv, _, ps) = jvmRead(arsit.loader, t, spec.pkg, aadlPkg(seg), base(seg), p, thread(seg).path.elements.map(_.value).mkString("."),
             if (p != IepPost) scala.Some((root(seg, true).rootOpt.get.rootHash.value, annHashes(rootKey(seg, true)))) else scala.None,
             if (p != CepPre) scala.Some((root(seg, false).rootOpt.get.rootHash.value, annHashes(rootKey(seg, false)))) else scala.None)
           if (ps.isEmpty) fail(s"$who, JVM: $what read")
+          else if (pv.nonEmpty || qv.nonEmpty) fail(s"$who, JVM: $what refused only after decoding a payload")
           else jvmRefusals += 1
         }
         for (t <- c.twin) refuses(text, t, "the twin's reading of the record")
@@ -230,19 +250,40 @@ class GumboCReplayTest extends TestSuite {
     }
     // binding: the twin and another predicate refuse every record
     for (l <- lines.filter(x => x.startsWith("B ") || x.startsWith("P "))) {
-      val f = l.split(" ", 5)
+      val f = l.split(" ", 6)
       val c = cases(f(1).toInt)
       val want = if (f(0) == "B") "another thread" else "another predicate"
-      if (f(3) != "12" || !f(4).contains(want)) fail(s"${c.name}, ${f(2)}: ${if (f(0) == "B") "the twin" else "another predicate"} read the record: ${f(3)} ${f(4)}")
+      if (f(3) != "12" || !f(5).contains(want)) fail(s"${c.name}, ${f(2)}: ${if (f(0) == "B") "the twin" else "another predicate"} read the record: ${f(3)} ${f(5)}")
+      if (f(4) != "0") fail(s"${c.name}, ${f(2)}: ${f(4)} predicate evaluations on a rejected record")
     }
     val nB = lines.count(_.startsWith("B "))
     val nP = lines.count(_.startsWith("P "))
     if (nB != cases.count(_.twin.nonEmpty) * codecs.size || nP != cases.size * codecs.size) fail(s"$nB twin and $nP predicate lines")
     assert(failures.isEmpty, failures.take(30).mkString("\n"))
     println(s"replay: ${cases.size} cases x ${codecs.size} codecs replayed exactly in C (same verdict, clause and bits); " +
-      s"$jvmReplays JVM replays through sergen's parser (inexact where the sidecar is not empty), $jvmRefusals JVM refusals; $nB twin and $nP predicate refusals")
+      s"$jvmReplays JVM replays through sergen's parser (inexact where the sidecar is not empty; $jvmCanon placeholders read), " +
+      s"$jvmRefusals JVM refusals before any payload; $nB twin and $nP predicate refusals with no evaluation")
     dir.removeAll()
     slang.up.removeAll()
+  }
+
+  /** A field of an arsit value by path: names (an `Option`'s value transparent) and `[i]` (an array
+    * wrapper's `value` sequence); Slang's F32/F64/C come back boxed as Float/Double/Integer. */
+  def jvmField(v: AnyRef, path: Predef.String): Any = {
+    var cur: Any = v
+    for (seg <- "[A-Za-z0-9_]+|\\[[0-9]+\\]".r.findAllIn(path)) {
+      cur = cur match { case s: org.sireum.Some[_] => s.value; case x => x }
+      if (seg.startsWith("[")) {
+        val seq = cur.getClass.getMethod("value").invoke(cur).asInstanceOf[IS[_, _]]
+        cur = seq.elements(seg.drop(1).dropRight(1).toInt)
+      } else cur = cur.getClass.getMethod(seg).invoke(cur)
+    }
+    cur match {
+      case f: F32 => java.lang.Float.valueOf(f.value)
+      case f: F64 => java.lang.Double.valueOf(f.value)
+      case ch: C => java.lang.Integer.valueOf(ch.value)
+      case x => x
+    }
   }
 
   /** The JVM's reader of an envelope with a sergen JSON payload: sergen's Json.Parser over the whole text
@@ -289,6 +330,9 @@ class GumboCReplayTest extends TestSuite {
     p.parseObjectBegin()
     for (((n, h), i) <- held.zipWithIndex) { expect(n, h._1); next(i < held.size - 1) }
     next(true)
+    // the header binds the record: nothing is decoded unless all of it matched
+    if (problems.nonEmpty || p.errorOpt.nonEmpty)
+      return (scala.None, scala.None, Seq(), problems ++ (if (p.errorOpt.nonEmpty) Seq(s"sergen's parser: ${p.errorOpt.get}") else Seq()))
     var values = scala.collection.immutable.Map[Predef.String, AnyRef]()
     for ((n, _) <- held) {
       key(n)
