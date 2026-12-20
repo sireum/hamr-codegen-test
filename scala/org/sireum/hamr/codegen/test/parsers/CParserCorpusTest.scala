@@ -12,7 +12,8 @@ import scala.collection.parallel.CollectionConverters._
 
 /** The recorded C corpus run (`RobustParsers-requirements.md` §10 criteria 1, 2, and 9 for C; `RobustParsers-phase4-plan.md`
   * step 8): every `.c`/`.h` file of the test resources, and of the sDDF and Microkit checkouts under `~/devel/git` when
-  * they exist, parses without a crash and without a parse error; the opaque, recovered, and uncertain regions, guesses,
+  * they exist, parses without a crash and without a parse error, except the files with real syntax errors in branches
+  * no configuration compiles (`knownDefects`), where exactly those lines are reported; the opaque, recovered, and uncertain regions, guesses,
   * and ambiguities are counted. On the files the Microkit reporter reads (`components/T/src/T.c`), every function and
   * variable the old scanner records is in the index with that name. Time grows linearly with the size of a file, the
   * number of branches of a group, the nesting of groups, and the length of an `#elif` chain. Files that are not C are left out by path: C++ headers (`/c++/`, GCC's
@@ -39,9 +40,23 @@ class CParserCorpusTest extends TestSuite {
     r.toVector
   }
 
-  /** per file: (path, bytes, symbols, parse errors and the first few, regions by kind, guessed symbols, ambiguities) */
+  /** source files with real syntax errors, in branches no configuration of theirs compiles (Codex p4b 7: the parser no
+    * longer drops such a branch silently): the path suffix, the lines the parser reports, and the defect */
+  val knownDefects: Vector[(Predef.String, scala.collection.immutable.Set[Int], Predef.String)] = Vector(
+    ("network/ipstacks/lwip/src/netif/ppp/ipv6cp.c", scala.collection.immutable.Set(212, 214, 396, 398),
+      "lwIP's PPP_OPTIONS code: `setifaceid(char **arg));`, `void *));`, `void (*printer)(void *, char *, ...));` " +
+        "(398: the K&R body after the damaged parameter declarations)"),
+    ("network/ipstacks/lwip/test/unit/lwip_check.h", scala.collection.immutable.Set(50),
+      "lwIP's LWIP_UNITTESTS_LIB prototype `int lwip_unittests_run(void)` without its `;`"))
+
+  def knownDefect(path: Predef.String): scala.Option[scala.collection.immutable.Set[Int]] =
+    knownDefects.find(d => path.endsWith("/" + d._1)).map(_._2)
+
+  /** per file: (path, bytes, symbols, parse errors and the first few, their lines, regions by kind, guessed symbols,
+    * ambiguities) */
   case class Result(path: Predef.String, bytes: Int, symbols: Int, errors: Int, firstErrors: Seq[Predef.String],
-                    opaque: Int, recovered: Int, uncertain: Int, guessed: Int, ambiguities: Int)
+                    errorLines: scala.collection.immutable.Set[Int], opaque: Int, recovered: Int, uncertain: Int,
+                    guessed: Int, ambiguities: Int)
 
   def parseFile(path: Predef.String): Result = {
     val text = new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path)), "UTF-8")
@@ -51,6 +66,7 @@ class CParserCorpusTest extends TestSuite {
     val rs = idx.regions.elements
     Result(path = path, bytes = text.length, symbols = idx.symbols.size.toInt, errors = pe.size,
       firstErrors = pe.take(3).map(m => s"${m.posOpt.get.beginLine}:${m.posOpt.get.beginColumn} ${m.text}"),
+      errorLines = pe.map(_.posOpt.get.beginLine.toInt).toSet,
       opaque = rs.count(_.kind == RegionKind.Opaque), recovered = rs.count(_.kind == RegionKind.Recovered),
       uncertain = rs.count(_.kind == RegionKind.Uncertain), guessed = idx.symbols.elements.count(_.guessed.value),
       ambiguities = idx.ambiguities.size.toInt)
@@ -60,15 +76,17 @@ class CParserCorpusTest extends TestSuite {
     val t0 = System.nanoTime
     // (in parallel across files; the results are reported in path order)
     val rs = files.par.map(f => try parseFile(f) catch {
-      case e: Throwable => Result(path = f, bytes = 0, symbols = 0, errors = -1, firstErrors = Seq(s"CRASH $e"), opaque = 0,
-        recovered = 0, uncertain = 0, guessed = 0, ambiguities = 0)
+      case e: Throwable => Result(path = f, bytes = 0, symbols = 0, errors = -1, firstErrors = Seq(s"CRASH $e"),
+        errorLines = scala.collection.immutable.Set(), opaque = 0, recovered = 0, uncertain = 0, guessed = 0, ambiguities = 0)
     }).seq.sortBy(_.path)
     val ms = (System.nanoTime - t0) / 1000000
-    val bad = rs.filter(_.errors != 0)
+    // (a known defect must be reported on exactly its lines)
+    val bad = rs.filter(r => r.errors != 0 && !knownDefect(r.path).contains(r.errorLines) || r.errors == 0 && knownDefect(r.path).nonEmpty)
+    val defects = rs.count(r => knownDefect(r.path).nonEmpty)
     println(f"[ccorpus] $label: files=${rs.size} bytes=${rs.map(_.bytes.toLong).sum} symbols=${rs.map(_.symbols.toLong).sum} " +
       f"errorFiles=${bad.size} opaque=${rs.map(_.opaque).sum} recovered=${rs.map(_.recovered).sum} " +
       f"uncertain=${rs.map(_.uncertain).sum} guessedSymbols=${rs.map(_.guessed.toLong).sum} " +
-      f"ambiguities=${rs.map(_.ambiguities).sum} ms=$ms")
+      f"ambiguities=${rs.map(_.ambiguities).sum} knownDefectFiles=$defects ms=$ms")
     for (b <- bad.take(20)) println(s"[ccorpus]   ${b.path}: ${b.errors} ${b.firstErrors.mkString("; ")}")
     assert(bad.isEmpty, s"$label: ${bad.size} files with parse errors or crashes")
   }

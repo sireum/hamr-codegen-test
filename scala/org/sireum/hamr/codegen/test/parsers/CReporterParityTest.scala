@@ -47,23 +47,34 @@ class CReporterParityTest extends TestSuite {
   def p(x: org.sireum.message.Position): Predef.String =
     s"${x.beginLine}:${x.beginColumn}-${x.endLine}:${x.endColumn}@${x.offset}+${x.length}"
 
-  /** compares one file; `add(category, example)` */
-  def compare(f: Os.Path, add: (Predef.String, Predef.String) => Unit): Boolean = {
+  /** compares one file; `add(category, example)`; `tamper` changes the projection first (for the negative tests) */
+  def compare(f: Os.Path, add: (Predef.String, Predef.String) => Unit,
+              tamper: CContainers.CFile => CContainers.CFile = (c: CContainers.CFile) => c): Boolean = {
     val o = old(f) match {
       case scala.Some(c) => c
       case _ => return false
     }
-    val (idx, n) = robust(f)
+    val (idx, n0) = robust(f)
+    val n = tamper(n0)
     val fs = f.name.value
     val text = idx.source
     val directives = idx.tokens.trivia.elements.filter(_.kind == TriviaKind.Directive).map(_.span)
     def inDirective(off: Long): Boolean = directives.exists(s => s.offset.toLong <= off && off < s.offset.toLong + s.length.toLong)
+    /** where the old scanner starts a function, computed from the tokens alone: the first `bool` or `void` of its
+      * declaration before its name */
+    def wordStart(s: org.sireum.hamr.codegen.common.parsers.c.CSymbol): Long =
+      idx.tokens.tokens.elements.find(t => t.kind == org.sireum.hamr.codegen.common.parsers.c.CTokenKind.Ident &&
+        (t.text.value == "bool" || t.text.value == "void") && s.span.offset <= t.span.offset && t.span.offset < s.nameSpan.offset)
+        .map(_.span.offset.toLong).getOrElse(-1L)
+    /** a prototype of `name` the old scanner starts at `at` */
+    def prototypeAt(name: Predef.String, at: Long): scala.Option[org.sireum.hamr.codegen.common.parsers.c.CSymbol] =
+      idx.symbols.elements.find(s => s.kind == CSymbolKind.Function && !s.isDefinition.value && s.name.value == name && wordStart(s) == at)
     /** why the old scanner recorded a name the index has no such item for */
     def falsePositive(what: Predef.String, name: Predef.String, at: Long): Predef.String = {
       val syms = idx.symbols.elements
       if (name.isEmpty) s"~ old $what: empty name"
       else if (inDirective(at)) s"~ old $what: inside a directive"
-      else if (what == "method" && syms.exists(s => s.kind == CSymbolKind.Function && s.name.value == name && !s.isDefinition.value))
+      else if (what == "method" && prototypeAt(name, at).nonEmpty)
         "~ old method: a prototype, read through the next body"
       else if (what == "field" && syms.exists(s => s.name.value == name && s.scope == Z(0) && (s.kind == CSymbolKind.Function || s.kind == CSymbolKind.Typedef)))
         "~ old field: the declaration after a volatile one, read as a variable"
@@ -99,9 +110,10 @@ class CReporterParityTest extends TestSuite {
       used += i
       matched(j) = i
     }
-    /** a brace inside a string or character literal of the body at `body` (what makes the old scanner run past it) */
-    def literalBrace(off: Long): Boolean = idx.symbols.elements.find(s => s.kind == CSymbolKind.Function && s.bodySpanOpt.exists(b =>
-      b.offset.toLong <= off && off < (b.offset + b.length).toLong) || s.span.offset.toLong == off).flatMap(s => if (s.bodySpanOpt.nonEmpty) scala.Some(s.bodySpanOpt.get) else scala.None).exists { b =>
+    /** a brace inside a string or character literal of the body of the function definition at `off` (what makes the old
+      * scanner run past it or stop inside it) */
+    def literalBrace(off: Long): Boolean = idx.symbols.elements.find(s => s.kind == CSymbolKind.Function && s.bodySpanOpt.nonEmpty &&
+      s.span.offset.toLong <= off && off < (s.span.offset + s.span.length).toLong).flatMap(s => if (s.bodySpanOpt.nonEmpty) scala.Some(s.bodySpanOpt.get) else scala.None).exists { b =>
       idx.tokens.tokens.elements.exists(t => (t.kind == org.sireum.hamr.codegen.common.parsers.c.CTokenKind.Str ||
         t.kind == org.sireum.hamr.codegen.common.parsers.c.CTokenKind.Char) && b.offset <= t.span.offset && t.span.offset < b.offset + b.length && {
         val lit = text.text(t.span).value
@@ -116,10 +128,19 @@ class CReporterParityTest extends TestSuite {
           text.cis(pos.offset + pos.length).value == '}' && pos.offset == np.offset && pos.length > np.length && literalBrace(np.offset.toLong))
           // the old scanner counts a brace in a string or character literal of the body, and runs on to a later `}`
           add("~ old method: ran past its body (a brace in a literal)", s"$fs $name")
+        else if (what == "method" && (pos.offset + pos.length).toLong < text.size.toLong &&
+          text.cis(pos.offset + pos.length).value == '}' && pos.offset == np.offset && pos.length < np.length && literalBrace(np.offset.toLong))
+          // a `}` in a string or character literal of the body evens the old scanner's count early: it stops at an inner `}`
+          add("~ old method: stopped inside its body (a brace in a literal)", s"$fs $name")
         else if (what == "method" && pos.offset + pos.length == np.offset + np.length && pos.offset < np.offset &&
-          idx.symbols.elements.exists(s => s.kind == CSymbolKind.Function && !s.isDefinition.value && s.name.value == name &&
-            s.span.offset <= pos.offset && pos.offset < s.span.offset + s.span.length))
-          // it starts at the function's prototype and reads on through the definition's body
+          prototypeAt(name, pos.offset.toLong).exists(pr => idx.symbols.elements.exists(d => d.kind == CSymbolKind.Function &&
+            d.isDefinition.value && d.name.value == name && wordStart(d) == np.offset.toLong && d.bodySpanOpt.exists(b =>
+              b.offset + b.length - 1 == np.offset + np.length &&
+                // (no `{` between the prototype and the body: the old scanner read on to this body)
+                !idx.tokens.tokens.elements.exists(t => t.text.value == "{" && pr.span.offset + pr.span.length <= t.span.offset &&
+                  t.span.offset < b.offset)))))
+          // it starts at the function's prototype and reads on through the definition's body, and the projection starts
+          // where the old scanner starts the definition
           add("~ old method: from its prototype through the definition's body", s"$fs $name")
         else add(s"$what position differs", s"$fs $name old ${p(pos)} new ${p(np)}")
       case _ => add(falsePositive(what, name, pos.offset.toLong), s"$fs $name ${p(pos)}")
@@ -147,7 +168,30 @@ class CReporterParityTest extends TestSuite {
         "~ projection: a function or variable the old scanner does not record (C4)")),
     ("other_types.c",
       "volatile int *p_queue_1;\nint p_recv;\n#define X 0\nint count(void) {\n  return 1;\n}\nstatic void f(void) {\n}\n",
+      scala.collection.immutable.Set[Predef.String]("~ projection: a function or variable the old scanner does not record (C4)")),
+    // Codex p4b 1: a qualifier before `void`
+    ("qualified.c",
+      "#define X 0\nvolatile void *f(void) { return 0; }\nconst bool g(void) { return 0; }\n",
+      scala.collection.immutable.Set[Predef.String]()),
+    ("qualified_proto.c",
+      "#define X 0\nvolatile void *f(void);\nvolatile void *f(void) { return 0; }\nvoid g(void) {\n}\n",
+      scala.collection.immutable.Set[Predef.String]("~ old method: from its prototype through the definition's body")),
+    // Codex p4b 2: the queue variable after a `volatile` one ends after its name, whatever its type
+    ("bool_queue.c",
+      "#include <stdbool.h>\nvolatile int *p;\nbool q ;\nvolatile int *p2;\nbool q2 = 0;\nbool r;\n#define X 0\nbool s = 1;\n",
       scala.collection.immutable.Set[Predef.String]("~ projection: a function or variable the old scanner does not record (C4)")))
+
+  /** the projection with method `name` starting at `begin` (its end kept) */
+  def moveBegin(c: CContainers.CFile, name: Predef.String, begin: Long): CContainers.CFile =
+    CContainers.CFile(items = c.items.map {
+      case m: CContainers.CMethod if m.identifier.value == name =>
+        val end = m.pos.offset + m.pos.length
+        m(pos = org.sireum.message.FlatPos(uriOpt = m.pos.uriOpt, beginLine32 = conversions.Z.toU32(1),
+          beginColumn32 = conversions.Z.toU32(1), endLine32 = conversions.Z.toU32(m.pos.endLine),
+          endColumn32 = conversions.Z.toU32(m.pos.endColumn), offset32 = conversions.Z.toU32(Z(begin)),
+          length32 = conversions.Z.toU32(end - Z(begin))))
+      case x => x
+    })
 
   val tests = Tests {
 
@@ -167,6 +211,49 @@ class CReporterParityTest extends TestSuite {
       }
       dir.removeAll()
       assert(failures.isEmpty, failures.mkString("\n"))
+    }
+
+    * - {
+      // Codex p4b 1: the parity categories check the particular occurrence. A projection that starts the definition
+      // at its `volatile` (or a function missing from it) is not excused by a prototype of the same name
+      val dir = Os.tempDir()
+      val f = dir / "qualified_proto.c"
+      val src = "#define X 0\nvolatile void *f(void);\nvolatile void *f(void) { return 0; }\n"
+      f.writeOver(String(src))
+      val got = scala.collection.mutable.TreeSet[Predef.String]()
+      assert(compare(f, (k, _) => got += k, c => moveBegin(c, "f", src.indexOf("volatile void *f(void) {").toLong)))
+      assert(got.contains("method position differs"), got)
+      // the prototype and a second function: dropping the second from the projection is a difference
+      val f2 = dir / "proto_drop.c"
+      f2.writeOver(String("#define X 0\nvoid helper(void);\nvoid other(void) {\n}\nvoid helper(void) {\n}\n"))
+      val got2 = scala.collection.mutable.TreeSet[Predef.String]()
+      assert(compare(f2, (k, _) => got2 += k, c => CContainers.CFile(items = c.items.filter {
+        case m: CContainers.CMethod => m.identifier.value != "helper"
+        case _ => true
+      })))
+      assert(got2.contains("method missing"), got2)
+      dir.removeAll()
+    }
+
+    * - {
+      // Codex p4b 8: projecting a declaration of many variables is linear
+      def time(n: Int): Long = {
+        val src = "#define X 0\nint " + (0 until n).map(i => s"a$i").mkString(", ") + ";\n"
+        val idx = CSyntax.parse(SourceText.create(None(), String(src)), Reporter.create)
+        val t0 = System.nanoTime
+        var k = 0
+        while (k < 5) {
+          assert(CLegacyProjection.project(idx, None()).items.size == n)
+          k += 1
+        }
+        System.nanoTime - t0
+      }
+      time(20000)
+      val small = (0 until 3).map(_ => time(20000)).min
+      val large = (0 until 3).map(_ => time(160000)).min
+      val ratio = large.toDouble / small.toDouble
+      println(f"[cparity] many-variable projection: x8 input, x$ratio%.1f time")
+      assert(ratio < 20.0, ratio)
     }
 
     * - {

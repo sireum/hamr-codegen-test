@@ -171,16 +171,23 @@ class CParserRecoveryTest extends TestSuite {
           |#endif
           |int after;
           |""".stripMargin
-      val damaged = src.replace("int a1;", "int a1 @;")
+      // (Codex p4b 9: a token-level syntax error the parser itself must recover from; `@` would be lexer trivia)
+      val damaged = src.replace("int a1;", "int a1 = ;")
       val (idx, _) = parse(src)
       val (idx2, rep2) = parse(damaged)
-      assert(parseErrors(rep2) > 0)
-      val shift = 2L
+      assert(rep2.errors.elements.exists(m => m.kind.value == "CParser"), rep2.messages)
+      assert(!rep2.errors.elements.exists(m => m.kind.value == "CLexer"), rep2.messages)
+      val shift = 3L
       val at = src.indexOf("int a1;") + 6L
-      // (the damaged declaration itself becomes an `Error` symbol)
+      // the damaged declaration is recovered and marked uncertain, at its own name
+      val a1 = idx2.symbols.elements.filter(_.name.value == "a1")
+      assert(a1.size == 1 && a1.head.uncertain.value && a1.head.nameSpan.offset.toLong == src.indexOf("a1").toLong, a1)
+      // both branches are still read on their own (no fallback), and everything else is exact and certain
+      assert(!idx2.regions.elements.exists(_.reason.value.startsWith("conditional branch")), idx2.regions)
       val keep = idx.symbols.elements.filter(_.name.value != "a1")
-      val got = idx2.symbols.elements.filter(x => x.name.value != "a1" && x.kind != CSymbolKind.Error)
+      val got = idx2.symbols.elements.filter(x => x.name.value != "a1")
       assert(decls(keep, p => if (p >= at) p + shift else p) == decls(got, p => p), (decls(keep, p => p), decls(got, p => p)))
+      assert(got.forall(x => !x.uncertain.value), got)
     }
 
     * - {
@@ -244,8 +251,9 @@ class CParserRecoveryTest extends TestSuite {
 
     * - {
       // criterion 3, grids: each token of a file with every kind of item is deleted, or replaced by `@`. The result
-      // is lossless and parses; the top-level items before the edited one, and those after the item that follows it,
-      // are kept exactly (spans shifted), unless a brace was edited (outside the envelope)
+      // is lossless and parses; the top-level items outside the edited one (and the one after it when the edit can join
+      // them, and the users of a typedef the edit lost) are kept exactly (spans shifted), with no item added, unless a
+      // brace was edited (outside the envelope)
       val src =
         """#include <stdint.h>
           |typedef struct point { int x, y; } point_t;
@@ -286,9 +294,11 @@ class CParserRecoveryTest extends TestSuite {
           val (idx2, _) = parse(edited)
           val brace = t.kind == CTokenKind.Punct && (t.text.value == "{" || t.text.value == "}")
           if (!brace) {
-            // excused: the edited item (the conditional group, when the edit is in one of its branches) and the first item
-            // that starts after it (a lost `;` or `,` joins them); and later items that use a name the edited item
-            // declares (deleting `typedef` changes what that name is)
+            // excused: the edited item (the conditional group, when the edit is in one of its branches); the first item
+            // that starts after it only when the edit removes or replaces a token that ends or delimits an item (a lost
+            // `;` or `,` joins them, a lost bracket reads on); and later items that use, by an identifier token, a
+            // typedef name the edit lost (deleting `typedef` changes what that name is). Every other item, expected or
+            // not, is compared (Codex p4b 10)
             val g = idx.directives.groups.elements.filter(gr => gr.span.offset.toLong <= o && o < gr.span.offset.toLong + gr.span.length.toLong)
             val k = items.indexWhere(i => i.span.offset.toLong <= o && o < i.span.offset.toLong + i.span.length.toLong)
             val (eFrom, eUntil): (Long, Long) =
@@ -296,24 +306,31 @@ class CParserRecoveryTest extends TestSuite {
               else if (k >= 0) (items(k).span.offset.toLong, items(k).span.offset.toLong + items(k).span.length.toLong)
               else (o.toLong, o.toLong + l)
             val lo = scala.math.min(eFrom, if (k >= 0) items(k).span.offset.toLong else eFrom)
+            val boundary = t.kind == CTokenKind.Punct && Set(";", ",", "(", ")", "[", "]").contains(t.text.value)
             // (the first item after the edited one; when that is in a conditional group, the whole group: a damaged end
             // can read into a group, `CSyntax`'s envelope)
-            val hi: Long = items.find(_.span.offset.toLong >= eUntil) match {
+            val hi: Long = if (!boundary) scala.math.max(eUntil, lo + 1) else items.find(_.span.offset.toLong >= eUntil) match {
               case scala.Some(n) =>
                 val outer = idx.directives.groups.elements.filter(gr => gr.parent.isNone.value && gr.span.offset.toLong >= eUntil &&
                   gr.span.offset.toLong <= n.span.offset.toLong && n.span.offset.toLong < gr.span.offset.toLong + gr.span.length.toLong)
                 (outer.map(gr => gr.span.offset.toLong + gr.span.length.toLong) :+ (n.span.offset.toLong + n.span.length.toLong)).max
               case _ => Long.MaxValue
             }
-            val declared = idx.symbols.elements.filter(x => x.kind == CSymbolKind.Typedef && x.span.offset.toLong >= lo &&
-              x.span.offset.toLong < scala.math.max(eUntil, lo + 1)).map(_.name.value).toSet
-            def uses(i: CSymbol): Boolean = declared.exists(n => src.substring(src.offsetByCodePoints(0, i.span.offset.toInt),
-              src.offsetByCodePoints(0, (i.span.offset + i.span.length).toInt)).contains(n))
-            val itemsOut = items.filter(i => (i.span.offset.toLong + i.span.length.toLong <= lo || i.span.offset.toLong >= hi) && !uses(i))
-            val outKeys = itemsOut.map(i => (i.kind, i.name.value, i.span.offset.toLong)).toSet
-            val exp = decls(itemsOut, p => if (p > o) p + shift else p)
+            def mapped(p: Long): Long = if (p > o) p + shift else p
+            val lost = idx.symbols.elements.filter(x => x.kind == CSymbolKind.Typedef && x.span.offset.toLong >= lo &&
+              x.span.offset.toLong < scala.math.max(eUntil, lo + 1) && !idx2.symbols.elements.exists(y => y.kind == CSymbolKind.Typedef &&
+                y.name == x.name && y.nameSpan.offset.toLong == mapped(x.nameSpan.offset.toLong))).map(_.name.value).toSet
+            def uses(i: CSymbol): Boolean = toks.exists(tk => tk.kind == CTokenKind.Ident && lost.contains(tk.text.value) &&
+              i.span.offset <= tk.span.offset && tk.span.offset < i.span.offset + i.span.length)
+            def out(from: Long, until: Long, a: Long, b: Long): Boolean = until <= a || from >= b
+            val hi2: Long = if (hi == Long.MaxValue) hi else hi + shift
+            val orig = items.filter(i => out(i.span.offset.toLong, i.span.offset.toLong + i.span.length.toLong, lo, hi))
+            // (an excused item may split in two: whatever lies within its span is excused)
+            val excused = orig.filter(uses).map(i => (mapped(i.span.offset.toLong), mapped(i.span.offset.toLong + i.span.length.toLong)))
+            val exp = decls(orig.filter(i => !uses(i)), mapped)
             val got = decls(idx2.items.elements.toVector.sortBy(_.span.offset.toLong).filter(i =>
-              outKeys.contains((i.kind, i.name.value, if (i.span.offset.toLong > o) i.span.offset.toLong - shift else i.span.offset.toLong))), p => p)
+              out(i.span.offset.toLong, i.span.offset.toLong + i.span.length.toLong, lo, hi2) && !excused.exists(e =>
+                e._1 <= i.span.offset.toLong && i.span.offset.toLong + i.span.length.toLong <= e._2)), p => p)
             if (exp != got) failures += s"$label: items outside changed: ${exp.diff(got).take(1)} vs ${got.diff(exp).take(1)}"
           }
         } catch {

@@ -703,5 +703,144 @@ class CParserUnitTest extends TestSuite {
       // the logical spelling of the spliced name, and the lookups by it
       assert(idx.global(String("spliced")).size == 1 && idx.global(String("continued")).isEmpty)
     }
+
+    * - {
+      // Codex p4b 3: a tag declared on some paths through a group only is declared again by a later mention (on the
+      // other paths); declared on every path, or on the paths the mention's own condition implies, it is not
+      def tagDecls(src: Predef.String): Vector[(Int, Boolean)] = {
+        val (idx, r) = parse(src)
+        noErrors(r)
+        idx.symbols.elements.toVector.filter(s => s.kind == CSymbolKind.Struct && s.name.value == "S").map(s =>
+          (src.substring(0, s.nameSpan.offset.toInt).count(_ == '\n') + 1, s.guessed.value))
+      }
+      assert(tagDecls("#if A\nstruct S { int member; };\n#endif\nstruct S *p;\n") == Vector((2, false), (4, true)))
+      assert(tagDecls("#if A\nstruct S { int m; };\n#else\nstruct S { int n; };\n#endif\nstruct S *p;\n") ==
+        Vector((2, false), (4, false)))
+      assert(tagDecls("#ifdef A\nstruct S { int m; };\n#endif\n#ifdef A\nstruct S *p;\n#endif\n") == Vector((2, false)))
+      assert(tagDecls("#if defined(A) || defined(B)\nint x;\n#else\nstruct S { int m; };\n#endif\n" +
+        "#if !defined(B) && !defined(A)\nstruct S *p;\n#endif\nstruct S *q;\n") == Vector((4, false), (9, true)))
+      // nested: declared in an inner group of a branch, mentioned after the outer group
+      assert(tagDecls("#if A\n#if B\nstruct S { int m; };\n#endif\n#endif\nstruct S *p;\n") == Vector((3, false), (6, true)))
+      // carried out of a member list in one branch
+      assert(tagDecls("#if A\nstruct T { struct S { int m; } s; };\n#endif\nstruct S *p;\n") == Vector((2, false), (4, true)))
+    }
+
+    * - {
+      // Codex p4b 4: a definition's parameter-list tags stay visible in its body; a prototype's do not leak out
+      val src = "void f(struct S *p) {\n  struct S *q;\n}\nvoid g(struct T *p);\nstruct T *r;\n"
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val ss = idx.symbols.elements.toVector.filter(_.isTag.value)
+      assert(ss.map(s => (s.name.value, idx.scopes(s.scope).kind.toString)) ==
+        Vector(("S", "Prototype"), ("T", "Prototype"), ("T", "File")), ss)
+      assert(sym(idx, CSymbolKind.Local, "q").owner == sym(idx, CSymbolKind.Function, "f").id)
+    }
+
+    * - {
+      // Codex p4b 5: macros the file defines are read by their definitions, before their spelling: as a prefix and as a
+      // suffix, for each heuristic (the `A B c` rule, the `* A B` rule, and an attribute after the type)
+      def globals(src: Predef.String, kind: CSymbolKind.Type): Vector[Predef.String] = {
+        val (idx, r) = parse(src)
+        noErrors(r)
+        idx.symbols.elements.toVector.filter(_.kind == kind).map(_.name.value)
+      }
+      assert(globals("#define api\n#define scalar int\napi scalar VALUE;\nscalar value2 api;\n", CSymbolKind.Global) ==
+        Vector("VALUE", "value2"))
+      assert(globals("#define qual\nint *qual VALUE;\nint *VALUE2 qual;\n", CSymbolKind.Global) == Vector("VALUE", "VALUE2"))
+      assert(globals("#define API\nvoid f(int API value) {}\nvoid g(int value API) {}\n", CSymbolKind.Param) ==
+        Vector("value", "value"))
+      // an attribute defined on one path and empty on another is an attribute; one defined as a type and as an
+      // expression is decided by its spelling as before
+      assert(globals("#ifdef GCC\n#define packed __attribute__((packed))\n#else\n#define packed\n#endif\n" +
+        "packed int VALUE;\n", CSymbolKind.Global) == Vector("VALUE"))
+      val (idx, r) = parse("#define api\n#define scalar int\napi scalar VALUE;\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Global, "VALUE").attributes.elements.map(_.value) == Seq("api"))
+      // a macro alias of a typedef the file declares is a type
+      assert(globals("typedef unsigned u32_t;\n#define word u32_t\nword COUNT;\n", CSymbolKind.Global) == Vector("COUNT"))
+      // without definitions the spelling rules still apply (`int x UNUSED;`)
+      assert(globals("int x UNUSED;\n", CSymbolKind.Global) == Vector("x"))
+      // the roles themselves
+      assert(CSyntax.macroRoleOf(F, String("")) == ((String("empty"), String(""))))
+      assert(CSyntax.macroRoleOf(F, String("static __inline")) == ((String("attr"), String(""))))
+      assert(CSyntax.macroRoleOf(T, String("__attribute__((aligned(n)))")) == ((String("attr"), String(""))))
+      assert(CSyntax.macroRoleOf(F, String("unsigned long")) == ((String("type"), String(""))))
+      assert(CSyntax.macroRoleOf(F, String("my_t")) == ((String("alias"), String("my_t"))))
+      assert(CSyntax.macroRoleOf(F, String("1")) == ((String("other"), String(""))))
+      assert(CSyntax.macroRoleOf(T, String("typedef char n[(e) ? 1 : -1]")) == ((String("other"), String(""))))
+    }
+
+    * - {
+      // Codex p4b 6: a declaration-prefix attribute macro alone on its line stays with the declaration; an assertion
+      // macro alone on its line, and an empty one, stay opaque statements
+      val (idx, r) = parse("#define align(n) __attribute__((aligned(n)))\nalign(16)\nvoid f(void) {}\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Function, "f").attributes.elements.map(_.value) == Seq("align(16)"))
+      assert(text(idx, sym(idx, CSymbolKind.Function, "f").span).startsWith("align(16)"))
+      val (idx2, r2) = parse("#define compile_assert(n, e) typedef char n[(e) ? 1 : -1]\ncompile_assert(ok, 1)\nvoid f(void) {}\n")
+      noErrors(r2)
+      assert(sym(idx2, CSymbolKind.Function, "f").attributes.isEmpty)
+      val (idx3, r3) = parse("#define MODULE(x)\nMODULE(x)\nvoid f(void) {}\n")
+      noErrors(r3)
+      assert(sym(idx3, CSymbolKind.Function, "f").attributes.isEmpty)
+    }
+
+    * - {
+      // Codex p4b 11: an explicit forward declaration is not a guess; a tag mention in another declaration is
+      val (idx, r) = parse("struct S;\nstruct U *u;\nvoid f(void) { struct V; }\n")
+      noErrors(r)
+      assert(!sym(idx, CSymbolKind.Struct, "S").guessed.value)
+      assert(sym(idx, CSymbolKind.Struct, "U").guessed.value)
+      assert(!sym(idx, CSymbolKind.Struct, "V").guessed.value)
+    }
+
+    * - {
+      // found with the stricter oracle (Codex p4b 7): a group whose branch has an error is not dropped silently by
+      // taking no branch (an include guard around a whole header); the error is reported
+      val (idx, r) = parse("#ifndef G\n#define G\nint a;\nint b = ;\nint c;\n#endif\n")
+      assert(r.errors.elements.exists(_.kind.value == "CParser"), r.messages)
+      assert(kinds(idx).contains("Global a") && kinds(idx).contains("Global c"), kinds(idx))
+      // `#if 0` and C++ branches may still be skipped whole
+      val (idx2, r2) = parse("#ifdef __cplusplus\nclass X { public: int y; };\n#endif\nint z;\n")
+      noErrors(r2)
+      assert(kinds(idx2) == Vector("Global z"), kinds(idx2))
+    }
+
+    * - {
+      // an attribute macro with literal arguments inside a nested declarator (libxml's `LIBXML_ATTR_ALLOC_SIZE(1)`); a
+      // macro call with nothing after it is still the declarator (`EXFUN(f, (double))`)
+      val (idx, r) = parse("typedef void *(ALLOC_SIZE(1) *mallocFunc)(unsigned long size);\ndouble EXFUN(fast_sin, (double));\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Typedef, "mallocFunc").guessed.value)
+      assert(idx.regions.elements.exists(_.reason.value.startsWith("macro invocation used as a declarator")), idx.regions)
+    }
+
+    * - {
+      // a `for` declaration whose type is a typedef on some paths only: `T x` reads only as a declaration
+      val (idx, r) = parse("#ifdef A\ntypedef unsigned long word;\n#endif\nvoid f(void) { for (word i = 0; i < 4; i++) { } }\n")
+      noErrors(r)
+      assert(sym(idx, CSymbolKind.Local, "i").typeText.value == "word")
+    }
+
+    * - {
+      // macros the file defines as nothing or as `, …` after an expression (lwIP's `WRITE_DELAYED`, an element list
+      // ending in `DHCP_ADD_EXTRA_REQUEST_OPTIONS`)
+      val (idx, r) = parse("#if L\n#define WRITE_DELAYED , 1\n#else\n#define WRITE_DELAYED\n#endif\n#define EXTRA\n" +
+        "void f(int c) { g(c WRITE_DELAYED); }\nstatic const int opts[] = { 1, 2 EXTRA };\n")
+      noErrors(r)
+      assert(kinds(idx).contains("Global opts"), kinds(idx))
+      // a macro the file defines as a function in one branch and as nothing in another stays a function there
+      val (idx2, r2) = parse("#ifdef MCS\nstatic void point(void) { }\n#else\n#define point()\n#endif\n")
+      noErrors(r2)
+      assert(sym(idx2, CSymbolKind.Function, "point").isDefinition.value)
+    }
+
+    * - {
+      // a stray `)` or `]` in a block is reported and skipped; it does not end the block
+      val (idx, r) = parse("int f(void) { ) return 0; }\nint g(void) { ] return 1; }\nint h;\n")
+      assert(r.errors.elements.count(_.kind.value == "CParser") == 2, r.messages)
+      assert(sym(idx, CSymbolKind.Function, "f").isDefinition.value && sym(idx, CSymbolKind.Function, "g").isDefinition.value)
+      assert(!sym(idx, CSymbolKind.Global, "h").uncertain.value)
+    }
   }
 }
