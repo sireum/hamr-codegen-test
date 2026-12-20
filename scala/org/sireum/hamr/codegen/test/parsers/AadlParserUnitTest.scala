@@ -1,0 +1,304 @@
+package org.sireum.hamr.codegen.test.parsers
+
+import org.sireum._
+import org.sireum.hamr.codegen.common.parsers.{SourceText, Span, TriviaKind}
+import org.sireum.hamr.codegen.common.parsers.aadl._
+import org.sireum.hamr.codegen.common.parsers.gumbo._
+import org.sireum.message.Reporter
+import org.sireum.test.TestSuite
+
+/** Phase 5 unit fixtures for the AADL and GUMBO parsers (`RobustParsers-requirements.md` §7.1, §7.11;
+  * `RobustParsers-phase5-plan.md`). */
+class AadlParserUnitTest extends TestSuite {
+
+  def parse(src: Predef.String): (AadlIndex, Reporter) = {
+    val r = Reporter.create
+    (AadlSyntax.parse(SourceText.create(None(), String(src)), r), r)
+  }
+
+  def noErrors(r: Reporter): Unit = assert(!r.hasError.value, r.messages)
+
+  def text(idx: AadlIndex, sp: Span): Predef.String = idx.source.text(sp).value
+
+  def sym(idx: AadlIndex, kind: AadlSymbolKind.Type, name: Predef.String): AadlSymbol = {
+    val c = idx.symbols.elements.filter(s => s.kind == kind && s.name.value == name)
+    assert(c.size == 1, s"$kind $name: ${c.size}")
+    c.head
+  }
+
+  def lineOf(idx: AadlIndex, off: Z): Int = idx.source.lineOf(off).toInt
+
+  def gumbo(src: Predef.String, dialect: GumboDialect.Type, library: Boolean = false): (GumboAnnex, Reporter, SourceText) = {
+    val r = Reporter.create
+    val st = SourceText.create(None(), String(src))
+    (GumboSyntax.parse(st, Span(0, st.size), dialect, if (library) T else F, r), r, st)
+  }
+
+  val tests = Tests {
+
+    * - {
+      // §7.1 lexing: case-insensitive words keep their spelling; a string is scanned before comments (`--` inside one is
+      // text); an annex body is one raw token; based numerals; the token stream is lossless, Unicode and NUL included
+      val src = "PACKAGE p -- comment\nPublic\n  x: constant aadlstring => \"a -- not a comment\";\n" +
+        "num => 16#FF_FF# + 1.5e3; café \u0000 😀\nannex Foo {** anything -- here; \"**}\" **};\nEND p;\n"
+      val r = Reporter.create
+      val t = AadlLexer.lex(SourceText.create(None(), String(src)), r)
+      val toks = t.tokens.elements.filter(_.kind != AadlTokenKind.Eof)
+      assert(toks.head.isWord("package") && toks.head.text.value == "PACKAGE")
+      assert(toks.exists(x => x.kind == AadlTokenKind.Str && x.text.value == "\"a -- not a comment\""))
+      assert(t.trivia.elements.count(_.kind == TriviaKind.LineComment) == 1)
+      val annex = toks.filter(_.kind == AadlTokenKind.Annex)
+      // (the body ends at the first `**}`, which here is inside a string: annex bodies are raw, as OSATE reads them)
+      assert(annex.size == 1 && annex.head.text.value.startsWith("{** anything"), annex)
+      assert(toks.exists(x => x.kind == AadlTokenKind.Number && x.text.value == "16#FF_FF#"))
+      assert(toks.exists(x => x.kind == AadlTokenKind.Number && x.text.value == "1.5e3"))
+      val pieces = (toks.map(x => (x.span.offset.toLong, x.span.length.toLong)) ++ t.trivia.elements.map(x => (x.span.offset.toLong, x.span.length.toLong))).sortBy(_._1)
+      var pos = 0L
+      for ((o, l) <- pieces) { assert(o == pos, (o, pos)); pos = o + l }
+      assert(pos == t.source.size.toLong)
+      // the NUL is reported, kept as trivia
+      assert(r.errors.elements.exists(_.text.value.startsWith("Unexpected character")))
+    }
+
+    * - {
+      // §7.1 declarations: a package with every section kind, a property set, classifiers of every category; spans
+      val src =
+        """package Pkg
+          |public
+          |  with Base_Types, Other::Sub;
+          |  renames Other::Sub::all;
+          |  feature group FG_Base
+          |    features
+          |      a: in data port Base_Types::Integer;
+          |  end FG_Base;
+          |  feature group FG_Inv
+          |    inverse of FG_Base
+          |  end FG_Inv;
+          |  THREAD Producer
+          |    features
+          |      out_p: out event data port Base_Types::Integer_8 {Data_Size => 8 bits;};
+          |      fg: feature group inverse of FG_Base;
+          |      bus_a: requires bus access B.impl;
+          |      on: in event port;
+          |    flows
+          |      src: flow source out_p;
+          |    properties
+          |      Dispatch_Protocol => Periodic;
+          |      Period => 1000 ms applies to out_p;
+          |  end Producer;
+          |  thread implementation Producer.impl
+          |    calls
+          |      seq: { c1: subprogram S; };
+          |  end Producer.impl;
+          |  thread group TG
+          |  end TG;
+          |  virtual processor VP
+          |  end VP;
+          |  system S
+          |  end S;
+          |  system implementation S.impl extends S.base (p => thread Producer)
+          |    subcomponents
+          |      prod: thread Producer.impl;
+          |      arr: data Base_Types::Integer_8[4];
+          |    connections
+          |      c1: port prod.out_p -> cons.in_p;
+          |      c2: feature group a.fg <-> b.fg;
+          |    flows
+          |      e2e: end to end flow prod.src -> c1 -> cons.snk;
+          |    modes
+          |      m1: initial mode;
+          |      m2: mode;
+          |      t1: m1 -[ prod.out_p ]-> m2;
+          |    properties
+          |      Foo::Bar +=> 3 in modes (m1);
+          |    annex Gumbo {**
+          |      invariants
+          |        inv I1: T;
+          |    **};
+          |  end S.impl;
+          |private
+          |  annex GUMBO {** functions def f(): Base_Types::Boolean := T; **};
+          |end Pkg;
+          |
+          |property set Props is
+          |  with Base_Types;
+          |  Kind: type enumeration (a, b);
+          |  Size: aadlinteger applies to (all);
+          |  Max: constant aadlinteger => 42;
+          |end Props;
+          |""".stripMargin
+      val (idx, r) = parse(src)
+      noErrors(r)
+      val pkg = sym(idx, AadlSymbolKind.Package, "Pkg")
+      assert(text(idx, pkg.span).startsWith("package Pkg") && text(idx, pkg.span).endsWith("end Pkg;"))
+      assert(idx.owned(pkg.id, (k: AadlSymbolKind.Type) => k == AadlSymbolKind.With).size == 2)
+      assert(sym(idx, AadlSymbolKind.Renames, "").detail.value.contains("Other::Sub::all"))
+      // feature group types: `inverse of` at type level (synthetic: the corpus has none) and at feature level
+      assert(sym(idx, AadlSymbolKind.FeatureGroupType, "FG_Inv").inverseOf.value == "FG_Base")
+      val fg = sym(idx, AadlSymbolKind.Feature, "fg")
+      assert(fg.category.value == "feature group" && fg.inverseOf.value == "FG_Base")
+      // categories, any case, multi-word
+      val prod = sym(idx, AadlSymbolKind.ComponentType, "Producer")
+      assert(prod.category.value == "thread" && text(idx, prod.headerSpan) == "THREAD Producer")
+      assert(sym(idx, AadlSymbolKind.ComponentType, "TG").category.value == "thread group")
+      assert(sym(idx, AadlSymbolKind.ComponentType, "VP").category.value == "virtual processor")
+      // features: direction and kind, classifier, inline properties owned by the feature
+      val out = sym(idx, AadlSymbolKind.Feature, "out_p")
+      assert(out.category.value == "out event data port" && out.classifier.value == "Base_Types::Integer_8")
+      assert(idx.properties(out.id).map(_.name.value).elements == Seq("Data_Size"))
+      assert(sym(idx, AadlSymbolKind.Feature, "bus_a").category.value == "requires bus access")
+      // a GUMBO keyword (`on`) is an ordinary AADL identifier outside the annex
+      assert(sym(idx, AadlSymbolKind.Feature, "on").category.value == "in event port")
+      assert(sym(idx, AadlSymbolKind.FlowSpec, "src").category.value == "source")
+      val period = idx.properties(prod.id).filter(_.name.value == "Period")
+      assert(period.size == 1 && text(idx, period(0).valueSpanOpt.get) == "1000 ms" && period(0).detail.value == "applies to out_p")
+      // calls, extends with prototype bindings, arrays, connections, end-to-end flows, modes, `+=>`
+      assert(sym(idx, AadlSymbolKind.Call, "c1").owner == sym(idx, AadlSymbolKind.CallSequence, "seq").id)
+      val simpl = sym(idx, AadlSymbolKind.ComponentImplementation, "S.impl")
+      assert(simpl.extendsText.value == "S.base (p => thread Producer)")
+      assert(sym(idx, AadlSymbolKind.Subcomponent, "arr").detail.value == "[4]")
+      assert(sym(idx, AadlSymbolKind.Connection, "c1").detail.value == "prod.out_p -> cons.in_p")
+      assert(sym(idx, AadlSymbolKind.Connection, "c2").category.value == "feature group")
+      assert(sym(idx, AadlSymbolKind.EndToEndFlow, "e2e").detail.value == "prod.src -> c1 -> cons.snk")
+      assert(sym(idx, AadlSymbolKind.ModeTransition, "t1").detail.value == "m1 -[ prod.out_p ]-> m2")
+      val plus = idx.properties(simpl.id)
+      assert(plus.size == 1 && plus(0).category.value == "+=>" && plus(0).detail.value == "in modes (m1)")
+      // property sets
+      assert(sym(idx, AadlSymbolKind.PropertyType, "Kind").owner == sym(idx, AadlSymbolKind.PropertySet, "Props").id)
+      assert(text(idx, sym(idx, AadlSymbolKind.PropertyConstant, "Max").valueSpanOpt.get) == "42")
+      assert(sym(idx, AadlSymbolKind.PropertyDefinition, "Size").detail.value.contains("applies to (all)"))
+      // lookups: case-insensitive, qualified or not
+      assert(idx.component(String("pkg::producer")).size == 1 && idx.implementation(String("PKG::PRODUCER.IMPL")).size == 1)
+      assert(idx.featureGroupType(String("fg_inv")).size == 1 && idx.packageNamed(String("pkg")).size == 1)
+      assert(idx.feature(prod.id, String("OUT_P")).size == 1 && idx.subcomponents(simpl.id).size == 2 && idx.connections(simpl.id).size == 2)
+      // annexes: the name in any case; GUMBO read with its clauses
+      assert(idx.annex(simpl.id, String("GUMBO")).size == 1 && idx.annex(pkg.id, String("gumbo")).size == 1)
+      assert(idx.gumboClause(simpl.id, String("i1")).size == 1)
+      assert(idx.symbolAt(out.nameSpan.offset).get.name.value == "out_p")
+      // a classifier's span runs through `end … ;`; its header is its own line (DA1)
+      assert(lineOf(idx, simpl.headerSpan.offset) == src.split("\n").indexWhere(_.contains("system implementation S.impl")) + 1)
+    }
+
+    * - {
+      // §7.1 GUMBO, AADL dialect: every section and clause kind, ids and their spans, descriptors (multi-line, with `--`
+      // inside), keywords in any case, payloads
+      val src =
+        """  STATE
+          |    lastCmd: Base_Types::Boolean;
+          |  functions
+          |    @spec def f(x: Base_Types::Integer): Base_Types::Boolean := assume x > 0; guarantee res; x > 1;
+          |  INVARIANTS
+          |    inv Inv1 "an invariant -- with dashes
+          |             |  and a second line": T;
+          |  integration
+          |    assume A1: x >= 0;
+          |    guarantee G1 "out": y >= 0;
+          |  initialize
+          |    modifies lastCmd;
+          |    guarantee initG: lastCmd == F;
+          |    infoflow flow0: from (), to (lastCmd);
+          |  compute
+          |    modifies lastCmd, other;
+          |    assume ca: T;
+          |    guarantee cg: T;
+          |    compute_cases
+          |      case c1 "first": assume a > 0; guarantee b > 0;
+          |      case c2: guarantee b == 0;
+          |    handle in_p:
+          |      guarantee hg: T;
+          |      cases
+          |        case hc: guarantee T;
+          |    infoflow flow1 "f": from (in_p, lastCmd), to (out_p);
+          |  monitor
+          |    guarantee mg: T;
+          |    alert mg on alarm;
+          |  composition sys {
+          |    components
+          |      a = top.a;
+          |    ports
+          |      pa = a.p;
+          |    state
+          |      sa = a.s;
+          |    schema { split { sequence { a; b }, sequence { b; a } } }
+          |    property P1 "base" { at x: T; }
+          |    abstract property P2 :> P1, P0 { before y "pre": T; after z: F; }
+          |  }
+          |""".stripMargin
+      val (g, r, st) = gumbo(src, GumboDialect.Aadl)
+      noErrors(r)
+      def one(k: GumboClauseKind.Type, name: Predef.String): GumboClause = {
+        val c = g.clauses.elements.filter(x => x.kind == k && x.name.value == name)
+        assert(c.size == 1, s"$k $name: ${c.size} ${g.clauses.elements.map(x => (x.kind, x.name)).mkString(", ")}")
+        c.head
+      }
+      def t(sp: Span): Predef.String = st.text(sp).value
+      assert(g.clauses.elements.count(_.kind == GumboClauseKind.Section) == 7)
+      assert(one(GumboClauseKind.StateVar, "lastCmd").detail.value == "Base_Types::Boolean")
+      val f = one(GumboClauseKind.Function, "f")
+      assert(t(f.exprs(0)) == "x > 1" && f.detail.value == "(x: Base_Types::Integer): Base_Types::Boolean")
+      val inv = one(GumboClauseKind.Invariant, "Inv1")
+      assert(t(inv.descriptorSpanOpt.get).contains("-- with dashes") && t(inv.descriptorSpanOpt.get).contains("a second line"))
+      assert(t(inv.nameSpan) == "Inv1" && t(inv.exprs(0)) == "T" && t(inv.span).endsWith("T;"))
+      assert(one(GumboClauseKind.Assume, "A1").section.value == "integration")
+      assert(one(GumboClauseKind.Guarantee, "initG").section.value == "initialize")
+      val mods = g.clauses.elements.filter(_.kind == GumboClauseKind.Modifies)
+      assert(mods.size == 2 && mods(1).exprs.elements.map(t) == Seq("lastCmd", "other"))
+      val c1 = one(GumboClauseKind.Case, "c1")
+      assert(c1.caseAssume.value && c1.exprs.elements.map(t) == Seq("a > 0", "b > 0") && t(c1.descriptorSpanOpt.get) == "\"first\"")
+      val c2 = one(GumboClauseKind.Case, "c2")
+      assert(!c2.caseAssume.value && c2.exprs.elements.map(t) == Seq("b == 0"))
+      val h = one(GumboClauseKind.Handler, "in_p")
+      assert(t(h.nameSpan) == "in_p" && one(GumboClauseKind.Guarantee, "hg").owner == h.id && one(GumboClauseKind.Case, "hc").owner == h.id)
+      val fl = one(GumboClauseKind.InfoFlow, "flow1")
+      assert(fl.fromEnds.elements.map(_._1.value) == Seq("in_p", "lastCmd") && fl.toEnds.elements.map(_._1.value) == Seq("out_p"))
+      assert(fl.fromEnds.elements.forall(e => t(e._2) == e._1.value))
+      assert(one(GumboClauseKind.InfoFlow, "flow0").fromEnds.isEmpty)
+      val al = one(GumboClauseKind.Alert, "mg")
+      assert(al.refs.elements.map(_._1.value) == Seq("mg", "alarm"))
+      val comp = one(GumboClauseKind.Composition, "sys")
+      assert(one(GumboClauseKind.ComponentAlias, "a").owner == comp.id && one(GumboClauseKind.PortAlias, "pa").refs(0)._1.value == "a.p")
+      assert(one(GumboClauseKind.StateAlias, "sa").owner == comp.id)
+      assert(one(GumboClauseKind.Schema, "schema").detail.value.contains("split"))
+      val p2 = one(GumboClauseKind.Property, "P2")
+      assert(p2.isAbstract.value && p2.refs.elements.map(_._1.value) == Seq("P1", "P0"))
+      val b = one(GumboClauseKind.Binding, "y")
+      assert(b.detail.value == "before" && b.owner == p2.id && t(b.descriptorSpanOpt.get) == "\"pre\"")
+      // lookups compare ids in any case in the AADL dialect
+      assert(g.clause(String("INV1")).size == 1)
+    }
+
+    * - {
+      // §7.11 the SysML dialect: `//` and `//* … */` comments, a plain `/* */` an error, keywords case-sensitive,
+      // unrestricted names, KerML expressions opaque; a library needs `library`
+      val src = "  invariants // a comment\n    //* a block\n       comment */\n    inv I1 \"d\": '->:'(a, b) and (1 .. 3) -> forAll {in i; v#(i) > 0 [i32]};\n" +
+        "  compute\n    compute_cases\n      case c1: assume x; guarantee if c ? a else b;\n"
+      val (g, r, st) = gumbo(src, GumboDialect.Sysml)
+      noErrors(r)
+      val inv = g.clauses.elements.filter(_.kind == GumboClauseKind.Invariant)
+      assert(inv.size == 1 && st.text(inv.head.exprs(0)).value.endsWith("[i32]}"))
+      assert(g.clause(String("I1")).size == 1 && g.clause(String("i1")).isEmpty)
+      val (_, r2, _) = gumbo("  INVARIANTS\n    inv I1: T;\n", GumboDialect.Sysml)
+      assert(r2.hasError.value)
+      val (_, r3, _) = gumbo("  invariants /* no */\n    inv I1: T;\n", GumboDialect.Sysml)
+      assert(r3.errors.elements.exists(_.text.value.contains("not allowed")))
+      val (lib, r4, _) = gumbo("library functions def f(): Boolean := true;", GumboDialect.Sysml, library = true)
+      noErrors(r4)
+      assert(lib.clauses.elements.count(_.kind == GumboClauseKind.Function) == 1)
+    }
+
+    * - {
+      // recovery: a damaged item is an `Error` symbol and the items after it are read; a classifier missing its `end`
+      // closes at the next classifier (reported, uncertain); a damaged GUMBO clause likewise
+      val src = "package P\npublic\n  thread T\n    features\n      a: in data port X;\n      b in data port Y;\n" +
+        "      c: out data port Z;\n  thread U\n    features\n      d: in event port;\n  end U;\nend P;\n"
+      val (idx, r) = parse(src)
+      assert(r.hasError.value)
+      assert(idx.symbols.elements.exists(_.kind == AadlSymbolKind.Error))
+      assert(sym(idx, AadlSymbolKind.Feature, "c").category.value == "out data port")
+      assert(sym(idx, AadlSymbolKind.ComponentType, "T").uncertain.value)
+      assert(!sym(idx, AadlSymbolKind.ComponentType, "U").uncertain.value && sym(idx, AadlSymbolKind.Feature, "d").owner == sym(idx, AadlSymbolKind.ComponentType, "U").id)
+      val (g, rg, _) = gumbo("  invariants\n    inv I1 T;\n    inv I2: x;\n", GumboDialect.Aadl)
+      assert(rg.hasError.value && g.clause(String("I2")).size == 1 && g.clauses.elements.exists(_.kind == GumboClauseKind.Error))
+    }
+  }
+}
