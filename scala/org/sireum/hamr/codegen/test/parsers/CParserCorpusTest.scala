@@ -11,33 +11,67 @@ import org.sireum.test.TestSuite
 import scala.collection.parallel.CollectionConverters._
 
 /** The recorded C corpus run (`RobustParsers-requirements.md` §10 criteria 1, 2, and 9 for C; `RobustParsers-phase4-plan.md`
-  * step 8): every `.c`/`.h` file of the test resources, and of the sDDF and Microkit checkouts under `~/devel/git` when
-  * they exist, parses without a crash and without a parse error, except the files with real syntax errors in branches
-  * no configuration compiles (`knownDefects`), where exactly those lines are reported; the opaque, recovered, and uncertain regions, guesses,
-  * and ambiguities are counted. On the files the Microkit reporter reads (`components/T/src/T.c`), every function and
-  * variable the old scanner records is in the index with that name. Time grows linearly with the size of a file, the
-  * number of branches of a group, the nesting of groups, and the length of an `#elif` chain. Files that are not C are left out by path: C++ headers (`/c++/`, GCC's
-  * `plugin/include`, googletest) and the seL4 build's `*_temp.c` preprocessor inputs (a linker script, bitfield specs). */
+  * steps 8 and 11). Corpora: every `.c`/`.h` file of the test resources; the generated C inside the expected-result
+  * bundles (`expected/<suite>/<test>.json`); the codegen output the suites leave under `results/` when it is there; and
+  * the sDDF and Microkit checkouts under `~/devel/git` when they exist. Each parses without a crash and without a parse
+  * error, except the files with real syntax errors in branches no configuration compiles (`knownDefects`), where exactly
+  * those lines are reported. Each corpus prints a manifest (`[ccorpus] manifest`): its roots and their revisions, files,
+  * bytes, and tokens, the files left out with their reasons, the tokens parsed and those in opaque, recovered, and
+  * uncertain regions, and the opaque regions by reason (what is not parsed). On the files the Microkit reporter reads
+  * (`components/T/src/T.c`), every function and variable the old scanner records is in the index with that name. Time
+  * grows linearly with the size of a file, the number of branches of a group, the nesting of groups, and the length of an
+  * `#elif` chain; the benchmark (criterion 9) records whole-corpus and largest-file times (median, min, max after
+  * warm-up), a generated 10,000-line file against the one-second target, the old scanner on the same files, and lookup
+  * latency on a built index. Files that are not C are left out by path (`exclusion`). */
 class CParserCorpusTest extends TestSuite {
 
   val testRoot: Os.Path = TestUtil.getRootDirectory(getClass)
 
-  def notC(p: Predef.String): Boolean =
-    p.contains("/c++/") || p.contains("/plugin/include/") || p.contains("/googletest/") || p.endsWith("_temp.c")
+  /** why a `.c`/`.h` file is not C, if it is not */
+  def exclusion(p: Predef.String): scala.Option[Predef.String] =
+    if (p.contains("/c++/") || p.contains("/plugin/include/") || p.contains("/googletest/")) scala.Some("C++ headers")
+    else if (p.endsWith("_temp.c")) scala.Some("seL4 build preprocessor inputs (linker script, bitfield specs)")
+    else if (p.endsWith("__rosidl_typesupport_fastrtps_c.h")) scala.Some("rosidl FastRTPS headers, C++ despite `.h`")
+    else scala.None
 
-  def walk(root: Os.Path): Vector[Predef.String] = {
+  def notC(p: Predef.String): Boolean = exclusion(p).nonEmpty
+
+  /** the C files under `root` and the files left out, by reason */
+  def walkWith(root: Os.Path): (Vector[Predef.String], scala.collection.immutable.Map[Predef.String, Int]) = {
     val skip = scala.collection.immutable.Set("target", ".git", "out")
     val r = scala.collection.mutable.ArrayBuffer[Predef.String]()
+    val ex = scala.collection.mutable.TreeMap[Predef.String, Int]()
     def rec(d: java.io.File): Unit = {
       val es = d.listFiles()
       if (es != null) for (e <- es.sortBy(_.getName) if !java.nio.file.Files.isSymbolicLink(e.toPath)) {
         if (e.isDirectory) {
           if (!skip.contains(e.getName)) rec(e)
-        } else if ((e.getName.endsWith(".c") || e.getName.endsWith(".h")) && !notC(e.getPath)) r += e.getPath
+        } else if (e.getName.endsWith(".c") || e.getName.endsWith(".h")) exclusion(e.getPath) match {
+          case scala.Some(why) => ex(why) = ex.getOrElse(why, 0) + 1
+          case _ => r += e.getPath
+        }
       }
     }
     if (root.exists) rec(new java.io.File(root.value.value))
-    r.toVector
+    (r.toVector, ex.toMap)
+  }
+
+  def walk(root: Os.Path): Vector[Predef.String] = walkWith(root)._1
+
+  def read(path: Predef.String): Predef.String =
+    new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path)), "UTF-8")
+
+  /** the git revision of the repository at or above `dir` (with ` (modified)` when its tree differs), or why not */
+  def revision(dir: Os.Path): Predef.String = {
+    def git(args: Predef.String*): Predef.String = try {
+      val pb = new java.lang.ProcessBuilder((Seq("git", "-C", dir.value.value) ++ args): _*).redirectErrorStream(true)
+      val pr = pb.start()
+      val out = new Predef.String(pr.getInputStream.readAllBytes(), "UTF-8").trim
+      if (pr.waitFor() == 0) out else ""
+    } catch { case _: Throwable => "" }
+    val head = git("rev-parse", "--short=12", "HEAD")
+    if (head.isEmpty) "not a git checkout"
+    else if (git("status", "--porcelain", "--untracked-files=no", ".").nonEmpty) s"$head (modified)" else head
   }
 
   /** source files with real syntax errors, in branches no configuration of theirs compiles (Codex p4b 7: the parser no
@@ -52,32 +86,64 @@ class CParserCorpusTest extends TestSuite {
   def knownDefect(path: Predef.String): scala.Option[scala.collection.immutable.Set[Int]] =
     knownDefects.find(d => path.endsWith("/" + d._1)).map(_._2)
 
-  /** per file: (path, bytes, symbols, parse errors and the first few, their lines, regions by kind, guessed symbols,
-    * ambiguities) */
-  case class Result(path: Predef.String, bytes: Int, symbols: Int, errors: Int, firstErrors: Seq[Predef.String],
+  /** per file: (path, bytes, tokens, symbols, parse errors and the first few, their lines, regions by kind and the
+    * tokens in them, guessed symbols, ambiguities, the opaque regions' reasons) */
+  case class Result(path: Predef.String, bytes: Int, tokens: Long, symbols: Int, errors: Int, firstErrors: Seq[Predef.String],
                     errorLines: scala.collection.immutable.Set[Int], opaque: Int, recovered: Int, uncertain: Int,
-                    guessed: Int, ambiguities: Int)
+                    opaqueTokens: Long, recoveredTokens: Long, uncertainTokens: Long, guessed: Int, ambiguities: Int,
+                    opaqueReasons: Seq[Predef.String])
 
-  def parseFile(path: Predef.String): Result = {
-    val text = new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path)), "UTF-8")
+  /** the reason of a region without its own text (`conditional branch not parsed (§6.2): #if A` gives its first part) */
+  def reasonKind(reason: Predef.String): Predef.String = {
+    val i = reason.indexOf(": ")
+    if (i >= 0) reason.substring(0, i) else reason
+  }
+
+  def parseText(path: Predef.String, text: Predef.String): Result = {
     val r = Reporter.create
     val idx = CSyntax.parse(SourceText.create(Some(String(path)), String(text)), r)
     val pe = r.errors.elements.filter(_.kind.value == "CParser")
     val rs = idx.regions.elements
-    Result(path = path, bytes = text.length, symbols = idx.symbols.size.toInt, errors = pe.size,
+    val offs = idx.tokens.tokens.elements.filter(_.kind != CTokenKind.Eof).map(_.span.offset.toLong).toArray
+    /** the tokens in the regions of `kind`, overlapping regions merged */
+    def inRegions(kind: RegionKind.Type): Long = {
+      val spans = rs.filter(_.kind == kind).map(g => (g.span.offset.toLong, g.span.offset.toLong + g.span.length.toLong)).sortBy(_._1)
+      var n = 0L
+      var end = -1L
+      for ((a0, b) <- spans) {
+        val a = scala.math.max(a0, end)
+        if (b > a) {
+          val lo = java.util.Arrays.binarySearch(offs, a) match { case i if i >= 0 => i; case i => -i - 1 }
+          val hi = java.util.Arrays.binarySearch(offs, b) match { case i if i >= 0 => i; case i => -i - 1 }
+          n += hi - lo
+          end = b
+        }
+      }
+      n
+    }
+    Result(path = path, bytes = text.length, tokens = offs.length.toLong, symbols = idx.symbols.size.toInt, errors = pe.size,
       firstErrors = pe.take(3).map(m => s"${m.posOpt.get.beginLine}:${m.posOpt.get.beginColumn} ${m.text}"),
       errorLines = pe.map(_.posOpt.get.beginLine.toInt).toSet,
       opaque = rs.count(_.kind == RegionKind.Opaque), recovered = rs.count(_.kind == RegionKind.Recovered),
-      uncertain = rs.count(_.kind == RegionKind.Uncertain), guessed = idx.symbols.elements.count(_.guessed.value),
-      ambiguities = idx.ambiguities.size.toInt)
+      uncertain = rs.count(_.kind == RegionKind.Uncertain), opaqueTokens = inRegions(RegionKind.Opaque),
+      recoveredTokens = inRegions(RegionKind.Recovered), uncertainTokens = inRegions(RegionKind.Uncertain),
+      guessed = idx.symbols.elements.count(_.guessed.value), ambiguities = idx.ambiguities.size.toInt,
+      opaqueReasons = rs.filter(_.kind == RegionKind.Opaque).map(g => reasonKind(g.reason.value)))
   }
 
-  def run(label: Predef.String, files: Vector[Predef.String]): Unit = {
+  def parseFile(path: Predef.String): Result = parseText(path, read(path))
+
+  /** parses `files` (or, for bundle entries, the given texts), prints the counts and the manifest, and fails on any
+    * error or crash but the known defects */
+  def run(label: Predef.String, files: Vector[Predef.String], roots: Seq[(Predef.String, Os.Path)] = Seq(),
+          excluded: scala.collection.immutable.Map[Predef.String, Int] = scala.collection.immutable.Map(),
+          texts: scala.collection.immutable.Map[Predef.String, Predef.String] = scala.collection.immutable.Map()): Unit = {
     val t0 = System.nanoTime
     // (in parallel across files; the results are reported in path order)
-    val rs = files.par.map(f => try parseFile(f) catch {
-      case e: Throwable => Result(path = f, bytes = 0, symbols = 0, errors = -1, firstErrors = Seq(s"CRASH $e"),
-        errorLines = scala.collection.immutable.Set(), opaque = 0, recovered = 0, uncertain = 0, guessed = 0, ambiguities = 0)
+    val rs = files.par.map(f => try (if (texts.contains(f)) parseText(f, texts(f)) else parseFile(f)) catch {
+      case e: Throwable => Result(path = f, bytes = 0, tokens = 0, symbols = 0, errors = -1, firstErrors = Seq(s"CRASH $e"),
+        errorLines = scala.collection.immutable.Set(), opaque = 0, recovered = 0, uncertain = 0, opaqueTokens = 0,
+        recoveredTokens = 0, uncertainTokens = 0, guessed = 0, ambiguities = 0, opaqueReasons = Seq())
     }).seq.sortBy(_.path)
     val ms = (System.nanoTime - t0) / 1000000
     // (a known defect must be reported on exactly its lines)
@@ -88,6 +154,18 @@ class CParserCorpusTest extends TestSuite {
       f"uncertain=${rs.map(_.uncertain).sum} guessedSymbols=${rs.map(_.guessed.toLong).sum} " +
       f"ambiguities=${rs.map(_.ambiguities).sum} knownDefectFiles=$defects ms=$ms")
     for (b <- bad.take(20)) println(s"[ccorpus]   ${b.path}: ${b.errors} ${b.firstErrors.mkString("; ")}")
+    // the manifest (criterion 2)
+    val toks = rs.map(_.tokens).sum
+    val (ot, rt, ut) = (rs.map(_.opaqueTokens).sum, rs.map(_.recoveredTokens).sum, rs.map(_.uncertainTokens).sum)
+    def pct(n: Long): Predef.String = f"${if (toks == 0) 0.0 else 100.0 * n / toks}%.2f%%"
+    for ((name, root) <- roots) println(s"[ccorpus] manifest $label: root $name ${root.value} at ${revision(root)}")
+    println(s"[ccorpus] manifest $label: files=${rs.size} bytes=${rs.map(_.bytes.toLong).sum} tokens=$toks " +
+      s"parsedTokens=${toks - ot - rt} (outside opaque and recovered regions; uncertain among them: $ut, ${pct(ut)}) " +
+      s"opaqueTokens=$ot (${pct(ot)}) recoveredTokens=$rt (${pct(rt)}) errorFiles=${rs.count(_.errors != 0)} " +
+      s"knownDefectFiles=$defects")
+    for ((why, n) <- excluded) println(s"[ccorpus] manifest $label: left out $n files: $why")
+    val reasons = rs.flatMap(_.opaqueReasons).groupBy(x => x).map(e => (e._1, e._2.size)).toVector.sortBy(e => (-e._2, e._1))
+    for ((why, n) <- reasons) println(s"[ccorpus] manifest $label: opaque $n: $why")
     assert(bad.isEmpty, s"$label: ${bad.size} files with parse errors or crashes")
   }
 
@@ -114,14 +192,103 @@ class CParserCorpusTest extends TestSuite {
   val tests = Tests {
 
     * - {
-      run("resources", walk(testRoot / "resources"))
+      val (files, ex) = walkWith(testRoot / "resources")
+      run("resources", files, Seq(("test resources", testRoot / "resources")), ex)
+    }
+
+    * - {
+      // the generated C that is not on disk: the expected-result bundles (§10, corpus construction)
+      val entries = ParserCorpus.bundleEntries(testRoot, Vector(".c", ".h"))
+      run("bundles", entries.map(_._1), Seq(("test resources", testRoot / "resources")), scala.collection.immutable.Map(), entries.toMap)
+      assert(entries.nonEmpty)
+    }
+
+    * - {
+      // the codegen output the suites leave under `results/` (git-ignored, there after a run of the suites)
+      val (files, ex) = walkWith(testRoot / "results")
+      if (files.isEmpty) println("[ccorpus] results: no codegen output under results/; skipped")
+      else run("results", files, Seq(("test results", testRoot / "results")), ex)
     }
 
     * - {
       val home = Os.home / "devel" / "git"
-      val files = walk(home / "sddf") ++ walk(home / "microkit")
-      if (files.isEmpty) println("[ccorpus] sDDF+Microkit: not checked out; skipped")
-      else run("sDDF+Microkit", files)
+      val (s, sx) = walkWith(home / "sddf")
+      val (m, mx) = walkWith(home / "microkit")
+      val ex = (sx.keySet ++ mx.keySet).map(k => (k, sx.getOrElse(k, 0) + mx.getOrElse(k, 0))).toMap
+      if (s.isEmpty && m.isEmpty) println("[ccorpus] sDDF+Microkit: not checked out; skipped")
+      else run("sDDF+Microkit", s ++ m, Seq(("sDDF", home / "sddf"), ("Microkit", home / "microkit")), ex)
+    }
+
+    * - {
+      // criterion 9 (§4 protocol): two warm-up rounds, then five timed ones (median, min, max); the spike's lex + top-level
+      // scan and the old reporting scanner (on the files it accepts) for comparison
+      def stats(ns: Seq[Long]): Predef.String = {
+        val v = ns.sorted
+        s"median ${v(v.size / 2) / 1000000} ms (min ${v.head / 1000000}, max ${v.last / 1000000})"
+      }
+      def rounds(f: () => Unit): Seq[Long] = {
+        f()
+        f()
+        (0 until 5).map { _ =>
+          val t0 = System.nanoTime
+          f()
+          System.nanoTime - t0
+        }
+      }
+      val files = walk(testRoot / "resources")
+      val bytes = files.map(f => new java.io.File(f).length).sum
+      val newAll = rounds(() => files.foreach(f => CSyntax.parse(SourceText.create(Some(String(f)), String(read(f))), Reporter.create)))
+      val spikeAll = rounds(() => files.foreach(f => CTopLevel.scan(CLexer.lex(SourceText.create(Some(String(f)), String(read(f))), Reporter.create))))
+      println(s"[ccorpus] bench resources (${files.size} files, $bytes bytes, one thread, incl. reads): new lex+parse+index " +
+        s"${stats(newAll)}; spike lex+scan ${stats(spikeAll)}")
+      // the old scanner and the new parser on the files the old one accepts
+      System.setProperty("org.sireum.silenthalt", "true")
+      val accepted = try files.filter(f => try { CParser.parse(Os.path(f), Os.path(f).up, Reporter.create); true } catch { case _: Throwable => false })
+        finally System.setProperty("org.sireum.silenthalt", "false")
+      val oldT = rounds(() => accepted.foreach(f => CParser.parse(Os.path(f), Os.path(f).up, Reporter.create)))
+      val newT = rounds(() => accepted.foreach(f => CSyntax.parse(SourceText.create(Some(String(f)), String(read(f))), Reporter.create)))
+      println(s"[ccorpus] bench the ${accepted.size} files the old scanner accepts (incl. reads): new ${stats(newT)}; old ${stats(oldT)}")
+      // the largest file and a generated 10,000-line file, no I/O
+      val home = Os.home / "devel" / "git"
+      val all = files ++ walk(home / "sddf") ++ walk(home / "microkit")
+      val big = all.maxBy(f => new java.io.File(f).length)
+      val bigText = String(read(big))
+      val bigT = rounds(() => CSyntax.parse(SourceText.create(None(), bigText), Reporter.create))
+      println(s"[ccorpus] bench largest file $big (${bigText.value.count(_ == '\n')} lines, ${bigText.size} chars): ${stats(bigT)}")
+      val comp = files.filter(f => f.contains("/components/") && f.endsWith(".c")).maxBy(f => new java.io.File(f).length)
+      val unit = read(comp)
+      val lines = unit.count(_ == '\n')
+      val gen = String(Vector.fill(scala.math.max(1, 10000 / scala.math.max(1, lines)) + 1)(unit).mkString("\n"))
+      val genT = rounds(() => CSyntax.parse(SourceText.create(None(), gen), Reporter.create))
+      println(s"[ccorpus] bench generated ${gen.value.count(_ == '\n')} lines (copies of $comp): ${stats(genT)}")
+      assert(genT.sorted.apply(2) < 1000000000L, "a 10,000-line generated file takes a second or more")
+      // lookups on a built index (memoized tables built by the first call): of the ten largest test-resource files, the
+      // one with the most symbols that has named tags
+      val (lookupFile, idx) = files.sortBy(f => -new java.io.File(f).length).take(10)
+        .map(f => (f, CSyntax.parse(SourceText.create(None(), String(read(f))), Reporter.create)))
+        .filter(_._2.symbols.elements.exists(x => x.isTag.value && x.name.value.nonEmpty)).maxBy(_._2.symbols.size.toInt)
+      println(s"[ccorpus] bench lookups on $lookupFile (${idx.symbols.size} symbols)")
+      val syms = idx.symbols.elements.toVector
+      val names = syms.filter(_.name.value.nonEmpty).map(_.name).distinct.take(1000)
+      val offsets = syms.map(_.nameSpan.offset).take(1000)
+      val tags = syms.filter(s => s.isTag.value && s.name.value.nonEmpty).map(_.name).distinct.take(200)
+      def perCall(label: Predef.String, n: Int, f: Int => Unit): Unit = {
+        f(0)
+        val ts = (0 until 5).map { _ =>
+          val t0 = System.nanoTime
+          var i = 0
+          while (i < n) { f(i); i += 1 }
+          (System.nanoTime - t0) / n
+        }.sorted
+        println(s"[ccorpus] bench lookup $label: median ${ts(2)} ns per call (min ${ts.head}, max ${ts.last}; $n calls a round)")
+        assert(ts(2) < 1000000L, s"$label: a lookup took a millisecond or more")
+      }
+      perCall("function(name)", 100000, i => idx.function(names(i % names.size)))
+      perCall("global(name)", 100000, i => idx.global(names(i % names.size)))
+      perCall("symbolAt(offset)", 100000, i => idx.symbolAt(offsets(i % offsets.size)))
+      perCall("bindings(file scope, name)", 100000, i => idx.bindings(Z(0), names(i % names.size)))
+      assert(tags.nonEmpty)
+      perCall("fields(tag)", 20000, i => idx.fields(tags(i % tags.size)))
     }
 
     * - {
