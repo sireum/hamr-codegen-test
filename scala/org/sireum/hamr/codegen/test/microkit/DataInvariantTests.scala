@@ -451,8 +451,9 @@ class DataInvariantTests extends TestSuite with TestScratch {
       "// D-Inv Contracts::Temp (field t) data_inv::Contracts::D_Inv_Temp_spec(value.t), ensures"), prod)
     // an array: one combined (quantified) clause
     assert(prod.contains("value: Contracts::Temps) requires // D-Inv Contracts::Temps data_inv::Contracts::D_Inv_Temps_spec(value), ensures"), prod)
-    // an out event data port's setter too
-    assert(prod.contains("value: Contracts::Temp) requires // D-Inv Contracts::Temp::Bounds data_inv::Contracts::Temp_Bounds_spec(value), ensures"), prod)
+    // an out event data port's setter too, after its integration guarantee
+    assert(prod.contains("value: Contracts::Temp) requires // guarantee HotAlarmSent value.degrees >= 30i32, " +
+      "// D-Inv Contracts::Temp::Bounds data_inv::Contracts::Temp_Bounds_spec(value), ensures"), prod)
     // the raw and the public getter of an in data port
     assert("data_inv::Contracts::D_Inv_Temp_spec\\(res\\)".r.findAllIn(prod).size == 2, prod)
     val cons = squash(bridge(contractCrates, "consumer_consumer"))
@@ -493,6 +494,19 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(cons.contains("final(api).setting_put, // D-Inv Contracts::Temp::Bounds, out port setting data_inv::Contracts::Temp_Bounds_spec(final(api).setting), " +
       "// D-Inv Contracts::Temp, out port setting data_inv::Contracts::D_Inv_Temp_spec(final(api).setting), // END MARKER INITIALIZATION ENSURES"), cons)
     assert(cons.contains("requires // PLACEHOLDER MARKER NOTIFY REQUIRES ensures // PLACEHOLDER MARKER NOTIFY ENSURES"), cons)
+  }
+
+  // B1 (plan step 4): an in port's integration assume is also a compute `requires` on its ghost
+  // state, after the AADL requirement and before the D-Inv clauses
+  "contracts: an in port's integration assume is a compute requires (B1)" in {
+    val watch = squash(app(contractCrates, "watcher_watcher"))
+    val b1 = "(old(api).alarm.is_none() || // assume HotAlarm old(api).alarm.unwrap().degrees >= 30i32)"
+    assert(watch.contains(b1), watch)
+    val start = watch.indexOf("// BEGIN MARKER TIME TRIGGERED REQUIRES")
+    val iAadl = watch.indexOf("old(api).alarm_alert.is_none()", start)
+    val iB1 = watch.indexOf(b1, start)
+    val iDInv = watch.indexOf("// D-Inv Contracts::Temp, state variable seen", start)
+    assert(start >= 0 && iAadl > start && iB1 > iAadl && iDInv > iB1, watch)
   }
 
   "contracts: the R2U2 verdict handler keeps the D-Inv of state and in ports" in {
@@ -627,7 +641,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     // compute puts no out data port (their D-Inv carries over) and forwards a getter's value
     edit(prod, "log_info(\"compute entrypoint invoked\");",
       """let s = read_setting(api);
-        |      if s.degrees > 0i32 { api.put_alarm(s); }""".stripMargin)
+        |      if s.degrees >= 30i32 { api.put_alarm(s); }""".stripMargin)
     // a helper gets the D-Inv from the getter
     edit(prod, "// PLACEHOLDER MARKER GUMBO METHODS",
       """pub fn read_setting<API: producer_producer_Full_Api>(api: &mut producer_producer_Application_Api<API>) -> (r: Contracts::Temp)
@@ -659,13 +673,13 @@ class DataInvariantTests extends TestSuite with TestScratch {
       assert(prodOk, s"the producer does not verify:\n$prodOut")
 
       // a put of a value that breaks a clause: the error names the clause
-      prod.writeOver(String(good.replace("if s.degrees > 0i32 { api.put_alarm(s); }",
+      prod.writeOver(String(good.replace("if s.degrees >= 30i32 { api.put_alarm(s); }",
         "api.put_alarm(Contracts::Temp { degrees: 500i32 });")))
       val (putOk, putOut) = verus(crates / "producer_producer")
       assert(!putOk && putOut.contains("Temp_Bounds_spec"), s"a bad put verified:\n$putOut")
 
       // compute leaves the state variable outside its D-Inv
-      prod.writeOver(String(good.replace("if s.degrees > 0i32 { api.put_alarm(s); }",
+      prod.writeOver(String(good.replace("if s.degrees >= 30i32 { api.put_alarm(s); }",
         "self.last = Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 3i32 }; self.last.t = Contracts::Temp { degrees: 900i32 };")))
       val (stateOk, stateOut) = verus(crates / "producer_producer")
       assert(!stateOk && stateOut.contains("postcondition not satisfied") && stateOut.contains("final(self).last"), s"a bad state verified:\n$stateOut")
@@ -692,7 +706,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
   // Codex step 3 implementation review: the R2U2 verdict handler keeps the state variable's
   // D-Inv.  The crate's spec.bin comes from r2u2_cli; an empty one stands in (make -o), since
   // only verification runs here.
-  "Verus: the R2U2 verdict handler must keep the state variable's D-Inv" in {
+  "Verus: the R2U2 verdict handler must keep the state variable's D-Inv; compute has B1's requires" in {
     if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
     val crates = scratch / "watcher-verify" / "crates"
     crates.removeAll()
@@ -701,8 +715,13 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val crate = crates / "watcher_watcher"
     val spec = crate / "src" / "component" / "spec.bin"
     spec.writeOver(String(""))
-    edit(app(crates, "watcher_watcher"), "log_info(\"initialize entrypoint invoked\");",
+    val watcherApp = app(crates, "watcher_watcher")
+    edit(watcherApp, "log_info(\"initialize entrypoint invoked\");",
       "self.seen = Contracts::Temp { degrees: 0i32 };")
+    // B1 (plan step 4): without calling the getter, compute knows the in port's integration assume
+    edit(watcherApp, "let alarm = api.get_alarm();", "")
+    edit(watcherApp, "log_info(\"compute entrypoint invoked\");",
+      "assert(api.alarm.is_none() || api.alarm.unwrap().degrees >= 30i32);")
     def run(): (Boolean, Predef.String) = {
       val r = Os.proc(ISZ[String]("make", "-o", "src/component/spec.bin", "-o", "r2u2_cli", "verus")).at(crate).run()
       (r.ok, s"${r.out}\n${r.err}")

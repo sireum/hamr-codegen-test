@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/sysml-contracts\/Contracts.sysml"
             },
-            "beginLine" : 143,
+            "beginLine" : 151,
             "beginColumn" : 4,
-            "endLine" : 160,
+            "endLine" : 168,
             "endColumn" : 4,
-            "offset" : 5053,
+            "offset" : 5383,
             "length" : 919
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 144,
+                "beginLine" : 152,
                 "beginColumn" : 8,
-                "endLine" : 144,
+                "endLine" : 152,
                 "endColumn" : 23,
-                "offset" : 5091,
+                "offset" : 5421,
                 "length" : 15
               }
             }
@@ -92,11 +92,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 139,
+                    "beginLine" : 147,
                     "beginColumn" : 8,
-                    "endLine" : 139,
+                    "endLine" : 147,
                     "endColumn" : 46,
-                    "offset" : 4957,
+                    "offset" : 5287,
                     "length" : 38
                   }
                 }
@@ -127,11 +127,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 140,
+                    "beginLine" : 148,
                     "beginColumn" : 8,
-                    "endLine" : 140,
+                    "endLine" : 148,
                     "endColumn" : 43,
-                    "offset" : 5005,
+                    "offset" : 5335,
                     "length" : 35
                   }
                 }
@@ -171,11 +171,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 145,
+                "beginLine" : 153,
                 "beginColumn" : 8,
-                "endLine" : 145,
+                "endLine" : 153,
                 "endColumn" : 33,
-                "offset" : 5116,
+                "offset" : 5446,
                 "length" : 25
               }
             }
@@ -205,11 +205,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 104,
+                    "beginLine" : 112,
                     "beginColumn" : 8,
-                    "endLine" : 104,
+                    "endLine" : 112,
                     "endColumn" : 57,
-                    "offset" : 3348,
+                    "offset" : 3678,
                     "length" : 49
                   }
                 }
@@ -243,11 +243,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 104,
+                        "beginLine" : 112,
                         "beginColumn" : 8,
-                        "endLine" : 104,
+                        "endLine" : 112,
                         "endColumn" : 57,
-                        "offset" : 3348,
+                        "offset" : 3678,
                         "length" : 49
                       }
                     }
@@ -280,11 +280,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 105,
+                    "beginLine" : 113,
                     "beginColumn" : 8,
-                    "endLine" : 105,
+                    "endLine" : 113,
                     "endColumn" : 53,
-                    "offset" : 3407,
+                    "offset" : 3737,
                     "length" : 45
                   }
                 }
@@ -318,11 +318,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 105,
+                        "beginLine" : 113,
                         "beginColumn" : 8,
-                        "endLine" : 105,
+                        "endLine" : 113,
                         "endColumn" : 53,
-                        "offset" : 3407,
+                        "offset" : 3737,
                         "length" : 45
                       }
                     }
@@ -355,11 +355,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 106,
+                    "beginLine" : 114,
                     "beginColumn" : 8,
-                    "endLine" : 106,
+                    "endLine" : 114,
                     "endColumn" : 57,
-                    "offset" : 3462,
+                    "offset" : 3792,
                     "length" : 49
                   }
                 }
@@ -393,11 +393,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 106,
+                        "beginLine" : 114,
                         "beginColumn" : 8,
-                        "endLine" : 106,
+                        "endLine" : 114,
                         "endColumn" : 57,
-                        "offset" : 3462,
+                        "offset" : 3792,
                         "length" : 49
                       }
                     }
@@ -430,11 +430,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 107,
+                    "beginLine" : 115,
                     "beginColumn" : 8,
-                    "endLine" : 107,
+                    "endLine" : 115,
                     "endColumn" : 53,
-                    "offset" : 3521,
+                    "offset" : 3851,
                     "length" : 45
                   }
                 }
@@ -468,11 +468,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 107,
+                        "beginLine" : 115,
                         "beginColumn" : 8,
-                        "endLine" : 107,
+                        "endLine" : 115,
                         "endColumn" : 53,
-                        "offset" : 3521,
+                        "offset" : 3851,
                         "length" : 45
                       }
                     }
@@ -505,11 +505,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 108,
+                    "beginLine" : 116,
                     "beginColumn" : 8,
-                    "endLine" : 108,
+                    "endLine" : 116,
                     "endColumn" : 38,
-                    "offset" : 3576,
+                    "offset" : 3906,
                     "length" : 30
                   }
                 }
@@ -539,11 +539,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 108,
+                        "beginLine" : 116,
                         "beginColumn" : 8,
-                        "endLine" : 108,
+                        "endLine" : 116,
                         "endColumn" : 38,
-                        "offset" : 3576,
+                        "offset" : 3906,
                         "length" : 30
                       }
                     }
@@ -578,11 +578,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 109,
+                    "beginLine" : 117,
                     "beginColumn" : 8,
-                    "endLine" : 109,
+                    "endLine" : 117,
                     "endColumn" : 31,
-                    "offset" : 3616,
+                    "offset" : 3946,
                     "length" : 23
                   }
                 }
@@ -616,7 +616,7 @@
                         "beginColumn" : 8,
                         "endLine" : 53,
                         "endColumn" : 57,
-                        "offset" : 1877,
+                        "offset" : 1922,
                         "length" : 49
                       }
                     }
@@ -654,7 +654,7 @@
                             "beginColumn" : 8,
                             "endLine" : 53,
                             "endColumn" : 57,
-                            "offset" : 1877,
+                            "offset" : 1922,
                             "length" : 49
                           }
                         }
@@ -691,7 +691,7 @@
                         "beginColumn" : 8,
                         "endLine" : 54,
                         "endColumn" : 53,
-                        "offset" : 1936,
+                        "offset" : 1981,
                         "length" : 45
                       }
                     }
@@ -729,7 +729,7 @@
                             "beginColumn" : 8,
                             "endLine" : 54,
                             "endColumn" : 53,
-                            "offset" : 1936,
+                            "offset" : 1981,
                             "length" : 45
                           }
                         }
@@ -766,7 +766,7 @@
                         "beginColumn" : 8,
                         "endLine" : 55,
                         "endColumn" : 57,
-                        "offset" : 1991,
+                        "offset" : 2036,
                         "length" : 49
                       }
                     }
@@ -804,7 +804,7 @@
                             "beginColumn" : 8,
                             "endLine" : 55,
                             "endColumn" : 57,
-                            "offset" : 1991,
+                            "offset" : 2036,
                             "length" : 49
                           }
                         }
@@ -841,7 +841,7 @@
                         "beginColumn" : 8,
                         "endLine" : 56,
                         "endColumn" : 53,
-                        "offset" : 2050,
+                        "offset" : 2095,
                         "length" : 45
                       }
                     }
@@ -879,7 +879,7 @@
                             "beginColumn" : 8,
                             "endLine" : 56,
                             "endColumn" : 53,
-                            "offset" : 2050,
+                            "offset" : 2095,
                             "length" : 45
                           }
                         }
@@ -916,7 +916,7 @@
                         "beginColumn" : 8,
                         "endLine" : 57,
                         "endColumn" : 38,
-                        "offset" : 2105,
+                        "offset" : 2150,
                         "length" : 30
                       }
                     }
@@ -950,7 +950,7 @@
                             "beginColumn" : 8,
                             "endLine" : 57,
                             "endColumn" : 38,
-                            "offset" : 2105,
+                            "offset" : 2150,
                             "length" : 30
                           }
                         }
@@ -995,7 +995,7 @@
                         "beginColumn" : 8,
                         "endLine" : 48,
                         "endColumn" : 52,
-                        "offset" : 1710,
+                        "offset" : 1755,
                         "length" : 44
                       }
                     }
@@ -1026,7 +1026,7 @@
                         "beginColumn" : 8,
                         "endLine" : 47,
                         "endColumn" : 65,
-                        "offset" : 1643,
+                        "offset" : 1688,
                         "length" : 57
                       }
                     }
@@ -1072,7 +1072,7 @@
                         "beginColumn" : 8,
                         "endLine" : 45,
                         "endColumn" : 50,
-                        "offset" : 1549,
+                        "offset" : 1594,
                         "length" : 42
                       }
                     }
@@ -1103,7 +1103,7 @@
                         "beginColumn" : 8,
                         "endLine" : 46,
                         "endColumn" : 40,
-                        "offset" : 1601,
+                        "offset" : 1646,
                         "length" : 32
                       }
                     }
@@ -1138,7 +1138,7 @@
                         "beginColumn" : 8,
                         "endLine" : 49,
                         "endColumn" : 56,
-                        "offset" : 1764,
+                        "offset" : 1809,
                         "length" : 48
                       }
                     }
@@ -1169,11 +1169,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 155,
+                        "beginLine" : 163,
                         "beginColumn" : 8,
-                        "endLine" : 155,
+                        "endLine" : 163,
                         "endColumn" : 97,
-                        "offset" : 5639,
+                        "offset" : 5969,
                         "length" : 89
                       }
                     }
@@ -1192,11 +1192,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 155,
+                            "beginLine" : 163,
                             "beginColumn" : 8,
-                            "endLine" : 155,
+                            "endLine" : 163,
                             "endColumn" : 97,
-                            "offset" : 5639,
+                            "offset" : 5969,
                             "length" : 89
                           }
                         }
@@ -1236,7 +1236,7 @@
                               "beginColumn" : 16,
                               "endLine" : 61,
                               "endColumn" : 29,
-                              "offset" : 2201,
+                              "offset" : 2246,
                               "length" : 13
                             }
                           }
@@ -1267,11 +1267,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-contracts\/Contracts.sysml"
                                     },
-                                    "beginLine" : 68,
+                                    "beginLine" : 72,
                                     "beginColumn" : 25,
-                                    "endLine" : 68,
+                                    "endLine" : 72,
                                     "endColumn" : 28,
-                                    "offset" : 2375,
+                                    "offset" : 2600,
                                     "length" : 4
                                   }
                                 }
@@ -1287,11 +1287,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 68,
+                                  "beginLine" : 72,
                                   "beginColumn" : 25,
-                                  "endLine" : 68,
+                                  "endLine" : 72,
                                   "endColumn" : 28,
-                                  "offset" : 2375,
+                                  "offset" : 2600,
                                   "length" : 4
                                 }
                               },
@@ -1332,11 +1332,11 @@
                                               "type" : "Some",
                                               "value" : "\/sysml-contracts\/Contracts.sysml"
                                             },
-                                            "beginLine" : 71,
+                                            "beginLine" : 75,
                                             "beginColumn" : 20,
-                                            "endLine" : 71,
+                                            "endLine" : 75,
                                             "endColumn" : 23,
-                                            "offset" : 2438,
+                                            "offset" : 2663,
                                             "length" : 4
                                           }
                                         }
@@ -1352,11 +1352,11 @@
                                             "type" : "Some",
                                             "value" : "\/sysml-contracts\/Contracts.sysml"
                                           },
-                                          "beginLine" : 71,
+                                          "beginLine" : 75,
                                           "beginColumn" : 20,
-                                          "endLine" : 71,
+                                          "endLine" : 75,
                                           "endColumn" : 23,
-                                          "offset" : 2438,
+                                          "offset" : 2663,
                                           "length" : 4
                                         }
                                       },
@@ -1382,11 +1382,11 @@
                                           "type" : "Some",
                                           "value" : "\/sysml-contracts\/Contracts.sysml"
                                         },
-                                        "beginLine" : 71,
+                                        "beginLine" : 75,
                                         "beginColumn" : 25,
-                                        "endLine" : 71,
+                                        "endLine" : 75,
                                         "endColumn" : 29,
-                                        "offset" : 2443,
+                                        "offset" : 2668,
                                         "length" : 5
                                       }
                                     }
@@ -1404,11 +1404,11 @@
                                         "type" : "Some",
                                         "value" : "\/sysml-contracts\/Contracts.sysml"
                                       },
-                                      "beginLine" : 71,
+                                      "beginLine" : 75,
                                       "beginColumn" : 20,
-                                      "endLine" : 71,
+                                      "endLine" : 75,
                                       "endColumn" : 29,
-                                      "offset" : 2438,
+                                      "offset" : 2663,
                                       "length" : 10
                                     }
                                   },
@@ -1438,11 +1438,11 @@
                                             "type" : "Some",
                                             "value" : "\/sysml-contracts\/Contracts.sysml"
                                           },
-                                          "beginLine" : 71,
+                                          "beginLine" : 75,
                                           "beginColumn" : 37,
-                                          "endLine" : 71,
+                                          "endLine" : 75,
                                           "endColumn" : 39,
-                                          "offset" : 2455,
+                                          "offset" : 2680,
                                           "length" : 3
                                         }
                                       }
@@ -1461,11 +1461,11 @@
                                         "type" : "Some",
                                         "value" : "\/sysml-contracts\/Contracts.sysml"
                                       },
-                                      "beginLine" : 71,
+                                      "beginLine" : 75,
                                       "beginColumn" : 34,
-                                      "endLine" : 71,
+                                      "endLine" : 75,
                                       "endColumn" : 40,
-                                      "offset" : 2452,
+                                      "offset" : 2677,
                                       "length" : 6
                                     }
                                   },
@@ -1484,11 +1484,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-contracts\/Contracts.sysml"
                                     },
-                                    "beginLine" : 71,
+                                    "beginLine" : 75,
                                     "beginColumn" : 20,
-                                    "endLine" : 71,
+                                    "endLine" : 75,
                                     "endColumn" : 40,
-                                    "offset" : 2438,
+                                    "offset" : 2663,
                                     "length" : 20
                                   }
                                 },
@@ -1507,11 +1507,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 71,
+                                  "beginLine" : 75,
                                   "beginColumn" : 20,
-                                  "endLine" : 71,
+                                  "endLine" : 75,
                                   "endColumn" : 40,
-                                  "offset" : 2438,
+                                  "offset" : 2663,
                                   "length" : 20
                                 }
                               }
@@ -1526,11 +1526,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 70,
+                                  "beginLine" : 74,
                                   "beginColumn" : 16,
-                                  "endLine" : 71,
+                                  "endLine" : 75,
                                   "endColumn" : 41,
-                                  "offset" : 2398,
+                                  "offset" : 2623,
                                   "length" : 61
                                 }
                               }
@@ -1549,11 +1549,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-contracts\/Contracts.sysml"
                               },
-                              "beginLine" : 67,
+                              "beginLine" : 71,
                               "beginColumn" : 12,
-                              "endLine" : 71,
+                              "endLine" : 75,
                               "endColumn" : 41,
-                              "offset" : 2339,
+                              "offset" : 2564,
                               "length" : 120
                             }
                           }
@@ -1596,7 +1596,7 @@
                                             "beginColumn" : 20,
                                             "endLine" : 65,
                                             "endColumn" : 26,
-                                            "offset" : 2300,
+                                            "offset" : 2345,
                                             "length" : 7
                                           }
                                         }
@@ -1616,7 +1616,7 @@
                                           "beginColumn" : 20,
                                           "endLine" : 65,
                                           "endColumn" : 26,
-                                          "offset" : 2300,
+                                          "offset" : 2345,
                                           "length" : 7
                                         }
                                       },
@@ -1646,7 +1646,7 @@
                                         "beginColumn" : 28,
                                         "endLine" : 65,
                                         "endColumn" : 32,
-                                        "offset" : 2308,
+                                        "offset" : 2353,
                                         "length" : 5
                                       }
                                     }
@@ -1668,7 +1668,7 @@
                                       "beginColumn" : 20,
                                       "endLine" : 65,
                                       "endColumn" : 32,
-                                      "offset" : 2300,
+                                      "offset" : 2345,
                                       "length" : 13
                                     }
                                   },
@@ -1702,7 +1702,7 @@
                                           "beginColumn" : 40,
                                           "endLine" : 65,
                                           "endColumn" : 42,
-                                          "offset" : 2320,
+                                          "offset" : 2365,
                                           "length" : 3
                                         }
                                       }
@@ -1725,7 +1725,7 @@
                                       "beginColumn" : 37,
                                       "endLine" : 65,
                                       "endColumn" : 43,
-                                      "offset" : 2317,
+                                      "offset" : 2362,
                                       "length" : 6
                                     }
                                   },
@@ -1748,7 +1748,7 @@
                                     "beginColumn" : 20,
                                     "endLine" : 65,
                                     "endColumn" : 43,
-                                    "offset" : 2300,
+                                    "offset" : 2345,
                                     "length" : 23
                                   }
                                 },
@@ -1771,7 +1771,7 @@
                                   "beginColumn" : 20,
                                   "endLine" : 65,
                                   "endColumn" : 43,
-                                  "offset" : 2300,
+                                  "offset" : 2345,
                                   "length" : 23
                                 }
                               }
@@ -1790,8 +1790,239 @@
                                   "beginColumn" : 16,
                                   "endLine" : 65,
                                   "endColumn" : 44,
-                                  "offset" : 2257,
+                                  "offset" : 2302,
                                   "length" : 67
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type" : "GclGuarantee",
+                            "id" : "HotAlarmSent",
+                            "descriptor" : {
+                              "type" : "None"
+                            },
+                            "exp" : {
+                              "type" : "org.sireum.lang.ast.Exp.Binary",
+                              "left" : {
+                                "type" : "org.sireum.lang.ast.Exp.Select",
+                                "receiverOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "org.sireum.lang.ast.Exp.Ident",
+                                    "id" : {
+                                      "type" : "org.sireum.lang.ast.Id",
+                                      "value" : "alarm",
+                                      "attr" : {
+                                        "type" : "org.sireum.lang.ast.Attr",
+                                        "posOpt" : {
+                                          "type" : "Some",
+                                          "value" : {
+                                            "type" : "Position",
+                                            "uriOpt" : {
+                                              "type" : "Some",
+                                              "value" : "\/sysml-contracts\/Contracts.sysml"
+                                            },
+                                            "beginLine" : 69,
+                                            "beginColumn" : 20,
+                                            "endLine" : 69,
+                                            "endColumn" : 24,
+                                            "offset" : 2524,
+                                            "length" : 5
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "attr" : {
+                                      "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                      "posOpt" : {
+                                        "type" : "Some",
+                                        "value" : {
+                                          "type" : "Position",
+                                          "uriOpt" : {
+                                            "type" : "Some",
+                                            "value" : "\/sysml-contracts\/Contracts.sysml"
+                                          },
+                                          "beginLine" : 69,
+                                          "beginColumn" : 20,
+                                          "endLine" : 69,
+                                          "endColumn" : 24,
+                                          "offset" : 2524,
+                                          "length" : 5
+                                        }
+                                      },
+                                      "resOpt" : {
+                                        "type" : "None"
+                                      },
+                                      "typedOpt" : {
+                                        "type" : "None"
+                                      }
+                                    }
+                                  }
+                                },
+                                "id" : {
+                                  "type" : "org.sireum.lang.ast.Id",
+                                  "value" : "degrees",
+                                  "attr" : {
+                                    "type" : "org.sireum.lang.ast.Attr",
+                                    "posOpt" : {
+                                      "type" : "Some",
+                                      "value" : {
+                                        "type" : "Position",
+                                        "uriOpt" : {
+                                          "type" : "Some",
+                                          "value" : "\/sysml-contracts\/Contracts.sysml"
+                                        },
+                                        "beginLine" : 69,
+                                        "beginColumn" : 26,
+                                        "endLine" : 69,
+                                        "endColumn" : 32,
+                                        "offset" : 2530,
+                                        "length" : 7
+                                      }
+                                    }
+                                  }
+                                },
+                                "targs" : [
+                                ],
+                                "attr" : {
+                                  "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                  "posOpt" : {
+                                    "type" : "Some",
+                                    "value" : {
+                                      "type" : "Position",
+                                      "uriOpt" : {
+                                        "type" : "Some",
+                                        "value" : "\/sysml-contracts\/Contracts.sysml"
+                                      },
+                                      "beginLine" : 69,
+                                      "beginColumn" : 20,
+                                      "endLine" : 69,
+                                      "endColumn" : 32,
+                                      "offset" : 2524,
+                                      "length" : 13
+                                    }
+                                  },
+                                  "resOpt" : {
+                                    "type" : "None"
+                                  },
+                                  "typedOpt" : {
+                                    "type" : "None"
+                                  }
+                                }
+                              },
+                              "op" : ">=",
+                              "right" : {
+                                "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
+                                "prefix" : "s32",
+                                "lits" : [
+                                  {
+                                    "type" : "org.sireum.lang.ast.Exp.LitString",
+                                    "value" : "30",
+                                    "attr" : {
+                                      "type" : "org.sireum.lang.ast.Attr",
+                                      "posOpt" : {
+                                        "type" : "Some",
+                                        "value" : {
+                                          "type" : "Position",
+                                          "uriOpt" : {
+                                            "type" : "Some",
+                                            "value" : "\/sysml-contracts\/Contracts.sysml"
+                                          },
+                                          "beginLine" : 69,
+                                          "beginColumn" : 41,
+                                          "endLine" : 69,
+                                          "endColumn" : 43,
+                                          "offset" : 2545,
+                                          "length" : 3
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "args" : [
+                                ],
+                                "attr" : {
+                                  "type" : "org.sireum.lang.ast.TypedAttr",
+                                  "posOpt" : {
+                                    "type" : "Some",
+                                    "value" : {
+                                      "type" : "Position",
+                                      "uriOpt" : {
+                                        "type" : "Some",
+                                        "value" : "\/sysml-contracts\/Contracts.sysml"
+                                      },
+                                      "beginLine" : 69,
+                                      "beginColumn" : 37,
+                                      "endLine" : 69,
+                                      "endColumn" : 44,
+                                      "offset" : 2541,
+                                      "length" : 7
+                                    }
+                                  },
+                                  "typedOpt" : {
+                                    "type" : "None"
+                                  }
+                                }
+                              },
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/sysml-contracts\/Contracts.sysml"
+                                    },
+                                    "beginLine" : 69,
+                                    "beginColumn" : 20,
+                                    "endLine" : 69,
+                                    "endColumn" : 44,
+                                    "offset" : 2524,
+                                    "length" : 24
+                                  }
+                                },
+                                "resOpt" : {
+                                  "type" : "None"
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              },
+                              "opPosOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/sysml-contracts\/Contracts.sysml"
+                                  },
+                                  "beginLine" : 69,
+                                  "beginColumn" : 20,
+                                  "endLine" : 69,
+                                  "endColumn" : 44,
+                                  "offset" : 2524,
+                                  "length" : 24
+                                }
+                              }
+                            },
+                            "attr" : {
+                              "type" : "Attr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/sysml-contracts\/Contracts.sysml"
+                                  },
+                                  "beginLine" : 68,
+                                  "beginColumn" : 16,
+                                  "endLine" : 69,
+                                  "endColumn" : 45,
+                                  "offset" : 2480,
+                                  "length" : 69
                                 }
                               }
                             }
@@ -1809,10 +2040,10 @@
                               },
                               "beginLine" : 63,
                               "beginColumn" : 12,
-                              "endLine" : 65,
-                              "endColumn" : 44,
-                              "offset" : 2229,
-                              "length" : 95
+                              "endLine" : 69,
+                              "endColumn" : 45,
+                              "offset" : 2274,
+                              "length" : 275
                             }
                           }
                         }
@@ -1838,11 +2069,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-contracts\/Contracts.sysml"
                                     },
-                                    "beginLine" : 74,
+                                    "beginLine" : 78,
                                     "beginColumn" : 25,
-                                    "endLine" : 74,
+                                    "endLine" : 78,
                                     "endColumn" : 28,
-                                    "offset" : 2507,
+                                    "offset" : 2732,
                                     "length" : 4
                                   }
                                 }
@@ -1858,11 +2089,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 74,
+                                  "beginLine" : 78,
                                   "beginColumn" : 25,
-                                  "endLine" : 74,
+                                  "endLine" : 78,
                                   "endColumn" : 28,
-                                  "offset" : 2507,
+                                  "offset" : 2732,
                                   "length" : 4
                                 }
                               },
@@ -1905,11 +2136,11 @@
                                               "type" : "Some",
                                               "value" : "\/sysml-contracts\/Contracts.sysml"
                                             },
-                                            "beginLine" : 77,
+                                            "beginLine" : 81,
                                             "beginColumn" : 20,
-                                            "endLine" : 77,
+                                            "endLine" : 81,
                                             "endColumn" : 23,
-                                            "offset" : 2570,
+                                            "offset" : 2795,
                                             "length" : 4
                                           }
                                         }
@@ -1925,11 +2156,11 @@
                                             "type" : "Some",
                                             "value" : "\/sysml-contracts\/Contracts.sysml"
                                           },
-                                          "beginLine" : 77,
+                                          "beginLine" : 81,
                                           "beginColumn" : 20,
-                                          "endLine" : 77,
+                                          "endLine" : 81,
                                           "endColumn" : 23,
-                                          "offset" : 2570,
+                                          "offset" : 2795,
                                           "length" : 4
                                         }
                                       },
@@ -1955,11 +2186,11 @@
                                           "type" : "Some",
                                           "value" : "\/sysml-contracts\/Contracts.sysml"
                                         },
-                                        "beginLine" : 77,
+                                        "beginLine" : 81,
                                         "beginColumn" : 25,
-                                        "endLine" : 77,
+                                        "endLine" : 81,
                                         "endColumn" : 29,
-                                        "offset" : 2575,
+                                        "offset" : 2800,
                                         "length" : 5
                                       }
                                     }
@@ -1977,11 +2208,11 @@
                                         "type" : "Some",
                                         "value" : "\/sysml-contracts\/Contracts.sysml"
                                       },
-                                      "beginLine" : 77,
+                                      "beginLine" : 81,
                                       "beginColumn" : 20,
-                                      "endLine" : 77,
+                                      "endLine" : 81,
                                       "endColumn" : 29,
-                                      "offset" : 2570,
+                                      "offset" : 2795,
                                       "length" : 10
                                     }
                                   },
@@ -2011,11 +2242,11 @@
                                             "type" : "Some",
                                             "value" : "\/sysml-contracts\/Contracts.sysml"
                                           },
-                                          "beginLine" : 77,
+                                          "beginLine" : 81,
                                           "beginColumn" : 37,
-                                          "endLine" : 77,
+                                          "endLine" : 81,
                                           "endColumn" : 39,
-                                          "offset" : 2587,
+                                          "offset" : 2812,
                                           "length" : 3
                                         }
                                       }
@@ -2034,11 +2265,11 @@
                                         "type" : "Some",
                                         "value" : "\/sysml-contracts\/Contracts.sysml"
                                       },
-                                      "beginLine" : 77,
+                                      "beginLine" : 81,
                                       "beginColumn" : 34,
-                                      "endLine" : 77,
+                                      "endLine" : 81,
                                       "endColumn" : 40,
-                                      "offset" : 2584,
+                                      "offset" : 2809,
                                       "length" : 6
                                     }
                                   },
@@ -2057,11 +2288,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-contracts\/Contracts.sysml"
                                     },
-                                    "beginLine" : 77,
+                                    "beginLine" : 81,
                                     "beginColumn" : 20,
-                                    "endLine" : 77,
+                                    "endLine" : 81,
                                     "endColumn" : 40,
-                                    "offset" : 2570,
+                                    "offset" : 2795,
                                     "length" : 20
                                   }
                                 },
@@ -2080,11 +2311,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 77,
+                                  "beginLine" : 81,
                                   "beginColumn" : 20,
-                                  "endLine" : 77,
+                                  "endLine" : 81,
                                   "endColumn" : 40,
-                                  "offset" : 2570,
+                                  "offset" : 2795,
                                   "length" : 20
                                 }
                               }
@@ -2099,11 +2330,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 76,
+                                  "beginLine" : 80,
                                   "beginColumn" : 16,
-                                  "endLine" : 77,
+                                  "endLine" : 81,
                                   "endColumn" : 41,
-                                  "offset" : 2530,
+                                  "offset" : 2755,
                                   "length" : 61
                                 }
                               }
@@ -2126,11 +2357,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-contracts\/Contracts.sysml"
                               },
-                              "beginLine" : 73,
+                              "beginLine" : 77,
                               "beginColumn" : 12,
-                              "endLine" : 77,
+                              "endLine" : 81,
                               "endColumn" : 41,
-                              "offset" : 2474,
+                              "offset" : 2699,
                               "length" : 117
                             }
                           }
@@ -2154,10 +2385,10 @@
                           },
                           "beginLine" : 60,
                           "beginColumn" : 12,
-                          "endLine" : 77,
+                          "endLine" : 81,
                           "endColumn" : 41,
-                          "offset" : 2179,
-                          "length" : 412
+                          "offset" : 2224,
+                          "length" : 592
                         }
                       }
                     }
@@ -2181,11 +2412,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 110,
+                    "beginLine" : 118,
                     "beginColumn" : 8,
-                    "endLine" : 110,
+                    "endLine" : 118,
                     "endColumn" : 73,
-                    "offset" : 3649,
+                    "offset" : 3979,
                     "length" : 65
                   }
                 }
@@ -2204,11 +2435,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 110,
+                        "beginLine" : 118,
                         "beginColumn" : 46,
-                        "endLine" : 110,
+                        "endLine" : 118,
                         "endColumn" : 53,
-                        "offset" : 3687,
+                        "offset" : 4017,
                         "length" : 8
                       }
                     }
@@ -2226,11 +2457,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 110,
+                          "beginLine" : 118,
                           "beginColumn" : 46,
-                          "endLine" : 110,
+                          "endLine" : 118,
                           "endColumn" : 53,
-                          "offset" : 3687,
+                          "offset" : 4017,
                           "length" : 8
                         }
                       }
@@ -2259,11 +2490,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 110,
+                        "beginLine" : 118,
                         "beginColumn" : 66,
-                        "endLine" : 110,
+                        "endLine" : 118,
                         "endColumn" : 72,
-                        "offset" : 3707,
+                        "offset" : 4037,
                         "length" : 7
                       }
                     }
@@ -2281,11 +2512,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 110,
+                          "beginLine" : 118,
                           "beginColumn" : 66,
-                          "endLine" : 110,
+                          "endLine" : 118,
                           "endColumn" : 72,
-                          "offset" : 3707,
+                          "offset" : 4037,
                           "length" : 7
                         }
                       }
@@ -2324,11 +2555,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 111,
+                    "beginLine" : 119,
                     "beginColumn" : 8,
-                    "endLine" : 111,
+                    "endLine" : 119,
                     "endColumn" : 69,
-                    "offset" : 3724,
+                    "offset" : 4054,
                     "length" : 61
                   }
                 }
@@ -2347,11 +2578,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 111,
+                        "beginLine" : 119,
                         "beginColumn" : 46,
-                        "endLine" : 111,
+                        "endLine" : 119,
                         "endColumn" : 53,
-                        "offset" : 3762,
+                        "offset" : 4092,
                         "length" : 8
                       }
                     }
@@ -2369,11 +2600,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 111,
+                          "beginLine" : 119,
                           "beginColumn" : 46,
-                          "endLine" : 111,
+                          "endLine" : 119,
                           "endColumn" : 53,
-                          "offset" : 3762,
+                          "offset" : 4092,
                           "length" : 8
                         }
                       }
@@ -2402,11 +2633,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 111,
+                        "beginLine" : 119,
                         "beginColumn" : 64,
-                        "endLine" : 111,
+                        "endLine" : 119,
                         "endColumn" : 68,
-                        "offset" : 3780,
+                        "offset" : 4110,
                         "length" : 5
                       }
                     }
@@ -2424,11 +2655,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 111,
+                          "beginLine" : 119,
                           "beginColumn" : 64,
-                          "endLine" : 111,
+                          "endLine" : 119,
                           "endColumn" : 68,
-                          "offset" : 3780,
+                          "offset" : 4110,
                           "length" : 5
                         }
                       }
@@ -2467,11 +2698,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 112,
+                    "beginLine" : 120,
                     "beginColumn" : 8,
-                    "endLine" : 112,
+                    "endLine" : 120,
                     "endColumn" : 69,
-                    "offset" : 3795,
+                    "offset" : 4125,
                     "length" : 61
                   }
                 }
@@ -2490,11 +2721,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 112,
+                        "beginLine" : 120,
                         "beginColumn" : 46,
-                        "endLine" : 112,
+                        "endLine" : 120,
                         "endColumn" : 53,
-                        "offset" : 3833,
+                        "offset" : 4163,
                         "length" : 8
                       }
                     }
@@ -2512,11 +2743,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 112,
+                          "beginLine" : 120,
                           "beginColumn" : 46,
-                          "endLine" : 112,
+                          "endLine" : 120,
                           "endColumn" : 53,
-                          "offset" : 3833,
+                          "offset" : 4163,
                           "length" : 8
                         }
                       }
@@ -2545,11 +2776,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 112,
+                        "beginLine" : 120,
                         "beginColumn" : 64,
-                        "endLine" : 112,
+                        "endLine" : 120,
                         "endColumn" : 68,
-                        "offset" : 3851,
+                        "offset" : 4181,
                         "length" : 5
                       }
                     }
@@ -2567,11 +2798,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 112,
+                          "beginLine" : 120,
                           "beginColumn" : 64,
-                          "endLine" : 112,
+                          "endLine" : 120,
                           "endColumn" : 68,
-                          "offset" : 3851,
+                          "offset" : 4181,
                           "length" : 5
                         }
                       }
@@ -2610,11 +2841,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 113,
+                    "beginLine" : 121,
                     "beginColumn" : 8,
-                    "endLine" : 113,
+                    "endLine" : 121,
                     "endColumn" : 73,
-                    "offset" : 3866,
+                    "offset" : 4196,
                     "length" : 65
                   }
                 }
@@ -2633,11 +2864,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 113,
+                        "beginLine" : 121,
                         "beginColumn" : 46,
-                        "endLine" : 113,
+                        "endLine" : 121,
                         "endColumn" : 52,
-                        "offset" : 3904,
+                        "offset" : 4234,
                         "length" : 7
                       }
                     }
@@ -2655,11 +2886,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 113,
+                          "beginLine" : 121,
                           "beginColumn" : 46,
-                          "endLine" : 113,
+                          "endLine" : 121,
                           "endColumn" : 52,
-                          "offset" : 3904,
+                          "offset" : 4234,
                           "length" : 7
                         }
                       }
@@ -2688,11 +2919,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 113,
+                        "beginLine" : 121,
                         "beginColumn" : 57,
-                        "endLine" : 113,
+                        "endLine" : 121,
                         "endColumn" : 64,
-                        "offset" : 3915,
+                        "offset" : 4245,
                         "length" : 8
                       }
                     }
@@ -2710,11 +2941,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 113,
+                          "beginLine" : 121,
                           "beginColumn" : 57,
-                          "endLine" : 113,
+                          "endLine" : 121,
                           "endColumn" : 64,
-                          "offset" : 3915,
+                          "offset" : 4245,
                           "length" : 8
                         }
                       }
@@ -2753,11 +2984,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 114,
+                    "beginLine" : 122,
                     "beginColumn" : 8,
-                    "endLine" : 114,
+                    "endLine" : 122,
                     "endColumn" : 81,
-                    "offset" : 3941,
+                    "offset" : 4271,
                     "length" : 73
                   }
                 }
@@ -2776,11 +3007,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 114,
+                        "beginLine" : 122,
                         "beginColumn" : 46,
-                        "endLine" : 114,
+                        "endLine" : 122,
                         "endColumn" : 56,
-                        "offset" : 3979,
+                        "offset" : 4309,
                         "length" : 11
                       }
                     }
@@ -2798,11 +3029,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 114,
+                          "beginLine" : 122,
                           "beginColumn" : 46,
-                          "endLine" : 114,
+                          "endLine" : 122,
                           "endColumn" : 56,
-                          "offset" : 3979,
+                          "offset" : 4309,
                           "length" : 11
                         }
                       }
@@ -2831,11 +3062,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 114,
+                        "beginLine" : 122,
                         "beginColumn" : 61,
-                        "endLine" : 114,
+                        "endLine" : 122,
                         "endColumn" : 68,
-                        "offset" : 3994,
+                        "offset" : 4324,
                         "length" : 8
                       }
                     }
@@ -2853,11 +3084,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 114,
+                          "beginLine" : 122,
                           "beginColumn" : 61,
-                          "endLine" : 114,
+                          "endLine" : 122,
                           "endColumn" : 68,
-                          "offset" : 3994,
+                          "offset" : 4324,
                           "length" : 8
                         }
                       }
@@ -2900,11 +3131,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 115,
+                    "beginLine" : 123,
                     "beginColumn" : 8,
-                    "endLine" : 115,
+                    "endLine" : 123,
                     "endColumn" : 32,
-                    "offset" : 4024,
+                    "offset" : 4354,
                     "length" : 24
                   }
                 }
@@ -2934,11 +3165,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 155,
+                    "beginLine" : 163,
                     "beginColumn" : 8,
-                    "endLine" : 155,
+                    "endLine" : 163,
                     "endColumn" : 97,
-                    "offset" : 5639,
+                    "offset" : 5969,
                     "length" : 89
                   }
                 }
@@ -2957,11 +3188,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 155,
+                        "beginLine" : 163,
                         "beginColumn" : 8,
-                        "endLine" : 155,
+                        "endLine" : 163,
                         "endColumn" : 97,
-                        "offset" : 5639,
+                        "offset" : 5969,
                         "length" : 89
                       }
                     }
@@ -2993,11 +3224,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 146,
+                "beginLine" : 154,
                 "beginColumn" : 8,
-                "endLine" : 146,
+                "endLine" : 154,
                 "endColumn" : 33,
-                "offset" : 5151,
+                "offset" : 5481,
                 "length" : 25
               }
             }
@@ -3027,11 +3258,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 119,
+                    "beginLine" : 127,
                     "beginColumn" : 8,
-                    "endLine" : 119,
+                    "endLine" : 127,
                     "endColumn" : 56,
-                    "offset" : 4102,
+                    "offset" : 4432,
                     "length" : 48
                   }
                 }
@@ -3065,11 +3296,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 119,
+                        "beginLine" : 127,
                         "beginColumn" : 8,
-                        "endLine" : 119,
+                        "endLine" : 127,
                         "endColumn" : 56,
-                        "offset" : 4102,
+                        "offset" : 4432,
                         "length" : 48
                       }
                     }
@@ -3102,11 +3333,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 120,
+                    "beginLine" : 128,
                     "beginColumn" : 8,
-                    "endLine" : 120,
+                    "endLine" : 128,
                     "endColumn" : 52,
-                    "offset" : 4160,
+                    "offset" : 4490,
                     "length" : 44
                   }
                 }
@@ -3140,11 +3371,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 120,
+                        "beginLine" : 128,
                         "beginColumn" : 8,
-                        "endLine" : 120,
+                        "endLine" : 128,
                         "endColumn" : 52,
-                        "offset" : 4160,
+                        "offset" : 4490,
                         "length" : 44
                       }
                     }
@@ -3177,11 +3408,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 121,
+                    "beginLine" : 129,
                     "beginColumn" : 8,
-                    "endLine" : 121,
+                    "endLine" : 129,
                     "endColumn" : 54,
-                    "offset" : 4214,
+                    "offset" : 4544,
                     "length" : 46
                   }
                 }
@@ -3215,11 +3446,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 121,
+                        "beginLine" : 129,
                         "beginColumn" : 8,
-                        "endLine" : 121,
+                        "endLine" : 129,
                         "endColumn" : 54,
-                        "offset" : 4214,
+                        "offset" : 4544,
                         "length" : 46
                       }
                     }
@@ -3254,11 +3485,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 122,
+                    "beginLine" : 130,
                     "beginColumn" : 8,
-                    "endLine" : 122,
+                    "endLine" : 130,
                     "endColumn" : 31,
-                    "offset" : 4270,
+                    "offset" : 4600,
                     "length" : 23
                   }
                 }
@@ -3288,11 +3519,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 82,
+                        "beginLine" : 86,
                         "beginColumn" : 8,
-                        "endLine" : 82,
+                        "endLine" : 86,
                         "endColumn" : 56,
-                        "offset" : 2668,
+                        "offset" : 2893,
                         "length" : 48
                       }
                     }
@@ -3326,11 +3557,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 82,
+                            "beginLine" : 86,
                             "beginColumn" : 8,
-                            "endLine" : 82,
+                            "endLine" : 86,
                             "endColumn" : 56,
-                            "offset" : 2668,
+                            "offset" : 2893,
                             "length" : 48
                           }
                         }
@@ -3363,11 +3594,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 83,
+                        "beginLine" : 87,
                         "beginColumn" : 8,
-                        "endLine" : 83,
+                        "endLine" : 87,
                         "endColumn" : 52,
-                        "offset" : 2726,
+                        "offset" : 2951,
                         "length" : 44
                       }
                     }
@@ -3401,11 +3632,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 83,
+                            "beginLine" : 87,
                             "beginColumn" : 8,
-                            "endLine" : 83,
+                            "endLine" : 87,
                             "endColumn" : 52,
-                            "offset" : 2726,
+                            "offset" : 2951,
                             "length" : 44
                           }
                         }
@@ -3438,11 +3669,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 84,
+                        "beginLine" : 88,
                         "beginColumn" : 8,
-                        "endLine" : 84,
+                        "endLine" : 88,
                         "endColumn" : 54,
-                        "offset" : 2780,
+                        "offset" : 3005,
                         "length" : 46
                       }
                     }
@@ -3476,11 +3707,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 84,
+                            "beginLine" : 88,
                             "beginColumn" : 8,
-                            "endLine" : 84,
+                            "endLine" : 88,
                             "endColumn" : 54,
-                            "offset" : 2780,
+                            "offset" : 3005,
                             "length" : 46
                           }
                         }
@@ -3525,7 +3756,7 @@
                         "beginColumn" : 8,
                         "endLine" : 48,
                         "endColumn" : 52,
-                        "offset" : 1710,
+                        "offset" : 1755,
                         "length" : 44
                       }
                     }
@@ -3556,7 +3787,7 @@
                         "beginColumn" : 8,
                         "endLine" : 47,
                         "endColumn" : 65,
-                        "offset" : 1643,
+                        "offset" : 1688,
                         "length" : 57
                       }
                     }
@@ -3602,7 +3833,7 @@
                         "beginColumn" : 8,
                         "endLine" : 45,
                         "endColumn" : 50,
-                        "offset" : 1549,
+                        "offset" : 1594,
                         "length" : 42
                       }
                     }
@@ -3633,7 +3864,7 @@
                         "beginColumn" : 8,
                         "endLine" : 46,
                         "endColumn" : 40,
-                        "offset" : 1601,
+                        "offset" : 1646,
                         "length" : 32
                       }
                     }
@@ -3668,7 +3899,7 @@
                         "beginColumn" : 8,
                         "endLine" : 49,
                         "endColumn" : 56,
-                        "offset" : 1764,
+                        "offset" : 1809,
                         "length" : 48
                       }
                     }
@@ -3699,11 +3930,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 156,
+                        "beginLine" : 164,
                         "beginColumn" : 8,
-                        "endLine" : 156,
+                        "endLine" : 164,
                         "endColumn" : 97,
-                        "offset" : 5738,
+                        "offset" : 6068,
                         "length" : 89
                       }
                     }
@@ -3722,11 +3953,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 156,
+                            "beginLine" : 164,
                             "beginColumn" : 8,
-                            "endLine" : 156,
+                            "endLine" : 164,
                             "endColumn" : 97,
-                            "offset" : 5738,
+                            "offset" : 6068,
                             "length" : 89
                           }
                         }
@@ -3760,11 +3991,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 123,
+                    "beginLine" : 131,
                     "beginColumn" : 8,
-                    "endLine" : 123,
+                    "endLine" : 131,
                     "endColumn" : 73,
-                    "offset" : 4303,
+                    "offset" : 4633,
                     "length" : 65
                   }
                 }
@@ -3783,11 +4014,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 123,
+                        "beginLine" : 131,
                         "beginColumn" : 46,
-                        "endLine" : 123,
+                        "endLine" : 131,
                         "endColumn" : 52,
-                        "offset" : 4341,
+                        "offset" : 4671,
                         "length" : 7
                       }
                     }
@@ -3805,11 +4036,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 123,
+                          "beginLine" : 131,
                           "beginColumn" : 46,
-                          "endLine" : 123,
+                          "endLine" : 131,
                           "endColumn" : 52,
-                          "offset" : 4341,
+                          "offset" : 4671,
                           "length" : 7
                         }
                       }
@@ -3838,11 +4069,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 123,
+                        "beginLine" : 131,
                         "beginColumn" : 57,
-                        "endLine" : 123,
+                        "endLine" : 131,
                         "endColumn" : 64,
-                        "offset" : 4352,
+                        "offset" : 4682,
                         "length" : 8
                       }
                     }
@@ -3860,11 +4091,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 123,
+                          "beginLine" : 131,
                           "beginColumn" : 57,
-                          "endLine" : 123,
+                          "endLine" : 131,
                           "endColumn" : 64,
-                          "offset" : 4352,
+                          "offset" : 4682,
                           "length" : 8
                         }
                       }
@@ -3903,11 +4134,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 124,
+                    "beginLine" : 132,
                     "beginColumn" : 8,
-                    "endLine" : 124,
+                    "endLine" : 132,
                     "endColumn" : 69,
-                    "offset" : 4378,
+                    "offset" : 4708,
                     "length" : 61
                   }
                 }
@@ -3926,11 +4157,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 124,
+                        "beginLine" : 132,
                         "beginColumn" : 46,
-                        "endLine" : 124,
+                        "endLine" : 132,
                         "endColumn" : 50,
-                        "offset" : 4416,
+                        "offset" : 4746,
                         "length" : 5
                       }
                     }
@@ -3948,11 +4179,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 124,
+                          "beginLine" : 132,
                           "beginColumn" : 46,
-                          "endLine" : 124,
+                          "endLine" : 132,
                           "endColumn" : 50,
-                          "offset" : 4416,
+                          "offset" : 4746,
                           "length" : 5
                         }
                       }
@@ -3981,11 +4212,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 124,
+                        "beginLine" : 132,
                         "beginColumn" : 55,
-                        "endLine" : 124,
+                        "endLine" : 132,
                         "endColumn" : 62,
-                        "offset" : 4425,
+                        "offset" : 4755,
                         "length" : 8
                       }
                     }
@@ -4003,11 +4234,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 124,
+                          "beginLine" : 132,
                           "beginColumn" : 55,
-                          "endLine" : 124,
+                          "endLine" : 132,
                           "endColumn" : 62,
-                          "offset" : 4425,
+                          "offset" : 4755,
                           "length" : 8
                         }
                       }
@@ -4046,11 +4277,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 125,
+                    "beginLine" : 133,
                     "beginColumn" : 8,
-                    "endLine" : 125,
+                    "endLine" : 133,
                     "endColumn" : 73,
-                    "offset" : 4449,
+                    "offset" : 4779,
                     "length" : 65
                   }
                 }
@@ -4069,11 +4300,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 125,
+                        "beginLine" : 133,
                         "beginColumn" : 46,
-                        "endLine" : 125,
+                        "endLine" : 133,
                         "endColumn" : 53,
-                        "offset" : 4487,
+                        "offset" : 4817,
                         "length" : 8
                       }
                     }
@@ -4091,11 +4322,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 125,
+                          "beginLine" : 133,
                           "beginColumn" : 46,
-                          "endLine" : 125,
+                          "endLine" : 133,
                           "endColumn" : 53,
-                          "offset" : 4487,
+                          "offset" : 4817,
                           "length" : 8
                         }
                       }
@@ -4124,11 +4355,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 125,
+                        "beginLine" : 133,
                         "beginColumn" : 66,
-                        "endLine" : 125,
+                        "endLine" : 133,
                         "endColumn" : 72,
-                        "offset" : 4507,
+                        "offset" : 4837,
                         "length" : 7
                       }
                     }
@@ -4146,11 +4377,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 125,
+                          "beginLine" : 133,
                           "beginColumn" : 66,
-                          "endLine" : 125,
+                          "endLine" : 133,
                           "endColumn" : 72,
-                          "offset" : 4507,
+                          "offset" : 4837,
                           "length" : 7
                         }
                       }
@@ -4193,11 +4424,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 126,
+                    "beginLine" : 134,
                     "beginColumn" : 8,
-                    "endLine" : 126,
+                    "endLine" : 134,
                     "endColumn" : 32,
-                    "offset" : 4524,
+                    "offset" : 4854,
                     "length" : 24
                   }
                 }
@@ -4227,11 +4458,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 156,
+                    "beginLine" : 164,
                     "beginColumn" : 8,
-                    "endLine" : 156,
+                    "endLine" : 164,
                     "endColumn" : 97,
-                    "offset" : 5738,
+                    "offset" : 6068,
                     "length" : 89
                   }
                 }
@@ -4250,11 +4481,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 156,
+                        "beginLine" : 164,
                         "beginColumn" : 8,
-                        "endLine" : 156,
+                        "endLine" : 164,
                         "endColumn" : 97,
-                        "offset" : 5738,
+                        "offset" : 6068,
                         "length" : 89
                       }
                     }
@@ -4286,11 +4517,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 147,
+                "beginLine" : 155,
                 "beginColumn" : 8,
-                "endLine" : 147,
+                "endLine" : 155,
                 "endColumn" : 31,
-                "offset" : 5186,
+                "offset" : 5516,
                 "length" : 23
               }
             }
@@ -4320,11 +4551,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 130,
+                    "beginLine" : 138,
                     "beginColumn" : 8,
-                    "endLine" : 130,
+                    "endLine" : 138,
                     "endColumn" : 56,
-                    "offset" : 4601,
+                    "offset" : 4931,
                     "length" : 48
                   }
                 }
@@ -4358,11 +4589,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 130,
+                        "beginLine" : 138,
                         "beginColumn" : 8,
-                        "endLine" : 130,
+                        "endLine" : 138,
                         "endColumn" : 56,
-                        "offset" : 4601,
+                        "offset" : 4931,
                         "length" : 48
                       }
                     }
@@ -4395,11 +4626,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 131,
+                    "beginLine" : 139,
                     "beginColumn" : 8,
-                    "endLine" : 131,
+                    "endLine" : 139,
                     "endColumn" : 39,
-                    "offset" : 4659,
+                    "offset" : 4989,
                     "length" : 31
                   }
                 }
@@ -4429,11 +4660,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 131,
+                        "beginLine" : 139,
                         "beginColumn" : 8,
-                        "endLine" : 131,
+                        "endLine" : 139,
                         "endColumn" : 39,
-                        "offset" : 4659,
+                        "offset" : 4989,
                         "length" : 31
                       }
                     }
@@ -4468,11 +4699,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 132,
+                    "beginLine" : 140,
                     "beginColumn" : 8,
-                    "endLine" : 132,
+                    "endLine" : 140,
                     "endColumn" : 29,
-                    "offset" : 4700,
+                    "offset" : 5030,
                     "length" : 21
                   }
                 }
@@ -4502,11 +4733,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 88,
+                        "beginLine" : 92,
                         "beginColumn" : 8,
-                        "endLine" : 88,
+                        "endLine" : 92,
                         "endColumn" : 56,
-                        "offset" : 2890,
+                        "offset" : 3115,
                         "length" : 48
                       }
                     }
@@ -4540,11 +4771,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 88,
+                            "beginLine" : 92,
                             "beginColumn" : 8,
-                            "endLine" : 88,
+                            "endLine" : 92,
                             "endColumn" : 56,
-                            "offset" : 2890,
+                            "offset" : 3115,
                             "length" : 48
                           }
                         }
@@ -4577,11 +4808,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 89,
+                        "beginLine" : 93,
                         "beginColumn" : 8,
-                        "endLine" : 89,
+                        "endLine" : 93,
                         "endColumn" : 39,
-                        "offset" : 2948,
+                        "offset" : 3173,
                         "length" : 31
                       }
                     }
@@ -4611,11 +4842,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 89,
+                            "beginLine" : 93,
                             "beginColumn" : 8,
-                            "endLine" : 89,
+                            "endLine" : 93,
                             "endColumn" : 39,
-                            "offset" : 2948,
+                            "offset" : 3173,
                             "length" : 31
                           }
                         }
@@ -4660,7 +4891,7 @@
                         "beginColumn" : 8,
                         "endLine" : 48,
                         "endColumn" : 52,
-                        "offset" : 1710,
+                        "offset" : 1755,
                         "length" : 44
                       }
                     }
@@ -4691,7 +4922,7 @@
                         "beginColumn" : 8,
                         "endLine" : 47,
                         "endColumn" : 65,
-                        "offset" : 1643,
+                        "offset" : 1688,
                         "length" : 57
                       }
                     }
@@ -4737,7 +4968,7 @@
                         "beginColumn" : 8,
                         "endLine" : 45,
                         "endColumn" : 50,
-                        "offset" : 1549,
+                        "offset" : 1594,
                         "length" : 42
                       }
                     }
@@ -4768,7 +4999,7 @@
                         "beginColumn" : 8,
                         "endLine" : 46,
                         "endColumn" : 40,
-                        "offset" : 1601,
+                        "offset" : 1646,
                         "length" : 32
                       }
                     }
@@ -4803,7 +5034,7 @@
                         "beginColumn" : 8,
                         "endLine" : 49,
                         "endColumn" : 56,
-                        "offset" : 1764,
+                        "offset" : 1809,
                         "length" : 48
                       }
                     }
@@ -4834,11 +5065,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 157,
+                        "beginLine" : 165,
                         "beginColumn" : 8,
-                        "endLine" : 157,
+                        "endLine" : 165,
                         "endColumn" : 96,
-                        "offset" : 5837,
+                        "offset" : 6167,
                         "length" : 88
                       }
                     }
@@ -4857,11 +5088,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-contracts\/Contracts.sysml"
                             },
-                            "beginLine" : 157,
+                            "beginLine" : 165,
                             "beginColumn" : 8,
-                            "endLine" : 157,
+                            "endLine" : 165,
                             "endColumn" : 96,
-                            "offset" : 5837,
+                            "offset" : 6167,
                             "length" : 88
                           }
                         }
@@ -4897,11 +5128,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-contracts\/Contracts.sysml"
                               },
-                              "beginLine" : 93,
+                              "beginLine" : 97,
                               "beginColumn" : 16,
-                              "endLine" : 93,
+                              "endLine" : 97,
                               "endColumn" : 26,
-                              "offset" : 3045,
+                              "offset" : 3270,
                               "length" : 10
                             }
                           }
@@ -4916,7 +5147,262 @@
                       "type" : "None"
                     },
                     "integration" : {
-                      "type" : "None"
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "GclIntegration",
+                        "specs" : [
+                          {
+                            "type" : "GclAssume",
+                            "id" : "HotAlarm",
+                            "descriptor" : {
+                              "type" : "None"
+                            },
+                            "exp" : {
+                              "type" : "org.sireum.lang.ast.Exp.Binary",
+                              "left" : {
+                                "type" : "org.sireum.lang.ast.Exp.Select",
+                                "receiverOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "org.sireum.lang.ast.Exp.Ident",
+                                    "id" : {
+                                      "type" : "org.sireum.lang.ast.Id",
+                                      "value" : "alarm",
+                                      "attr" : {
+                                        "type" : "org.sireum.lang.ast.Attr",
+                                        "posOpt" : {
+                                          "type" : "Some",
+                                          "value" : {
+                                            "type" : "Position",
+                                            "uriOpt" : {
+                                              "type" : "Some",
+                                              "value" : "\/sysml-contracts\/Contracts.sysml"
+                                            },
+                                            "beginLine" : 101,
+                                            "beginColumn" : 20,
+                                            "endLine" : 101,
+                                            "endColumn" : 24,
+                                            "offset" : 3360,
+                                            "length" : 5
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "attr" : {
+                                      "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                      "posOpt" : {
+                                        "type" : "Some",
+                                        "value" : {
+                                          "type" : "Position",
+                                          "uriOpt" : {
+                                            "type" : "Some",
+                                            "value" : "\/sysml-contracts\/Contracts.sysml"
+                                          },
+                                          "beginLine" : 101,
+                                          "beginColumn" : 20,
+                                          "endLine" : 101,
+                                          "endColumn" : 24,
+                                          "offset" : 3360,
+                                          "length" : 5
+                                        }
+                                      },
+                                      "resOpt" : {
+                                        "type" : "None"
+                                      },
+                                      "typedOpt" : {
+                                        "type" : "None"
+                                      }
+                                    }
+                                  }
+                                },
+                                "id" : {
+                                  "type" : "org.sireum.lang.ast.Id",
+                                  "value" : "degrees",
+                                  "attr" : {
+                                    "type" : "org.sireum.lang.ast.Attr",
+                                    "posOpt" : {
+                                      "type" : "Some",
+                                      "value" : {
+                                        "type" : "Position",
+                                        "uriOpt" : {
+                                          "type" : "Some",
+                                          "value" : "\/sysml-contracts\/Contracts.sysml"
+                                        },
+                                        "beginLine" : 101,
+                                        "beginColumn" : 26,
+                                        "endLine" : 101,
+                                        "endColumn" : 32,
+                                        "offset" : 3366,
+                                        "length" : 7
+                                      }
+                                    }
+                                  }
+                                },
+                                "targs" : [
+                                ],
+                                "attr" : {
+                                  "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                  "posOpt" : {
+                                    "type" : "Some",
+                                    "value" : {
+                                      "type" : "Position",
+                                      "uriOpt" : {
+                                        "type" : "Some",
+                                        "value" : "\/sysml-contracts\/Contracts.sysml"
+                                      },
+                                      "beginLine" : 101,
+                                      "beginColumn" : 20,
+                                      "endLine" : 101,
+                                      "endColumn" : 32,
+                                      "offset" : 3360,
+                                      "length" : 13
+                                    }
+                                  },
+                                  "resOpt" : {
+                                    "type" : "None"
+                                  },
+                                  "typedOpt" : {
+                                    "type" : "None"
+                                  }
+                                }
+                              },
+                              "op" : ">=",
+                              "right" : {
+                                "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
+                                "prefix" : "s32",
+                                "lits" : [
+                                  {
+                                    "type" : "org.sireum.lang.ast.Exp.LitString",
+                                    "value" : "30",
+                                    "attr" : {
+                                      "type" : "org.sireum.lang.ast.Attr",
+                                      "posOpt" : {
+                                        "type" : "Some",
+                                        "value" : {
+                                          "type" : "Position",
+                                          "uriOpt" : {
+                                            "type" : "Some",
+                                            "value" : "\/sysml-contracts\/Contracts.sysml"
+                                          },
+                                          "beginLine" : 101,
+                                          "beginColumn" : 41,
+                                          "endLine" : 101,
+                                          "endColumn" : 43,
+                                          "offset" : 3381,
+                                          "length" : 3
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "args" : [
+                                ],
+                                "attr" : {
+                                  "type" : "org.sireum.lang.ast.TypedAttr",
+                                  "posOpt" : {
+                                    "type" : "Some",
+                                    "value" : {
+                                      "type" : "Position",
+                                      "uriOpt" : {
+                                        "type" : "Some",
+                                        "value" : "\/sysml-contracts\/Contracts.sysml"
+                                      },
+                                      "beginLine" : 101,
+                                      "beginColumn" : 37,
+                                      "endLine" : 101,
+                                      "endColumn" : 44,
+                                      "offset" : 3377,
+                                      "length" : 7
+                                    }
+                                  },
+                                  "typedOpt" : {
+                                    "type" : "None"
+                                  }
+                                }
+                              },
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/sysml-contracts\/Contracts.sysml"
+                                    },
+                                    "beginLine" : 101,
+                                    "beginColumn" : 20,
+                                    "endLine" : 101,
+                                    "endColumn" : 44,
+                                    "offset" : 3360,
+                                    "length" : 24
+                                  }
+                                },
+                                "resOpt" : {
+                                  "type" : "None"
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              },
+                              "opPosOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/sysml-contracts\/Contracts.sysml"
+                                  },
+                                  "beginLine" : 101,
+                                  "beginColumn" : 20,
+                                  "endLine" : 101,
+                                  "endColumn" : 44,
+                                  "offset" : 3360,
+                                  "length" : 24
+                                }
+                              }
+                            },
+                            "attr" : {
+                              "type" : "Attr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/sysml-contracts\/Contracts.sysml"
+                                  },
+                                  "beginLine" : 100,
+                                  "beginColumn" : 16,
+                                  "endLine" : 101,
+                                  "endColumn" : 45,
+                                  "offset" : 3323,
+                                  "length" : 62
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "attr" : {
+                          "type" : "Attr",
+                          "posOpt" : {
+                            "type" : "Some",
+                            "value" : {
+                              "type" : "Position",
+                              "uriOpt" : {
+                                "type" : "Some",
+                                "value" : "\/sysml-contracts\/Contracts.sysml"
+                              },
+                              "beginLine" : 99,
+                              "beginColumn" : 12,
+                              "endLine" : 101,
+                              "endColumn" : 45,
+                              "offset" : 3295,
+                              "length" : 90
+                            }
+                          }
+                        }
+                      }
                     },
                     "compute" : {
                       "type" : "None"
@@ -4959,11 +5445,11 @@
                                             "type" : "Some",
                                             "value" : "\/sysml-contracts\/Contracts.sysml"
                                           },
-                                          "beginLine" : 97,
+                                          "beginLine" : 105,
                                           "beginColumn" : 37,
-                                          "endLine" : 97,
+                                          "endLine" : 105,
                                           "endColumn" : 44,
-                                          "offset" : 3213,
+                                          "offset" : 3543,
                                           "length" : 8
                                         }
                                       }
@@ -4979,11 +5465,11 @@
                                           "type" : "Some",
                                           "value" : "\/sysml-contracts\/Contracts.sysml"
                                         },
-                                        "beginLine" : 97,
+                                        "beginLine" : 105,
                                         "beginColumn" : 37,
-                                        "endLine" : 97,
+                                        "endLine" : 105,
                                         "endColumn" : 44,
-                                        "offset" : 3213,
+                                        "offset" : 3543,
                                         "length" : 8
                                       }
                                     },
@@ -5015,11 +5501,11 @@
                                               "type" : "Some",
                                               "value" : "\/sysml-contracts\/Contracts.sysml"
                                             },
-                                            "beginLine" : 97,
+                                            "beginLine" : 105,
                                             "beginColumn" : 46,
-                                            "endLine" : 97,
+                                            "endLine" : 105,
                                             "endColumn" : 50,
-                                            "offset" : 3222,
+                                            "offset" : 3552,
                                             "length" : 5
                                           }
                                         }
@@ -5035,11 +5521,11 @@
                                             "type" : "Some",
                                             "value" : "\/sysml-contracts\/Contracts.sysml"
                                           },
-                                          "beginLine" : 97,
+                                          "beginLine" : 105,
                                           "beginColumn" : 46,
-                                          "endLine" : 97,
+                                          "endLine" : 105,
                                           "endColumn" : 50,
-                                          "offset" : 3222,
+                                          "offset" : 3552,
                                           "length" : 5
                                         }
                                       },
@@ -5062,11 +5548,11 @@
                                         "type" : "Some",
                                         "value" : "\/sysml-contracts\/Contracts.sysml"
                                       },
-                                      "beginLine" : 97,
+                                      "beginLine" : 105,
                                       "beginColumn" : 37,
-                                      "endLine" : 97,
+                                      "endLine" : 105,
                                       "endColumn" : 51,
-                                      "offset" : 3213,
+                                      "offset" : 3543,
                                       "length" : 14
                                     }
                                   },
@@ -5089,11 +5575,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-contracts\/Contracts.sysml"
                                     },
-                                    "beginLine" : 97,
+                                    "beginLine" : 105,
                                     "beginColumn" : 20,
-                                    "endLine" : 97,
+                                    "endLine" : 105,
                                     "endColumn" : 52,
-                                    "offset" : 3196,
+                                    "offset" : 3526,
                                     "length" : 32
                                   }
                                 },
@@ -5112,11 +5598,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 97,
+                                  "beginLine" : 105,
                                   "beginColumn" : 20,
-                                  "endLine" : 97,
+                                  "endLine" : 105,
                                   "endColumn" : 20,
-                                  "offset" : 3196,
+                                  "offset" : 3526,
                                   "length" : 0
                                 }
                               }
@@ -5131,11 +5617,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 96,
+                                  "beginLine" : 104,
                                   "beginColumn" : 16,
-                                  "endLine" : 97,
+                                  "endLine" : 105,
                                   "endColumn" : 53,
-                                  "offset" : 3094,
+                                  "offset" : 3424,
                                   "length" : 135
                                 }
                               }
@@ -5157,11 +5643,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-contracts\/Contracts.sysml"
                                   },
-                                  "beginLine" : 99,
+                                  "beginLine" : 107,
                                   "beginColumn" : 16,
-                                  "endLine" : 99,
+                                  "endLine" : 107,
                                   "endColumn" : 50,
-                                  "offset" : 3248,
+                                  "offset" : 3578,
                                   "length" : 34
                                 }
                               }
@@ -5178,11 +5664,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-contracts\/Contracts.sysml"
                               },
-                              "beginLine" : 95,
+                              "beginLine" : 103,
                               "beginColumn" : 12,
-                              "endLine" : 99,
+                              "endLine" : 107,
                               "endColumn" : 50,
-                              "offset" : 3070,
+                              "offset" : 3400,
                               "length" : 212
                             }
                           }
@@ -5201,12 +5687,12 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 92,
+                          "beginLine" : 96,
                           "beginColumn" : 12,
-                          "endLine" : 99,
+                          "endLine" : 107,
                           "endColumn" : 50,
-                          "offset" : 3023,
-                          "length" : 259
+                          "offset" : 3248,
+                          "length" : 364
                         }
                       }
                     }
@@ -5230,11 +5716,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 133,
+                    "beginLine" : 141,
                     "beginColumn" : 8,
-                    "endLine" : 133,
+                    "endLine" : 141,
                     "endColumn" : 68,
-                    "offset" : 4731,
+                    "offset" : 5061,
                     "length" : 60
                   }
                 }
@@ -5253,11 +5739,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 133,
+                        "beginLine" : 141,
                         "beginColumn" : 46,
-                        "endLine" : 133,
+                        "endLine" : 141,
                         "endColumn" : 50,
-                        "offset" : 4769,
+                        "offset" : 5099,
                         "length" : 5
                       }
                     }
@@ -5275,11 +5761,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 133,
+                          "beginLine" : 141,
                           "beginColumn" : 46,
-                          "endLine" : 133,
+                          "endLine" : 141,
                           "endColumn" : 50,
-                          "offset" : 4769,
+                          "offset" : 5099,
                           "length" : 5
                         }
                       }
@@ -5308,11 +5794,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 133,
+                        "beginLine" : 141,
                         "beginColumn" : 55,
-                        "endLine" : 133,
+                        "endLine" : 141,
                         "endColumn" : 61,
-                        "offset" : 4778,
+                        "offset" : 5108,
                         "length" : 7
                       }
                     }
@@ -5330,11 +5816,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 133,
+                          "beginLine" : 141,
                           "beginColumn" : 55,
-                          "endLine" : 133,
+                          "endLine" : 141,
                           "endColumn" : 61,
-                          "offset" : 4778,
+                          "offset" : 5108,
                           "length" : 7
                         }
                       }
@@ -5373,11 +5859,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 134,
+                    "beginLine" : 142,
                     "beginColumn" : 8,
-                    "endLine" : 134,
+                    "endLine" : 142,
                     "endColumn" : 80,
-                    "offset" : 4801,
+                    "offset" : 5131,
                     "length" : 72
                   }
                 }
@@ -5396,11 +5882,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 134,
+                        "beginLine" : 142,
                         "beginColumn" : 46,
-                        "endLine" : 134,
+                        "endLine" : 142,
                         "endColumn" : 52,
-                        "offset" : 4839,
+                        "offset" : 5169,
                         "length" : 7
                       }
                     }
@@ -5418,11 +5904,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 134,
+                          "beginLine" : 142,
                           "beginColumn" : 46,
-                          "endLine" : 134,
+                          "endLine" : 142,
                           "endColumn" : 52,
-                          "offset" : 4839,
+                          "offset" : 5169,
                           "length" : 7
                         }
                       }
@@ -5451,11 +5937,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 134,
+                        "beginLine" : 142,
                         "beginColumn" : 69,
-                        "endLine" : 134,
+                        "endLine" : 142,
                         "endColumn" : 79,
-                        "offset" : 4862,
+                        "offset" : 5192,
                         "length" : 11
                       }
                     }
@@ -5473,11 +5959,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-contracts\/Contracts.sysml"
                           },
-                          "beginLine" : 134,
+                          "beginLine" : 142,
                           "beginColumn" : 69,
-                          "endLine" : 134,
+                          "endLine" : 142,
                           "endColumn" : 79,
-                          "offset" : 4862,
+                          "offset" : 5192,
                           "length" : 11
                         }
                       }
@@ -5520,11 +6006,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 135,
+                    "beginLine" : 143,
                     "beginColumn" : 8,
-                    "endLine" : 135,
+                    "endLine" : 143,
                     "endColumn" : 32,
-                    "offset" : 4883,
+                    "offset" : 5213,
                     "length" : 24
                   }
                 }
@@ -5554,11 +6040,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 157,
+                    "beginLine" : 165,
                     "beginColumn" : 8,
-                    "endLine" : 157,
+                    "endLine" : 165,
                     "endColumn" : 96,
-                    "offset" : 5837,
+                    "offset" : 6167,
                     "length" : 88
                   }
                 }
@@ -5577,11 +6063,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-contracts\/Contracts.sysml"
                         },
-                        "beginLine" : 157,
+                        "beginLine" : 165,
                         "beginColumn" : 8,
-                        "endLine" : 157,
+                        "endLine" : 165,
                         "endColumn" : 96,
-                        "offset" : 5837,
+                        "offset" : 6167,
                         "length" : 88
                       }
                     }
@@ -5615,11 +6101,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 149,
+                "beginLine" : 157,
                 "beginColumn" : 8,
-                "endLine" : 149,
+                "endLine" : 157,
                 "endColumn" : 82,
-                "offset" : 5220,
+                "offset" : 5550,
                 "length" : 74
               }
             }
@@ -5638,11 +6124,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 149,
+                    "beginLine" : 157,
                     "beginColumn" : 46,
-                    "endLine" : 149,
+                    "endLine" : 157,
                     "endColumn" : 53,
-                    "offset" : 5258,
+                    "offset" : 5588,
                     "length" : 8
                   }
                 }
@@ -5660,11 +6146,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 149,
+                      "beginLine" : 157,
                       "beginColumn" : 46,
-                      "endLine" : 149,
+                      "endLine" : 157,
                       "endColumn" : 53,
-                      "offset" : 5258,
+                      "offset" : 5588,
                       "length" : 8
                     }
                   }
@@ -5693,11 +6179,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 149,
+                    "beginLine" : 157,
                     "beginColumn" : 66,
-                    "endLine" : 149,
+                    "endLine" : 157,
                     "endColumn" : 73,
-                    "offset" : 5278,
+                    "offset" : 5608,
                     "length" : 8
                   }
                 }
@@ -5715,11 +6201,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 149,
+                      "beginLine" : 157,
                       "beginColumn" : 66,
-                      "endLine" : 149,
+                      "endLine" : 157,
                       "endColumn" : 73,
-                      "offset" : 5278,
+                      "offset" : 5608,
                       "length" : 8
                     }
                   }
@@ -5758,11 +6244,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 150,
+                "beginLine" : 158,
                 "beginColumn" : 8,
-                "endLine" : 150,
+                "endLine" : 158,
                 "endColumn" : 78,
-                "offset" : 5304,
+                "offset" : 5634,
                 "length" : 70
               }
             }
@@ -5781,11 +6267,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 150,
+                    "beginLine" : 158,
                     "beginColumn" : 46,
-                    "endLine" : 150,
+                    "endLine" : 158,
                     "endColumn" : 53,
-                    "offset" : 5342,
+                    "offset" : 5672,
                     "length" : 8
                   }
                 }
@@ -5803,11 +6289,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 150,
+                      "beginLine" : 158,
                       "beginColumn" : 46,
-                      "endLine" : 150,
+                      "endLine" : 158,
                       "endColumn" : 53,
-                      "offset" : 5342,
+                      "offset" : 5672,
                       "length" : 8
                     }
                   }
@@ -5836,11 +6322,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 150,
+                    "beginLine" : 158,
                     "beginColumn" : 64,
-                    "endLine" : 150,
+                    "endLine" : 158,
                     "endColumn" : 71,
-                    "offset" : 5360,
+                    "offset" : 5690,
                     "length" : 8
                   }
                 }
@@ -5858,11 +6344,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 150,
+                      "beginLine" : 158,
                       "beginColumn" : 64,
-                      "endLine" : 150,
+                      "endLine" : 158,
                       "endColumn" : 71,
-                      "offset" : 5360,
+                      "offset" : 5690,
                       "length" : 8
                     }
                   }
@@ -5901,11 +6387,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 151,
+                "beginLine" : 159,
                 "beginColumn" : 8,
-                "endLine" : 151,
+                "endLine" : 159,
                 "endColumn" : 82,
-                "offset" : 5384,
+                "offset" : 5714,
                 "length" : 74
               }
             }
@@ -5924,11 +6410,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 151,
+                    "beginLine" : 159,
                     "beginColumn" : 46,
-                    "endLine" : 151,
+                    "endLine" : 159,
                     "endColumn" : 53,
-                    "offset" : 5422,
+                    "offset" : 5752,
                     "length" : 8
                   }
                 }
@@ -5946,11 +6432,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 151,
+                      "beginLine" : 159,
                       "beginColumn" : 46,
-                      "endLine" : 151,
+                      "endLine" : 159,
                       "endColumn" : 53,
-                      "offset" : 5422,
+                      "offset" : 5752,
                       "length" : 8
                     }
                   }
@@ -5979,11 +6465,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 151,
+                    "beginLine" : 159,
                     "beginColumn" : 66,
-                    "endLine" : 151,
+                    "endLine" : 159,
                     "endColumn" : 73,
-                    "offset" : 5442,
+                    "offset" : 5772,
                     "length" : 8
                   }
                 }
@@ -6001,11 +6487,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 151,
+                      "beginLine" : 159,
                       "beginColumn" : 66,
-                      "endLine" : 151,
+                      "endLine" : 159,
                       "endColumn" : 73,
-                      "offset" : 5442,
+                      "offset" : 5772,
                       "length" : 8
                     }
                   }
@@ -6044,11 +6530,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 152,
+                "beginLine" : 160,
                 "beginColumn" : 8,
-                "endLine" : 152,
+                "endLine" : 160,
                 "endColumn" : 77,
-                "offset" : 5468,
+                "offset" : 5798,
                 "length" : 69
               }
             }
@@ -6067,11 +6553,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 152,
+                    "beginLine" : 160,
                     "beginColumn" : 46,
-                    "endLine" : 152,
+                    "endLine" : 160,
                     "endColumn" : 53,
-                    "offset" : 5506,
+                    "offset" : 5836,
                     "length" : 8
                   }
                 }
@@ -6089,11 +6575,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 152,
+                      "beginLine" : 160,
                       "beginColumn" : 46,
-                      "endLine" : 152,
+                      "endLine" : 160,
                       "endColumn" : 53,
-                      "offset" : 5506,
+                      "offset" : 5836,
                       "length" : 8
                     }
                   }
@@ -6122,11 +6608,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 152,
+                    "beginLine" : 160,
                     "beginColumn" : 64,
-                    "endLine" : 152,
+                    "endLine" : 160,
                     "endColumn" : 70,
-                    "offset" : 5524,
+                    "offset" : 5854,
                     "length" : 7
                   }
                 }
@@ -6144,11 +6630,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 152,
+                      "beginLine" : 160,
                       "beginColumn" : 64,
-                      "endLine" : 152,
+                      "endLine" : 160,
                       "endColumn" : 70,
-                      "offset" : 5524,
+                      "offset" : 5854,
                       "length" : 7
                     }
                   }
@@ -6187,11 +6673,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 153,
+                "beginLine" : 161,
                 "beginColumn" : 8,
-                "endLine" : 153,
+                "endLine" : 161,
                 "endColumn" : 89,
-                "offset" : 5547,
+                "offset" : 5877,
                 "length" : 81
               }
             }
@@ -6210,11 +6696,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 153,
+                    "beginLine" : 161,
                     "beginColumn" : 46,
-                    "endLine" : 153,
+                    "endLine" : 161,
                     "endColumn" : 52,
-                    "offset" : 5585,
+                    "offset" : 5915,
                     "length" : 7
                   }
                 }
@@ -6232,11 +6718,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 153,
+                      "beginLine" : 161,
                       "beginColumn" : 46,
-                      "endLine" : 153,
+                      "endLine" : 161,
                       "endColumn" : 52,
-                      "offset" : 5585,
+                      "offset" : 5915,
                       "length" : 7
                     }
                   }
@@ -6265,11 +6751,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 153,
+                    "beginLine" : 161,
                     "beginColumn" : 69,
-                    "endLine" : 153,
+                    "endLine" : 161,
                     "endColumn" : 76,
-                    "offset" : 5608,
+                    "offset" : 5938,
                     "length" : 8
                   }
                 }
@@ -6287,11 +6773,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-contracts\/Contracts.sysml"
                       },
-                      "beginLine" : 153,
+                      "beginLine" : 161,
                       "beginColumn" : 69,
-                      "endLine" : 153,
+                      "endLine" : 161,
                       "endColumn" : 76,
-                      "offset" : 5608,
+                      "offset" : 5938,
                       "length" : 8
                     }
                   }
@@ -6341,11 +6827,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 110,
+                  "beginLine" : 118,
                   "beginColumn" : 46,
-                  "endLine" : 110,
+                  "endLine" : 118,
                   "endColumn" : 53,
-                  "offset" : 3687,
+                  "offset" : 4017,
                   "length" : 8
                 }
               }
@@ -6363,11 +6849,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 110,
+                    "beginLine" : 118,
                     "beginColumn" : 46,
-                    "endLine" : 110,
+                    "endLine" : 118,
                     "endColumn" : 53,
-                    "offset" : 3687,
+                    "offset" : 4017,
                     "length" : 8
                   }
                 }
@@ -6394,11 +6880,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 123,
+                  "beginLine" : 131,
                   "beginColumn" : 57,
-                  "endLine" : 123,
+                  "endLine" : 131,
                   "endColumn" : 64,
-                  "offset" : 4352,
+                  "offset" : 4682,
                   "length" : 8
                 }
               }
@@ -6416,11 +6902,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 123,
+                    "beginLine" : 131,
                     "beginColumn" : 57,
-                    "endLine" : 123,
+                    "endLine" : 131,
                     "endColumn" : 64,
-                    "offset" : 4352,
+                    "offset" : 4682,
                     "length" : 8
                   }
                 }
@@ -6452,11 +6938,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 110,
+                    "beginLine" : 118,
                     "beginColumn" : 8,
-                    "endLine" : 110,
+                    "endLine" : 118,
                     "endColumn" : 73,
-                    "offset" : 3649,
+                    "offset" : 3979,
                     "length" : 65
                   }
                 }
@@ -6472,11 +6958,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 145,
+                    "beginLine" : 153,
                     "beginColumn" : 8,
-                    "endLine" : 145,
+                    "endLine" : 153,
                     "endColumn" : 33,
-                    "offset" : 5116,
+                    "offset" : 5446,
                     "length" : 25
                   }
                 }
@@ -6496,11 +6982,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 149,
+                    "beginLine" : 157,
                     "beginColumn" : 8,
-                    "endLine" : 149,
+                    "endLine" : 157,
                     "endColumn" : 82,
-                    "offset" : 5220,
+                    "offset" : 5550,
                     "length" : 74
                   }
                 }
@@ -6516,11 +7002,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 143,
+                    "beginLine" : 151,
                     "beginColumn" : 4,
-                    "endLine" : 160,
+                    "endLine" : 168,
                     "endColumn" : 4,
-                    "offset" : 5053,
+                    "offset" : 5383,
                     "length" : 919
                   }
                 }
@@ -6540,11 +7026,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 123,
+                    "beginLine" : 131,
                     "beginColumn" : 8,
-                    "endLine" : 123,
+                    "endLine" : 131,
                     "endColumn" : 73,
-                    "offset" : 4303,
+                    "offset" : 4633,
                     "length" : 65
                   }
                 }
@@ -6560,11 +7046,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 146,
+                    "beginLine" : 154,
                     "beginColumn" : 8,
-                    "endLine" : 146,
+                    "endLine" : 154,
                     "endColumn" : 33,
-                    "offset" : 5151,
+                    "offset" : 5481,
                     "length" : 25
                   }
                 }
@@ -6597,11 +7083,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 111,
+                  "beginLine" : 119,
                   "beginColumn" : 46,
-                  "endLine" : 111,
+                  "endLine" : 119,
                   "endColumn" : 53,
-                  "offset" : 3762,
+                  "offset" : 4092,
                   "length" : 8
                 }
               }
@@ -6619,11 +7105,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 111,
+                    "beginLine" : 119,
                     "beginColumn" : 46,
-                    "endLine" : 111,
+                    "endLine" : 119,
                     "endColumn" : 53,
-                    "offset" : 3762,
+                    "offset" : 4092,
                     "length" : 8
                   }
                 }
@@ -6650,11 +7136,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 124,
+                  "beginLine" : 132,
                   "beginColumn" : 55,
-                  "endLine" : 124,
+                  "endLine" : 132,
                   "endColumn" : 62,
-                  "offset" : 4425,
+                  "offset" : 4755,
                   "length" : 8
                 }
               }
@@ -6672,11 +7158,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 124,
+                    "beginLine" : 132,
                     "beginColumn" : 55,
-                    "endLine" : 124,
+                    "endLine" : 132,
                     "endColumn" : 62,
-                    "offset" : 4425,
+                    "offset" : 4755,
                     "length" : 8
                   }
                 }
@@ -6708,11 +7194,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 111,
+                    "beginLine" : 119,
                     "beginColumn" : 8,
-                    "endLine" : 111,
+                    "endLine" : 119,
                     "endColumn" : 69,
-                    "offset" : 3724,
+                    "offset" : 4054,
                     "length" : 61
                   }
                 }
@@ -6728,11 +7214,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 145,
+                    "beginLine" : 153,
                     "beginColumn" : 8,
-                    "endLine" : 145,
+                    "endLine" : 153,
                     "endColumn" : 33,
-                    "offset" : 5116,
+                    "offset" : 5446,
                     "length" : 25
                   }
                 }
@@ -6752,11 +7238,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 150,
+                    "beginLine" : 158,
                     "beginColumn" : 8,
-                    "endLine" : 150,
+                    "endLine" : 158,
                     "endColumn" : 78,
-                    "offset" : 5304,
+                    "offset" : 5634,
                     "length" : 70
                   }
                 }
@@ -6772,11 +7258,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 143,
+                    "beginLine" : 151,
                     "beginColumn" : 4,
-                    "endLine" : 160,
+                    "endLine" : 168,
                     "endColumn" : 4,
-                    "offset" : 5053,
+                    "offset" : 5383,
                     "length" : 919
                   }
                 }
@@ -6796,11 +7282,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 124,
+                    "beginLine" : 132,
                     "beginColumn" : 8,
-                    "endLine" : 124,
+                    "endLine" : 132,
                     "endColumn" : 69,
-                    "offset" : 4378,
+                    "offset" : 4708,
                     "length" : 61
                   }
                 }
@@ -6816,11 +7302,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 146,
+                    "beginLine" : 154,
                     "beginColumn" : 8,
-                    "endLine" : 146,
+                    "endLine" : 154,
                     "endColumn" : 33,
-                    "offset" : 5151,
+                    "offset" : 5481,
                     "length" : 25
                   }
                 }
@@ -6853,11 +7339,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 112,
+                  "beginLine" : 120,
                   "beginColumn" : 46,
-                  "endLine" : 112,
+                  "endLine" : 120,
                   "endColumn" : 53,
-                  "offset" : 3833,
+                  "offset" : 4163,
                   "length" : 8
                 }
               }
@@ -6875,11 +7361,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 112,
+                    "beginLine" : 120,
                     "beginColumn" : 46,
-                    "endLine" : 112,
+                    "endLine" : 120,
                     "endColumn" : 53,
-                    "offset" : 3833,
+                    "offset" : 4163,
                     "length" : 8
                   }
                 }
@@ -6906,11 +7392,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 133,
+                  "beginLine" : 141,
                   "beginColumn" : 55,
-                  "endLine" : 133,
+                  "endLine" : 141,
                   "endColumn" : 61,
-                  "offset" : 4778,
+                  "offset" : 5108,
                   "length" : 7
                 }
               }
@@ -6928,11 +7414,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 133,
+                    "beginLine" : 141,
                     "beginColumn" : 55,
-                    "endLine" : 133,
+                    "endLine" : 141,
                     "endColumn" : 61,
-                    "offset" : 4778,
+                    "offset" : 5108,
                     "length" : 7
                   }
                 }
@@ -6964,11 +7450,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 112,
+                    "beginLine" : 120,
                     "beginColumn" : 8,
-                    "endLine" : 112,
+                    "endLine" : 120,
                     "endColumn" : 69,
-                    "offset" : 3795,
+                    "offset" : 4125,
                     "length" : 61
                   }
                 }
@@ -6984,11 +7470,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 145,
+                    "beginLine" : 153,
                     "beginColumn" : 8,
-                    "endLine" : 145,
+                    "endLine" : 153,
                     "endColumn" : 33,
-                    "offset" : 5116,
+                    "offset" : 5446,
                     "length" : 25
                   }
                 }
@@ -7008,11 +7494,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 152,
+                    "beginLine" : 160,
                     "beginColumn" : 8,
-                    "endLine" : 152,
+                    "endLine" : 160,
                     "endColumn" : 77,
-                    "offset" : 5468,
+                    "offset" : 5798,
                     "length" : 69
                   }
                 }
@@ -7028,11 +7514,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 143,
+                    "beginLine" : 151,
                     "beginColumn" : 4,
-                    "endLine" : 160,
+                    "endLine" : 168,
                     "endColumn" : 4,
-                    "offset" : 5053,
+                    "offset" : 5383,
                     "length" : 919
                   }
                 }
@@ -7052,11 +7538,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 133,
+                    "beginLine" : 141,
                     "beginColumn" : 8,
-                    "endLine" : 133,
+                    "endLine" : 141,
                     "endColumn" : 68,
-                    "offset" : 4731,
+                    "offset" : 5061,
                     "length" : 60
                   }
                 }
@@ -7072,11 +7558,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 147,
+                    "beginLine" : 155,
                     "beginColumn" : 8,
-                    "endLine" : 147,
+                    "endLine" : 155,
                     "endColumn" : 31,
-                    "offset" : 5186,
+                    "offset" : 5516,
                     "length" : 23
                   }
                 }
@@ -7109,11 +7595,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 125,
+                  "beginLine" : 133,
                   "beginColumn" : 46,
-                  "endLine" : 125,
+                  "endLine" : 133,
                   "endColumn" : 53,
-                  "offset" : 4487,
+                  "offset" : 4817,
                   "length" : 8
                 }
               }
@@ -7131,11 +7617,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 125,
+                    "beginLine" : 133,
                     "beginColumn" : 46,
-                    "endLine" : 125,
+                    "endLine" : 133,
                     "endColumn" : 53,
-                    "offset" : 4487,
+                    "offset" : 4817,
                     "length" : 8
                   }
                 }
@@ -7162,11 +7648,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 113,
+                  "beginLine" : 121,
                   "beginColumn" : 57,
-                  "endLine" : 113,
+                  "endLine" : 121,
                   "endColumn" : 64,
-                  "offset" : 3915,
+                  "offset" : 4245,
                   "length" : 8
                 }
               }
@@ -7184,11 +7670,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 113,
+                    "beginLine" : 121,
                     "beginColumn" : 57,
-                    "endLine" : 113,
+                    "endLine" : 121,
                     "endColumn" : 64,
-                    "offset" : 3915,
+                    "offset" : 4245,
                     "length" : 8
                   }
                 }
@@ -7220,11 +7706,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 125,
+                    "beginLine" : 133,
                     "beginColumn" : 8,
-                    "endLine" : 125,
+                    "endLine" : 133,
                     "endColumn" : 73,
-                    "offset" : 4449,
+                    "offset" : 4779,
                     "length" : 65
                   }
                 }
@@ -7240,11 +7726,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 146,
+                    "beginLine" : 154,
                     "beginColumn" : 8,
-                    "endLine" : 146,
+                    "endLine" : 154,
                     "endColumn" : 33,
-                    "offset" : 5151,
+                    "offset" : 5481,
                     "length" : 25
                   }
                 }
@@ -7264,11 +7750,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 151,
+                    "beginLine" : 159,
                     "beginColumn" : 8,
-                    "endLine" : 151,
+                    "endLine" : 159,
                     "endColumn" : 82,
-                    "offset" : 5384,
+                    "offset" : 5714,
                     "length" : 74
                   }
                 }
@@ -7284,11 +7770,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 143,
+                    "beginLine" : 151,
                     "beginColumn" : 4,
-                    "endLine" : 160,
+                    "endLine" : 168,
                     "endColumn" : 4,
-                    "offset" : 5053,
+                    "offset" : 5383,
                     "length" : 919
                   }
                 }
@@ -7308,11 +7794,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 113,
+                    "beginLine" : 121,
                     "beginColumn" : 8,
-                    "endLine" : 113,
+                    "endLine" : 121,
                     "endColumn" : 73,
-                    "offset" : 3866,
+                    "offset" : 4196,
                     "length" : 65
                   }
                 }
@@ -7328,11 +7814,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 145,
+                    "beginLine" : 153,
                     "beginColumn" : 8,
-                    "endLine" : 145,
+                    "endLine" : 153,
                     "endColumn" : 33,
-                    "offset" : 5116,
+                    "offset" : 5446,
                     "length" : 25
                   }
                 }
@@ -7365,11 +7851,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 134,
+                  "beginLine" : 142,
                   "beginColumn" : 46,
-                  "endLine" : 134,
+                  "endLine" : 142,
                   "endColumn" : 52,
-                  "offset" : 4839,
+                  "offset" : 5169,
                   "length" : 7
                 }
               }
@@ -7387,11 +7873,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 134,
+                    "beginLine" : 142,
                     "beginColumn" : 46,
-                    "endLine" : 134,
+                    "endLine" : 142,
                     "endColumn" : 52,
-                    "offset" : 4839,
+                    "offset" : 5169,
                     "length" : 7
                   }
                 }
@@ -7418,11 +7904,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-contracts\/Contracts.sysml"
                   },
-                  "beginLine" : 114,
+                  "beginLine" : 122,
                   "beginColumn" : 61,
-                  "endLine" : 114,
+                  "endLine" : 122,
                   "endColumn" : 68,
-                  "offset" : 3994,
+                  "offset" : 4324,
                   "length" : 8
                 }
               }
@@ -7440,11 +7926,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 114,
+                    "beginLine" : 122,
                     "beginColumn" : 61,
-                    "endLine" : 114,
+                    "endLine" : 122,
                     "endColumn" : 68,
-                    "offset" : 3994,
+                    "offset" : 4324,
                     "length" : 8
                   }
                 }
@@ -7476,11 +7962,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 134,
+                    "beginLine" : 142,
                     "beginColumn" : 8,
-                    "endLine" : 134,
+                    "endLine" : 142,
                     "endColumn" : 80,
-                    "offset" : 4801,
+                    "offset" : 5131,
                     "length" : 72
                   }
                 }
@@ -7496,11 +7982,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 147,
+                    "beginLine" : 155,
                     "beginColumn" : 8,
-                    "endLine" : 147,
+                    "endLine" : 155,
                     "endColumn" : 31,
-                    "offset" : 5186,
+                    "offset" : 5516,
                     "length" : 23
                   }
                 }
@@ -7520,11 +8006,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 153,
+                    "beginLine" : 161,
                     "beginColumn" : 8,
-                    "endLine" : 153,
+                    "endLine" : 161,
                     "endColumn" : 89,
-                    "offset" : 5547,
+                    "offset" : 5877,
                     "length" : 81
                   }
                 }
@@ -7540,11 +8026,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 143,
+                    "beginLine" : 151,
                     "beginColumn" : 4,
-                    "endLine" : 160,
+                    "endLine" : 168,
                     "endColumn" : 4,
-                    "offset" : 5053,
+                    "offset" : 5383,
                     "length" : 919
                   }
                 }
@@ -7564,11 +8050,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 114,
+                    "beginLine" : 122,
                     "beginColumn" : 8,
-                    "endLine" : 114,
+                    "endLine" : 122,
                     "endColumn" : 81,
-                    "offset" : 3941,
+                    "offset" : 4271,
                     "length" : 73
                   }
                 }
@@ -7584,11 +8070,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-contracts\/Contracts.sysml"
                     },
-                    "beginLine" : 145,
+                    "beginLine" : 153,
                     "beginColumn" : 8,
-                    "endLine" : 145,
+                    "endLine" : 153,
                     "endColumn" : 33,
-                    "offset" : 5116,
+                    "offset" : 5446,
                     "length" : 25
                   }
                 }
@@ -7614,11 +8100,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-contracts\/Contracts.sysml"
                 },
-                "beginLine" : 159,
+                "beginLine" : 167,
                 "beginColumn" : 8,
-                "endLine" : 159,
+                "endLine" : 167,
                 "endColumn" : 38,
-                "offset" : 5936,
+                "offset" : 6266,
                 "length" : 30
               }
             }
@@ -7869,7 +8355,7 @@
             "beginColumn" : 4,
             "endLine" : 24,
             "endColumn" : 4,
-            "offset" : 725,
+            "offset" : 770,
             "length" : 283
           }
         }
@@ -7905,7 +8391,7 @@
                 "beginColumn" : 8,
                 "endLine" : 17,
                 "endColumn" : 44,
-                "offset" : 759,
+                "offset" : 804,
                 "length" : 36
               }
             }
@@ -8069,7 +8555,7 @@
                               "beginColumn" : 21,
                               "endLine" : 22,
                               "endColumn" : 27,
-                              "offset" : 943,
+                              "offset" : 988,
                               "length" : 7
                             }
                           }
@@ -8089,7 +8575,7 @@
                             "beginColumn" : 21,
                             "endLine" : 22,
                             "endColumn" : 27,
-                            "offset" : 943,
+                            "offset" : 988,
                             "length" : 7
                           }
                         },
@@ -8123,7 +8609,7 @@
                                 "beginColumn" : 38,
                                 "endLine" : 22,
                                 "endColumn" : 40,
-                                "offset" : 960,
+                                "offset" : 1005,
                                 "length" : 3
                               }
                             }
@@ -8146,7 +8632,7 @@
                             "beginColumn" : 33,
                             "endLine" : 22,
                             "endColumn" : 41,
-                            "offset" : 955,
+                            "offset" : 1000,
                             "length" : 8
                           }
                         },
@@ -8169,7 +8655,7 @@
                           "beginColumn" : 21,
                           "endLine" : 22,
                           "endColumn" : 41,
-                          "offset" : 943,
+                          "offset" : 988,
                           "length" : 20
                         }
                       },
@@ -8192,7 +8678,7 @@
                         "beginColumn" : 21,
                         "endLine" : 22,
                         "endColumn" : 41,
-                        "offset" : 943,
+                        "offset" : 988,
                         "length" : 20
                       }
                     }
@@ -8219,7 +8705,7 @@
                               "beginColumn" : 47,
                               "endLine" : 22,
                               "endColumn" : 53,
-                              "offset" : 969,
+                              "offset" : 1014,
                               "length" : 7
                             }
                           }
@@ -8239,7 +8725,7 @@
                             "beginColumn" : 47,
                             "endLine" : 22,
                             "endColumn" : 53,
-                            "offset" : 969,
+                            "offset" : 1014,
                             "length" : 7
                           }
                         },
@@ -8273,7 +8759,7 @@
                                 "beginColumn" : 63,
                                 "endLine" : 22,
                                 "endColumn" : 65,
-                                "offset" : 985,
+                                "offset" : 1030,
                                 "length" : 3
                               }
                             }
@@ -8296,7 +8782,7 @@
                             "beginColumn" : 58,
                             "endLine" : 22,
                             "endColumn" : 66,
-                            "offset" : 980,
+                            "offset" : 1025,
                             "length" : 8
                           }
                         },
@@ -8319,7 +8805,7 @@
                           "beginColumn" : 47,
                           "endLine" : 22,
                           "endColumn" : 66,
-                          "offset" : 969,
+                          "offset" : 1014,
                           "length" : 19
                         }
                       },
@@ -8342,7 +8828,7 @@
                         "beginColumn" : 47,
                         "endLine" : 22,
                         "endColumn" : 66,
-                        "offset" : 969,
+                        "offset" : 1014,
                         "length" : 19
                       }
                     }
@@ -8361,7 +8847,7 @@
                         "beginColumn" : 21,
                         "endLine" : 22,
                         "endColumn" : 66,
-                        "offset" : 943,
+                        "offset" : 988,
                         "length" : 45
                       }
                     },
@@ -8384,7 +8870,7 @@
                       "beginColumn" : 21,
                       "endLine" : 22,
                       "endColumn" : 66,
-                      "offset" : 943,
+                      "offset" : 988,
                       "length" : 45
                     }
                   }
@@ -8403,7 +8889,7 @@
                       "beginColumn" : 16,
                       "endLine" : 22,
                       "endColumn" : 68,
-                      "offset" : 866,
+                      "offset" : 911,
                       "length" : 124
                     }
                   }
@@ -8438,7 +8924,7 @@
                   "beginColumn" : 12,
                   "endLine" : 22,
                   "endColumn" : 68,
-                  "offset" : 839,
+                  "offset" : 884,
                   "length" : 151
                 }
               }
@@ -8465,7 +8951,7 @@
             "beginColumn" : 4,
             "endLine" : 42,
             "endColumn" : 4,
-            "offset" : 1233,
+            "offset" : 1278,
             "length" : 259
           }
         }
@@ -8501,7 +8987,7 @@
                 "beginColumn" : 8,
                 "endLine" : 34,
                 "endColumn" : 20,
-                "offset" : 1270,
+                "offset" : 1315,
                 "length" : 12
               }
             }
@@ -8537,7 +9023,7 @@
                     "beginColumn" : 8,
                     "endLine" : 17,
                     "endColumn" : 44,
-                    "offset" : 759,
+                    "offset" : 804,
                     "length" : 36
                   }
                 }
@@ -8701,7 +9187,7 @@
                                   "beginColumn" : 21,
                                   "endLine" : 22,
                                   "endColumn" : 27,
-                                  "offset" : 943,
+                                  "offset" : 988,
                                   "length" : 7
                                 }
                               }
@@ -8721,7 +9207,7 @@
                                 "beginColumn" : 21,
                                 "endLine" : 22,
                                 "endColumn" : 27,
-                                "offset" : 943,
+                                "offset" : 988,
                                 "length" : 7
                               }
                             },
@@ -8755,7 +9241,7 @@
                                     "beginColumn" : 38,
                                     "endLine" : 22,
                                     "endColumn" : 40,
-                                    "offset" : 960,
+                                    "offset" : 1005,
                                     "length" : 3
                                   }
                                 }
@@ -8778,7 +9264,7 @@
                                 "beginColumn" : 33,
                                 "endLine" : 22,
                                 "endColumn" : 41,
-                                "offset" : 955,
+                                "offset" : 1000,
                                 "length" : 8
                               }
                             },
@@ -8801,7 +9287,7 @@
                               "beginColumn" : 21,
                               "endLine" : 22,
                               "endColumn" : 41,
-                              "offset" : 943,
+                              "offset" : 988,
                               "length" : 20
                             }
                           },
@@ -8824,7 +9310,7 @@
                             "beginColumn" : 21,
                             "endLine" : 22,
                             "endColumn" : 41,
-                            "offset" : 943,
+                            "offset" : 988,
                             "length" : 20
                           }
                         }
@@ -8851,7 +9337,7 @@
                                   "beginColumn" : 47,
                                   "endLine" : 22,
                                   "endColumn" : 53,
-                                  "offset" : 969,
+                                  "offset" : 1014,
                                   "length" : 7
                                 }
                               }
@@ -8871,7 +9357,7 @@
                                 "beginColumn" : 47,
                                 "endLine" : 22,
                                 "endColumn" : 53,
-                                "offset" : 969,
+                                "offset" : 1014,
                                 "length" : 7
                               }
                             },
@@ -8905,7 +9391,7 @@
                                     "beginColumn" : 63,
                                     "endLine" : 22,
                                     "endColumn" : 65,
-                                    "offset" : 985,
+                                    "offset" : 1030,
                                     "length" : 3
                                   }
                                 }
@@ -8928,7 +9414,7 @@
                                 "beginColumn" : 58,
                                 "endLine" : 22,
                                 "endColumn" : 66,
-                                "offset" : 980,
+                                "offset" : 1025,
                                 "length" : 8
                               }
                             },
@@ -8951,7 +9437,7 @@
                               "beginColumn" : 47,
                               "endLine" : 22,
                               "endColumn" : 66,
-                              "offset" : 969,
+                              "offset" : 1014,
                               "length" : 19
                             }
                           },
@@ -8974,7 +9460,7 @@
                             "beginColumn" : 47,
                             "endLine" : 22,
                             "endColumn" : 66,
-                            "offset" : 969,
+                            "offset" : 1014,
                             "length" : 19
                           }
                         }
@@ -8993,7 +9479,7 @@
                             "beginColumn" : 21,
                             "endLine" : 22,
                             "endColumn" : 66,
-                            "offset" : 943,
+                            "offset" : 988,
                             "length" : 45
                           }
                         },
@@ -9016,7 +9502,7 @@
                           "beginColumn" : 21,
                           "endLine" : 22,
                           "endColumn" : 66,
-                          "offset" : 943,
+                          "offset" : 988,
                           "length" : 45
                         }
                       }
@@ -9035,7 +9521,7 @@
                           "beginColumn" : 16,
                           "endLine" : 22,
                           "endColumn" : 68,
-                          "offset" : 866,
+                          "offset" : 911,
                           "length" : 124
                         }
                       }
@@ -9070,7 +9556,7 @@
                       "beginColumn" : 12,
                       "endLine" : 22,
                       "endColumn" : 68,
-                      "offset" : 839,
+                      "offset" : 884,
                       "length" : 151
                     }
                   }
@@ -9097,7 +9583,7 @@
                 "beginColumn" : 8,
                 "endLine" : 35,
                 "endColumn" : 42,
-                "offset" : 1292,
+                "offset" : 1337,
                 "length" : 34
               }
             }
@@ -9260,7 +9746,7 @@
                               "beginColumn" : 21,
                               "endLine" : 40,
                               "endColumn" : 25,
-                              "offset" : 1436,
+                              "offset" : 1481,
                               "length" : 5
                             }
                           }
@@ -9280,7 +9766,7 @@
                             "beginColumn" : 21,
                             "endLine" : 40,
                             "endColumn" : 25,
-                            "offset" : 1436,
+                            "offset" : 1481,
                             "length" : 5
                           }
                         },
@@ -9314,7 +9800,7 @@
                                 "beginColumn" : 33,
                                 "endLine" : 40,
                                 "endColumn" : 35,
-                                "offset" : 1448,
+                                "offset" : 1493,
                                 "length" : 3
                               }
                             }
@@ -9337,7 +9823,7 @@
                             "beginColumn" : 30,
                             "endLine" : 40,
                             "endColumn" : 36,
-                            "offset" : 1445,
+                            "offset" : 1490,
                             "length" : 6
                           }
                         },
@@ -9360,7 +9846,7 @@
                           "beginColumn" : 21,
                           "endLine" : 40,
                           "endColumn" : 36,
-                          "offset" : 1436,
+                          "offset" : 1481,
                           "length" : 15
                         }
                       },
@@ -9383,7 +9869,7 @@
                         "beginColumn" : 21,
                         "endLine" : 40,
                         "endColumn" : 36,
-                        "offset" : 1436,
+                        "offset" : 1481,
                         "length" : 15
                       }
                     }
@@ -9410,7 +9896,7 @@
                               "beginColumn" : 42,
                               "endLine" : 40,
                               "endColumn" : 46,
-                              "offset" : 1457,
+                              "offset" : 1502,
                               "length" : 5
                             }
                           }
@@ -9430,7 +9916,7 @@
                             "beginColumn" : 42,
                             "endLine" : 40,
                             "endColumn" : 46,
-                            "offset" : 1457,
+                            "offset" : 1502,
                             "length" : 5
                           }
                         },
@@ -9464,7 +9950,7 @@
                                 "beginColumn" : 54,
                                 "endLine" : 40,
                                 "endColumn" : 56,
-                                "offset" : 1469,
+                                "offset" : 1514,
                                 "length" : 3
                               }
                             }
@@ -9487,7 +9973,7 @@
                             "beginColumn" : 51,
                             "endLine" : 40,
                             "endColumn" : 57,
-                            "offset" : 1466,
+                            "offset" : 1511,
                             "length" : 6
                           }
                         },
@@ -9510,7 +9996,7 @@
                           "beginColumn" : 42,
                           "endLine" : 40,
                           "endColumn" : 57,
-                          "offset" : 1457,
+                          "offset" : 1502,
                           "length" : 15
                         }
                       },
@@ -9533,7 +10019,7 @@
                         "beginColumn" : 42,
                         "endLine" : 40,
                         "endColumn" : 57,
-                        "offset" : 1457,
+                        "offset" : 1502,
                         "length" : 15
                       }
                     }
@@ -9552,7 +10038,7 @@
                         "beginColumn" : 21,
                         "endLine" : 40,
                         "endColumn" : 57,
-                        "offset" : 1436,
+                        "offset" : 1481,
                         "length" : 36
                       }
                     },
@@ -9575,7 +10061,7 @@
                       "beginColumn" : 21,
                       "endLine" : 40,
                       "endColumn" : 57,
-                      "offset" : 1436,
+                      "offset" : 1481,
                       "length" : 36
                     }
                   }
@@ -9594,7 +10080,7 @@
                       "beginColumn" : 16,
                       "endLine" : 40,
                       "endColumn" : 59,
-                      "offset" : 1397,
+                      "offset" : 1442,
                       "length" : 77
                     }
                   }
@@ -9629,7 +10115,7 @@
                   "beginColumn" : 12,
                   "endLine" : 40,
                   "endColumn" : 59,
-                  "offset" : 1370,
+                  "offset" : 1415,
                   "length" : 104
                 }
               }
@@ -9656,7 +10142,7 @@
             "beginColumn" : 4,
             "endLine" : 31,
             "endColumn" : 4,
-            "offset" : 1015,
+            "offset" : 1060,
             "length" : 211
           }
         }

@@ -6,7 +6,7 @@
 //   data port, an in data port;
 // - Consumer: no GUMBO subclause; in data ports and an out data port;
 // - Watcher: an R2U2-monitored component with a state variable and an in event data port (its
-//   input peek and verdict handler).
+//   input peek and verdict handler) with an integration assume (B1, plan step 4).
 // See DataInvariantTests.
 
 package Contracts {
@@ -64,6 +64,10 @@ package Contracts {
                 guarantee FewReadings:
                     reading.count <= 2 [i32];
 
+                // what the watcher's HotAlarm assumes (Codex step 4 implementation review)
+                guarantee HotAlarmSent:
+                    alarm.degrees >= 30 [i32];
+
             initialize
                 modifies last;
 
@@ -91,6 +95,10 @@ package Contracts {
         language "GUMBO" /*{
             state
                 seen: Temp;
+
+            integration
+                assume HotAlarm:
+                    alarm.degrees >= 30 [i32];
 
             monitor
                 guarantee alarm_arrives "An alarm arrives now or within the next two dispatches":
