@@ -118,7 +118,7 @@ class AadlParserUnitTest extends TestSuite {
           |    **};
           |  end S.impl;
           |private
-          |  annex GUMBO {** functions def f(): Base_Types::Boolean := T; **};
+          |  annex GUMBO {** functions def fn(): Base_Types::Boolean := T; **};
           |end Pkg;
           |
           |property set Props is
@@ -187,7 +187,7 @@ class AadlParserUnitTest extends TestSuite {
         """  STATE
           |    lastCmd: Base_Types::Boolean;
           |  functions
-          |    @spec def f(x: Base_Types::Integer): Base_Types::Boolean := assume x > 0; guarantee res; x > 1;
+          |    @spec def fn(x: Base_Types::Integer): Base_Types::Boolean := assume x > 0; guarantee res; x > 1;
           |  INVARIANTS
           |    inv Inv1 "an invariant -- with dashes
           |             |  and a second line": T;
@@ -235,8 +235,8 @@ class AadlParserUnitTest extends TestSuite {
       def t(sp: Span): Predef.String = st.text(sp).value
       assert(g.clauses.elements.count(_.kind == GumboClauseKind.Section) == 7)
       assert(one(GumboClauseKind.StateVar, "lastCmd").detail.value == "Base_Types::Boolean")
-      val f = one(GumboClauseKind.Function, "f")
-      assert(t(f.exprs(0)) == "x > 1" && f.detail.value == "(x: Base_Types::Integer): Base_Types::Boolean")
+      val fn = one(GumboClauseKind.Function, "fn")
+      assert(t(fn.exprs(0)) == "x > 1" && fn.detail.value == "(x: Base_Types::Integer): Base_Types::Boolean")
       val inv = one(GumboClauseKind.Invariant, "Inv1")
       assert(t(inv.descriptorSpanOpt.get).contains("-- with dashes") && t(inv.descriptorSpanOpt.get).contains("a second line"))
       assert(t(inv.nameSpan) == "Inv1" && t(inv.exprs(0)) == "T" && t(inv.span).endsWith("T;"))
@@ -272,7 +272,7 @@ class AadlParserUnitTest extends TestSuite {
       // schema elements (p5a 10), function contracts (p5a 13), alias path spans (p5a 14)
       val refs = g.clauses.elements.filter(_.kind == GumboClauseKind.SchemaRef)
       assert(refs.map(r => (r.name.value, r.detail.value)) == Seq(("a", "split.sequence"), ("b", "split.sequence"), ("b", "split.sequence"), ("a", "split.sequence")))
-      assert(f.refs.elements.map(r => (r._1.value, t(r._2))) == Seq(("assume", "x > 0"), ("guarantee", "res")))
+      assert(fn.refs.elements.map(r => (r._1.value, t(r._2))) == Seq(("assume", "x > 0"), ("guarantee", "res")))
       assert(t(one(GumboClauseKind.PortAlias, "pa").refs(0)._2) == "a.p")
       // a section keyword after `.` or `::` inside an expression is a name (p5a 9)
       val (g2, r2, st2) = gumbo("  compute\n    guarantee g: mode == Phase.Initialize & x.monitor;\n", GumboDialect.Aadl)
@@ -494,6 +494,76 @@ class AadlParserUnitTest extends TestSuite {
         assert(m.size == 1 && m.head.startsWith(msg), (schema, m))
         assert(g.clauses.elements.exists(c => c.kind == GumboClauseKind.Schema && c.uncertain.value))
         assert(g.clause(String("Q")).size == 1 && !g.clause(String("Q"))(0).uncertain.value)
+      }
+    }
+
+    * - {
+      // step 6: what the OSATE oracle found the parser accepting (each shape as `Aadl2.xtext` and `Gumbo.xtext` have it)
+      def errs(src: Predef.String): (AadlIndex, Seq[Predef.String]) = {
+        val (idx, r) = parse(src)
+        (idx, r.errors.elements.map(_.text.value))
+      }
+      // `renames`: `N renames package P[::all];`, `renames P::all;`, `[N] renames feature group T;`, `[N] renames <category> T;`
+      val good = Seq("A renames package Other;", "B renames package Other::all;", "renames Other::all;",
+        "R renames data Base_Types::Integer;", "renames thread group Other::TG;", "G renames feature group Other::FG;",
+        "renames feature group Other::FG;")
+      val (ig, eg) = errs(s"package P\npublic\n  with Other, Base_Types;\n${good.map("  " + _ + "\n").mkString}  thread U\n  end U;\nend P;\n")
+      assert(eg.isEmpty && ig.symbols.elements.count(s => s.kind == AadlSymbolKind.Renames && !s.uncertain.value) == good.size, eg)
+      for ((line, msg) <- Seq(("renames Base_Types::Integer;", "Expected 'renames P::all;'"), ("N renames Other::all;", "Expected 'renames P::all;'"),
+        ("renames package Other;", "Expected 'N renames package P;'"), ("R renames data;", "Expected a classifier after the category"),
+        ("G renames feature group ;", "Expected a feature group type"), ("R renames data X\n  thread V\n  end V;", "Expected ';'"))) {
+        val (idx, es) = errs(s"package P\npublic\n  with Other;\n  $line\n  thread U\n  end U;\nend P;\n")
+        assert(es.size == 1 && es.head.startsWith(msg), (line, es))
+        assert(idx.symbols.elements.exists(s => s.kind == AadlSymbolKind.Renames && s.uncertain.value), line)
+        assert(!sym(idx, AadlSymbolKind.ComponentType, "U").uncertain.value, line)
+      }
+      // the number of path elements: a flow source's or sink's implementation an odd number, a flow path's two or an
+      // odd number from three, an end to end flow an odd number from three
+      def impl(body: Predef.String): Predef.String =
+        s"package P\npublic\n  thread implementation T.i\n    flows\n$body  end T.i;\n  thread U\n  end U;\nend P;\n"
+      for (line <- Seq("fs: flow source o;", "fs: flow source s.f -> c -> o;", "k: flow sink i;", "k: flow sink i -> c -> s.f;",
+        "fp: flow path i -> o;", "fp: flow path i -> c -> o;", "fp: flow path i -> c -> s.f -> c2 -> o;",
+        "e: end to end flow a.f -> c -> b.g;", "e: end to end flow a.f -> c -> b.g -> d -> e.h;"))
+        assert(errs(impl(s"      $line\n"))._2.isEmpty, line)
+      for ((line, msg) <- Seq(("fs: flow source s.f -> o;", "Expected a flow path"), ("k: flow sink i -> c;", "Expected a flow path"),
+        ("fp: flow path i;", "Expected a flow path"), ("fp: flow path i -> c -> s.f -> o;", "Expected a flow path"),
+        ("e: end to end flow a.f;", "Expected an end to end flow path"), ("e: end to end flow a.f -> c;", "Expected an end to end flow path"),
+        ("e: end to end flow a.f -> c -> b.g -> d;", "Expected an end to end flow path"))) {
+        val (idx, es) = errs(impl(s"      ok: flow path i -> o;\n      $line\n      ok2: flow sink i;\n"))
+        assert(es.size == 1 && es.head.startsWith(msg), (line, es))
+        assert(!sym(idx, AadlSymbolKind.FlowImpl, "ok").uncertain.value && !sym(idx, AadlSymbolKind.FlowImpl, "ok2").uncertain.value, line)
+      }
+      // a GUMBO keyword (any case, AADL dialect; with those of the `Properties.xtext` rules GUMBO uses) is not an id;
+      // the clause is kept. The SysML dialect has its own keywords.
+      for (id <- Seq("f", "T", "On", "res", "modes", "Binding")) {
+        val (g, r, _) = gumbo(s"  compute\n    guarantee $id: T;\n    guarantee ok: T;\n", GumboDialect.Aadl)
+        val m = r.errors.elements.map(_.text.value)
+        assert(m == Seq(s"'$id' is a GUMBO keyword, not an id"), (id, m))
+        assert(g.clauses.elements.count(c => c.kind == GumboClauseKind.Guarantee && !c.uncertain.value) == 2, id)
+      }
+      for (id <- Seq("fn", "x", "port", "data", "end", "Until1"))
+        assert(!gumbo(s"  compute\n    guarantee $id: T;\n", GumboDialect.Aadl)._2.hasError.value, id)
+      assert(!gumbo("  compute\n    guarantee f: true;\n", GumboDialect.Sysml)._2.hasError.value)
+      val (gs, rs, _) = gumbo("  state\n    t: Base_Types::Integer;\n  functions\n    def F(): Base_Types::Boolean := T;\n", GumboDialect.Aadl)
+      assert(rs.errors.elements.map(_.text.value) == Seq("'t' is a GUMBO keyword, not an id", "'F' is a GUMBO keyword, not an id"))
+      assert(gs.clauses.elements.count(c => c.kind == GumboClauseKind.StateVar || c.kind == GumboClauseKind.Function) == 2)
+      // an AADL keyword (any case, in any part of a name) is not a name; the declaration is kept
+      def feature(name: Predef.String): Predef.String =
+        s"package P\npublic\n  thread T\n    features\n      a: in data port;\n      $name: in data port;\n      b: out data port;\n  end T;\nend P;\n"
+      for (k <- Seq("port", "In", "FEATURE", "type", "true", "applies")) {
+        val (idx, es) = errs(feature(k))
+        assert(es == Seq(s"'$k' is an AADL keyword, not a name"), (k, es))
+        assert(idx.symbols.elements.count(s => s.kind == AadlSymbolKind.Feature && !s.uncertain.value) == 3, k)
+      }
+      for (k <- Seq("a1", "e", "f", "Port1", "timing", "x_1y"))
+        assert(errs(feature(k))._2.isEmpty, k)
+      assert(errs("package P\npublic\n  thread T\n  end T;\n  thread implementation T.in\n  end T.in;\nend P;\n")._2 ==
+        Seq("'in' is an AADL keyword, not a name"))
+      // an identifier as OSATE's ID has it: an ASCII letter, then letters and digits, single underscores between them
+      for (k <- Seq("_x", "x_", "x__y", "caf\u00e9")) {
+        val (idx, es) = errs(feature(k))
+        assert(es.size == 1 && es.head.startsWith(s"Not an AADL identifier: '$k'"), (k, es))
+        assert(idx.symbols.elements.count(s => s.kind == AadlSymbolKind.Feature) == 3, k)
       }
     }
   }

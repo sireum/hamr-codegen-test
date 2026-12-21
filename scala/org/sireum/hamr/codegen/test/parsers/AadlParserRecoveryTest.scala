@@ -291,7 +291,7 @@ class AadlParserRecoveryTest extends TestSuite {
         """package Pkg
           |public
           |  with Base_Types;
-          |  renames Base_Types::Integer;
+          |  Int renames data Base_Types::Integer;
           |  feature group FG
           |    features
           |      a: in data port Base_Types::Integer;
@@ -343,12 +343,12 @@ class AadlParserRecoveryTest extends TestSuite {
           |    subcomponents
           |      t: thread T.i in modes (m1);
           |    flows
-          |      e2e: end to end flow t.fs;
+          |      e2e: end to end flow t.fp -> c -> t.fs;
           |  end Pr.i;
           |private
           |  annex GUMBO {**
           |      functions
-          |        def f(x: Base_Types::Integer): Base_Types::Boolean := x > 0;
+          |        def fn(x: Base_Types::Integer): Base_Types::Boolean := x > 0;
           |  **};
           |end Pkg;
           |
@@ -417,7 +417,7 @@ class AadlParserRecoveryTest extends TestSuite {
         """  state
           |    lastCmd: Base_Types::Boolean;
           |  functions
-          |    @spec def f(x: Base_Types::Integer): Base_Types::Boolean := assume x > 0; guarantee res; x > 1;
+          |    @spec def fn(x: Base_Types::Integer): Base_Types::Boolean := assume x > 0; guarantee res; x > 1;
           |  invariants
           |    inv Inv1 "an invariant -- with dashes": T;
           |  integration
@@ -429,7 +429,7 @@ class AadlParserRecoveryTest extends TestSuite {
           |  compute
           |    modifies lastCmd, other;
           |    assume ca: T;
-          |    guarantee cg: f(x) & (y | z);
+          |    guarantee cg: fn(x) & (y | z);
           |    compute_cases
           |      case c1 "first": assume a > 0; guarantee b > 0;
           |      case c2: guarantee b == 0;
