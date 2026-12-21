@@ -443,5 +443,58 @@ class AadlParserUnitTest extends TestSuite {
       val (g3, r3, _) = gumbo("  composition c {\n    components\n      a = top.a;\n", GumboDialect.Aadl)
       assert(r3.hasError.value && g3.clause(String("c")).elements.forall(_.uncertain.value))
     }
+    * - {
+      // step 5: the shapes the parser checks, each reported with the items around it kept exactly
+      def errs(src: Predef.String): (AadlIndex, Seq[Predef.String]) = {
+        val (idx, r) = parse(src)
+        (idx, r.errors.elements.map(_.text.value))
+      }
+      def impl(body: Predef.String): Predef.String =
+        s"package P\npublic\n  thread implementation T.i\n$body  end T.i;\n  thread U\n  end U;\nend P;\n"
+      // a connection's kind and `source -> destination`
+      for ((line, msg) <- Seq(("c: s.x -> p;", "Expected a connection kind"), ("c: port s.x p;", "Expected 'source -> destination'"),
+        ("c: port s.x -> -> p;", "Expected 'source -> destination'"))) {
+        val (idx, es) = errs(impl(s"    connections\n      a: port s.y -> q;\n      $line\n      b: port s.z <-> r;\n"))
+        assert(es.size == 1 && es.head.startsWith(msg), (line, es))
+        assert(!sym(idx, AadlSymbolKind.Connection, "a").uncertain.value && !sym(idx, AadlSymbolKind.Connection, "b").uncertain.value)
+        assert(sym(idx, AadlSymbolKind.Connection, "c").uncertain.value && sym(idx, AadlSymbolKind.ComponentType, "U") != null)
+      }
+      // a refinement that only adds properties needs no path
+      assert(errs(impl("    connections\n      c: refined to port {Timing => Immediate;};\n"))._2.isEmpty)
+      // flows: `flow source|sink|path` and the features or path; `end to end flow` (its `end` closes nothing)
+      for ((line, msg) <- Seq(("f: source p;", "Expected 'flow source'"), ("f: flow path p;", "Expected 'in_feature -> out_feature'"),
+        ("f: flow sink p -> q;", "Expected a feature"))) {
+        val (_, es) = errs(s"package P\npublic\n  thread T\n    flows\n      $line\n  end T;\nend P;\n")
+        assert(es.size == 1 && es.head.startsWith(msg), (line, es))
+      }
+      val (ie, ee) = errs(impl("    flows\n      e: end to end flow a.f -> c -> b.g;\n      x: => end to end flow a.f;\n      y: end to end flow a.f -> c -> b.g;\n"))
+      assert(ee.size == 1 && ee.head.startsWith("Expected 'flow source'"), ee)
+      assert(!sym(ie, AadlSymbolKind.EndToEndFlow, "y").uncertain.value && !sym(ie, AadlSymbolKind.ComponentImplementation, "T.i").uncertain.value)
+      // a mode transition `src -[ triggers ]-> dst`
+      val (im, em) = errs("package P\npublic\n  thread T\n    modes\n      m1: initial mode;\n      t: m1 -[ p ] m2;\n      m2: mode;\n  end T;\nend P;\n")
+      assert(em.size == 1 && em.head.startsWith("Expected 'source -[ triggers ]-> destination'"), em)
+      assert(sym(im, AadlSymbolKind.ModeTransition, "t").uncertain.value && !sym(im, AadlSymbolKind.Mode, "m2").uncertain.value)
+      // a classifier whose header is damaged: its `end T;` does not close the package
+      val (is, es) = errs("package P\npublic\n  thred T\n    features\n      p: in data port;\n  end T;\n  thread U\n  end U;\nend P;\n")
+      assert(es.exists(_.startsWith("Unexpected 'end T'")), es)
+      assert(!sym(is, AadlSymbolKind.ComponentType, "U").uncertain.value && !sym(is, AadlSymbolKind.Package, "P").uncertain.value)
+      // a package needs `public` or `private`
+      assert(errs("package P\n  thread U\n  end U;\nend P;\n")._2 == Seq("Expected 'public' or 'private'"))
+      // an unclosed property list stops at the next item line, which is kept
+      val (il, el) = errs("package P\npublic\n  thread T\n    features\n      p: in data port {Queue_Size => 2;\n      q: out data port;\n  end T;\nend P;\n")
+      assert(el.size == 1 && el.head.startsWith("Expected '}'"), el)
+      assert(sym(il, AadlSymbolKind.Feature, "p").uncertain.value && !sym(il, AadlSymbolKind.Feature, "q").uncertain.value)
+      // a schema: `;` between elements, `,` between a split's two or more `sequence { … }` branches; split, sequence,
+      // and label are reserved; one error per schema
+      for ((schema, msg) <- Seq(("split { sequence { a; b }, sequence b; a }", "Expected '{' after 'sequence'"),
+        ("sequence { a b }", "Expected ';' before 'b'"), ("split { sequence { a }; sequence { b } }", "Expected ',' between the branches"),
+        ("split { sequence { a } }", "Expected at least two"), ("split { a, b }", "Expected 'sequence { … }'"), ("a; ; b", "Expected a schema element"))) {
+        val (g, r, _) = gumbo(s"  composition c {\n    schema { $schema }\n    property Q { at x: T; }\n  }\n", GumboDialect.Aadl)
+        val m = r.errors.elements.map(_.text.value)
+        assert(m.size == 1 && m.head.startsWith(msg), (schema, m))
+        assert(g.clauses.elements.exists(c => c.kind == GumboClauseKind.Schema && c.uncertain.value))
+        assert(g.clause(String("Q")).size == 1 && !g.clause(String("Q"))(0).uncertain.value)
+      }
+    }
   }
 }
