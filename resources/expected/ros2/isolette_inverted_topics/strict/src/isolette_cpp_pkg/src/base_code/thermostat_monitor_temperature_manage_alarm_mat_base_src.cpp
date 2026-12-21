@@ -44,14 +44,6 @@ thermostat_monitor_temperature_manage_alarm_mat_base::thermostat_monitor_tempera
         {&infrastructureIn_monitor_mode, &applicationIn_monitor_mode}
     };
 
-    // Used by receiveInputs
-    inEventPortTupleVector = {
-        {&infrastructureIn_current_tempWstatus, &applicationIn_current_tempWstatus},
-        {&infrastructureIn_lower_alarm_temp, &applicationIn_lower_alarm_temp},
-        {&infrastructureIn_upper_alarm_temp, &applicationIn_upper_alarm_temp},
-        {&infrastructureIn_monitor_mode, &applicationIn_monitor_mode}
-    };
-
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_alarm_control, &infrastructureOut_alarm_control, &thermostat_monitor_temperature_manage_alarm_mat_base::sendOut_alarm_control}
@@ -103,7 +95,7 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::accept_current_tempWs
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_current_tempWstatus, msg);
+        stage_current_tempWstatus(msg);
         HAMR_HOOK("ACCEPT", "current_tempWstatus", msg);
     }
 }
@@ -112,7 +104,7 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::accept_lower_alarm_te
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_lower_alarm_temp, msg);
+        stage_lower_alarm_temp(msg);
         HAMR_HOOK("ACCEPT", "lower_alarm_temp", msg);
     }
 }
@@ -121,7 +113,7 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::accept_upper_alarm_te
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_upper_alarm_temp, msg);
+        stage_upper_alarm_temp(msg);
         HAMR_HOOK("ACCEPT", "upper_alarm_temp", msg);
     }
 }
@@ -130,7 +122,7 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::accept_monitor_mode(i
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_monitor_mode, msg);
+        stage_monitor_mode(msg);
         HAMR_HOOK("ACCEPT", "monitor_mode", msg);
     }
 }
@@ -194,21 +186,43 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::timeTriggeredCaller()
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        receiveInputs();
+        receiveInputs({InPort::in_current_tempWstatus, InPort::in_lower_alarm_temp, InPort::in_upper_alarm_temp, InPort::in_monitor_mode});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
     }
 
-    // Deliberately outside state_mutex_: timeTriggered is user code and calls
-    // put_<port>/get_<port>, which take that lock themselves.
-    HAMR_HOOK("PRE", "tick");
-    timeTriggered();
-    HAMR_HOOK("POST", "tick");
+    invoke_timeTriggered();
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
 }
 
-void thermostat_monitor_temperature_manage_alarm_mat_base::receiveInputs() {
+auto thermostat_monitor_temperature_manage_alarm_mat_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_current_tempWstatus: return {&infrastructureIn_current_tempWstatus, &applicationIn_current_tempWstatus, nullptr, nullptr};
+        case InPort::in_lower_alarm_temp: return {&infrastructureIn_lower_alarm_temp, &applicationIn_lower_alarm_temp, nullptr, nullptr};
+        case InPort::in_upper_alarm_temp: return {&infrastructureIn_upper_alarm_temp, &applicationIn_upper_alarm_temp, nullptr, nullptr};
+        case InPort::in_monitor_mode: return {&infrastructureIn_monitor_mode, &applicationIn_monitor_mode, nullptr, nullptr};
+    }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
+
+void thermostat_monitor_temperature_manage_alarm_mat_base::stage_current_tempWstatus(MsgType msg) {
+    enqueue(infrastructureIn_current_tempWstatus, msg);
+}
+
+void thermostat_monitor_temperature_manage_alarm_mat_base::stage_lower_alarm_temp(MsgType msg) {
+    enqueue(infrastructureIn_lower_alarm_temp, msg);
+}
+
+void thermostat_monitor_temperature_manage_alarm_mat_base::stage_upper_alarm_temp(MsgType msg) {
+    enqueue(infrastructureIn_upper_alarm_temp, msg);
+}
+
+void thermostat_monitor_temperature_manage_alarm_mat_base::stage_monitor_mode(MsgType msg) {
+    enqueue(infrastructureIn_monitor_mode, msg);
+}
+
+std::vector<thermostat_monitor_temperature_manage_alarm_mat_base::InPort> thermostat_monitor_temperature_manage_alarm_mat_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -216,14 +230,39 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::receiveInputs() {
             enqueue(*std::get<1>(port), msg);
         }
     }
-    for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inEventPortTupleVector) {
-        auto infrastructureQueue = std::get<0>(port);
-        if (!infrastructureQueue->empty()) {
-            auto msg = infrastructureQueue->front();
-            infrastructureQueue->pop();
-            enqueue(*std::get<1>(port), msg);
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
         }
     }
+    return held;
+}
+
+void thermostat_monitor_temperature_manage_alarm_mat_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+void thermostat_monitor_temperature_manage_alarm_mat_base::invoke_timeTriggered() {
+    // Deliberately outside state_mutex_: timeTriggered is user code and calls
+    // put_<port>/get_<port>, which take that lock themselves.
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

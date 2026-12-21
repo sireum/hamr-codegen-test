@@ -60,14 +60,6 @@ operator_interface_oip_oit_base::operator_interface_oip_oit_base() : Node(hamr::
         {&infrastructureIn_alarm_control, &applicationIn_alarm_control}
     };
 
-    // Used by receiveInputs
-    inEventPortTupleVector = {
-        {&infrastructureIn_regulator_status, &applicationIn_regulator_status},
-        {&infrastructureIn_monitor_status, &applicationIn_monitor_status},
-        {&infrastructureIn_display_temperature, &applicationIn_display_temperature},
-        {&infrastructureIn_alarm_control, &applicationIn_alarm_control}
-    };
-
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_lower_desired_tempWstatus, &infrastructureOut_lower_desired_tempWstatus, &operator_interface_oip_oit_base::sendOut_lower_desired_tempWstatus},
@@ -122,7 +114,7 @@ void operator_interface_oip_oit_base::accept_regulator_status(isolette_cpp_pkg_i
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_regulator_status, msg);
+        stage_regulator_status(msg);
         HAMR_HOOK("ACCEPT", "regulator_status", msg);
     }
 }
@@ -131,7 +123,7 @@ void operator_interface_oip_oit_base::accept_monitor_status(isolette_cpp_pkg_int
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_monitor_status, msg);
+        stage_monitor_status(msg);
         HAMR_HOOK("ACCEPT", "monitor_status", msg);
     }
 }
@@ -140,7 +132,7 @@ void operator_interface_oip_oit_base::accept_display_temperature(isolette_cpp_pk
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_display_temperature, msg);
+        stage_display_temperature(msg);
         HAMR_HOOK("ACCEPT", "display_temperature", msg);
     }
 }
@@ -149,7 +141,7 @@ void operator_interface_oip_oit_base::accept_alarm_control(isolette_cpp_pkg_inte
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_alarm_control, msg);
+        stage_alarm_control(msg);
         HAMR_HOOK("ACCEPT", "alarm_control", msg);
     }
 }
@@ -265,21 +257,43 @@ void operator_interface_oip_oit_base::timeTriggeredCaller() {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        receiveInputs();
+        receiveInputs({InPort::in_regulator_status, InPort::in_monitor_status, InPort::in_display_temperature, InPort::in_alarm_control});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
     }
 
-    // Deliberately outside state_mutex_: timeTriggered is user code and calls
-    // put_<port>/get_<port>, which take that lock themselves.
-    HAMR_HOOK("PRE", "tick");
-    timeTriggered();
-    HAMR_HOOK("POST", "tick");
+    invoke_timeTriggered();
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
 }
 
-void operator_interface_oip_oit_base::receiveInputs() {
+auto operator_interface_oip_oit_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_regulator_status: return {&infrastructureIn_regulator_status, &applicationIn_regulator_status, nullptr, nullptr};
+        case InPort::in_monitor_status: return {&infrastructureIn_monitor_status, &applicationIn_monitor_status, nullptr, nullptr};
+        case InPort::in_display_temperature: return {&infrastructureIn_display_temperature, &applicationIn_display_temperature, nullptr, nullptr};
+        case InPort::in_alarm_control: return {&infrastructureIn_alarm_control, &applicationIn_alarm_control, nullptr, nullptr};
+    }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
+
+void operator_interface_oip_oit_base::stage_regulator_status(MsgType msg) {
+    enqueue(infrastructureIn_regulator_status, msg);
+}
+
+void operator_interface_oip_oit_base::stage_monitor_status(MsgType msg) {
+    enqueue(infrastructureIn_monitor_status, msg);
+}
+
+void operator_interface_oip_oit_base::stage_display_temperature(MsgType msg) {
+    enqueue(infrastructureIn_display_temperature, msg);
+}
+
+void operator_interface_oip_oit_base::stage_alarm_control(MsgType msg) {
+    enqueue(infrastructureIn_alarm_control, msg);
+}
+
+std::vector<operator_interface_oip_oit_base::InPort> operator_interface_oip_oit_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -287,14 +301,39 @@ void operator_interface_oip_oit_base::receiveInputs() {
             enqueue(*std::get<1>(port), msg);
         }
     }
-    for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inEventPortTupleVector) {
-        auto infrastructureQueue = std::get<0>(port);
-        if (!infrastructureQueue->empty()) {
-            auto msg = infrastructureQueue->front();
-            infrastructureQueue->pop();
-            enqueue(*std::get<1>(port), msg);
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
         }
     }
+    return held;
+}
+
+void operator_interface_oip_oit_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+void operator_interface_oip_oit_base::invoke_timeTriggered() {
+    // Deliberately outside state_mutex_: timeTriggered is user code and calls
+    // put_<port>/get_<port>, which take that lock themselves.
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
 }
 
 void operator_interface_oip_oit_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

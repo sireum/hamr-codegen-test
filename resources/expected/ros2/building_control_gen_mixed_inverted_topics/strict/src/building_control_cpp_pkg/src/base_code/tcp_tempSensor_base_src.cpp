@@ -22,10 +22,6 @@ tcp_tempSensor_base::tcp_tempSensor_base() : Node(hamr::ConstructionGuard::nodeN
     inDataPortTupleVector = {
     };
 
-    // Used by receiveInputs
-    inEventPortTupleVector = {
-    };
-
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_currentTemp, &infrastructureOut_currentTemp, &tcp_tempSensor_base::sendOut_currentTemp},
@@ -82,21 +78,23 @@ void tcp_tempSensor_base::timeTriggeredCaller() {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        receiveInputs();
+        receiveInputs({});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
     }
 
-    // Deliberately outside state_mutex_: timeTriggered is user code and calls
-    // put_<port>/get_<port>, which take that lock themselves.
-    HAMR_HOOK("PRE", "tick");
-    timeTriggered();
-    HAMR_HOOK("POST", "tick");
+    invoke_timeTriggered();
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
 }
 
-void tcp_tempSensor_base::receiveInputs() {
+auto tcp_tempSensor_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+    }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
+
+std::vector<tcp_tempSensor_base::InPort> tcp_tempSensor_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -104,14 +102,39 @@ void tcp_tempSensor_base::receiveInputs() {
             enqueue(*std::get<1>(port), msg);
         }
     }
-    for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inEventPortTupleVector) {
-        auto infrastructureQueue = std::get<0>(port);
-        if (!infrastructureQueue->empty()) {
-            auto msg = infrastructureQueue->front();
-            infrastructureQueue->pop();
-            enqueue(*std::get<1>(port), msg);
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
         }
     }
+    return held;
+}
+
+void tcp_tempSensor_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+void tcp_tempSensor_base::invoke_timeTriggered() {
+    // Deliberately outside state_mutex_: timeTriggered is user code and calls
+    // put_<port>/get_<port>, which take that lock themselves.
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
 }
 
 void tcp_tempSensor_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

@@ -61,7 +61,7 @@ void tcp_tempControl_base::accept_currentTemp(building_control_cpp_pkg_interface
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_currentTemp, msg);
+        stage_currentTemp(msg);
         HAMR_HOOK("ACCEPT", "currentTemp", msg);
     }
 }
@@ -70,156 +70,36 @@ void tcp_tempControl_base::accept_fanAck(building_control_cpp_pkg_interfaces::ms
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_fanAck, msg);
+        stage_fanAck(msg);
         HAMR_HOOK("ACCEPT", "fanAck", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_fanAck = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "fanAck");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "fanAck");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "fanAck", hamr_hook_queues());
-            receiveInputs(infrastructureIn_fanAck, applicationIn_fanAck);
-            HAMR_HOOK("ACQUIRE_AFTER", "fanAck", hamr_hook_queues());
-            if (applicationIn_fanAck.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "fanAck");
-                return;
-            }
-            dispatched = applicationIn_fanAck.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_fanAck until the handler returns, because get_fanAck
-        // reads it from there.
-        HAMR_HOOK("PRE", "fanAck");
-        handle_fanAck_base(dispatched);
-        HAMR_HOOK("POST", "fanAck");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_fanAck.empty()) {
-                applicationIn_fanAck.pop();
-            }
-            HAMR_HOOK("CLEAR", "fanAck", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "fanAck");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_fanAck));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_fanAck(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void tcp_tempControl_base::accept_setPoint(building_control_cpp_pkg_interfaces::msg::SetPointimpl msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_setPoint, msg);
+        stage_setPoint(msg);
         HAMR_HOOK("ACCEPT", "setPoint", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_setPoint = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "setPoint");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "setPoint");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "setPoint", hamr_hook_queues());
-            receiveInputs(infrastructureIn_setPoint, applicationIn_setPoint);
-            HAMR_HOOK("ACQUIRE_AFTER", "setPoint", hamr_hook_queues());
-            if (applicationIn_setPoint.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "setPoint");
-                return;
-            }
-            dispatched = applicationIn_setPoint.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_setPoint until the handler returns, because get_setPoint
-        // reads it from there.
-        HAMR_HOOK("PRE", "setPoint");
-        handle_setPoint_base(dispatched);
-        HAMR_HOOK("POST", "setPoint");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_setPoint.empty()) {
-                applicationIn_setPoint.pop();
-            }
-            HAMR_HOOK("CLEAR", "setPoint", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "setPoint");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_setPoint));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_setPoint(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void tcp_tempControl_base::accept_tempChanged(building_control_cpp_pkg_interfaces::msg::Empty msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_tempChanged, msg);
+        stage_tempChanged(msg);
         HAMR_HOOK("ACCEPT", "tempChanged", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_tempChanged = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "tempChanged");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "tempChanged");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "tempChanged", hamr_hook_queues());
-            receiveInputs(infrastructureIn_tempChanged, applicationIn_tempChanged);
-            HAMR_HOOK("ACQUIRE_AFTER", "tempChanged", hamr_hook_queues());
-            if (applicationIn_tempChanged.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "tempChanged");
-                return;
-            }
-            dispatched = applicationIn_tempChanged.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_tempChanged until the handler returns, because get_tempChanged
-        // reads it from there.
-        HAMR_HOOK("PRE", "tempChanged");
-        handle_tempChanged_base(dispatched);
-        HAMR_HOOK("POST", "tempChanged");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_tempChanged.empty()) {
-                applicationIn_tempChanged.pop();
-            }
-            HAMR_HOOK("CLEAR", "tempChanged", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "tempChanged");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_tempChanged));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_tempChanged(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 building_control_cpp_pkg_interfaces::msg::Temperatureimpl tcp_tempControl_base::get_currentTemp() {
@@ -271,13 +151,36 @@ void tcp_tempControl_base::put_fanCmd(building_control_cpp_pkg_interfaces::msg::
     HAMR_HOOK("PUT", "fanCmd", msg);
 }
 
-void tcp_tempControl_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {
-    if (!infrastructureQueue.empty()) {
-        MsgType eventMsg = infrastructureQueue.front();
-        infrastructureQueue.pop();
-        enqueue(applicationQueue, eventMsg);
+auto tcp_tempControl_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_currentTemp: return {&infrastructureIn_currentTemp, &applicationIn_currentTemp, nullptr, nullptr};
+        case InPort::in_fanAck: return {&infrastructureIn_fanAck, &applicationIn_fanAck, &seqIn_fanAck, &heldSeqIn_fanAck};
+        case InPort::in_setPoint: return {&infrastructureIn_setPoint, &applicationIn_setPoint, &seqIn_setPoint, &heldSeqIn_setPoint};
+        case InPort::in_tempChanged: return {&infrastructureIn_tempChanged, &applicationIn_tempChanged, &seqIn_tempChanged, &heldSeqIn_tempChanged};
     }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
 
+void tcp_tempControl_base::stage_currentTemp(MsgType msg) {
+    enqueue(infrastructureIn_currentTemp, msg);
+}
+
+void tcp_tempControl_base::stage_fanAck(MsgType msg) {
+    enqueue(infrastructureIn_fanAck, msg);
+    seqIn_fanAck = ++arrivalSeq_;
+}
+
+void tcp_tempControl_base::stage_setPoint(MsgType msg) {
+    enqueue(infrastructureIn_setPoint, msg);
+    seqIn_setPoint = ++arrivalSeq_;
+}
+
+void tcp_tempControl_base::stage_tempChanged(MsgType msg) {
+    enqueue(infrastructureIn_tempChanged, msg);
+    seqIn_tempChanged = ++arrivalSeq_;
+}
+
+std::vector<tcp_tempControl_base::InPort> tcp_tempControl_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -285,6 +188,265 @@ void tcp_tempControl_base::receiveInputs(std::queue<MsgType>& infrastructureQueu
             enqueue(*std::get<1>(port), msg);
         }
     }
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
+        }
+    }
+    return held;
+}
+
+void tcp_tempControl_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+std::vector<tcp_tempControl_base::InPort> tcp_tempControl_base::pendingTriggers() {
+    // (port, whether it has an Urgency, the urgency, arrival number) of each trigger holding a frozen event
+    struct Waiting { InPort port; bool urgent; long long urgency; std::uint64_t seq; };
+    std::vector<Waiting> waiting;
+    if (!applicationIn_fanAck.empty()) {
+        waiting.push_back({InPort::in_fanAck, false, 0, heldSeqIn_fanAck});
+    }
+    if (!applicationIn_setPoint.empty()) {
+        waiting.push_back({InPort::in_setPoint, false, 0, heldSeqIn_setPoint});
+    }
+    if (!applicationIn_tempChanged.empty()) {
+        waiting.push_back({InPort::in_tempChanged, false, 0, heldSeqIn_tempChanged});
+    }
+    std::stable_sort(waiting.begin(), waiting.end(), [](const Waiting& x, const Waiting& y) {
+        if (x.urgent != y.urgent) {
+            return x.urgent;  // a port with an Urgency before one without
+        }
+        if (x.urgent && x.urgency != y.urgency) {
+            return x.urgency > y.urgency;  // higher urgency first
+        }
+        return x.seq < y.seq;  // then arrival order
+    });
+    std::vector<InPort> ports;
+    for (const Waiting& w : waiting) {
+        ports.push_back(w.port);
+    }
+    return ports;
+}
+
+// The entry point of event port fanAck on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void tcp_tempControl_base::invoke_fanAck() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_fanAck.empty()) {
+            LOG_ERROR("invoke_fanAck: no event held on port fanAck");
+            return;
+        }
+        held = applicationIn_fanAck.front();
+    }
+    HAMR_HOOK("PRE", "fanAck");
+    handle_fanAck_base(held);
+    HAMR_HOOK("POST", "fanAck");
+}
+
+// The production dispatch of event port fanAck: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void tcp_tempControl_base::dispatch_fanAck() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "fanAck");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "fanAck");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "fanAck", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_fanAck});
+        HAMR_HOOK("ACQUIRE_AFTER", "fanAck", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "fanAck");
+            return;
+        }
+    }
+
+    invoke_fanAck();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_fanAck});
+        HAMR_HOOK("CLEAR", "fanAck", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "fanAck");
+}
+
+// The entry point of event port setPoint on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void tcp_tempControl_base::invoke_setPoint() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_setPoint.empty()) {
+            LOG_ERROR("invoke_setPoint: no event held on port setPoint");
+            return;
+        }
+        held = applicationIn_setPoint.front();
+    }
+    HAMR_HOOK("PRE", "setPoint");
+    handle_setPoint_base(held);
+    HAMR_HOOK("POST", "setPoint");
+}
+
+// The production dispatch of event port setPoint: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void tcp_tempControl_base::dispatch_setPoint() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "setPoint");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "setPoint");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "setPoint", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_setPoint});
+        HAMR_HOOK("ACQUIRE_AFTER", "setPoint", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "setPoint");
+            return;
+        }
+    }
+
+    invoke_setPoint();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_setPoint});
+        HAMR_HOOK("CLEAR", "setPoint", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "setPoint");
+}
+
+// The entry point of event port tempChanged on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void tcp_tempControl_base::invoke_tempChanged() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_tempChanged.empty()) {
+            LOG_ERROR("invoke_tempChanged: no event held on port tempChanged");
+            return;
+        }
+        held = applicationIn_tempChanged.front();
+    }
+    HAMR_HOOK("PRE", "tempChanged");
+    handle_tempChanged_base(held);
+    HAMR_HOOK("POST", "tempChanged");
+}
+
+// The production dispatch of event port tempChanged: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void tcp_tempControl_base::dispatch_tempChanged() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "tempChanged");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "tempChanged");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "tempChanged", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_tempChanged});
+        HAMR_HOOK("ACQUIRE_AFTER", "tempChanged", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "tempChanged");
+            return;
+        }
+    }
+
+    invoke_tempChanged();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_tempChanged});
+        HAMR_HOOK("CLEAR", "tempChanged", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "tempChanged");
+}
+
+void tcp_tempControl_base::invoke(InPort port) {
+    switch (port) {
+        case InPort::in_fanAck: invoke_fanAck(); return;
+        case InPort::in_setPoint: invoke_setPoint(); return;
+        case InPort::in_tempChanged: invoke_tempChanged(); return;
+        case InPort::in_currentTemp:
+        default:
+            LOG_ERROR("invoke: not an event port");
+            return;
+    }
+}
+
+// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
+// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
+// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
+// frozen and consumed without one); one release.
+void tcp_tempControl_base::dispatchArt() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "art");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "art");
+
+    std::vector<InPort> triggers;
+    std::vector<InPort> held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "art", hamr_hook_queues());
+        held = receiveInputs({InPort::in_fanAck, InPort::in_setPoint, InPort::in_tempChanged});
+        triggers = pendingTriggers();
+        HAMR_HOOK("ACQUIRE_AFTER", "art", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "art");
+            return;
+        }
+    }
+
+    for (InPort port : triggers) {
+        invoke(port);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents(held);
+        HAMR_HOOK("CLEAR", "art", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "art");
 }
 
 void tcp_tempControl_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

@@ -36,52 +36,12 @@ void tcp_fan_base::accept_fanCmd(building_control_cpp_pkg_interfaces::msg::FanCm
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_fanCmd, msg);
+        stage_fanCmd(msg);
         HAMR_HOOK("ACCEPT", "fanCmd", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_fanCmd = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "fanCmd");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "fanCmd");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "fanCmd", hamr_hook_queues());
-            receiveInputs(infrastructureIn_fanCmd, applicationIn_fanCmd);
-            HAMR_HOOK("ACQUIRE_AFTER", "fanCmd", hamr_hook_queues());
-            if (applicationIn_fanCmd.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "fanCmd");
-                return;
-            }
-            dispatched = applicationIn_fanCmd.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_fanCmd until the handler returns, because get_fanCmd
-        // reads it from there.
-        HAMR_HOOK("PRE", "fanCmd");
-        handle_fanCmd_base(dispatched);
-        HAMR_HOOK("POST", "fanCmd");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_fanCmd.empty()) {
-                applicationIn_fanCmd.pop();
-            }
-            HAMR_HOOK("CLEAR", "fanCmd", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "fanCmd");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_fanCmd));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_fanCmd(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void tcp_fan_base::handle_fanCmd_base(MsgType msg)
@@ -110,13 +70,19 @@ void tcp_fan_base::put_fanAck(building_control_cpp_pkg_interfaces::msg::FanAck m
     HAMR_HOOK("PUT", "fanAck", msg);
 }
 
-void tcp_fan_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {
-    if (!infrastructureQueue.empty()) {
-        MsgType eventMsg = infrastructureQueue.front();
-        infrastructureQueue.pop();
-        enqueue(applicationQueue, eventMsg);
+auto tcp_fan_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_fanCmd: return {&infrastructureIn_fanCmd, &applicationIn_fanCmd, &seqIn_fanCmd, &heldSeqIn_fanCmd};
     }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
 
+void tcp_fan_base::stage_fanCmd(MsgType msg) {
+    enqueue(infrastructureIn_fanCmd, msg);
+    seqIn_fanCmd = ++arrivalSeq_;
+}
+
+std::vector<tcp_fan_base::InPort> tcp_fan_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -124,6 +90,152 @@ void tcp_fan_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::
             enqueue(*std::get<1>(port), msg);
         }
     }
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
+        }
+    }
+    return held;
+}
+
+void tcp_fan_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+std::vector<tcp_fan_base::InPort> tcp_fan_base::pendingTriggers() {
+    // (port, whether it has an Urgency, the urgency, arrival number) of each trigger holding a frozen event
+    struct Waiting { InPort port; bool urgent; long long urgency; std::uint64_t seq; };
+    std::vector<Waiting> waiting;
+    if (!applicationIn_fanCmd.empty()) {
+        waiting.push_back({InPort::in_fanCmd, false, 0, heldSeqIn_fanCmd});
+    }
+    std::stable_sort(waiting.begin(), waiting.end(), [](const Waiting& x, const Waiting& y) {
+        if (x.urgent != y.urgent) {
+            return x.urgent;  // a port with an Urgency before one without
+        }
+        if (x.urgent && x.urgency != y.urgency) {
+            return x.urgency > y.urgency;  // higher urgency first
+        }
+        return x.seq < y.seq;  // then arrival order
+    });
+    std::vector<InPort> ports;
+    for (const Waiting& w : waiting) {
+        ports.push_back(w.port);
+    }
+    return ports;
+}
+
+// The entry point of event port fanCmd on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void tcp_fan_base::invoke_fanCmd() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_fanCmd.empty()) {
+            LOG_ERROR("invoke_fanCmd: no event held on port fanCmd");
+            return;
+        }
+        held = applicationIn_fanCmd.front();
+    }
+    HAMR_HOOK("PRE", "fanCmd");
+    handle_fanCmd_base(held);
+    HAMR_HOOK("POST", "fanCmd");
+}
+
+// The production dispatch of event port fanCmd: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void tcp_fan_base::dispatch_fanCmd() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "fanCmd");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "fanCmd");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "fanCmd", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_fanCmd});
+        HAMR_HOOK("ACQUIRE_AFTER", "fanCmd", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "fanCmd");
+            return;
+        }
+    }
+
+    invoke_fanCmd();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_fanCmd});
+        HAMR_HOOK("CLEAR", "fanCmd", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "fanCmd");
+}
+
+void tcp_fan_base::invoke(InPort port) {
+    switch (port) {
+        case InPort::in_fanCmd: invoke_fanCmd(); return;
+        default:
+            LOG_ERROR("invoke: not an event port");
+            return;
+    }
+}
+
+// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
+// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
+// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
+// frozen and consumed without one); one release.
+void tcp_fan_base::dispatchArt() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "art");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "art");
+
+    std::vector<InPort> triggers;
+    std::vector<InPort> held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "art", hamr_hook_queues());
+        held = receiveInputs({InPort::in_fanCmd});
+        triggers = pendingTriggers();
+        HAMR_HOOK("ACQUIRE_AFTER", "art", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "art");
+            return;
+        }
+    }
+
+    for (InPort port : triggers) {
+        invoke(port);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents(held);
+        HAMR_HOOK("CLEAR", "art", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "art");
 }
 
 void tcp_fan_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

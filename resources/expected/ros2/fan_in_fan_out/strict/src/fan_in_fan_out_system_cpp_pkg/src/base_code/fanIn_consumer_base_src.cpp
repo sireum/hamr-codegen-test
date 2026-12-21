@@ -31,52 +31,12 @@ void fanIn_consumer_base::accept_myInteger(fan_in_fan_out_system_cpp_pkg_interfa
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_myInteger, msg);
+        stage_myInteger(msg);
         HAMR_HOOK("ACCEPT", "myInteger", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_myInteger = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "myInteger");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "myInteger");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "myInteger", hamr_hook_queues());
-            receiveInputs(infrastructureIn_myInteger, applicationIn_myInteger);
-            HAMR_HOOK("ACQUIRE_AFTER", "myInteger", hamr_hook_queues());
-            if (applicationIn_myInteger.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "myInteger");
-                return;
-            }
-            dispatched = applicationIn_myInteger.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_myInteger until the handler returns, because get_myInteger
-        // reads it from there.
-        HAMR_HOOK("PRE", "myInteger");
-        handle_myInteger_base(dispatched);
-        HAMR_HOOK("POST", "myInteger");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_myInteger.empty()) {
-                applicationIn_myInteger.pop();
-            }
-            HAMR_HOOK("CLEAR", "myInteger", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "myInteger");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_myInteger));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_myInteger(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void fanIn_consumer_base::handle_myInteger_base(MsgType msg)
@@ -88,13 +48,19 @@ void fanIn_consumer_base::handle_myInteger_base(MsgType msg)
     }
 }
 
-void fanIn_consumer_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {
-    if (!infrastructureQueue.empty()) {
-        MsgType eventMsg = infrastructureQueue.front();
-        infrastructureQueue.pop();
-        enqueue(applicationQueue, eventMsg);
+auto fanIn_consumer_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_myInteger: return {&infrastructureIn_myInteger, &applicationIn_myInteger, &seqIn_myInteger, &heldSeqIn_myInteger};
     }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
 
+void fanIn_consumer_base::stage_myInteger(MsgType msg) {
+    enqueue(infrastructureIn_myInteger, msg);
+    seqIn_myInteger = ++arrivalSeq_;
+}
+
+std::vector<fanIn_consumer_base::InPort> fanIn_consumer_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -102,6 +68,152 @@ void fanIn_consumer_base::receiveInputs(std::queue<MsgType>& infrastructureQueue
             enqueue(*std::get<1>(port), msg);
         }
     }
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
+        }
+    }
+    return held;
+}
+
+void fanIn_consumer_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+std::vector<fanIn_consumer_base::InPort> fanIn_consumer_base::pendingTriggers() {
+    // (port, whether it has an Urgency, the urgency, arrival number) of each trigger holding a frozen event
+    struct Waiting { InPort port; bool urgent; long long urgency; std::uint64_t seq; };
+    std::vector<Waiting> waiting;
+    if (!applicationIn_myInteger.empty()) {
+        waiting.push_back({InPort::in_myInteger, false, 0, heldSeqIn_myInteger});
+    }
+    std::stable_sort(waiting.begin(), waiting.end(), [](const Waiting& x, const Waiting& y) {
+        if (x.urgent != y.urgent) {
+            return x.urgent;  // a port with an Urgency before one without
+        }
+        if (x.urgent && x.urgency != y.urgency) {
+            return x.urgency > y.urgency;  // higher urgency first
+        }
+        return x.seq < y.seq;  // then arrival order
+    });
+    std::vector<InPort> ports;
+    for (const Waiting& w : waiting) {
+        ports.push_back(w.port);
+    }
+    return ports;
+}
+
+// The entry point of event port myInteger on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void fanIn_consumer_base::invoke_myInteger() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_myInteger.empty()) {
+            LOG_ERROR("invoke_myInteger: no event held on port myInteger");
+            return;
+        }
+        held = applicationIn_myInteger.front();
+    }
+    HAMR_HOOK("PRE", "myInteger");
+    handle_myInteger_base(held);
+    HAMR_HOOK("POST", "myInteger");
+}
+
+// The production dispatch of event port myInteger: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void fanIn_consumer_base::dispatch_myInteger() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "myInteger");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "myInteger");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "myInteger", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_myInteger});
+        HAMR_HOOK("ACQUIRE_AFTER", "myInteger", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "myInteger");
+            return;
+        }
+    }
+
+    invoke_myInteger();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_myInteger});
+        HAMR_HOOK("CLEAR", "myInteger", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "myInteger");
+}
+
+void fanIn_consumer_base::invoke(InPort port) {
+    switch (port) {
+        case InPort::in_myInteger: invoke_myInteger(); return;
+        default:
+            LOG_ERROR("invoke: not an event port");
+            return;
+    }
+}
+
+// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
+// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
+// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
+// frozen and consumed without one); one release.
+void fanIn_consumer_base::dispatchArt() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "art");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "art");
+
+    std::vector<InPort> triggers;
+    std::vector<InPort> held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "art", hamr_hook_queues());
+        held = receiveInputs({InPort::in_myInteger});
+        triggers = pendingTriggers();
+        HAMR_HOOK("ACQUIRE_AFTER", "art", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "art");
+            return;
+        }
+    }
+
+    for (InPort port : triggers) {
+        invoke(port);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents(held);
+        HAMR_HOOK("CLEAR", "art", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "art");
 }
 
 void fanIn_consumer_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

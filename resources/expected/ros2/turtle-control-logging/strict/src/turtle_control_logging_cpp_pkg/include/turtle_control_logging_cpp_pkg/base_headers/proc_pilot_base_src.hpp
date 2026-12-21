@@ -13,6 +13,8 @@
 #include <variant>
 #include <mutex>
 #include <utility>
+#include <algorithm>
+#include <cstdint>
 #include "turtle_control_logging_cpp_pkg/base_headers/enum_converter.hpp"
 #include "turtle_control_logging_cpp_pkg/base_headers/example_types.hpp"
 #include "turtle_control_logging_cpp_pkg/base_headers/message_to_string.hpp"
@@ -56,11 +58,68 @@ private:
     void accept_pose(turtlesim::msg::Pose msg);
 
     // Methods for working with port queues
-    void receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue);
-
     void sendOutputs();
 
     void enqueue(std::queue<MsgType>& queue, MsgType val);
+
+    //=================================================
+    //  D i s p a t c h   o p e r a t i o n s
+    //=================================================
+    // The steps a dispatch is made of; the compositions, and tests, are built from them.  stage_,
+    // receiveInputs, pendingTriggers and clearEvents expect the caller to hold state_mutex_; invoke_
+    // expects it not to (an entry point is user code, which takes it); sendOutputs and the
+    // compositions take the locks they need.
+    enum class InPort { in_speed, in_overspeed, in_pose };
+    // A port's queues, and (sporadic event ports) its waiting and frozen events' arrival numbers
+    struct PortQueues {
+        std::queue<MsgType>* infrastructure;
+        std::queue<MsgType>* application;
+        std::uint64_t* seq;
+        std::uint64_t* heldSeq;
+    };
+    PortQueues queuesOf(InPort port);
+
+    // An arrival: into the port's infrastructure queue; an event also gets the next arrival number
+    void stage_speed(MsgType msg);
+    void stage_overspeed(MsgType msg);
+    void stage_pose(MsgType msg);
+
+    // Freezes the inputs: every data port's value (inDataPortTupleVector) copied, then the given ports'
+    // waiting events moved, to the application queues (an event's arrival number frozen with it);
+    // returns the given ports whose application queue then holds a value.  A periodic node passes
+    // every in port, data ports too, and its data vector holds every in port (as before milestone 2's
+    // runtime fixes).
+    std::vector<InPort> receiveInputs(const std::vector<InPort>& ports);
+
+    // Consumes the given ports' frozen values (meant for event ports)
+    void clearEvents(const std::vector<InPort>& ports);
+
+    // The frozen dispatch triggers (receiveInputs moved their events to the application queues), in ART's
+    // dispatch order: ports with an Urgency first, higher urgency first; then the frozen events' arrival
+    // numbers.  The triggers are the model's Dispatch_Trigger ports, or every event in port when it names
+    // none; the production dispatch (dispatch_<port>, per arrival) does not consult them.
+    std::vector<InPort> pendingTriggers();
+
+    // The entry point of an event port, on its held event
+    void invoke_speed();
+    void invoke_overspeed();
+    void invoke(InPort port);
+
+    // The compositions, each a synchronous operation called with no lock held: a port's production
+    // dispatch (accept_<port> runs it on a thread of its own per arrival, whether or not the port is a
+    // Dispatch_Trigger), and ART's sporadic dispatch (every waiting event frozen at once, the triggers'
+    // entry points in pendingTriggers order, one release of the outputs; its name cannot clash with a
+    // port's dispatch_<port>)
+    void dispatch_speed();
+    void dispatch_overspeed();
+    void dispatchArt();
+
+    // Arrival numbers (stage_<event port>), for pendingTriggers
+    std::uint64_t arrivalSeq_ = 0;
+    std::uint64_t seqIn_speed = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_speed = 0;  // the frozen event's
+    std::uint64_t seqIn_overspeed = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_overspeed = 0;  // the frozen event's
 
     // SubscriptionOptions for assigning subscriptions to the callback group
     rclcpp::SubscriptionOptions subscription_options_;

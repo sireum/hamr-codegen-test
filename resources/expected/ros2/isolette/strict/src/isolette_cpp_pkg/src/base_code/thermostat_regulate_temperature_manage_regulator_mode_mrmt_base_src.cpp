@@ -42,13 +42,6 @@ thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::thermostat_regu
         {&infrastructureIn_internal_failure, &applicationIn_internal_failure}
     };
 
-    // Used by receiveInputs
-    inEventPortTupleVector = {
-        {&infrastructureIn_current_tempWstatus, &applicationIn_current_tempWstatus},
-        {&infrastructureIn_interface_failure, &applicationIn_interface_failure},
-        {&infrastructureIn_internal_failure, &applicationIn_internal_failure}
-    };
-
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_regulator_mode, &infrastructureOut_regulator_mode, &thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::sendOut_regulator_mode}
@@ -91,7 +84,7 @@ void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::accept_cur
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_current_tempWstatus, msg);
+        stage_current_tempWstatus(msg);
         HAMR_HOOK("ACCEPT", "current_tempWstatus", msg);
     }
 }
@@ -100,7 +93,7 @@ void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::accept_int
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_interface_failure, msg);
+        stage_interface_failure(msg);
         HAMR_HOOK("ACCEPT", "interface_failure", msg);
     }
 }
@@ -109,7 +102,7 @@ void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::accept_int
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_internal_failure, msg);
+        stage_internal_failure(msg);
         HAMR_HOOK("ACCEPT", "internal_failure", msg);
     }
 }
@@ -166,21 +159,38 @@ void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::timeTrigge
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        receiveInputs();
+        receiveInputs({InPort::in_current_tempWstatus, InPort::in_interface_failure, InPort::in_internal_failure});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
     }
 
-    // Deliberately outside state_mutex_: timeTriggered is user code and calls
-    // put_<port>/get_<port>, which take that lock themselves.
-    HAMR_HOOK("PRE", "tick");
-    timeTriggered();
-    HAMR_HOOK("POST", "tick");
+    invoke_timeTriggered();
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
 }
 
-void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::receiveInputs() {
+auto thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_current_tempWstatus: return {&infrastructureIn_current_tempWstatus, &applicationIn_current_tempWstatus, nullptr, nullptr};
+        case InPort::in_interface_failure: return {&infrastructureIn_interface_failure, &applicationIn_interface_failure, nullptr, nullptr};
+        case InPort::in_internal_failure: return {&infrastructureIn_internal_failure, &applicationIn_internal_failure, nullptr, nullptr};
+    }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
+
+void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::stage_current_tempWstatus(MsgType msg) {
+    enqueue(infrastructureIn_current_tempWstatus, msg);
+}
+
+void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::stage_interface_failure(MsgType msg) {
+    enqueue(infrastructureIn_interface_failure, msg);
+}
+
+void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::stage_internal_failure(MsgType msg) {
+    enqueue(infrastructureIn_internal_failure, msg);
+}
+
+std::vector<thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::InPort> thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -188,14 +198,39 @@ void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::receiveInp
             enqueue(*std::get<1>(port), msg);
         }
     }
-    for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inEventPortTupleVector) {
-        auto infrastructureQueue = std::get<0>(port);
-        if (!infrastructureQueue->empty()) {
-            auto msg = infrastructureQueue->front();
-            infrastructureQueue->pop();
-            enqueue(*std::get<1>(port), msg);
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
         }
     }
+    return held;
+}
+
+void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::invoke_timeTriggered() {
+    // Deliberately outside state_mutex_: timeTriggered is user code and calls
+    // put_<port>/get_<port>, which take that lock themselves.
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
 }
 
 void thermostat_regulate_temperature_manage_regulator_mode_mrmt_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

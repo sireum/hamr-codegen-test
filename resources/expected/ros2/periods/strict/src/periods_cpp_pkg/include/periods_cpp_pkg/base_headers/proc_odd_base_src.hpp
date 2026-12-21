@@ -8,6 +8,8 @@
 #include <variant>
 #include <mutex>
 #include <utility>
+#include <algorithm>
+#include <cstdint>
 
 #include "periods_cpp_pkg/base_headers/example_types.hpp"
 #include "periods_cpp_pkg/base_headers/message_to_string.hpp"
@@ -40,11 +42,44 @@ private:
     rclcpp::CallbackGroup::SharedPtr cb_group_;
 
     // Methods for working with port queues
-    void receiveInputs();
-
     void sendOutputs();
 
     void enqueue(std::queue<MsgType>& queue, MsgType val);
+
+    //=================================================
+    //  D i s p a t c h   o p e r a t i o n s
+    //=================================================
+    // The steps a dispatch is made of; the compositions, and tests, are built from them.  stage_,
+    // receiveInputs, pendingTriggers and clearEvents expect the caller to hold state_mutex_; invoke_
+    // expects it not to (an entry point is user code, which takes it); sendOutputs and the
+    // compositions take the locks they need.
+    enum class InPort {  };
+    // A port's queues, and (sporadic event ports) its waiting and frozen events' arrival numbers
+    struct PortQueues {
+        std::queue<MsgType>* infrastructure;
+        std::queue<MsgType>* application;
+        std::uint64_t* seq;
+        std::uint64_t* heldSeq;
+    };
+    PortQueues queuesOf(InPort port);
+
+    // An arrival: into the port's infrastructure queue; an event also gets the next arrival number
+
+    // Freezes the inputs: every data port's value (inDataPortTupleVector) copied, then the given ports'
+    // waiting events moved, to the application queues (an event's arrival number frozen with it);
+    // returns the given ports whose application queue then holds a value.  A periodic node passes
+    // every in port, data ports too, and its data vector holds every in port (as before milestone 2's
+    // runtime fixes).
+    std::vector<InPort> receiveInputs(const std::vector<InPort>& ports);
+
+    // Consumes the given ports' frozen values (meant for event ports)
+    void clearEvents(const std::vector<InPort>& ports);
+
+    // The entry point of the period (the composition is timeTriggeredCaller)
+    void invoke_timeTriggered();
+
+
+
 
     // SubscriptionOptions for assigning subscriptions to the callback group
     rclcpp::SubscriptionOptions subscription_options_;
@@ -80,8 +115,6 @@ private:
 
     // Used by receiveInputs
     std::vector<std::tuple<std::queue<MsgType>*, std::queue<MsgType>*>> inDataPortTupleVector;
-    // Used by receiveInputs
-    std::vector<std::tuple<std::queue<MsgType>*, std::queue<MsgType>*>> inEventPortTupleVector;
     // Used by sendOutputs
     std::vector<std::tuple<std::queue<MsgType>*, std::queue<MsgType>*, void (proc_odd_base::*)(MsgType)>> outPortTupleVector;
 

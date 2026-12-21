@@ -1,0 +1,41 @@
+<!-- Content between markers will be preserved if codegen is rerun -->
+
+<launch>
+    <!-- LAUNCH ARGUMENTS - additions within these tags will be preserved when re-running Codegen -->
+    <!-- Declare launch arguments here, then reference them from a node's parameters, e.g.
+             <arg name="log_file" default="uros-demo.txt"/>
+         with, inside that node's config block:
+             <param name="log_file_name" value="$(var log_file)"/> -->
+    <!-- LAUNCH ARGUMENTS - additions within these tags will be preserved when re-running Codegen -->
+
+
+    <node pkg="urgency_cpp_pkg" exec="p_producer_exe">
+        <!-- LAUNCH CONFIG p_producer - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG p_producer - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="urgency_cpp_pkg" exec="p_consumer_default_exe">
+        <!-- LAUNCH CONFIG p_consumer_default - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG p_consumer_default - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="urgency_cpp_pkg" exec="p_consumer_dispatch_trigger_1_2x_exe">
+        <!-- LAUNCH CONFIG p_consumer_dispatch_trigger_1_2x - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG p_consumer_dispatch_trigger_1_2x - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="urgency_cpp_pkg" exec="p_consumer_dispatch_trigger_2_3x_exe">
+        <!-- LAUNCH CONFIG p_consumer_dispatch_trigger_2_3x - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG p_consumer_dispatch_trigger_2_3x - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+
+    <node pkg="urgency_cpp_pkg" exec="p_consumer_dispatch_trigger_1_3x_exe">
+        <!-- LAUNCH CONFIG p_consumer_dispatch_trigger_1_3x - additions within these tags will be preserved when re-running Codegen -->
+        <!-- LAUNCH CONFIG p_consumer_dispatch_trigger_1_3x - additions within these tags will be preserved when re-running Codegen -->
+    </node>
+
+</launch>

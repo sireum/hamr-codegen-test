@@ -26,11 +26,6 @@ tcp_opInterface_base::tcp_opInterface_base() : Node(hamr::ConstructionGuard::nod
         {&infrastructureIn_currentTemp, &applicationIn_currentTemp}
     };
 
-    // Used by receiveInputs
-    inEventPortTupleVector = {
-        {&infrastructureIn_currentTemp, &applicationIn_currentTemp}
-    };
-
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_setPoint, &infrastructureOut_setPoint, &tcp_opInterface_base::sendOut_setPoint}
@@ -55,7 +50,7 @@ void tcp_opInterface_base::accept_currentTemp(temp_control_mixed_u_ros_cpp_pkg_i
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_currentTemp, msg);
+        stage_currentTemp(msg);
         HAMR_HOOK("ACCEPT", "currentTemp", msg);
     }
 }
@@ -95,21 +90,28 @@ void tcp_opInterface_base::timeTriggeredCaller() {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        receiveInputs();
+        receiveInputs({InPort::in_currentTemp});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
     }
 
-    // Deliberately outside state_mutex_: timeTriggered is user code and calls
-    // put_<port>/get_<port>, which take that lock themselves.
-    HAMR_HOOK("PRE", "tick");
-    timeTriggered();
-    HAMR_HOOK("POST", "tick");
+    invoke_timeTriggered();
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
 }
 
-void tcp_opInterface_base::receiveInputs() {
+auto tcp_opInterface_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_currentTemp: return {&infrastructureIn_currentTemp, &applicationIn_currentTemp, nullptr, nullptr};
+    }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
+
+void tcp_opInterface_base::stage_currentTemp(MsgType msg) {
+    enqueue(infrastructureIn_currentTemp, msg);
+}
+
+std::vector<tcp_opInterface_base::InPort> tcp_opInterface_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -117,14 +119,39 @@ void tcp_opInterface_base::receiveInputs() {
             enqueue(*std::get<1>(port), msg);
         }
     }
-    for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inEventPortTupleVector) {
-        auto infrastructureQueue = std::get<0>(port);
-        if (!infrastructureQueue->empty()) {
-            auto msg = infrastructureQueue->front();
-            infrastructureQueue->pop();
-            enqueue(*std::get<1>(port), msg);
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
         }
     }
+    return held;
+}
+
+void tcp_opInterface_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+void tcp_opInterface_base::invoke_timeTriggered() {
+    // Deliberately outside state_mutex_: timeTriggered is user code and calls
+    // put_<port>/get_<port>, which take that lock themselves.
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
 }
 
 void tcp_opInterface_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

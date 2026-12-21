@@ -31,52 +31,12 @@ void proc_sink_base::accept_tick(periodic_portless_cpp_pkg_interfaces::msg::Empt
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_tick, msg);
+        stage_tick(msg);
         HAMR_HOOK("ACCEPT", "tick", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_tick = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "tick");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-            receiveInputs(infrastructureIn_tick, applicationIn_tick);
-            HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
-            if (applicationIn_tick.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "tick");
-                return;
-            }
-            dispatched = applicationIn_tick.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_tick until the handler returns, because get_tick
-        // reads it from there.
-        HAMR_HOOK("PRE", "tick");
-        handle_tick_base(dispatched);
-        HAMR_HOOK("POST", "tick");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_tick.empty()) {
-                applicationIn_tick.pop();
-            }
-            HAMR_HOOK("CLEAR", "tick", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "tick");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_tick));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_tick(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void proc_sink_base::handle_tick_base(MsgType msg)
@@ -85,13 +45,19 @@ void proc_sink_base::handle_tick_base(MsgType msg)
     handle_tick();
 }
 
-void proc_sink_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {
-    if (!infrastructureQueue.empty()) {
-        MsgType eventMsg = infrastructureQueue.front();
-        infrastructureQueue.pop();
-        enqueue(applicationQueue, eventMsg);
+auto proc_sink_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_tick: return {&infrastructureIn_tick, &applicationIn_tick, &seqIn_tick, &heldSeqIn_tick};
     }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
 
+void proc_sink_base::stage_tick(MsgType msg) {
+    enqueue(infrastructureIn_tick, msg);
+    seqIn_tick = ++arrivalSeq_;
+}
+
+std::vector<proc_sink_base::InPort> proc_sink_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -99,6 +65,152 @@ void proc_sink_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std
             enqueue(*std::get<1>(port), msg);
         }
     }
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
+        }
+    }
+    return held;
+}
+
+void proc_sink_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+std::vector<proc_sink_base::InPort> proc_sink_base::pendingTriggers() {
+    // (port, whether it has an Urgency, the urgency, arrival number) of each trigger holding a frozen event
+    struct Waiting { InPort port; bool urgent; long long urgency; std::uint64_t seq; };
+    std::vector<Waiting> waiting;
+    if (!applicationIn_tick.empty()) {
+        waiting.push_back({InPort::in_tick, false, 0, heldSeqIn_tick});
+    }
+    std::stable_sort(waiting.begin(), waiting.end(), [](const Waiting& x, const Waiting& y) {
+        if (x.urgent != y.urgent) {
+            return x.urgent;  // a port with an Urgency before one without
+        }
+        if (x.urgent && x.urgency != y.urgency) {
+            return x.urgency > y.urgency;  // higher urgency first
+        }
+        return x.seq < y.seq;  // then arrival order
+    });
+    std::vector<InPort> ports;
+    for (const Waiting& w : waiting) {
+        ports.push_back(w.port);
+    }
+    return ports;
+}
+
+// The entry point of event port tick on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void proc_sink_base::invoke_tick() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_tick.empty()) {
+            LOG_ERROR("invoke_tick: no event held on port tick");
+            return;
+        }
+        held = applicationIn_tick.front();
+    }
+    HAMR_HOOK("PRE", "tick");
+    handle_tick_base(held);
+    HAMR_HOOK("POST", "tick");
+}
+
+// The production dispatch of event port tick: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void proc_sink_base::dispatch_tick() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "tick");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_tick});
+        HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "tick");
+            return;
+        }
+    }
+
+    invoke_tick();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_tick});
+        HAMR_HOOK("CLEAR", "tick", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "tick");
+}
+
+void proc_sink_base::invoke(InPort port) {
+    switch (port) {
+        case InPort::in_tick: invoke_tick(); return;
+        default:
+            LOG_ERROR("invoke: not an event port");
+            return;
+    }
+}
+
+// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
+// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
+// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
+// frozen and consumed without one); one release.
+void proc_sink_base::dispatchArt() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "art");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "art");
+
+    std::vector<InPort> triggers;
+    std::vector<InPort> held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "art", hamr_hook_queues());
+        held = receiveInputs({InPort::in_tick});
+        triggers = pendingTriggers();
+        HAMR_HOOK("ACQUIRE_AFTER", "art", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "art");
+            return;
+        }
+    }
+
+    for (InPort port : triggers) {
+        invoke(port);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents(held);
+        HAMR_HOOK("CLEAR", "art", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "art");
 }
 
 void proc_sink_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

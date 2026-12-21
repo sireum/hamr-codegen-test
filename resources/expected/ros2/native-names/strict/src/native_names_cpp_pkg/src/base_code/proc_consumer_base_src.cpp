@@ -41,156 +41,36 @@ void proc_consumer_base::accept_turtlePose(turtlesim::msg::Pose msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_turtlePose, msg);
+        stage_turtlePose(msg);
         HAMR_HOOK("ACCEPT", "turtlePose", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_turtlePose = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "turtlePose");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "turtlePose");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "turtlePose", hamr_hook_queues());
-            receiveInputs(infrastructureIn_turtlePose, applicationIn_turtlePose);
-            HAMR_HOOK("ACQUIRE_AFTER", "turtlePose", hamr_hook_queues());
-            if (applicationIn_turtlePose.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "turtlePose");
-                return;
-            }
-            dispatched = applicationIn_turtlePose.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_turtlePose until the handler returns, because get_turtlePose
-        // reads it from there.
-        HAMR_HOOK("PRE", "turtlePose");
-        handle_turtlePose_base(dispatched);
-        HAMR_HOOK("POST", "turtlePose");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_turtlePose.empty()) {
-                applicationIn_turtlePose.pop();
-            }
-            HAMR_HOOK("CLEAR", "turtlePose", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "turtlePose");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_turtlePose));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_turtlePose(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void proc_consumer_base::accept_geometryPose(geometry_msgs::msg::Pose msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_geometryPose, msg);
+        stage_geometryPose(msg);
         HAMR_HOOK("ACCEPT", "geometryPose", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_geometryPose = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "geometryPose");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "geometryPose");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "geometryPose", hamr_hook_queues());
-            receiveInputs(infrastructureIn_geometryPose, applicationIn_geometryPose);
-            HAMR_HOOK("ACQUIRE_AFTER", "geometryPose", hamr_hook_queues());
-            if (applicationIn_geometryPose.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "geometryPose");
-                return;
-            }
-            dispatched = applicationIn_geometryPose.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_geometryPose until the handler returns, because get_geometryPose
-        // reads it from there.
-        HAMR_HOOK("PRE", "geometryPose");
-        handle_geometryPose_base(dispatched);
-        HAMR_HOOK("POST", "geometryPose");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_geometryPose.empty()) {
-                applicationIn_geometryPose.pop();
-            }
-            HAMR_HOOK("CLEAR", "geometryPose", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "geometryPose");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_geometryPose));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_geometryPose(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void proc_consumer_base::accept_ownPose(native_names_cpp_pkg_interfaces::msg::Pose msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_ownPose, msg);
+        stage_ownPose(msg);
         HAMR_HOOK("ACCEPT", "ownPose", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_ownPose = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "ownPose");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "ownPose");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "ownPose", hamr_hook_queues());
-            receiveInputs(infrastructureIn_ownPose, applicationIn_ownPose);
-            HAMR_HOOK("ACQUIRE_AFTER", "ownPose", hamr_hook_queues());
-            if (applicationIn_ownPose.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "ownPose");
-                return;
-            }
-            dispatched = applicationIn_ownPose.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_ownPose until the handler returns, because get_ownPose
-        // reads it from there.
-        HAMR_HOOK("PRE", "ownPose");
-        handle_ownPose_base(dispatched);
-        HAMR_HOOK("POST", "ownPose");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_ownPose.empty()) {
-                applicationIn_ownPose.pop();
-            }
-            HAMR_HOOK("CLEAR", "ownPose", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "ownPose");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_ownPose));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_ownPose(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void proc_consumer_base::handle_turtlePose_base(MsgType msg)
@@ -220,13 +100,31 @@ void proc_consumer_base::handle_ownPose_base(MsgType msg)
     }
 }
 
-void proc_consumer_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {
-    if (!infrastructureQueue.empty()) {
-        MsgType eventMsg = infrastructureQueue.front();
-        infrastructureQueue.pop();
-        enqueue(applicationQueue, eventMsg);
+auto proc_consumer_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_turtlePose: return {&infrastructureIn_turtlePose, &applicationIn_turtlePose, &seqIn_turtlePose, &heldSeqIn_turtlePose};
+        case InPort::in_geometryPose: return {&infrastructureIn_geometryPose, &applicationIn_geometryPose, &seqIn_geometryPose, &heldSeqIn_geometryPose};
+        case InPort::in_ownPose: return {&infrastructureIn_ownPose, &applicationIn_ownPose, &seqIn_ownPose, &heldSeqIn_ownPose};
     }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
 
+void proc_consumer_base::stage_turtlePose(MsgType msg) {
+    enqueue(infrastructureIn_turtlePose, msg);
+    seqIn_turtlePose = ++arrivalSeq_;
+}
+
+void proc_consumer_base::stage_geometryPose(MsgType msg) {
+    enqueue(infrastructureIn_geometryPose, msg);
+    seqIn_geometryPose = ++arrivalSeq_;
+}
+
+void proc_consumer_base::stage_ownPose(MsgType msg) {
+    enqueue(infrastructureIn_ownPose, msg);
+    seqIn_ownPose = ++arrivalSeq_;
+}
+
+std::vector<proc_consumer_base::InPort> proc_consumer_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -234,6 +132,264 @@ void proc_consumer_base::receiveInputs(std::queue<MsgType>& infrastructureQueue,
             enqueue(*std::get<1>(port), msg);
         }
     }
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
+        }
+    }
+    return held;
+}
+
+void proc_consumer_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+std::vector<proc_consumer_base::InPort> proc_consumer_base::pendingTriggers() {
+    // (port, whether it has an Urgency, the urgency, arrival number) of each trigger holding a frozen event
+    struct Waiting { InPort port; bool urgent; long long urgency; std::uint64_t seq; };
+    std::vector<Waiting> waiting;
+    if (!applicationIn_turtlePose.empty()) {
+        waiting.push_back({InPort::in_turtlePose, false, 0, heldSeqIn_turtlePose});
+    }
+    if (!applicationIn_geometryPose.empty()) {
+        waiting.push_back({InPort::in_geometryPose, false, 0, heldSeqIn_geometryPose});
+    }
+    if (!applicationIn_ownPose.empty()) {
+        waiting.push_back({InPort::in_ownPose, false, 0, heldSeqIn_ownPose});
+    }
+    std::stable_sort(waiting.begin(), waiting.end(), [](const Waiting& x, const Waiting& y) {
+        if (x.urgent != y.urgent) {
+            return x.urgent;  // a port with an Urgency before one without
+        }
+        if (x.urgent && x.urgency != y.urgency) {
+            return x.urgency > y.urgency;  // higher urgency first
+        }
+        return x.seq < y.seq;  // then arrival order
+    });
+    std::vector<InPort> ports;
+    for (const Waiting& w : waiting) {
+        ports.push_back(w.port);
+    }
+    return ports;
+}
+
+// The entry point of event port turtlePose on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void proc_consumer_base::invoke_turtlePose() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_turtlePose.empty()) {
+            LOG_ERROR("invoke_turtlePose: no event held on port turtlePose");
+            return;
+        }
+        held = applicationIn_turtlePose.front();
+    }
+    HAMR_HOOK("PRE", "turtlePose");
+    handle_turtlePose_base(held);
+    HAMR_HOOK("POST", "turtlePose");
+}
+
+// The production dispatch of event port turtlePose: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void proc_consumer_base::dispatch_turtlePose() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "turtlePose");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "turtlePose");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "turtlePose", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_turtlePose});
+        HAMR_HOOK("ACQUIRE_AFTER", "turtlePose", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "turtlePose");
+            return;
+        }
+    }
+
+    invoke_turtlePose();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_turtlePose});
+        HAMR_HOOK("CLEAR", "turtlePose", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "turtlePose");
+}
+
+// The entry point of event port geometryPose on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void proc_consumer_base::invoke_geometryPose() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_geometryPose.empty()) {
+            LOG_ERROR("invoke_geometryPose: no event held on port geometryPose");
+            return;
+        }
+        held = applicationIn_geometryPose.front();
+    }
+    HAMR_HOOK("PRE", "geometryPose");
+    handle_geometryPose_base(held);
+    HAMR_HOOK("POST", "geometryPose");
+}
+
+// The production dispatch of event port geometryPose: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void proc_consumer_base::dispatch_geometryPose() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "geometryPose");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "geometryPose");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "geometryPose", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_geometryPose});
+        HAMR_HOOK("ACQUIRE_AFTER", "geometryPose", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "geometryPose");
+            return;
+        }
+    }
+
+    invoke_geometryPose();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_geometryPose});
+        HAMR_HOOK("CLEAR", "geometryPose", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "geometryPose");
+}
+
+// The entry point of event port ownPose on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void proc_consumer_base::invoke_ownPose() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_ownPose.empty()) {
+            LOG_ERROR("invoke_ownPose: no event held on port ownPose");
+            return;
+        }
+        held = applicationIn_ownPose.front();
+    }
+    HAMR_HOOK("PRE", "ownPose");
+    handle_ownPose_base(held);
+    HAMR_HOOK("POST", "ownPose");
+}
+
+// The production dispatch of event port ownPose: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void proc_consumer_base::dispatch_ownPose() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "ownPose");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "ownPose");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "ownPose", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_ownPose});
+        HAMR_HOOK("ACQUIRE_AFTER", "ownPose", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "ownPose");
+            return;
+        }
+    }
+
+    invoke_ownPose();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_ownPose});
+        HAMR_HOOK("CLEAR", "ownPose", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "ownPose");
+}
+
+void proc_consumer_base::invoke(InPort port) {
+    switch (port) {
+        case InPort::in_turtlePose: invoke_turtlePose(); return;
+        case InPort::in_geometryPose: invoke_geometryPose(); return;
+        case InPort::in_ownPose: invoke_ownPose(); return;
+        default:
+            LOG_ERROR("invoke: not an event port");
+            return;
+    }
+}
+
+// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
+// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
+// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
+// frozen and consumed without one); one release.
+void proc_consumer_base::dispatchArt() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "art");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "art");
+
+    std::vector<InPort> triggers;
+    std::vector<InPort> held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "art", hamr_hook_queues());
+        held = receiveInputs({InPort::in_turtlePose, InPort::in_geometryPose, InPort::in_ownPose});
+        triggers = pendingTriggers();
+        HAMR_HOOK("ACQUIRE_AFTER", "art", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "art");
+            return;
+        }
+    }
+
+    for (InPort port : triggers) {
+        invoke(port);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents(held);
+        HAMR_HOOK("CLEAR", "art", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "art");
 }
 
 void proc_consumer_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

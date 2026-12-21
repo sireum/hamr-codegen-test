@@ -66,111 +66,31 @@ void proc_pilot_base::accept_speed(turtle_control_naming_cpp_pkg_interfaces::msg
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_speed, msg);
+        stage_speed(msg);
         HAMR_HOOK("ACCEPT", "speed", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_speed = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "speed");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "speed");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "speed", hamr_hook_queues());
-            receiveInputs(infrastructureIn_speed, applicationIn_speed);
-            HAMR_HOOK("ACQUIRE_AFTER", "speed", hamr_hook_queues());
-            if (applicationIn_speed.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "speed");
-                return;
-            }
-            dispatched = applicationIn_speed.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_speed until the handler returns, because get_speed
-        // reads it from there.
-        HAMR_HOOK("PRE", "speed");
-        handle_speed_base(dispatched);
-        HAMR_HOOK("POST", "speed");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_speed.empty()) {
-                applicationIn_speed.pop();
-            }
-            HAMR_HOOK("CLEAR", "speed", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "speed");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_speed));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_speed(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void proc_pilot_base::accept_overspeed(turtle_control_naming_cpp_pkg_interfaces::msg::Empty msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_overspeed, msg);
+        stage_overspeed(msg);
         HAMR_HOOK("ACCEPT", "overspeed", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_overspeed = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "overspeed");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "overspeed");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "overspeed", hamr_hook_queues());
-            receiveInputs(infrastructureIn_overspeed, applicationIn_overspeed);
-            HAMR_HOOK("ACQUIRE_AFTER", "overspeed", hamr_hook_queues());
-            if (applicationIn_overspeed.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "overspeed");
-                return;
-            }
-            dispatched = applicationIn_overspeed.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_overspeed until the handler returns, because get_overspeed
-        // reads it from there.
-        HAMR_HOOK("PRE", "overspeed");
-        handle_overspeed_base(dispatched);
-        HAMR_HOOK("POST", "overspeed");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_overspeed.empty()) {
-                applicationIn_overspeed.pop();
-            }
-            HAMR_HOOK("CLEAR", "overspeed", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "overspeed");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_overspeed));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_overspeed(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void proc_pilot_base::accept_pose(turtlesim::msg::Pose msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_pose, msg);
+        stage_pose(msg);
         HAMR_HOOK("ACCEPT", "pose", msg);
     }
 }
@@ -249,13 +169,30 @@ void proc_pilot_base::put_trim(turtle_control_naming_cpp_pkg_interfaces::msg::Tr
     HAMR_HOOK("PUT", "trim", msg);
 }
 
-void proc_pilot_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {
-    if (!infrastructureQueue.empty()) {
-        MsgType eventMsg = infrastructureQueue.front();
-        infrastructureQueue.pop();
-        enqueue(applicationQueue, eventMsg);
+auto proc_pilot_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_speed: return {&infrastructureIn_speed, &applicationIn_speed, &seqIn_speed, &heldSeqIn_speed};
+        case InPort::in_overspeed: return {&infrastructureIn_overspeed, &applicationIn_overspeed, &seqIn_overspeed, &heldSeqIn_overspeed};
+        case InPort::in_pose: return {&infrastructureIn_pose, &applicationIn_pose, nullptr, nullptr};
     }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
 
+void proc_pilot_base::stage_speed(MsgType msg) {
+    enqueue(infrastructureIn_speed, msg);
+    seqIn_speed = ++arrivalSeq_;
+}
+
+void proc_pilot_base::stage_overspeed(MsgType msg) {
+    enqueue(infrastructureIn_overspeed, msg);
+    seqIn_overspeed = ++arrivalSeq_;
+}
+
+void proc_pilot_base::stage_pose(MsgType msg) {
+    enqueue(infrastructureIn_pose, msg);
+}
+
+std::vector<proc_pilot_base::InPort> proc_pilot_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -263,6 +200,209 @@ void proc_pilot_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, st
             enqueue(*std::get<1>(port), msg);
         }
     }
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
+        }
+    }
+    return held;
+}
+
+void proc_pilot_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+std::vector<proc_pilot_base::InPort> proc_pilot_base::pendingTriggers() {
+    // (port, whether it has an Urgency, the urgency, arrival number) of each trigger holding a frozen event
+    struct Waiting { InPort port; bool urgent; long long urgency; std::uint64_t seq; };
+    std::vector<Waiting> waiting;
+    if (!applicationIn_speed.empty()) {
+        waiting.push_back({InPort::in_speed, false, 0, heldSeqIn_speed});
+    }
+    if (!applicationIn_overspeed.empty()) {
+        waiting.push_back({InPort::in_overspeed, false, 0, heldSeqIn_overspeed});
+    }
+    std::stable_sort(waiting.begin(), waiting.end(), [](const Waiting& x, const Waiting& y) {
+        if (x.urgent != y.urgent) {
+            return x.urgent;  // a port with an Urgency before one without
+        }
+        if (x.urgent && x.urgency != y.urgency) {
+            return x.urgency > y.urgency;  // higher urgency first
+        }
+        return x.seq < y.seq;  // then arrival order
+    });
+    std::vector<InPort> ports;
+    for (const Waiting& w : waiting) {
+        ports.push_back(w.port);
+    }
+    return ports;
+}
+
+// The entry point of event port speed on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void proc_pilot_base::invoke_speed() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_speed.empty()) {
+            LOG_ERROR("invoke_speed: no event held on port speed");
+            return;
+        }
+        held = applicationIn_speed.front();
+    }
+    HAMR_HOOK("PRE", "speed");
+    handle_speed_base(held);
+    HAMR_HOOK("POST", "speed");
+}
+
+// The production dispatch of event port speed: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void proc_pilot_base::dispatch_speed() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "speed");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "speed");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "speed", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_speed});
+        HAMR_HOOK("ACQUIRE_AFTER", "speed", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "speed");
+            return;
+        }
+    }
+
+    invoke_speed();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_speed});
+        HAMR_HOOK("CLEAR", "speed", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "speed");
+}
+
+// The entry point of event port overspeed on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void proc_pilot_base::invoke_overspeed() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_overspeed.empty()) {
+            LOG_ERROR("invoke_overspeed: no event held on port overspeed");
+            return;
+        }
+        held = applicationIn_overspeed.front();
+    }
+    HAMR_HOOK("PRE", "overspeed");
+    handle_overspeed_base(held);
+    HAMR_HOOK("POST", "overspeed");
+}
+
+// The production dispatch of event port overspeed: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void proc_pilot_base::dispatch_overspeed() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "overspeed");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "overspeed");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "overspeed", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_overspeed});
+        HAMR_HOOK("ACQUIRE_AFTER", "overspeed", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "overspeed");
+            return;
+        }
+    }
+
+    invoke_overspeed();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_overspeed});
+        HAMR_HOOK("CLEAR", "overspeed", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "overspeed");
+}
+
+void proc_pilot_base::invoke(InPort port) {
+    switch (port) {
+        case InPort::in_speed: invoke_speed(); return;
+        case InPort::in_overspeed: invoke_overspeed(); return;
+        case InPort::in_pose:
+        default:
+            LOG_ERROR("invoke: not an event port");
+            return;
+    }
+}
+
+// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
+// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
+// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
+// frozen and consumed without one); one release.
+void proc_pilot_base::dispatchArt() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "art");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "art");
+
+    std::vector<InPort> triggers;
+    std::vector<InPort> held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "art", hamr_hook_queues());
+        held = receiveInputs({InPort::in_speed, InPort::in_overspeed});
+        triggers = pendingTriggers();
+        HAMR_HOOK("ACQUIRE_AFTER", "art", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "art");
+            return;
+        }
+    }
+
+    for (InPort port : triggers) {
+        invoke(port);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents(held);
+        HAMR_HOOK("CLEAR", "art", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "art");
 }
 
 void proc_pilot_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

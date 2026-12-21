@@ -26,11 +26,6 @@ temperature_sensor_cpi_thermostat_base::temperature_sensor_cpi_thermostat_base()
         {&infrastructureIn_air, &applicationIn_air}
     };
 
-    // Used by receiveInputs
-    inEventPortTupleVector = {
-        {&infrastructureIn_air, &applicationIn_air}
-    };
-
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_current_tempWstatus, &infrastructureOut_current_tempWstatus, &temperature_sensor_cpi_thermostat_base::sendOut_current_tempWstatus}
@@ -55,7 +50,7 @@ void temperature_sensor_cpi_thermostat_base::accept_air(isolette_cpp_pkg_interfa
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_air, msg);
+        stage_air(msg);
         HAMR_HOOK("ACCEPT", "air", msg);
     }
 }
@@ -95,21 +90,28 @@ void temperature_sensor_cpi_thermostat_base::timeTriggeredCaller() {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        receiveInputs();
+        receiveInputs({InPort::in_air});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
     }
 
-    // Deliberately outside state_mutex_: timeTriggered is user code and calls
-    // put_<port>/get_<port>, which take that lock themselves.
-    HAMR_HOOK("PRE", "tick");
-    timeTriggered();
-    HAMR_HOOK("POST", "tick");
+    invoke_timeTriggered();
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
 }
 
-void temperature_sensor_cpi_thermostat_base::receiveInputs() {
+auto temperature_sensor_cpi_thermostat_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_air: return {&infrastructureIn_air, &applicationIn_air, nullptr, nullptr};
+    }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
+
+void temperature_sensor_cpi_thermostat_base::stage_air(MsgType msg) {
+    enqueue(infrastructureIn_air, msg);
+}
+
+std::vector<temperature_sensor_cpi_thermostat_base::InPort> temperature_sensor_cpi_thermostat_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -117,14 +119,39 @@ void temperature_sensor_cpi_thermostat_base::receiveInputs() {
             enqueue(*std::get<1>(port), msg);
         }
     }
-    for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inEventPortTupleVector) {
-        auto infrastructureQueue = std::get<0>(port);
-        if (!infrastructureQueue->empty()) {
-            auto msg = infrastructureQueue->front();
-            infrastructureQueue->pop();
-            enqueue(*std::get<1>(port), msg);
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
         }
     }
+    return held;
+}
+
+void temperature_sensor_cpi_thermostat_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+void temperature_sensor_cpi_thermostat_base::invoke_timeTriggered() {
+    // Deliberately outside state_mutex_: timeTriggered is user code and calls
+    // put_<port>/get_<port>, which take that lock themselves.
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
 }
 
 void temperature_sensor_cpi_thermostat_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

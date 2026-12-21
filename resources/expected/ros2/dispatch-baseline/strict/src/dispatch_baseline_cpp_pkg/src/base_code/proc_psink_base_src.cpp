@@ -38,13 +38,6 @@ proc_psink_base::proc_psink_base() : Node(hamr::ConstructionGuard::nodeName("pro
         {&infrastructureIn_d, &applicationIn_d}
     };
 
-    // Used by receiveInputs
-    inEventPortTupleVector = {
-        {&infrastructureIn_e, &applicationIn_e},
-        {&infrastructureIn_r, &applicationIn_r},
-        {&infrastructureIn_d, &applicationIn_d}
-    };
-
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_echo, &infrastructureOut_echo, &proc_psink_base::sendOut_echo}
@@ -69,7 +62,7 @@ void proc_psink_base::accept_e(dispatch_baseline_cpp_pkg_interfaces::msg::Empty 
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_e, msg);
+        stage_e(msg);
         HAMR_HOOK("ACCEPT", "e", msg);
     }
 }
@@ -78,7 +71,7 @@ void proc_psink_base::accept_r(dispatch_baseline_cpp_pkg_interfaces::msg::Intege
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_r, msg);
+        stage_r(msg);
         HAMR_HOOK("ACCEPT", "r", msg);
     }
 }
@@ -87,7 +80,7 @@ void proc_psink_base::accept_d(dispatch_baseline_cpp_pkg_interfaces::msg::Intege
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_d, msg);
+        stage_d(msg);
         HAMR_HOOK("ACCEPT", "d", msg);
     }
 }
@@ -143,21 +136,38 @@ void proc_psink_base::timeTriggeredCaller() {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        receiveInputs();
+        receiveInputs({InPort::in_e, InPort::in_r, InPort::in_d});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
     }
 
-    // Deliberately outside state_mutex_: timeTriggered is user code and calls
-    // put_<port>/get_<port>, which take that lock themselves.
-    HAMR_HOOK("PRE", "tick");
-    timeTriggered();
-    HAMR_HOOK("POST", "tick");
+    invoke_timeTriggered();
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
 }
 
-void proc_psink_base::receiveInputs() {
+auto proc_psink_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_e: return {&infrastructureIn_e, &applicationIn_e, nullptr, nullptr};
+        case InPort::in_r: return {&infrastructureIn_r, &applicationIn_r, nullptr, nullptr};
+        case InPort::in_d: return {&infrastructureIn_d, &applicationIn_d, nullptr, nullptr};
+    }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
+
+void proc_psink_base::stage_e(MsgType msg) {
+    enqueue(infrastructureIn_e, msg);
+}
+
+void proc_psink_base::stage_r(MsgType msg) {
+    enqueue(infrastructureIn_r, msg);
+}
+
+void proc_psink_base::stage_d(MsgType msg) {
+    enqueue(infrastructureIn_d, msg);
+}
+
+std::vector<proc_psink_base::InPort> proc_psink_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -165,14 +175,39 @@ void proc_psink_base::receiveInputs() {
             enqueue(*std::get<1>(port), msg);
         }
     }
-    for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inEventPortTupleVector) {
-        auto infrastructureQueue = std::get<0>(port);
-        if (!infrastructureQueue->empty()) {
-            auto msg = infrastructureQueue->front();
-            infrastructureQueue->pop();
-            enqueue(*std::get<1>(port), msg);
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
         }
     }
+    return held;
+}
+
+void proc_psink_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+void proc_psink_base::invoke_timeTriggered() {
+    // Deliberately outside state_mutex_: timeTriggered is user code and calls
+    // put_<port>/get_<port>, which take that lock themselves.
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
 }
 
 void proc_psink_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

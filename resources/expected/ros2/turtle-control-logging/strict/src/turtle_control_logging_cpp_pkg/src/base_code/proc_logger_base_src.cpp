@@ -31,52 +31,12 @@ void proc_logger_base::accept_rosout(rcl_interfaces::msg::Log msg)
 {
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        enqueue(infrastructureIn_rosout, msg);
+        stage_rosout(msg);
         HAMR_HOOK("ACCEPT", "rosout", msg);
     }
-    // A detached thread per arrival (HAMR_HOOK_SPAWN: hamr_ros2_support.hpp); the dispatch is a named lambda,
-    // not a macro argument
-    auto dispatch_rosout = [this]() {
-        // One dispatch at a time.  This is what the old single mutex_ achieved by being
-        // held for the whole lambda; it is kept separate so that the state lock can be
-        // released around the entry point.
-        HAMR_HOOK("DISPATCH_ATTEMPT", "rosout");
-        std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
-        HAMR_HOOK("DISPATCH_BEGIN", "rosout");
-
-        MsgType dispatched;
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            HAMR_HOOK("ACQUIRE_BEFORE", "rosout", hamr_hook_queues());
-            receiveInputs(infrastructureIn_rosout, applicationIn_rosout);
-            HAMR_HOOK("ACQUIRE_AFTER", "rosout", hamr_hook_queues());
-            if (applicationIn_rosout.empty()) {
-                HAMR_HOOK("EARLY_EXIT", "rosout");
-                return;
-            }
-            dispatched = applicationIn_rosout.front();
-        }
-
-        // Deliberately outside state_mutex_: the handler is user code and calls
-        // put_<port>/get_<port>, which take that lock themselves.  The value stays on
-        // applicationIn_rosout until the handler returns, because get_rosout
-        // reads it from there.
-        HAMR_HOOK("PRE", "rosout");
-        handle_rosout_base(dispatched);
-        HAMR_HOOK("POST", "rosout");
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            if (!applicationIn_rosout.empty()) {
-                applicationIn_rosout.pop();
-            }
-            HAMR_HOOK("CLEAR", "rosout", hamr_hook_queues());
-        }
-
-        sendOutputs();
-        HAMR_HOOK("DISPATCH_END", "rosout");
-    };
-    HAMR_HOOK_SPAWN(std::move(dispatch_rosout));
+    // A detached thread per arrival, running the port's dispatch (a member, not a macro argument)
+    auto spawned = [this]() { dispatch_rosout(); };
+    HAMR_HOOK_SPAWN(std::move(spawned));
 }
 
 void proc_logger_base::handle_rosout_base(MsgType msg)
@@ -88,13 +48,19 @@ void proc_logger_base::handle_rosout_base(MsgType msg)
     }
 }
 
-void proc_logger_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {
-    if (!infrastructureQueue.empty()) {
-        MsgType eventMsg = infrastructureQueue.front();
-        infrastructureQueue.pop();
-        enqueue(applicationQueue, eventMsg);
+auto proc_logger_base::queuesOf(InPort port) -> PortQueues {
+    switch (port) {
+        case InPort::in_rosout: return {&infrastructureIn_rosout, &applicationIn_rosout, &seqIn_rosout, &heldSeqIn_rosout};
     }
+    return {nullptr, nullptr, nullptr, nullptr};
+}
 
+void proc_logger_base::stage_rosout(MsgType msg) {
+    enqueue(infrastructureIn_rosout, msg);
+    seqIn_rosout = ++arrivalSeq_;
+}
+
+std::vector<proc_logger_base::InPort> proc_logger_base::receiveInputs(const std::vector<InPort>& ports) {
     for (std::tuple<std::queue<MsgType>*, std::queue<MsgType>*> port : inDataPortTupleVector) {
         auto infrastructureQueue = std::get<0>(port);
         if (!infrastructureQueue->empty()) {
@@ -102,6 +68,152 @@ void proc_logger_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, s
             enqueue(*std::get<1>(port), msg);
         }
     }
+    std::vector<InPort> held;
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.infrastructure->empty()) {
+            MsgType msg = queues.infrastructure->front();
+            queues.infrastructure->pop();
+            enqueue(*queues.application, msg);
+            if (queues.seq != nullptr) {
+                *queues.heldSeq = *queues.seq;
+            }
+        }
+        if (!queues.application->empty()) {
+            held.push_back(port);
+        }
+    }
+    return held;
+}
+
+void proc_logger_base::clearEvents(const std::vector<InPort>& ports) {
+    for (InPort port : ports) {
+        PortQueues queues = queuesOf(port);
+        if (!queues.application->empty()) {
+            queues.application->pop();
+        }
+    }
+}
+
+std::vector<proc_logger_base::InPort> proc_logger_base::pendingTriggers() {
+    // (port, whether it has an Urgency, the urgency, arrival number) of each trigger holding a frozen event
+    struct Waiting { InPort port; bool urgent; long long urgency; std::uint64_t seq; };
+    std::vector<Waiting> waiting;
+    if (!applicationIn_rosout.empty()) {
+        waiting.push_back({InPort::in_rosout, false, 0, heldSeqIn_rosout});
+    }
+    std::stable_sort(waiting.begin(), waiting.end(), [](const Waiting& x, const Waiting& y) {
+        if (x.urgent != y.urgent) {
+            return x.urgent;  // a port with an Urgency before one without
+        }
+        if (x.urgent && x.urgency != y.urgency) {
+            return x.urgency > y.urgency;  // higher urgency first
+        }
+        return x.seq < y.seq;  // then arrival order
+    });
+    std::vector<InPort> ports;
+    for (const Waiting& w : waiting) {
+        ports.push_back(w.port);
+    }
+    return ports;
+}
+
+// The entry point of event port rosout on its held event.  The caller holds dispatch_mutex_, not
+// state_mutex_: the entry point is user code and calls put_<port>/get_<port>, which take that
+// lock themselves.  The event stays held until clearEvents, because get_<port> reads it from there.
+void proc_logger_base::invoke_rosout() {
+    MsgType held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (applicationIn_rosout.empty()) {
+            LOG_ERROR("invoke_rosout: no event held on port rosout");
+            return;
+        }
+        held = applicationIn_rosout.front();
+    }
+    HAMR_HOOK("PRE", "rosout");
+    handle_rosout_base(held);
+    HAMR_HOOK("POST", "rosout");
+}
+
+// The production dispatch of event port rosout: one dispatch at a time (dispatch_mutex_); the
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
+// event; the entry point; the event consumed; the outputs released.
+void proc_logger_base::dispatch_rosout() {
+    // One dispatch at a time.  This is what the old single mutex_ achieved by being
+    // held for the whole dispatch; it is kept separate so that the state lock can be
+    // released around the entry point.
+    HAMR_HOOK("DISPATCH_ATTEMPT", "rosout");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "rosout");
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "rosout", hamr_hook_queues());
+        const std::vector<InPort> held = receiveInputs({InPort::in_rosout});
+        HAMR_HOOK("ACQUIRE_AFTER", "rosout", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "rosout");
+            return;
+        }
+    }
+
+    invoke_rosout();
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_rosout});
+        HAMR_HOOK("CLEAR", "rosout", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "rosout");
+}
+
+void proc_logger_base::invoke(InPort port) {
+    switch (port) {
+        case InPort::in_rosout: invoke_rosout(); return;
+        default:
+            LOG_ERROR("invoke: not an event port");
+            return;
+    }
+}
+
+// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
+// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
+// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
+// frozen and consumed without one); one release.
+void proc_logger_base::dispatchArt() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "art");
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    HAMR_HOOK("DISPATCH_BEGIN", "art");
+
+    std::vector<InPort> triggers;
+    std::vector<InPort> held;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        HAMR_HOOK("ACQUIRE_BEFORE", "art", hamr_hook_queues());
+        held = receiveInputs({InPort::in_rosout});
+        triggers = pendingTriggers();
+        HAMR_HOOK("ACQUIRE_AFTER", "art", hamr_hook_queues());
+        if (held.empty()) {
+            HAMR_HOOK("EARLY_EXIT", "art");
+            return;
+        }
+    }
+
+    for (InPort port : triggers) {
+        invoke(port);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents(held);
+        HAMR_HOOK("CLEAR", "art", hamr_hook_queues());
+    }
+
+    sendOutputs();
+    HAMR_HOOK("DISPATCH_END", "art");
 }
 
 void proc_logger_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

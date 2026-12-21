@@ -25,6 +25,8 @@
 #include <variant>
 #include <mutex>
 #include <utility>
+#include <algorithm>
+#include <cstdint>
 #include "datatypes_system_cpp_pkg/base_headers/enum_converter.hpp"
 #include "datatypes_system_cpp_pkg/base_headers/example_types.hpp"
 #include "datatypes_system_cpp_pkg/base_headers/message_to_string.hpp"
@@ -77,11 +79,157 @@ private:
     void accept_myArray3(datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim msg);
 
     // Methods for working with port queues
-    void receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue);
-
     void sendOutputs();
 
     void enqueue(std::queue<MsgType>& queue, MsgType val);
+
+    //=================================================
+    //  D i s p a t c h   o p e r a t i o n s
+    //=================================================
+    // The steps a dispatch is made of; the compositions, and tests, are built from them.  stage_,
+    // receiveInputs, pendingTriggers and clearEvents expect the caller to hold state_mutex_; invoke_
+    // expects it not to (an entry point is user code, which takes it); sendOutputs and the
+    // compositions take the locks they need.
+    enum class InPort { in_myBoolean, in_myInteger, in_myFloat, in_myCharacter, in_myString, in_myInt8, in_myInt16, in_myInt32, in_myInt64, in_myUInt8, in_myUInt16, in_myUInt32, in_myUInt64, in_myFloat32, in_myFloat64, in_myEnum, in_myStruct, in_myArray1, in_myArray2, in_myArray3 };
+    // A port's queues, and (sporadic event ports) its waiting and frozen events' arrival numbers
+    struct PortQueues {
+        std::queue<MsgType>* infrastructure;
+        std::queue<MsgType>* application;
+        std::uint64_t* seq;
+        std::uint64_t* heldSeq;
+    };
+    PortQueues queuesOf(InPort port);
+
+    // An arrival: into the port's infrastructure queue; an event also gets the next arrival number
+    void stage_myBoolean(MsgType msg);
+    void stage_myInteger(MsgType msg);
+    void stage_myFloat(MsgType msg);
+    void stage_myCharacter(MsgType msg);
+    void stage_myString(MsgType msg);
+    void stage_myInt8(MsgType msg);
+    void stage_myInt16(MsgType msg);
+    void stage_myInt32(MsgType msg);
+    void stage_myInt64(MsgType msg);
+    void stage_myUInt8(MsgType msg);
+    void stage_myUInt16(MsgType msg);
+    void stage_myUInt32(MsgType msg);
+    void stage_myUInt64(MsgType msg);
+    void stage_myFloat32(MsgType msg);
+    void stage_myFloat64(MsgType msg);
+    void stage_myEnum(MsgType msg);
+    void stage_myStruct(MsgType msg);
+    void stage_myArray1(MsgType msg);
+    void stage_myArray2(MsgType msg);
+    void stage_myArray3(MsgType msg);
+
+    // Freezes the inputs: every data port's value (inDataPortTupleVector) copied, then the given ports'
+    // waiting events moved, to the application queues (an event's arrival number frozen with it);
+    // returns the given ports whose application queue then holds a value.  A periodic node passes
+    // every in port, data ports too, and its data vector holds every in port (as before milestone 2's
+    // runtime fixes).
+    std::vector<InPort> receiveInputs(const std::vector<InPort>& ports);
+
+    // Consumes the given ports' frozen values (meant for event ports)
+    void clearEvents(const std::vector<InPort>& ports);
+
+    // The frozen dispatch triggers (receiveInputs moved their events to the application queues), in ART's
+    // dispatch order: ports with an Urgency first, higher urgency first; then the frozen events' arrival
+    // numbers.  The triggers are the model's Dispatch_Trigger ports, or every event in port when it names
+    // none; the production dispatch (dispatch_<port>, per arrival) does not consult them.
+    std::vector<InPort> pendingTriggers();
+
+    // The entry point of an event port, on its held event
+    void invoke_myBoolean();
+    void invoke_myInteger();
+    void invoke_myFloat();
+    void invoke_myCharacter();
+    void invoke_myString();
+    void invoke_myInt8();
+    void invoke_myInt16();
+    void invoke_myInt32();
+    void invoke_myInt64();
+    void invoke_myUInt8();
+    void invoke_myUInt16();
+    void invoke_myUInt32();
+    void invoke_myUInt64();
+    void invoke_myFloat32();
+    void invoke_myFloat64();
+    void invoke_myEnum();
+    void invoke_myStruct();
+    void invoke_myArray1();
+    void invoke_myArray2();
+    void invoke_myArray3();
+    void invoke(InPort port);
+
+    // The compositions, each a synchronous operation called with no lock held: a port's production
+    // dispatch (accept_<port> runs it on a thread of its own per arrival, whether or not the port is a
+    // Dispatch_Trigger), and ART's sporadic dispatch (every waiting event frozen at once, the triggers'
+    // entry points in pendingTriggers order, one release of the outputs; its name cannot clash with a
+    // port's dispatch_<port>)
+    void dispatch_myBoolean();
+    void dispatch_myInteger();
+    void dispatch_myFloat();
+    void dispatch_myCharacter();
+    void dispatch_myString();
+    void dispatch_myInt8();
+    void dispatch_myInt16();
+    void dispatch_myInt32();
+    void dispatch_myInt64();
+    void dispatch_myUInt8();
+    void dispatch_myUInt16();
+    void dispatch_myUInt32();
+    void dispatch_myUInt64();
+    void dispatch_myFloat32();
+    void dispatch_myFloat64();
+    void dispatch_myEnum();
+    void dispatch_myStruct();
+    void dispatch_myArray1();
+    void dispatch_myArray2();
+    void dispatch_myArray3();
+    void dispatchArt();
+
+    // Arrival numbers (stage_<event port>), for pendingTriggers
+    std::uint64_t arrivalSeq_ = 0;
+    std::uint64_t seqIn_myBoolean = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myBoolean = 0;  // the frozen event's
+    std::uint64_t seqIn_myInteger = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myInteger = 0;  // the frozen event's
+    std::uint64_t seqIn_myFloat = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myFloat = 0;  // the frozen event's
+    std::uint64_t seqIn_myCharacter = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myCharacter = 0;  // the frozen event's
+    std::uint64_t seqIn_myString = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myString = 0;  // the frozen event's
+    std::uint64_t seqIn_myInt8 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myInt8 = 0;  // the frozen event's
+    std::uint64_t seqIn_myInt16 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myInt16 = 0;  // the frozen event's
+    std::uint64_t seqIn_myInt32 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myInt32 = 0;  // the frozen event's
+    std::uint64_t seqIn_myInt64 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myInt64 = 0;  // the frozen event's
+    std::uint64_t seqIn_myUInt8 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myUInt8 = 0;  // the frozen event's
+    std::uint64_t seqIn_myUInt16 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myUInt16 = 0;  // the frozen event's
+    std::uint64_t seqIn_myUInt32 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myUInt32 = 0;  // the frozen event's
+    std::uint64_t seqIn_myUInt64 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myUInt64 = 0;  // the frozen event's
+    std::uint64_t seqIn_myFloat32 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myFloat32 = 0;  // the frozen event's
+    std::uint64_t seqIn_myFloat64 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myFloat64 = 0;  // the frozen event's
+    std::uint64_t seqIn_myEnum = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myEnum = 0;  // the frozen event's
+    std::uint64_t seqIn_myStruct = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myStruct = 0;  // the frozen event's
+    std::uint64_t seqIn_myArray1 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myArray1 = 0;  // the frozen event's
+    std::uint64_t seqIn_myArray2 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myArray2 = 0;  // the frozen event's
+    std::uint64_t seqIn_myArray3 = 0;  // the waiting event's
+    std::uint64_t heldSeqIn_myArray3 = 0;  // the frozen event's
 
     // SubscriptionOptions for assigning subscriptions to the callback group
     rclcpp::SubscriptionOptions subscription_options_;
