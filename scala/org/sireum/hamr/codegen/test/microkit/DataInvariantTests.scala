@@ -13,7 +13,9 @@ package org.sireum.hamr.codegen.test.microkit
 // defaults (plan step 2): one type per derivation rule, a candidate in its editable file, and an
 // invariant no value satisfies.  sysml-contracts covers the D-Inv clauses of the component
 // contracts (plan step 3): a GUMBO component, one without a subclause and an R2U2-monitored one,
-// with data and event data ports and state variables of D-Inv types.
+// with data and event data ports and state variables of D-Inv types.  sysml-sysvc covers the
+// data invariants in the system VCs (plan step 6): a GUMBO composition of a C sender, a Rust
+// producer and a Rust consumer with an environment input and a state variable.
 //
 // The tests check the generated Verus text (whitespace-normalized), verify the crate with Verus
 // when cargo-verus is on the PATH (cancelled otherwise), together with a small proof that
@@ -33,6 +35,7 @@ import org.sireum.hamr.codegen.CodeGen
 import org.sireum.hamr.codegen.arsit.plugin.ArsitPlugin
 import org.sireum.hamr.codegen.common.CommonUtil.Store
 import org.sireum.hamr.codegen.common.reporting.CodegenReporting
+import org.sireum.hamr.codegen.common.util.HamrCli
 import org.sireum.hamr.codegen.microkit.plugins.MicrokitPlugins
 import org.sireum.hamr.codegen.microkit.plugins.gumbo.VerusVCSerializer
 import org.sireum.hamr.codegen.test.util.TestUtil
@@ -52,19 +55,22 @@ class DataInvariantTests extends TestSuite with TestScratch {
   def loadModel(dir: Os.Path, packageName: String): Aadl =
     TestUtil.getModel(Some(dir / ".slang" / "Top_impl_Instance.json"), None(), dir, ISZ(), packageName, F)
 
+  // userLand: UserLand scheduling, which a model with a GUMBO composition needs for its system proof
   def runCodegen(dir: Os.Path, packageName: String, out: Os.Path, clean: Boolean = true,
                  plugins: ISZ[org.sireum.hamr.codegen.common.plugin.Plugin] =
-                   ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins): Reporter = {
+                   ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
+                 userLand: Boolean = false): Reporter = {
     if (clean) {
       out.removeAll()
     }
-    val opts = MicrokitTests.baseOptions(
+    val opts0 = MicrokitTests.baseOptions(
       workspaceRootDir = Some(dir.canon.value),
       packageName = Some(packageName),
       outputDir = Some(out.canon.value),
       slangOutputDir = Some((out / "slang").value),
       slangOutputCDir = Some((out / "c").value),
       sel4OutputDir = Some((out / "microkit").value))
+    val opts = if (userLand) opts0(scheduling = HamrCli.CodegenScheduling.UserLand) else opts0
     val reporter = Reporter.create
     val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT,
       CodegenReporting.emptyToolReport, Map.empty)
@@ -399,17 +405,17 @@ class DataInvariantTests extends TestSuite with TestScratch {
   }
 
   "the system-proof Makefile's targets verify the witnesses first, only when there are any" in {
-    val withW = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("p1"), ISZ[String]("vc_init"))), ISZ(),
+    val withW = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("p1"), ISZ[String]("vc_init"))), ISZ(), ISZ(),
       ISZ[String]("data", "data_inv")).render.value
     assert(withW.contains("all: verify-witnesses"), withW)
     assert(withW.contains("p1: verify-witnesses"), withW)
     // a property named witnesses keeps its own recipe (Codex step 2 implementation review)
-    val named = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("witnesses"), ISZ[String]("vc_init"))), ISZ(),
+    val named = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("witnesses"), ISZ[String]("vc_init"))), ISZ(), ISZ(),
       ISZ[String]("data", "data_inv")).render.value
     assert(named.contains("witnesses: verify-witnesses") && named.contains("--verify-module witnesses::vc_init"), named)
     assert("(?m)^witnesses:".r.findAllIn(named).size == 1, named)
     assert(withW.contains("$(MAKE) -C ../data verus") && withW.contains("$(MAKE) -C ../data_inv verus"), withW)
-    val without = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("p1"), ISZ[String]("vc_init"))), ISZ(),
+    val without = VerusVCSerializer.genSysProofMakefile("sys_proof_c", ISZ((String("p1"), ISZ[String]("vc_init"))), ISZ(), ISZ(),
       ISZ[String]()).render.value
     assert(!without.contains("verify-witnesses"), without)
   }
@@ -886,5 +892,135 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(errs.exists(m => m.text.value.contains("128-bit")), s"$errs")
     assert(errs.exists(m => m.text.value.contains("equality of records")), s"$errs")
     assert(errs.exists(m => m.text.value.contains("integer-valued conditional")), s"$errs")
+  }
+
+  // ---- plan step 6: data invariants in the system VCs ----
+
+  lazy val sysvcRun: (Reporter, Os.Path) = {
+    val out = scratch / "sysvc"
+    val r = runCodegen(dir = modelDir / "sysml-sysvc", packageName = "dis", out = out, userLand = true)
+    (r, out / "microkit" / "crates")
+  }
+
+  lazy val sysProof: Os.Path = {
+    val (r, crates) = sysvcRun
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/DataInvariants/sysml-sysvc reported errors")
+    crates / "sys_nominal_proof"
+  }
+
+  // the text of the proof fn `name` in `f`, from its doc comment to its body
+  def proofFn(f: Os.Path, name: Predef.String): Predef.String = {
+    val text = squash(f)
+    val start = text.indexOf(s"pub proof fn $name(")
+    assert(start >= 0, s"$name is not in $f")
+    val end = text.indexOf("{}", start)
+    text.substring(start, end)
+  }
+
+  val levelInv: Predef.String = "data_inv::SysVC::D_Inv_Level_spec"
+  val levelGuard: Predef.String = "data_inv::SysVC::D_Inv_Guard_Level_spec"
+
+  "sys-VC: every field's D-Inv is an Init-State premise; the proof crate depends on data_inv" in {
+    val init = proofFn(sysProof / "src" / "levelloop" / "vc_init.rs", "vc_init_state")
+    for (f <- Seq("st.p_lvl", "st.c_env", "st.c_best")) {
+      assert(init.contains(s"$levelInv($f)"), init)
+    }
+    // src's event data port: the guard
+    assert(init.contains(s"$levelGuard(st.ext)"), init)
+    assert(squash(sysProof / "Cargo.toml").contains("data_inv = { path = \"../data_inv\" }"))
+  }
+
+  "sys-VC: a covered component's Next-Assert assumes its D-Inv at pre and has its D-Inv guarantees at post" in {
+    val prod = proofFn(sysProof / "src" / "levelloop" / "vc_sequential.rs", "vc_next_assert_task_prod")
+    // the out data port: kept (assumed at entry) and established
+    assert(prod.contains(s"$levelInv(pre.p_lvl)") && prod.contains(s"$levelInv(post.p_lvl)"), prod)
+    val cons = proofFn(sysProof / "src" / "consbest" / "vc_sequential.rs", "vc_next_assert_task_cons")
+    for (a <- Seq(s"$levelInv(pre.p_lvl)", s"$levelGuard(pre.ext)", s"$levelInv(pre.c_env)", s"$levelInv(pre.c_best)",
+      s"$levelInv(post.c_best)")) {
+      assert(cons.contains(a), s"$a: $cons")
+    }
+    // the in ports are not established by cons
+    assert(!cons.contains(s"$levelInv(post.p_lvl)") && !cons.contains(s"$levelInv(post.c_env)"), cons)
+    // ConsBest binds no place of prod's: prod's contract, its D-Inv included, is not used (its guarantees
+    // hold only when its preconditions did)
+    val sparse = proofFn(sysProof / "src" / "consbest" / "vc_sequential.rs", "vc_next_assert_task_prod")
+    assert(!sparse.contains("data_inv::"), sparse)
+  }
+
+  "sys-VC: an integration VC has the carried value's D-Inv as a premise, next to the sender's guarantee" in {
+    val f = sysProof / "src" / "vc_integration.rs"
+    val ext = proofFn(f, "vc_integration_src_ext_to_cons_ext")
+    assert(ext.contains(s"requires $levelGuard(wire), ensures cons::integration_spec_ExtPositive_assume(wire)"), ext)
+    val lvl = proofFn(f, "vc_integration_prod_lvl_to_cons_lvl")
+    assert(lvl.contains(s"requires $levelInv(wire), prod::integration_spec_Capped_guarantee(wire), ensures"), lvl)
+  }
+
+  "sys-VC: the writers Verus doesn't verify are trusted, in the markers, the ledgers and the Makefile" in {
+    val rs = squash(sysProof / "src" / "trusted_assumptions.rs")
+    assert(rs.contains("pub proof fn assumed_src_dinv_holds() {}") && rs.contains("- ext: D-Inv of SysVC::Level"), rs)
+    assert(rs.contains("pub proof fn assumed_dinv_of_environment_inputs() {}") && rs.contains("- c_env: D-Inv of SysVC::Level"), rs)
+    // prod and cons are verified Rust components
+    assert(!rs.contains("assumed_prod_") && !rs.contains("assumed_cons_"), rs)
+    // no component contract is trusted (src has none), so the headers don't describe any
+    assert(!rs.contains("the components below") && rs.contains("The system VCs use the data invariants"), rs)
+    assert(squash(sysProof / "src" / "lib.rs").contains("pub mod trusted_assumptions;"))
+    val md = squash(sysProof / "TRUSTED_ASSUMPTIONS.md")
+    assert(md.contains("## Data invariants") && md.contains("`ext`") && md.contains("`c_env`") &&
+      md.contains("`src` is not implemented in Rust, so Verus does not check"), md)
+    assert(!md.contains("components below") && md.contains("trust no component's GUMBO contract, only the data invariants below"), md)
+    val json = (sysProof / "TRUSTED_ASSUMPTIONS.json").read.value
+    assert(json.contains("\"trustedDataInvariants\"") && json.contains("\"writer\": \"environment\""), json)
+    val mk = squash(sysProof / "Makefile")
+    assert(mk.contains("all: trust-notice verify-witnesses") && mk.contains("levelloop: trust-notice verify-witnesses"), mk)
+    assert(mk.contains("data invariants of ext (SysVC::Level): written by src") &&
+      mk.contains("data invariants of c_env (SysVC::Level): environment inputs (in ports no component writes); assumed"), mk)
+    val (r, _) = sysvcRun
+    assert(r.warnings.elements.exists(m => m.text.value.contains("TRUSTS the data invariants of values written by src, environment")),
+      s"${r.warnings}")
+  }
+
+  // the errors of every `verification results:: N verified, M errors` line Verus printed, summed
+  def verusErrors(out: Predef.String): Int =
+    "verification results:: \\d+ verified, (\\d+) errors".r.findAllMatchIn(out).map(_.group(1).toInt).sum
+
+  "Verus: the system proof verifies; without a D-Inv premise or the sender's guarantee it doesn't" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crates = scratch / "sysvc-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    sysProof.up.copyOverTo(crates)
+    val proof = crates / "sys_nominal_proof"
+    try {
+      val good = proc"make all".at(proof).run()
+      assert(good.ok, s"${good.out}\n${good.err}")
+      // each premise removed breaks its VC: the Init-State and prod's Next-Assert of LevelLoop hold only
+      // by the D-Inv; cons's ExtPositive assume only by it; its Capped assume only by prod's guarantee
+      // (the D-Inv's v <= 100 doesn't give v <= 50).  First one at a time: exactly one error, in the
+      // file the premise was removed from (Codex step-6 implementation review, P3)
+      val removals: ISZ[(Os.Path, Predef.String)] = ISZ(
+        (proof / "src" / "levelloop" / "vc_init.rs", s"$levelInv(st.p_lvl),"),
+        (proof / "src" / "levelloop" / "vc_sequential.rs", s"$levelInv(post.p_lvl),"),
+        (proof / "src" / "vc_integration.rs", s"$levelGuard(wire),"),
+        (proof / "src" / "vc_integration.rs", "prod::integration_spec_Capped_guarantee(wire),"))
+      for ((f, premise) <- removals) {
+        val original = f.read
+        edit(f, premise, "")
+        val one = proc"make all".at(proof).run()
+        val oneOut = s"${one.out}\n${one.err}"
+        assert(!one.ok && verusErrors(oneOut) == 1 && oneOut.contains(f.name.value), s"without $premise:\n$oneOut")
+        f.writeOver(original)
+      }
+      // then all four together: four errors, two of them in the property's own VCs
+      for ((f, premise) <- removals) edit(f, premise, "")
+      val bad = proc"make all".at(proof).run()
+      val badOut = s"${bad.out}\n${bad.err}"
+      assert(!bad.ok && verusErrors(badOut) == 4, badOut)
+      val focus = proc"make levelloop".at(proof).run()
+      val focusOut = s"${focus.out}\n${focus.err}"
+      assert(!focus.ok && verusErrors(focusOut) == 2, focusOut)
+    } finally {
+      crates.up.removeAll()
+    }
   }
 }

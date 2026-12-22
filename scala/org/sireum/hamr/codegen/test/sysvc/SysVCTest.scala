@@ -425,7 +425,8 @@ class SysVCTest extends TestSuite {
         }
 
         val seqVCs = VerusVCSerializer.genSequentialVCs(
-          propModId, vcs, nextRel, ssm, contracts, frames, assertionFns, resolvedComponentAliasMap, reporter)
+          propModId, vcs, nextRel, ssm, contracts, frames, assertionFns, resolvedComponentAliasMap,
+          VerusVCSerializer.emptySystemDInv, reporter)
         assert(!reporter.hasError, s"Sequential VC serialization for '${property.id}' failed: ${reporter.messages}")
 
         val initRs = seqVCs.vcInitRs.render
