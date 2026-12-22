@@ -6,6 +6,7 @@
 #include <queue>
 #include <sstream>
 #include <mutex>
+#include <utility>
 
 #include "periodic_events_cpp_pkg/base_headers/example_types.hpp"
 #include "periodic_events_cpp_pkg/base_headers/message_to_string.hpp"
@@ -32,7 +33,11 @@ protected:
 
     void put_echo(periodic_events_cpp_pkg_interfaces::msg::Integer32 msg);
 
+    // tick: the event that arrived since the previous period, or nullptr (an event is seen by one period
+    // only); for timeTriggered (the dispatch) only
     periodic_events_cpp_pkg_interfaces::msg::Empty::SharedPtr get_tick();
+    // reading: the event that arrived since the previous period, or nullptr (an event is seen by one period
+    // only); for timeTriggered (the dispatch) only
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr get_reading();
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr get_level();
 
@@ -57,10 +62,6 @@ private:
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr reading_msg_holder;
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr level_msg_holder;
 
-    // Guards the holders above: a subscription handler stores one while get_<port> may
-    // read it on another executor thread (the callback group is Reentrant).
-    std::mutex holder_mutex_;
-
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================
@@ -76,5 +77,14 @@ private:
     virtual void timeTriggered() = 0;
 
     rclcpp::TimerBase::SharedPtr periodTimer_;
+
+    // The timer's callback: one dispatch at a time (a tick that finds one running is skipped), the
+    // held events handed over to it
+    void timeTriggeredCaller();
+    // Guards the event holders: a subscription sets one, timeTriggeredCaller takes them all
+    std::mutex holder_mutex_;
+    periodic_events_cpp_pkg_interfaces::msg::Empty::SharedPtr tick_taken;  // the event this dispatch took
+    periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr reading_taken;  // the event this dispatch took
+    std::mutex dispatch_mutex_;
 
 };

@@ -6,6 +6,7 @@
 #include <queue>
 #include <sstream>
 #include <mutex>
+#include <utility>
 #include "temp_control_mixed_u_ros_cpp_pkg/base_headers/enum_converter.hpp"
 #include "temp_control_mixed_u_ros_cpp_pkg/base_headers/example_types.hpp"
 #include "temp_control_mixed_u_ros_cpp_pkg/base_headers/message_to_string.hpp"
@@ -32,6 +33,8 @@ protected:
 
     void put_fanAck(temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanAck msg);
 
+    // fanCmd: the event that arrived since the previous period, or nullptr (an event is seen by one period
+    // only); for timeTriggered (the dispatch) only
     temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr get_fanCmd();
 
 private:
@@ -48,10 +51,6 @@ private:
 
     temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr fanCmd_msg_holder;
 
-    // Guards the holders above: a subscription handler stores one while get_<port> may
-    // read it on another executor thread (the callback group is Reentrant).
-    std::mutex holder_mutex_;
-
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================
@@ -65,5 +64,13 @@ private:
     virtual void timeTriggered() = 0;
 
     rclcpp::TimerBase::SharedPtr periodTimer_;
+
+    // The timer's callback: one dispatch at a time (a tick that finds one running is skipped), the
+    // held events handed over to it
+    void timeTriggeredCaller();
+    // Guards the event holders: a subscription sets one, timeTriggeredCaller takes them all
+    std::mutex holder_mutex_;
+    temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr fanCmd_taken;  // the event this dispatch took
+    std::mutex dispatch_mutex_;
 
 };

@@ -99,8 +99,21 @@ turtlesim::msg::Pose proc_pilot_base::get_pose() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "pose", applicationIn_pose);
+    if (applicationIn_pose.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_pose: port pose holds no value for this dispatch (see has_pose); returning a default");
+        return turtlesim::msg::Pose();
+    }
     MsgType msg = applicationIn_pose.front();
     return std::get<turtlesim::msg::Pose>(msg);
+}
+
+bool proc_pilot_base::has_pose() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_pose.empty();
+    HAMR_HOOK("HAS", "pose", has);
+    return has;
 }
 
 void proc_pilot_base::handle_speed_base(MsgType msg)
@@ -272,8 +285,8 @@ void proc_pilot_base::invoke_speed() {
 }
 
 // The production dispatch of event port speed: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void proc_pilot_base::dispatch_speed() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -282,10 +295,11 @@ void proc_pilot_base::dispatch_speed() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "speed");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "speed", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_speed});
+        held = receiveInputs({InPort::in_speed});
         HAMR_HOOK("ACQUIRE_AFTER", "speed", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "speed");
@@ -297,7 +311,7 @@ void proc_pilot_base::dispatch_speed() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_speed});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "speed", hamr_hook_queues());
     }
 
@@ -324,8 +338,8 @@ void proc_pilot_base::invoke_overspeed() {
 }
 
 // The production dispatch of event port overspeed: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void proc_pilot_base::dispatch_overspeed() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -334,10 +348,11 @@ void proc_pilot_base::dispatch_overspeed() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "overspeed");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "overspeed", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_overspeed});
+        held = receiveInputs({InPort::in_overspeed});
         HAMR_HOOK("ACQUIRE_AFTER", "overspeed", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "overspeed");
@@ -349,7 +364,7 @@ void proc_pilot_base::dispatch_overspeed() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_overspeed});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "overspeed", hamr_hook_queues());
     }
 
@@ -368,10 +383,10 @@ void proc_pilot_base::invoke(InPort port) {
     }
 }
 
-// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
-// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
-// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
-// frozen and consumed without one); one release.
+// ART's sporadic dispatch (a test's; production runs a trigger's dispatch_<port> per arrival): every
+// event port's waiting event and every data port's value frozen at once; the dispatch triggers' entry
+// points in pendingTriggers order (a non-trigger's event is frozen and consumed without one); one
+// release.
 void proc_pilot_base::dispatchArt() {
     HAMR_HOOK("DISPATCH_ATTEMPT", "art");
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
@@ -403,6 +418,43 @@ void proc_pilot_base::dispatchArt() {
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "art");
+}
+
+void proc_pilot_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool proc_pilot_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_cmdVel = false;
+    bool pending_mode = false;
+    bool pending_trim = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_cmdVel = !applicationOut_cmdVel.empty();
+        pending_mode = !applicationOut_mode.empty();
+        pending_trim = !applicationOut_trim.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_cmdVel && (proc_pilot_cmdVel_publisher_->get_subscription_count() < 1u)) ||
+           (pending_mode && (proc_pilot_mode_publisher_->get_subscription_count() < 1u)) ||
+           (pending_trim && (proc_pilot_trim_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void proc_pilot_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

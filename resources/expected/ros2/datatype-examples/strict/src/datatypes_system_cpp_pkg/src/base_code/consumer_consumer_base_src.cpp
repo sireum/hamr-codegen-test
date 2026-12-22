@@ -802,8 +802,8 @@ void consumer_consumer_base::invoke_myBoolean() {
 }
 
 // The production dispatch of event port myBoolean: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myBoolean() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -812,10 +812,11 @@ void consumer_consumer_base::dispatch_myBoolean() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myBoolean");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myBoolean", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myBoolean});
+        held = receiveInputs({InPort::in_myBoolean});
         HAMR_HOOK("ACQUIRE_AFTER", "myBoolean", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myBoolean");
@@ -827,7 +828,7 @@ void consumer_consumer_base::dispatch_myBoolean() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myBoolean});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myBoolean", hamr_hook_queues());
     }
 
@@ -854,8 +855,8 @@ void consumer_consumer_base::invoke_myInteger() {
 }
 
 // The production dispatch of event port myInteger: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myInteger() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -864,10 +865,11 @@ void consumer_consumer_base::dispatch_myInteger() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myInteger");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myInteger", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myInteger});
+        held = receiveInputs({InPort::in_myInteger});
         HAMR_HOOK("ACQUIRE_AFTER", "myInteger", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myInteger");
@@ -879,7 +881,7 @@ void consumer_consumer_base::dispatch_myInteger() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myInteger});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myInteger", hamr_hook_queues());
     }
 
@@ -906,8 +908,8 @@ void consumer_consumer_base::invoke_myFloat() {
 }
 
 // The production dispatch of event port myFloat: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myFloat() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -916,10 +918,11 @@ void consumer_consumer_base::dispatch_myFloat() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myFloat");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myFloat", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myFloat});
+        held = receiveInputs({InPort::in_myFloat});
         HAMR_HOOK("ACQUIRE_AFTER", "myFloat", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myFloat");
@@ -931,7 +934,7 @@ void consumer_consumer_base::dispatch_myFloat() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myFloat});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myFloat", hamr_hook_queues());
     }
 
@@ -958,8 +961,8 @@ void consumer_consumer_base::invoke_myCharacter() {
 }
 
 // The production dispatch of event port myCharacter: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myCharacter() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -968,10 +971,11 @@ void consumer_consumer_base::dispatch_myCharacter() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myCharacter");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myCharacter", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myCharacter});
+        held = receiveInputs({InPort::in_myCharacter});
         HAMR_HOOK("ACQUIRE_AFTER", "myCharacter", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myCharacter");
@@ -983,7 +987,7 @@ void consumer_consumer_base::dispatch_myCharacter() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myCharacter});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myCharacter", hamr_hook_queues());
     }
 
@@ -1010,8 +1014,8 @@ void consumer_consumer_base::invoke_myString() {
 }
 
 // The production dispatch of event port myString: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myString() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1020,10 +1024,11 @@ void consumer_consumer_base::dispatch_myString() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myString");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myString", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myString});
+        held = receiveInputs({InPort::in_myString});
         HAMR_HOOK("ACQUIRE_AFTER", "myString", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myString");
@@ -1035,7 +1040,7 @@ void consumer_consumer_base::dispatch_myString() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myString});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myString", hamr_hook_queues());
     }
 
@@ -1062,8 +1067,8 @@ void consumer_consumer_base::invoke_myInt8() {
 }
 
 // The production dispatch of event port myInt8: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myInt8() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1072,10 +1077,11 @@ void consumer_consumer_base::dispatch_myInt8() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myInt8");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myInt8", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myInt8});
+        held = receiveInputs({InPort::in_myInt8});
         HAMR_HOOK("ACQUIRE_AFTER", "myInt8", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myInt8");
@@ -1087,7 +1093,7 @@ void consumer_consumer_base::dispatch_myInt8() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myInt8});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myInt8", hamr_hook_queues());
     }
 
@@ -1114,8 +1120,8 @@ void consumer_consumer_base::invoke_myInt16() {
 }
 
 // The production dispatch of event port myInt16: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myInt16() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1124,10 +1130,11 @@ void consumer_consumer_base::dispatch_myInt16() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myInt16");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myInt16", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myInt16});
+        held = receiveInputs({InPort::in_myInt16});
         HAMR_HOOK("ACQUIRE_AFTER", "myInt16", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myInt16");
@@ -1139,7 +1146,7 @@ void consumer_consumer_base::dispatch_myInt16() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myInt16});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myInt16", hamr_hook_queues());
     }
 
@@ -1166,8 +1173,8 @@ void consumer_consumer_base::invoke_myInt32() {
 }
 
 // The production dispatch of event port myInt32: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myInt32() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1176,10 +1183,11 @@ void consumer_consumer_base::dispatch_myInt32() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myInt32");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myInt32", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myInt32});
+        held = receiveInputs({InPort::in_myInt32});
         HAMR_HOOK("ACQUIRE_AFTER", "myInt32", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myInt32");
@@ -1191,7 +1199,7 @@ void consumer_consumer_base::dispatch_myInt32() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myInt32});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myInt32", hamr_hook_queues());
     }
 
@@ -1218,8 +1226,8 @@ void consumer_consumer_base::invoke_myInt64() {
 }
 
 // The production dispatch of event port myInt64: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myInt64() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1228,10 +1236,11 @@ void consumer_consumer_base::dispatch_myInt64() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myInt64");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myInt64", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myInt64});
+        held = receiveInputs({InPort::in_myInt64});
         HAMR_HOOK("ACQUIRE_AFTER", "myInt64", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myInt64");
@@ -1243,7 +1252,7 @@ void consumer_consumer_base::dispatch_myInt64() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myInt64});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myInt64", hamr_hook_queues());
     }
 
@@ -1270,8 +1279,8 @@ void consumer_consumer_base::invoke_myUInt8() {
 }
 
 // The production dispatch of event port myUInt8: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myUInt8() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1280,10 +1289,11 @@ void consumer_consumer_base::dispatch_myUInt8() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myUInt8");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myUInt8", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myUInt8});
+        held = receiveInputs({InPort::in_myUInt8});
         HAMR_HOOK("ACQUIRE_AFTER", "myUInt8", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myUInt8");
@@ -1295,7 +1305,7 @@ void consumer_consumer_base::dispatch_myUInt8() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myUInt8});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myUInt8", hamr_hook_queues());
     }
 
@@ -1322,8 +1332,8 @@ void consumer_consumer_base::invoke_myUInt16() {
 }
 
 // The production dispatch of event port myUInt16: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myUInt16() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1332,10 +1342,11 @@ void consumer_consumer_base::dispatch_myUInt16() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myUInt16");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myUInt16", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myUInt16});
+        held = receiveInputs({InPort::in_myUInt16});
         HAMR_HOOK("ACQUIRE_AFTER", "myUInt16", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myUInt16");
@@ -1347,7 +1358,7 @@ void consumer_consumer_base::dispatch_myUInt16() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myUInt16});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myUInt16", hamr_hook_queues());
     }
 
@@ -1374,8 +1385,8 @@ void consumer_consumer_base::invoke_myUInt32() {
 }
 
 // The production dispatch of event port myUInt32: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myUInt32() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1384,10 +1395,11 @@ void consumer_consumer_base::dispatch_myUInt32() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myUInt32");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myUInt32", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myUInt32});
+        held = receiveInputs({InPort::in_myUInt32});
         HAMR_HOOK("ACQUIRE_AFTER", "myUInt32", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myUInt32");
@@ -1399,7 +1411,7 @@ void consumer_consumer_base::dispatch_myUInt32() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myUInt32});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myUInt32", hamr_hook_queues());
     }
 
@@ -1426,8 +1438,8 @@ void consumer_consumer_base::invoke_myUInt64() {
 }
 
 // The production dispatch of event port myUInt64: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myUInt64() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1436,10 +1448,11 @@ void consumer_consumer_base::dispatch_myUInt64() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myUInt64");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myUInt64", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myUInt64});
+        held = receiveInputs({InPort::in_myUInt64});
         HAMR_HOOK("ACQUIRE_AFTER", "myUInt64", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myUInt64");
@@ -1451,7 +1464,7 @@ void consumer_consumer_base::dispatch_myUInt64() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myUInt64});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myUInt64", hamr_hook_queues());
     }
 
@@ -1478,8 +1491,8 @@ void consumer_consumer_base::invoke_myFloat32() {
 }
 
 // The production dispatch of event port myFloat32: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myFloat32() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1488,10 +1501,11 @@ void consumer_consumer_base::dispatch_myFloat32() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myFloat32");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myFloat32", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myFloat32});
+        held = receiveInputs({InPort::in_myFloat32});
         HAMR_HOOK("ACQUIRE_AFTER", "myFloat32", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myFloat32");
@@ -1503,7 +1517,7 @@ void consumer_consumer_base::dispatch_myFloat32() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myFloat32});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myFloat32", hamr_hook_queues());
     }
 
@@ -1530,8 +1544,8 @@ void consumer_consumer_base::invoke_myFloat64() {
 }
 
 // The production dispatch of event port myFloat64: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myFloat64() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1540,10 +1554,11 @@ void consumer_consumer_base::dispatch_myFloat64() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myFloat64");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myFloat64", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myFloat64});
+        held = receiveInputs({InPort::in_myFloat64});
         HAMR_HOOK("ACQUIRE_AFTER", "myFloat64", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myFloat64");
@@ -1555,7 +1570,7 @@ void consumer_consumer_base::dispatch_myFloat64() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myFloat64});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myFloat64", hamr_hook_queues());
     }
 
@@ -1582,8 +1597,8 @@ void consumer_consumer_base::invoke_myEnum() {
 }
 
 // The production dispatch of event port myEnum: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myEnum() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1592,10 +1607,11 @@ void consumer_consumer_base::dispatch_myEnum() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myEnum");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myEnum", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myEnum});
+        held = receiveInputs({InPort::in_myEnum});
         HAMR_HOOK("ACQUIRE_AFTER", "myEnum", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myEnum");
@@ -1607,7 +1623,7 @@ void consumer_consumer_base::dispatch_myEnum() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myEnum});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myEnum", hamr_hook_queues());
     }
 
@@ -1634,8 +1650,8 @@ void consumer_consumer_base::invoke_myStruct() {
 }
 
 // The production dispatch of event port myStruct: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myStruct() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1644,10 +1660,11 @@ void consumer_consumer_base::dispatch_myStruct() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myStruct");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myStruct", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myStruct});
+        held = receiveInputs({InPort::in_myStruct});
         HAMR_HOOK("ACQUIRE_AFTER", "myStruct", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myStruct");
@@ -1659,7 +1676,7 @@ void consumer_consumer_base::dispatch_myStruct() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myStruct});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myStruct", hamr_hook_queues());
     }
 
@@ -1686,8 +1703,8 @@ void consumer_consumer_base::invoke_myArray1() {
 }
 
 // The production dispatch of event port myArray1: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myArray1() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1696,10 +1713,11 @@ void consumer_consumer_base::dispatch_myArray1() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myArray1");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myArray1", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myArray1});
+        held = receiveInputs({InPort::in_myArray1});
         HAMR_HOOK("ACQUIRE_AFTER", "myArray1", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myArray1");
@@ -1711,7 +1729,7 @@ void consumer_consumer_base::dispatch_myArray1() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myArray1});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myArray1", hamr_hook_queues());
     }
 
@@ -1738,8 +1756,8 @@ void consumer_consumer_base::invoke_myArray2() {
 }
 
 // The production dispatch of event port myArray2: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myArray2() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1748,10 +1766,11 @@ void consumer_consumer_base::dispatch_myArray2() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myArray2");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myArray2", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myArray2});
+        held = receiveInputs({InPort::in_myArray2});
         HAMR_HOOK("ACQUIRE_AFTER", "myArray2", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myArray2");
@@ -1763,7 +1782,7 @@ void consumer_consumer_base::dispatch_myArray2() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myArray2});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myArray2", hamr_hook_queues());
     }
 
@@ -1790,8 +1809,8 @@ void consumer_consumer_base::invoke_myArray3() {
 }
 
 // The production dispatch of event port myArray3: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void consumer_consumer_base::dispatch_myArray3() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -1800,10 +1819,11 @@ void consumer_consumer_base::dispatch_myArray3() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "myArray3");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "myArray3", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_myArray3});
+        held = receiveInputs({InPort::in_myArray3});
         HAMR_HOOK("ACQUIRE_AFTER", "myArray3", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "myArray3");
@@ -1815,7 +1835,7 @@ void consumer_consumer_base::dispatch_myArray3() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_myArray3});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "myArray3", hamr_hook_queues());
     }
 
@@ -1851,10 +1871,10 @@ void consumer_consumer_base::invoke(InPort port) {
     }
 }
 
-// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
-// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
-// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
-// frozen and consumed without one); one release.
+// ART's sporadic dispatch (a test's; production runs a trigger's dispatch_<port> per arrival): every
+// event port's waiting event and every data port's value frozen at once; the dispatch triggers' entry
+// points in pendingTriggers order (a non-trigger's event is frozen and consumed without one); one
+// release.
 void consumer_consumer_base::dispatchArt() {
     HAMR_HOOK("DISPATCH_ATTEMPT", "art");
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
@@ -1886,6 +1906,25 @@ void consumer_consumer_base::dispatchArt() {
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "art");
+}
+
+void consumer_consumer_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool consumer_consumer_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    (void) timeout;  // no out port has a subscriber in the model
+    return true;
 }
 
 void consumer_consumer_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

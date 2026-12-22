@@ -19,7 +19,7 @@ tcp_fan_base::tcp_fan_base() : Node(hamr::ConstructionGuard::nodeName("tcp_fan")
 
     // timeTriggered callback timer
     periodTimer_ = this->create_wall_timer(std::chrono::nanoseconds(1000000000),
-        std::bind(&tcp_fan_base::timeTriggered, this), cb_group_);
+        std::bind(&tcp_fan_base::timeTriggeredCaller, this), cb_group_);
 
 }
 
@@ -29,13 +29,15 @@ tcp_fan_base::tcp_fan_base() : Node(hamr::ConstructionGuard::nodeName("tcp_fan")
 
 void tcp_fan_base::handle_fanCmd(const temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr msg)
 {
+    // Held for the next dispatch: timeTriggeredCaller takes it under the same lock
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     fanCmd_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "fanCmd", msg);
 }
 
 temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr tcp_fan_base::get_fanCmd() {
-    HAMR_HOOK("GET", "fanCmd", fanCmd_msg_holder);
-    return fanCmd_msg_holder;
+    HAMR_HOOK("GET", "fanCmd", fanCmd_taken);
+    return fanCmd_taken;
 }
 
 void tcp_fan_base::put_fanAck(temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanAck msg)
@@ -43,3 +45,25 @@ void tcp_fan_base::put_fanAck(temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::
     HAMR_PUBLISH("fanAck", 1, tcp_fan_fanAck_publisher_, msg);
 }
 
+void tcp_fan_base::timeTriggeredCaller() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
+    std::unique_lock<std::mutex> dispatch(dispatch_mutex_, std::try_to_lock);
+    if (!dispatch.owns_lock()) {
+        HAMR_HOOK("SKIP_TICK");
+        RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "timeTriggered is still running: this period's dispatch is skipped");
+        return;
+    }
+    HAMR_HOOK("DISPATCH_BEGIN", "tick");
+    {
+        // The hand-over (a moved-from holder is empty)
+        std::lock_guard<std::mutex> lock(holder_mutex_);
+        fanCmd_taken = std::move(fanCmd_msg_holder);
+    }
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
+    // The taken events are this dispatch's only
+    fanCmd_taken.reset();
+    HAMR_HOOK("DISPATCH_END", "tick");
+}

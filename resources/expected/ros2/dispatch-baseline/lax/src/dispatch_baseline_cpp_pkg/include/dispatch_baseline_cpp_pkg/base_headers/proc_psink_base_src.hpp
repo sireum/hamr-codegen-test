@@ -5,6 +5,8 @@
 #include "dispatch_baseline_cpp_pkg_interfaces/msg/integer32.hpp"
 #include <queue>
 #include <sstream>
+#include <mutex>
+#include <utility>
 
 #include "dispatch_baseline_cpp_pkg/base_headers/example_types.hpp"
 #include "dispatch_baseline_cpp_pkg/base_headers/message_to_string.hpp"
@@ -31,7 +33,11 @@ protected:
 
     void put_echo(dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 msg);
 
+    // e: the event that arrived since the previous period, or nullptr (an event is seen by one period
+    // only); for timeTriggered (the dispatch) only
     dispatch_baseline_cpp_pkg_interfaces::msg::Empty::SharedPtr get_e();
+    // r: the event that arrived since the previous period, or nullptr (an event is seen by one period
+    // only); for timeTriggered (the dispatch) only
     dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr get_r();
     dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr get_d();
 
@@ -71,5 +77,14 @@ private:
     virtual void timeTriggered() = 0;
 
     rclcpp::TimerBase::SharedPtr periodTimer_;
+
+    // The timer's callback: one dispatch at a time (a tick that finds one running is skipped), the
+    // held events handed over to it
+    void timeTriggeredCaller();
+    // Guards the event holders: a subscription sets one, timeTriggeredCaller takes them all
+    std::mutex holder_mutex_;
+    dispatch_baseline_cpp_pkg_interfaces::msg::Empty::SharedPtr e_taken;  // the event this dispatch took
+    dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr r_taken;  // the event this dispatch took
+    std::mutex dispatch_mutex_;
 
 };

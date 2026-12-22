@@ -59,8 +59,21 @@ temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature tcp_opInterface_ba
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "currentTemp", applicationIn_currentTemp);
+    if (applicationIn_currentTemp.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_currentTemp: port currentTemp holds no value for this dispatch (see has_currentTemp); returning a default");
+        return temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature();
+    }
     MsgType msg = applicationIn_currentTemp.front();
     return std::get<temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::Temperature>(msg);
+}
+
+bool tcp_opInterface_base::has_currentTemp() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_currentTemp.empty();
+    HAMR_HOOK("HAS", "currentTemp", has);
+    return has;
 }
 
 void tcp_opInterface_base::sendOut_setPoint(MsgType msg)
@@ -152,6 +165,37 @@ void tcp_opInterface_base::invoke_timeTriggered() {
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void tcp_opInterface_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool tcp_opInterface_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_setPoint = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_setPoint = !applicationOut_setPoint.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_setPoint && (tcp_opInterface_setPoint_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void tcp_opInterface_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

@@ -159,6 +159,43 @@ void proc_producer_base::invoke_timeTriggered() {
     HAMR_HOOK("POST", "tick");
 }
 
+void proc_producer_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool proc_producer_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_turtlePose = false;
+    bool pending_geometryPose = false;
+    bool pending_ownPose = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_turtlePose = !applicationOut_turtlePose.empty();
+        pending_geometryPose = !applicationOut_geometryPose.empty();
+        pending_ownPose = !applicationOut_ownPose.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_turtlePose && (proc_producer_turtlePose_publisher_->get_subscription_count() < 1u)) ||
+           (pending_geometryPose && (proc_producer_geometryPose_publisher_->get_subscription_count() < 1u)) ||
+           (pending_ownPose && (proc_producer_ownPose_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
+}
+
 void proc_producer_base::enqueue(std::queue<MsgType>& queue, MsgType val) {
     if (queue.size() >= 1) {
         queue.pop();

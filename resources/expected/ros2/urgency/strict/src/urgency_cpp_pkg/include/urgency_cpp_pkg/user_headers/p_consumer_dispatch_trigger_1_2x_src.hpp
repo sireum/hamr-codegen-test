@@ -23,6 +23,8 @@ private:
     //=================================================
     void handle_in1_urgencyMin();
     void handle_in2();
+    // in3_urgencyMax is not a Dispatch_Trigger: production never calls this handler; a trigger's handler
+    // reads the port's event with get_in3_urgencyMax() / has_in3_urgencyMax()
     void handle_in3_urgencyMax();
 
     //=================================================

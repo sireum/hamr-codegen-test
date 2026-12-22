@@ -191,6 +191,46 @@ void proc_source_base::invoke_timeTriggered() {
     HAMR_HOOK("POST", "tick");
 }
 
+void proc_source_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool proc_source_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_a = false;
+    bool pending_b = false;
+    bool pending_e = false;
+    bool pending_d = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_a = !applicationOut_a.empty();
+        pending_b = !applicationOut_b.empty();
+        pending_e = !applicationOut_e.empty();
+        pending_d = !applicationOut_d.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_a && (proc_source_a_publisher_->get_subscription_count() < 1u)) ||
+           (pending_b && (proc_source_b_publisher_->get_subscription_count() < 1u)) ||
+           (pending_e && (proc_source_e_publisher_1->get_subscription_count() < 1u || proc_source_e_publisher_2->get_subscription_count() < 1u)) ||
+           (pending_d && (proc_source_d_publisher_1->get_subscription_count() < 1u || proc_source_d_publisher_2->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
+}
+
 void proc_source_base::enqueue(std::queue<MsgType>& queue, MsgType val) {
     if (queue.size() >= 1) {
         queue.pop();

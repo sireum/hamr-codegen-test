@@ -59,8 +59,21 @@ isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl temperature_sensor_cpi_thermo
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "air", applicationIn_air);
+    if (applicationIn_air.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_air: port air holds no value for this dispatch (see has_air); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl();
+    }
     MsgType msg = applicationIn_air.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl>(msg);
+}
+
+bool temperature_sensor_cpi_thermostat_base::has_air() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_air.empty();
+    HAMR_HOOK("HAS", "air", has);
+    return has;
 }
 
 void temperature_sensor_cpi_thermostat_base::sendOut_current_tempWstatus(MsgType msg)
@@ -152,6 +165,37 @@ void temperature_sensor_cpi_thermostat_base::invoke_timeTriggered() {
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void temperature_sensor_cpi_thermostat_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool temperature_sensor_cpi_thermostat_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_current_tempWstatus = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_current_tempWstatus = !applicationOut_current_tempWstatus.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_current_tempWstatus && (temperature_sensor_cpi_thermostat_current_tempWstatus_publisher_->get_subscription_count() < 6u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void temperature_sensor_cpi_thermostat_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

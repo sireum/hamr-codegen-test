@@ -533,6 +533,94 @@ void producer_producer_base::invoke_timeTriggered() {
     HAMR_HOOK("POST", "tick");
 }
 
+void producer_producer_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool producer_producer_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_myBoolean = false;
+    bool pending_myInteger = false;
+    bool pending_myFloat = false;
+    bool pending_myCharacter = false;
+    bool pending_myString = false;
+    bool pending_myInt8 = false;
+    bool pending_myInt16 = false;
+    bool pending_myInt32 = false;
+    bool pending_myInt64 = false;
+    bool pending_myUInt8 = false;
+    bool pending_myUInt16 = false;
+    bool pending_myUInt32 = false;
+    bool pending_myUInt64 = false;
+    bool pending_myFloat32 = false;
+    bool pending_myFloat64 = false;
+    bool pending_myEnum = false;
+    bool pending_myStruct = false;
+    bool pending_myArray1 = false;
+    bool pending_myArray2 = false;
+    bool pending_myArray3 = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_myBoolean = !applicationOut_myBoolean.empty();
+        pending_myInteger = !applicationOut_myInteger.empty();
+        pending_myFloat = !applicationOut_myFloat.empty();
+        pending_myCharacter = !applicationOut_myCharacter.empty();
+        pending_myString = !applicationOut_myString.empty();
+        pending_myInt8 = !applicationOut_myInt8.empty();
+        pending_myInt16 = !applicationOut_myInt16.empty();
+        pending_myInt32 = !applicationOut_myInt32.empty();
+        pending_myInt64 = !applicationOut_myInt64.empty();
+        pending_myUInt8 = !applicationOut_myUInt8.empty();
+        pending_myUInt16 = !applicationOut_myUInt16.empty();
+        pending_myUInt32 = !applicationOut_myUInt32.empty();
+        pending_myUInt64 = !applicationOut_myUInt64.empty();
+        pending_myFloat32 = !applicationOut_myFloat32.empty();
+        pending_myFloat64 = !applicationOut_myFloat64.empty();
+        pending_myEnum = !applicationOut_myEnum.empty();
+        pending_myStruct = !applicationOut_myStruct.empty();
+        pending_myArray1 = !applicationOut_myArray1.empty();
+        pending_myArray2 = !applicationOut_myArray2.empty();
+        pending_myArray3 = !applicationOut_myArray3.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_myBoolean && (producer_producer_myBoolean_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myInteger && (producer_producer_myInteger_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myFloat && (producer_producer_myFloat_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myCharacter && (producer_producer_myCharacter_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myString && (producer_producer_myString_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myInt8 && (producer_producer_myInt8_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myInt16 && (producer_producer_myInt16_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myInt32 && (producer_producer_myInt32_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myInt64 && (producer_producer_myInt64_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myUInt8 && (producer_producer_myUInt8_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myUInt16 && (producer_producer_myUInt16_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myUInt32 && (producer_producer_myUInt32_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myUInt64 && (producer_producer_myUInt64_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myFloat32 && (producer_producer_myFloat32_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myFloat64 && (producer_producer_myFloat64_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myEnum && (producer_producer_myEnum_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myStruct && (producer_producer_myStruct_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myArray1 && (producer_producer_myArray1_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myArray2 && (producer_producer_myArray2_publisher_->get_subscription_count() < 1u)) ||
+           (pending_myArray3 && (producer_producer_myArray3_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
+}
+
 void producer_producer_base::enqueue(std::queue<MsgType>& queue, MsgType val) {
     if (queue.size() >= 1) {
         queue.pop();

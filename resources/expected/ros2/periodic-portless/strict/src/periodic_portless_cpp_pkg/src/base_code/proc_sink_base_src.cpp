@@ -134,8 +134,8 @@ void proc_sink_base::invoke_tick() {
 }
 
 // The production dispatch of event port tick: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void proc_sink_base::dispatch_tick() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -144,10 +144,11 @@ void proc_sink_base::dispatch_tick() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "tick");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tick", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_tick});
+        held = receiveInputs({InPort::in_tick});
         HAMR_HOOK("ACQUIRE_AFTER", "tick", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "tick");
@@ -159,7 +160,7 @@ void proc_sink_base::dispatch_tick() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_tick});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "tick", hamr_hook_queues());
     }
 
@@ -176,10 +177,10 @@ void proc_sink_base::invoke(InPort port) {
     }
 }
 
-// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
-// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
-// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
-// frozen and consumed without one); one release.
+// ART's sporadic dispatch (a test's; production runs a trigger's dispatch_<port> per arrival): every
+// event port's waiting event and every data port's value frozen at once; the dispatch triggers' entry
+// points in pendingTriggers order (a non-trigger's event is frozen and consumed without one); one
+// release.
 void proc_sink_base::dispatchArt() {
     HAMR_HOOK("DISPATCH_ATTEMPT", "art");
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
@@ -211,6 +212,25 @@ void proc_sink_base::dispatchArt() {
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "art");
+}
+
+void proc_sink_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool proc_sink_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    (void) timeout;  // no out port has a subscriber in the model
+    return true;
 }
 
 void proc_sink_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

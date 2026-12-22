@@ -27,6 +27,8 @@ void p_consumer_dispatch_trigger_1_2x::handle_in2()
     LOG_INFO("Received in2");
 }
 
+// in3_urgencyMax is not a Dispatch_Trigger: production never calls this handler; a trigger's handler
+// reads the port's event with get_in3_urgencyMax() / has_in3_urgencyMax()
 void p_consumer_dispatch_trigger_1_2x::handle_in3_urgencyMax()
 {
     // Handle in3_urgencyMax event

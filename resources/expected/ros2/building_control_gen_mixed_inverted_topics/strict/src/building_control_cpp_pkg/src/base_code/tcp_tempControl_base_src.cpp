@@ -106,8 +106,21 @@ building_control_cpp_pkg_interfaces::msg::Temperatureimpl tcp_tempControl_base::
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "currentTemp", applicationIn_currentTemp);
+    if (applicationIn_currentTemp.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_currentTemp: port currentTemp holds no value for this dispatch (see has_currentTemp); returning a default");
+        return building_control_cpp_pkg_interfaces::msg::Temperatureimpl();
+    }
     MsgType msg = applicationIn_currentTemp.front();
     return std::get<building_control_cpp_pkg_interfaces::msg::Temperatureimpl>(msg);
+}
+
+bool tcp_tempControl_base::has_currentTemp() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_currentTemp.empty();
+    HAMR_HOOK("HAS", "currentTemp", has);
+    return has;
 }
 
 void tcp_tempControl_base::handle_fanAck_base(MsgType msg)
@@ -263,8 +276,8 @@ void tcp_tempControl_base::invoke_fanAck() {
 }
 
 // The production dispatch of event port fanAck: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void tcp_tempControl_base::dispatch_fanAck() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -273,10 +286,11 @@ void tcp_tempControl_base::dispatch_fanAck() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "fanAck");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "fanAck", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_fanAck});
+        held = receiveInputs({InPort::in_fanAck});
         HAMR_HOOK("ACQUIRE_AFTER", "fanAck", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "fanAck");
@@ -288,7 +302,7 @@ void tcp_tempControl_base::dispatch_fanAck() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_fanAck});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "fanAck", hamr_hook_queues());
     }
 
@@ -315,8 +329,8 @@ void tcp_tempControl_base::invoke_setPoint() {
 }
 
 // The production dispatch of event port setPoint: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void tcp_tempControl_base::dispatch_setPoint() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -325,10 +339,11 @@ void tcp_tempControl_base::dispatch_setPoint() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "setPoint");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "setPoint", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_setPoint});
+        held = receiveInputs({InPort::in_setPoint});
         HAMR_HOOK("ACQUIRE_AFTER", "setPoint", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "setPoint");
@@ -340,7 +355,7 @@ void tcp_tempControl_base::dispatch_setPoint() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_setPoint});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "setPoint", hamr_hook_queues());
     }
 
@@ -367,8 +382,8 @@ void tcp_tempControl_base::invoke_tempChanged() {
 }
 
 // The production dispatch of event port tempChanged: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void tcp_tempControl_base::dispatch_tempChanged() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -377,10 +392,11 @@ void tcp_tempControl_base::dispatch_tempChanged() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "tempChanged");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "tempChanged", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_tempChanged});
+        held = receiveInputs({InPort::in_tempChanged});
         HAMR_HOOK("ACQUIRE_AFTER", "tempChanged", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "tempChanged");
@@ -392,7 +408,7 @@ void tcp_tempControl_base::dispatch_tempChanged() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_tempChanged});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "tempChanged", hamr_hook_queues());
     }
 
@@ -412,10 +428,10 @@ void tcp_tempControl_base::invoke(InPort port) {
     }
 }
 
-// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
-// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
-// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
-// frozen and consumed without one); one release.
+// ART's sporadic dispatch (a test's; production runs a trigger's dispatch_<port> per arrival): every
+// event port's waiting event and every data port's value frozen at once; the dispatch triggers' entry
+// points in pendingTriggers order (a non-trigger's event is frozen and consumed without one); one
+// release.
 void tcp_tempControl_base::dispatchArt() {
     HAMR_HOOK("DISPATCH_ATTEMPT", "art");
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
@@ -447,6 +463,37 @@ void tcp_tempControl_base::dispatchArt() {
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "art");
+}
+
+void tcp_tempControl_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool tcp_tempControl_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_fanCmd = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_fanCmd = !applicationOut_fanCmd.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_fanCmd && (tcp_tempControl_fanCmd_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void tcp_tempControl_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

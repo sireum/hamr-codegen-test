@@ -151,32 +151,84 @@ isolette_cpp_pkg_interfaces::msg::TempWstatusimpl thermostat_regulate_temperatur
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "current_tempWstatus", applicationIn_current_tempWstatus);
+    if (applicationIn_current_tempWstatus.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch (see has_current_tempWstatus); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::TempWstatusimpl();
+    }
     MsgType msg = applicationIn_current_tempWstatus.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(msg);
+}
+
+bool thermostat_regulate_temperature_manage_regulator_interface_mrit_base::has_current_tempWstatus() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_current_tempWstatus.empty();
+    HAMR_HOOK("HAS", "current_tempWstatus", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::TempWstatusimpl thermostat_regulate_temperature_manage_regulator_interface_mrit_base::get_lower_desired_tempWstatus() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "lower_desired_tempWstatus", applicationIn_lower_desired_tempWstatus);
+    if (applicationIn_lower_desired_tempWstatus.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_lower_desired_tempWstatus: port lower_desired_tempWstatus holds no value for this dispatch (see has_lower_desired_tempWstatus); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::TempWstatusimpl();
+    }
     MsgType msg = applicationIn_lower_desired_tempWstatus.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(msg);
+}
+
+bool thermostat_regulate_temperature_manage_regulator_interface_mrit_base::has_lower_desired_tempWstatus() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_lower_desired_tempWstatus.empty();
+    HAMR_HOOK("HAS", "lower_desired_tempWstatus", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::TempWstatusimpl thermostat_regulate_temperature_manage_regulator_interface_mrit_base::get_upper_desired_tempWstatus() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "upper_desired_tempWstatus", applicationIn_upper_desired_tempWstatus);
+    if (applicationIn_upper_desired_tempWstatus.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_upper_desired_tempWstatus: port upper_desired_tempWstatus holds no value for this dispatch (see has_upper_desired_tempWstatus); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::TempWstatusimpl();
+    }
     MsgType msg = applicationIn_upper_desired_tempWstatus.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(msg);
+}
+
+bool thermostat_regulate_temperature_manage_regulator_interface_mrit_base::has_upper_desired_tempWstatus() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_upper_desired_tempWstatus.empty();
+    HAMR_HOOK("HAS", "upper_desired_tempWstatus", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::RegulatorMode thermostat_regulate_temperature_manage_regulator_interface_mrit_base::get_regulator_mode() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "regulator_mode", applicationIn_regulator_mode);
+    if (applicationIn_regulator_mode.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_regulator_mode: port regulator_mode holds no value for this dispatch (see has_regulator_mode); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::RegulatorMode();
+    }
     MsgType msg = applicationIn_regulator_mode.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::RegulatorMode>(msg);
+}
+
+bool thermostat_regulate_temperature_manage_regulator_interface_mrit_base::has_regulator_mode() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_regulator_mode.empty();
+    HAMR_HOOK("HAS", "regulator_mode", has);
+    return has;
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::sendOut_upper_desired_temp(MsgType msg)
@@ -351,6 +403,49 @@ void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::invok
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool thermostat_regulate_temperature_manage_regulator_interface_mrit_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_upper_desired_temp = false;
+    bool pending_lower_desired_temp = false;
+    bool pending_displayed_temp = false;
+    bool pending_regulator_status = false;
+    bool pending_interface_failure = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_upper_desired_temp = !applicationOut_upper_desired_temp.empty();
+        pending_lower_desired_temp = !applicationOut_lower_desired_temp.empty();
+        pending_displayed_temp = !applicationOut_displayed_temp.empty();
+        pending_regulator_status = !applicationOut_regulator_status.empty();
+        pending_interface_failure = !applicationOut_interface_failure.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_upper_desired_temp && (thermostat_regulate_temperature_manage_regulator_interface_mrit_upper_desired_temp_publisher_->get_subscription_count() < 1u)) ||
+           (pending_lower_desired_temp && (thermostat_regulate_temperature_manage_regulator_interface_mrit_lower_desired_temp_publisher_->get_subscription_count() < 1u)) ||
+           (pending_displayed_temp && (thermostat_regulate_temperature_manage_regulator_interface_mrit_displayed_temp_publisher_->get_subscription_count() < 1u)) ||
+           (pending_regulator_status && (thermostat_regulate_temperature_manage_regulator_interface_mrit_regulator_status_publisher_->get_subscription_count() < 1u)) ||
+           (pending_interface_failure && (thermostat_regulate_temperature_manage_regulator_interface_mrit_interface_failure_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void thermostat_regulate_temperature_manage_regulator_interface_mrit_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

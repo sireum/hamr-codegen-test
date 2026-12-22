@@ -33,7 +33,7 @@ thermostat_monitor_temperature_manage_monitor_mode_mmmt_base::thermostat_monitor
 
     // timeTriggered callback timer
     periodTimer_ = this->create_wall_timer(std::chrono::nanoseconds(1000000000),
-        std::bind(&thermostat_monitor_temperature_manage_monitor_mode_mmmt_base::timeTriggered, this), cb_group_);
+        std::bind(&thermostat_monitor_temperature_manage_monitor_mode_mmmt_base::timeTriggeredCaller, this), cb_group_);
 
 }
 
@@ -95,3 +95,18 @@ void thermostat_monitor_temperature_manage_monitor_mode_mmmt_base::put_monitor_m
     HAMR_PUBLISH("monitor_mode", 2, thermostat_monitor_temperature_manage_monitor_mode_mmmt_monitor_mode_publisher_2, msg);
 }
 
+void thermostat_monitor_temperature_manage_monitor_mode_mmmt_base::timeTriggeredCaller() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
+    std::unique_lock<std::mutex> dispatch(dispatch_mutex_, std::try_to_lock);
+    if (!dispatch.owns_lock()) {
+        HAMR_HOOK("SKIP_TICK");
+        RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "timeTriggered is still running: this period's dispatch is skipped");
+        return;
+    }
+    HAMR_HOOK("DISPATCH_BEGIN", "tick");
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
+    HAMR_HOOK("DISPATCH_END", "tick");
+}

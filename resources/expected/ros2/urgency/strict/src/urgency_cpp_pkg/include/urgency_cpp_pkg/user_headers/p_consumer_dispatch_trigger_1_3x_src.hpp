@@ -22,6 +22,8 @@ private:
     //  C o m p u t e    E n t r y    P o i n t
     //=================================================
     void handle_in1_urgencyMin();
+    // in2 is not a Dispatch_Trigger: production never calls this handler; a trigger's handler
+    // reads the port's event with get_in2() / has_in2()
     void handle_in2();
     void handle_in3_urgencyMax();
 

@@ -23,7 +23,6 @@ tcp_fan_base::tcp_fan_base() : Node(hamr::ConstructionGuard::nodeName("tcp_fan")
 
     // Used by receiveInputs
     inDataPortTupleVector = {
-        {&infrastructureIn_fanCmd, &applicationIn_fanCmd}
     };
 
     // Used by sendOutputs
@@ -50,8 +49,21 @@ temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd tcp_fan_base::get_fanCm
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "fanCmd", applicationIn_fanCmd);
+    if (applicationIn_fanCmd.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_fanCmd: port fanCmd holds no value for this dispatch (see has_fanCmd); returning a default");
+        return temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd();
+    }
     MsgType msg = applicationIn_fanCmd.front();
     return std::get<temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd>(msg);
+}
+
+bool tcp_fan_base::has_fanCmd() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_fanCmd.empty();
+    HAMR_HOOK("HAS", "fanCmd", has);
+    return has;
 }
 
 void tcp_fan_base::sendOut_fanAck(MsgType msg)
@@ -86,6 +98,13 @@ void tcp_fan_base::timeTriggeredCaller() {
     }
 
     invoke_timeTriggered();
+
+    {
+        // The period's events are consumed: an event is seen by one period only
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_fanCmd});
+        HAMR_HOOK("CLEAR", "tick", hamr_hook_queues());
+    }
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
@@ -143,6 +162,37 @@ void tcp_fan_base::invoke_timeTriggered() {
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void tcp_fan_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool tcp_fan_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_fanAck = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_fanAck = !applicationOut_fanAck.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_fanAck && (tcp_fan_fanAck_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void tcp_fan_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

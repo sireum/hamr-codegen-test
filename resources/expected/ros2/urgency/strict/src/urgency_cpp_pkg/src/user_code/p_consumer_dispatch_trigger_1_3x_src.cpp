@@ -21,6 +21,8 @@ void p_consumer_dispatch_trigger_1_3x::handle_in1_urgencyMin()
     LOG_INFO("Received in1_urgencyMin");
 }
 
+// in2 is not a Dispatch_Trigger: production never calls this handler; a trigger's handler
+// reads the port's event with get_in2() / has_in2()
 void p_consumer_dispatch_trigger_1_3x::handle_in2()
 {
     // Handle in2 event

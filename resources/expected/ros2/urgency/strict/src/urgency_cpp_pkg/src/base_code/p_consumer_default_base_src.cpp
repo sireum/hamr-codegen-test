@@ -264,8 +264,8 @@ void p_consumer_default_base::invoke_in1_urgencyMin() {
 }
 
 // The production dispatch of event port in1_urgencyMin: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void p_consumer_default_base::dispatch_in1_urgencyMin() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -274,10 +274,11 @@ void p_consumer_default_base::dispatch_in1_urgencyMin() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "in1_urgencyMin");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "in1_urgencyMin", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_in1_urgencyMin});
+        held = receiveInputs({InPort::in_in1_urgencyMin});
         HAMR_HOOK("ACQUIRE_AFTER", "in1_urgencyMin", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "in1_urgencyMin");
@@ -289,7 +290,7 @@ void p_consumer_default_base::dispatch_in1_urgencyMin() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_in1_urgencyMin});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "in1_urgencyMin", hamr_hook_queues());
     }
 
@@ -316,8 +317,8 @@ void p_consumer_default_base::invoke_in2() {
 }
 
 // The production dispatch of event port in2: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void p_consumer_default_base::dispatch_in2() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -326,10 +327,11 @@ void p_consumer_default_base::dispatch_in2() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "in2");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "in2", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_in2});
+        held = receiveInputs({InPort::in_in2});
         HAMR_HOOK("ACQUIRE_AFTER", "in2", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "in2");
@@ -341,7 +343,7 @@ void p_consumer_default_base::dispatch_in2() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_in2});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "in2", hamr_hook_queues());
     }
 
@@ -368,8 +370,8 @@ void p_consumer_default_base::invoke_in3_urgencyMax() {
 }
 
 // The production dispatch of event port in3_urgencyMax: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void p_consumer_default_base::dispatch_in3_urgencyMax() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -378,10 +380,11 @@ void p_consumer_default_base::dispatch_in3_urgencyMax() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "in3_urgencyMax");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "in3_urgencyMax", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_in3_urgencyMax});
+        held = receiveInputs({InPort::in_in3_urgencyMax});
         HAMR_HOOK("ACQUIRE_AFTER", "in3_urgencyMax", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "in3_urgencyMax");
@@ -393,7 +396,7 @@ void p_consumer_default_base::dispatch_in3_urgencyMax() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_in3_urgencyMax});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "in3_urgencyMax", hamr_hook_queues());
     }
 
@@ -412,10 +415,10 @@ void p_consumer_default_base::invoke(InPort port) {
     }
 }
 
-// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
-// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
-// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
-// frozen and consumed without one); one release.
+// ART's sporadic dispatch (a test's; production runs a trigger's dispatch_<port> per arrival): every
+// event port's waiting event and every data port's value frozen at once; the dispatch triggers' entry
+// points in pendingTriggers order (a non-trigger's event is frozen and consumed without one); one
+// release.
 void p_consumer_default_base::dispatchArt() {
     HAMR_HOOK("DISPATCH_ATTEMPT", "art");
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
@@ -447,6 +450,25 @@ void p_consumer_default_base::dispatchArt() {
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "art");
+}
+
+void p_consumer_default_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool p_consumer_default_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    (void) timeout;  // no out port has a subscriber in the model
+    return true;
 }
 
 void p_consumer_default_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

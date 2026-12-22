@@ -29,7 +29,7 @@ proc_psink_base::proc_psink_base() : Node(hamr::ConstructionGuard::nodeName("pro
 
     // timeTriggered callback timer
     periodTimer_ = this->create_wall_timer(std::chrono::nanoseconds(500000000),
-        std::bind(&proc_psink_base::timeTriggered, this), cb_group_);
+        std::bind(&proc_psink_base::timeTriggeredCaller, this), cb_group_);
 
 }
 
@@ -44,12 +44,16 @@ void proc_psink_base::init_d(dispatch_baseline_cpp_pkg_interfaces::msg::Integer3
 
 void proc_psink_base::handle_e(const dispatch_baseline_cpp_pkg_interfaces::msg::Empty::SharedPtr msg)
 {
+    // Held for the next dispatch: timeTriggeredCaller takes it under the same lock
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     e_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "e", msg);
 }
 
 void proc_psink_base::handle_r(const dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr msg)
 {
+    // Held for the next dispatch: timeTriggeredCaller takes it under the same lock
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     r_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "r", msg);
 }
@@ -61,13 +65,13 @@ void proc_psink_base::handle_d(const dispatch_baseline_cpp_pkg_interfaces::msg::
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Empty::SharedPtr proc_psink_base::get_e() {
-    HAMR_HOOK("GET", "e", e_msg_holder);
-    return e_msg_holder;
+    HAMR_HOOK("GET", "e", e_taken);
+    return e_taken;
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_psink_base::get_r() {
-    HAMR_HOOK("GET", "r", r_msg_holder);
-    return r_msg_holder;
+    HAMR_HOOK("GET", "r", r_taken);
+    return r_taken;
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_psink_base::get_d() {
@@ -80,3 +84,27 @@ void proc_psink_base::put_echo(dispatch_baseline_cpp_pkg_interfaces::msg::Intege
     HAMR_PUBLISH("echo", 1, proc_psink_echo_publisher_, msg);
 }
 
+void proc_psink_base::timeTriggeredCaller() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
+    std::unique_lock<std::mutex> dispatch(dispatch_mutex_, std::try_to_lock);
+    if (!dispatch.owns_lock()) {
+        HAMR_HOOK("SKIP_TICK");
+        RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "timeTriggered is still running: this period's dispatch is skipped");
+        return;
+    }
+    HAMR_HOOK("DISPATCH_BEGIN", "tick");
+    {
+        // The hand-over (a moved-from holder is empty)
+        std::lock_guard<std::mutex> lock(holder_mutex_);
+        e_taken = std::move(e_msg_holder);
+        r_taken = std::move(r_msg_holder);
+    }
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
+    // The taken events are this dispatch's only
+    e_taken.reset();
+    r_taken.reset();
+    HAMR_HOOK("DISPATCH_END", "tick");
+}

@@ -5,6 +5,8 @@
 #include "dispatch_baseline_cpp_pkg_interfaces/msg/empty.hpp"
 #include <queue>
 #include <sstream>
+#include <mutex>
+#include <utility>
 
 #include "dispatch_baseline_cpp_pkg/base_headers/example_types.hpp"
 #include "dispatch_baseline_cpp_pkg/base_headers/message_to_string.hpp"
@@ -56,5 +58,10 @@ private:
     virtual void timeTriggered() = 0;
 
     rclcpp::TimerBase::SharedPtr periodTimer_;
+
+    // The timer's callback: one dispatch at a time (a tick that finds one running is skipped), the
+    // held events handed over to it
+    void timeTriggeredCaller();
+    std::mutex dispatch_mutex_;
 
 };

@@ -146,32 +146,84 @@ isolette_cpp_pkg_interfaces::msg::Status operator_interface_oip_oit_base::get_re
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "regulator_status", applicationIn_regulator_status);
+    if (applicationIn_regulator_status.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_regulator_status: port regulator_status holds no value for this dispatch (see has_regulator_status); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::Status();
+    }
     MsgType msg = applicationIn_regulator_status.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::Status>(msg);
+}
+
+bool operator_interface_oip_oit_base::has_regulator_status() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_regulator_status.empty();
+    HAMR_HOOK("HAS", "regulator_status", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::Status operator_interface_oip_oit_base::get_monitor_status() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "monitor_status", applicationIn_monitor_status);
+    if (applicationIn_monitor_status.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_monitor_status: port monitor_status holds no value for this dispatch (see has_monitor_status); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::Status();
+    }
     MsgType msg = applicationIn_monitor_status.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::Status>(msg);
+}
+
+bool operator_interface_oip_oit_base::has_monitor_status() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_monitor_status.empty();
+    HAMR_HOOK("HAS", "monitor_status", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::Tempimpl operator_interface_oip_oit_base::get_display_temperature() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "display_temperature", applicationIn_display_temperature);
+    if (applicationIn_display_temperature.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_display_temperature: port display_temperature holds no value for this dispatch (see has_display_temperature); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::Tempimpl();
+    }
     MsgType msg = applicationIn_display_temperature.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::Tempimpl>(msg);
+}
+
+bool operator_interface_oip_oit_base::has_display_temperature() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_display_temperature.empty();
+    HAMR_HOOK("HAS", "display_temperature", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::OnOff operator_interface_oip_oit_base::get_alarm_control() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "alarm_control", applicationIn_alarm_control);
+    if (applicationIn_alarm_control.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_alarm_control: port alarm_control holds no value for this dispatch (see has_alarm_control); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::OnOff();
+    }
     MsgType msg = applicationIn_alarm_control.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::OnOff>(msg);
+}
+
+bool operator_interface_oip_oit_base::has_alarm_control() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_alarm_control.empty();
+    HAMR_HOOK("HAS", "alarm_control", has);
+    return has;
 }
 
 void operator_interface_oip_oit_base::sendOut_lower_desired_tempWstatus(MsgType msg)
@@ -329,6 +381,43 @@ void operator_interface_oip_oit_base::invoke_timeTriggered() {
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void operator_interface_oip_oit_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool operator_interface_oip_oit_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_lower_desired_tempWstatus = false;
+    bool pending_upper_desired_tempWstatus = false;
+    bool pending_upper_alarm_tempWstatus = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_lower_desired_tempWstatus = !applicationOut_lower_desired_tempWstatus.empty();
+        pending_upper_desired_tempWstatus = !applicationOut_upper_desired_tempWstatus.empty();
+        pending_upper_alarm_tempWstatus = !applicationOut_upper_alarm_tempWstatus.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_lower_desired_tempWstatus && (operator_interface_oip_oit_lower_desired_tempWstatus_publisher_->get_subscription_count() < 1u)) ||
+           (pending_upper_desired_tempWstatus && (operator_interface_oip_oit_upper_desired_tempWstatus_publisher_->get_subscription_count() < 1u)) ||
+           (pending_upper_alarm_tempWstatus && (operator_interface_oip_oit_upper_alarm_tempWstatus_publisher_->get_subscription_count() < 2u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void operator_interface_oip_oit_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

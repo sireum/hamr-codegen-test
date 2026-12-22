@@ -9,6 +9,12 @@ int main(int argc, char **argv)
     rclcpp::init(argc, argv);
     auto executor = rclcpp::executors::MultiThreadedExecutor();
     auto node = std::make_shared<proc_producer>();
+    // The initialization entry point's outputs, released before spinning, once the subscribers the model gives
+    // the ports holding one have matched (bounded: delivery is volatile, so an unmatched subscriber misses it)
+    if (!node->awaitInitializationSubscribers(std::chrono::seconds(2))) {
+        RCLCPP_WARN(node->get_logger(), "initialization outputs released before every subscriber matched (2 s)");
+    }
+    node->completeInitialization();
     executor.add_node(node);
     executor.spin();
     rclcpp::shutdown();

@@ -665,6 +665,31 @@ trait  Ros2TestUtil {
     assert(!(destDir / "src").exists, s"files were generated for a rejected model under $destDir")
   }
 
+  // Generation succeeds (no error) and reports a warning containing expectedWarning; the output is not compared
+  def testRosWarned(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption,
+                    expectedWarning: String, verbose: B): Unit = {
+    val reporter = Reporter.create
+    val destDir = getResultsDir(testName, if (config.strictAadlMode) "strict" else "lax")
+    destDir.removeAll()
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = modelDir, testModes = ISZ(), testName = testName, verbose = verbose)
+    val testOps = config(
+      workspaceRootDir = Some(modelDir.canon.value),
+      ros2OutputWorkspaceDir = Some(destDir.value))
+    CodeGen.codeGen(
+      model = model, shouldWriteOutResources = T, options = testOps,
+      plugins = ISZ(), store = Map.empty, reporter = reporter,
+      transpilerCallback = (_, _) => 0,
+      proyekIveCallback = _ => 0,
+      sergenCallback = (_, _) => 0,
+      slangCheckCallback = (_, _) => 0)
+    if (verbose || reporter.hasError) {
+      reporter.printMessages()
+    }
+    assert(!reporter.hasError, s"$testName: generation reported errors")
+    val matching = reporter.warnings.filter(w => ops.StringOps(w.text).contains(expectedWarning))
+    assert(matching.nonEmpty, s"expected a warning containing: $expectedWarning; got: ${reporter.warnings.map(_.text)}")
+  }
+
   def testRos(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption, clearDestDir: B, verbose: B): Unit = {
     val reporter = Reporter.create
 

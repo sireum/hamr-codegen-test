@@ -131,32 +131,84 @@ isolette_cpp_pkg_interfaces::msg::TempWstatusimpl thermostat_monitor_temperature
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "current_tempWstatus", applicationIn_current_tempWstatus);
+    if (applicationIn_current_tempWstatus.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch (see has_current_tempWstatus); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::TempWstatusimpl();
+    }
     MsgType msg = applicationIn_current_tempWstatus.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::TempWstatusimpl>(msg);
+}
+
+bool thermostat_monitor_temperature_manage_alarm_mat_base::has_current_tempWstatus() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_current_tempWstatus.empty();
+    HAMR_HOOK("HAS", "current_tempWstatus", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::Tempimpl thermostat_monitor_temperature_manage_alarm_mat_base::get_lower_alarm_temp() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "lower_alarm_temp", applicationIn_lower_alarm_temp);
+    if (applicationIn_lower_alarm_temp.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_lower_alarm_temp: port lower_alarm_temp holds no value for this dispatch (see has_lower_alarm_temp); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::Tempimpl();
+    }
     MsgType msg = applicationIn_lower_alarm_temp.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::Tempimpl>(msg);
+}
+
+bool thermostat_monitor_temperature_manage_alarm_mat_base::has_lower_alarm_temp() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_lower_alarm_temp.empty();
+    HAMR_HOOK("HAS", "lower_alarm_temp", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::Tempimpl thermostat_monitor_temperature_manage_alarm_mat_base::get_upper_alarm_temp() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "upper_alarm_temp", applicationIn_upper_alarm_temp);
+    if (applicationIn_upper_alarm_temp.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_upper_alarm_temp: port upper_alarm_temp holds no value for this dispatch (see has_upper_alarm_temp); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::Tempimpl();
+    }
     MsgType msg = applicationIn_upper_alarm_temp.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::Tempimpl>(msg);
+}
+
+bool thermostat_monitor_temperature_manage_alarm_mat_base::has_upper_alarm_temp() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_upper_alarm_temp.empty();
+    HAMR_HOOK("HAS", "upper_alarm_temp", has);
+    return has;
 }
 
 isolette_cpp_pkg_interfaces::msg::MonitorMode thermostat_monitor_temperature_manage_alarm_mat_base::get_monitor_mode() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "monitor_mode", applicationIn_monitor_mode);
+    if (applicationIn_monitor_mode.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_monitor_mode: port monitor_mode holds no value for this dispatch (see has_monitor_mode); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::MonitorMode();
+    }
     MsgType msg = applicationIn_monitor_mode.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::MonitorMode>(msg);
+}
+
+bool thermostat_monitor_temperature_manage_alarm_mat_base::has_monitor_mode() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_monitor_mode.empty();
+    HAMR_HOOK("HAS", "monitor_mode", has);
+    return has;
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::sendOut_alarm_control(MsgType msg)
@@ -263,6 +315,37 @@ void thermostat_monitor_temperature_manage_alarm_mat_base::invoke_timeTriggered(
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void thermostat_monitor_temperature_manage_alarm_mat_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool thermostat_monitor_temperature_manage_alarm_mat_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_alarm_control = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_alarm_control = !applicationOut_alarm_control.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_alarm_control && (thermostat_monitor_temperature_manage_alarm_mat_alarm_control_publisher_->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
 }
 
 void thermostat_monitor_temperature_manage_alarm_mat_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

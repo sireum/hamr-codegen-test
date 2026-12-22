@@ -204,6 +204,43 @@ void p_producer_base::invoke_timeTriggered() {
     HAMR_HOOK("POST", "tick");
 }
 
+void p_producer_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool p_producer_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    // the out ports holding an initialization output (initialize has run; nothing else writes them yet)
+    bool pending_o1 = false;
+    bool pending_o2 = false;
+    bool pending_o3 = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        pending_o1 = !applicationOut_o1.empty();
+        pending_o2 = !applicationOut_o2.empty();
+        pending_o3 = !applicationOut_o3.empty();
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while ((pending_o1 && (p_producer_o1_publisher_1->get_subscription_count() < 1u || p_producer_o1_publisher_2->get_subscription_count() < 1u || p_producer_o1_publisher_3->get_subscription_count() < 1u || p_producer_o1_publisher_4->get_subscription_count() < 1u)) ||
+           (pending_o2 && (p_producer_o2_publisher_1->get_subscription_count() < 1u || p_producer_o2_publisher_2->get_subscription_count() < 1u || p_producer_o2_publisher_3->get_subscription_count() < 1u || p_producer_o2_publisher_4->get_subscription_count() < 1u)) ||
+           (pending_o3 && (p_producer_o3_publisher_1->get_subscription_count() < 1u || p_producer_o3_publisher_2->get_subscription_count() < 1u || p_producer_o3_publisher_3->get_subscription_count() < 1u || p_producer_o3_publisher_4->get_subscription_count() < 1u))) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
+}
+
 void p_producer_base::enqueue(std::queue<MsgType>& queue, MsgType val) {
     if (queue.size() >= 1) {
         queue.pop();

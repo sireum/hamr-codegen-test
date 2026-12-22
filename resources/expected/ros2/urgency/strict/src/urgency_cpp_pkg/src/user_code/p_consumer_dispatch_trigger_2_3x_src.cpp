@@ -15,6 +15,8 @@ void p_consumer_dispatch_trigger_2_3x::initialize()
 //=================================================
 //  C o m p u t e    E n t r y    P o i n t
 //=================================================
+// in1_urgencyMin is not a Dispatch_Trigger: production never calls this handler; a trigger's handler
+// reads the port's event with get_in1_urgencyMin() / has_in1_urgencyMin()
 void p_consumer_dispatch_trigger_2_3x::handle_in1_urgencyMin()
 {
     // Handle in1_urgencyMin event

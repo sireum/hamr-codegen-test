@@ -12,6 +12,8 @@
 #include <utility>
 #include <algorithm>
 #include <cstdint>
+#include <chrono>
+#include <thread>
 
 #include "native_names_cpp_pkg/base_headers/example_types.hpp"
 #include "native_names_cpp_pkg/base_headers/message_to_string.hpp"
@@ -38,6 +40,19 @@ protected:
     #define LOG_WARN(...) RCLCPP_WARN(this->get_logger(), __VA_ARGS__)
     #define LOG_ERROR(...) RCLCPP_ERROR(this->get_logger(), __VA_ARGS__)
 
+
+public:
+    // Releases the initialization entry point's outputs, as ART does after initialize.  The regenerated runner
+    // calls it once, after construction and before spinning (a later call does nothing); a custom main must
+    // call it before the node's first dispatch.  Delivery is volatile: a subscriber in another process that
+    // has not been discovered yet misses the release.
+    void completeInitialization();
+
+    // Waits, at most timeout, until the publishers of every out port holding an initialization output have
+    // matched the model's subscribers (one per topic; with inverted topic bindings, the port's connection
+    // count), so that completeInitialization's volatile release reaches them; false on timeout.  The
+    // regenerated runner calls it just before completeInitialization.
+    bool awaitInitializationSubscribers(std::chrono::milliseconds timeout);
 
 private:
     rclcpp::CallbackGroup::SharedPtr cb_group_;
@@ -74,10 +89,9 @@ private:
     void stage_ownPose(MsgType msg);
 
     // Freezes the inputs: every data port's value (inDataPortTupleVector) copied, then the given ports'
-    // waiting events moved, to the application queues (an event's arrival number frozen with it);
+    // waiting values moved, to the application queues (an event's arrival number frozen with it);
     // returns the given ports whose application queue then holds a value.  A periodic node passes
-    // every in port, data ports too, and its data vector holds every in port (as before milestone 2's
-    // runtime fixes).
+    // every in port, data ports too.
     std::vector<InPort> receiveInputs(const std::vector<InPort>& ports);
 
     // Consumes the given ports' frozen values (meant for event ports)
@@ -86,20 +100,20 @@ private:
     // The frozen dispatch triggers (receiveInputs moved their events to the application queues), in ART's
     // dispatch order: ports with an Urgency first, higher urgency first; then the frozen events' arrival
     // numbers.  The triggers are the model's Dispatch_Trigger ports, or every event in port when it names
-    // none; the production dispatch (dispatch_<port>, per arrival) does not consult them.
+    // none.
     std::vector<InPort> pendingTriggers();
 
-    // The entry point of an event port, on its held event
+    // The entry point of an event port, on its held event (production invokes only the triggers')
     void invoke_turtlePose();
     void invoke_geometryPose();
     void invoke_ownPose();
     void invoke(InPort port);
 
-    // The compositions, each a synchronous operation called with no lock held: a port's production
-    // dispatch (accept_<port> runs it on a thread of its own per arrival, whether or not the port is a
-    // Dispatch_Trigger), and ART's sporadic dispatch (every waiting event frozen at once, the triggers'
-    // entry points in pendingTriggers order, one release of the outputs; its name cannot clash with a
-    // port's dispatch_<port>)
+    // The compositions, each a synchronous operation called with no lock held: a dispatch trigger's
+    // production dispatch (accept_<port> runs it on a thread of its own per arrival; the other event
+    // ports' waiting events are frozen with the trigger's and consumed by it), and ART's sporadic
+    // dispatch (every waiting event frozen at once, the triggers' entry points in pendingTriggers order,
+    // one release of the outputs; its name cannot clash with a port's dispatch_<port>)
     void dispatch_turtlePose();
     void dispatch_geometryPose();
     void dispatch_ownPose();
@@ -156,6 +170,9 @@ private:
     // group is Reentrant, so without this two arrivals on the same port could run the
     // entry point concurrently.
     std::mutex dispatch_mutex_;
+
+    // Set by completeInitialization (under state_mutex_)
+    bool initializationCompleted_ = false;
 
     // Used by receiveInputs
     std::vector<std::tuple<std::queue<MsgType>*, std::queue<MsgType>*>> inDataPortTupleVector;

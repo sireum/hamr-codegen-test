@@ -59,8 +59,21 @@ isolette_cpp_pkg_interfaces::msg::OnOff heat_source_cpi_heat_controller_base::ge
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "heat_control", applicationIn_heat_control);
+    if (applicationIn_heat_control.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_heat_control: port heat_control holds no value for this dispatch (see has_heat_control); returning a default");
+        return isolette_cpp_pkg_interfaces::msg::OnOff();
+    }
     MsgType msg = applicationIn_heat_control.front();
     return std::get<isolette_cpp_pkg_interfaces::msg::OnOff>(msg);
+}
+
+bool heat_source_cpi_heat_controller_base::has_heat_control() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_heat_control.empty();
+    HAMR_HOOK("HAS", "heat_control", has);
+    return has;
 }
 
 void heat_source_cpi_heat_controller_base::sendOut_heat_out(MsgType msg)
@@ -152,6 +165,25 @@ void heat_source_cpi_heat_controller_base::invoke_timeTriggered() {
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void heat_source_cpi_heat_controller_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool heat_source_cpi_heat_controller_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    (void) timeout;  // no out port has a subscriber in the model
+    return true;
 }
 
 void heat_source_cpi_heat_controller_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

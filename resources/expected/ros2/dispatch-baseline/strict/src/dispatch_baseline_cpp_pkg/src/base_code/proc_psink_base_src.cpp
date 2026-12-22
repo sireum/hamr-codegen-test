@@ -33,8 +33,6 @@ proc_psink_base::proc_psink_base() : Node(hamr::ConstructionGuard::nodeName("pro
 
     // Used by receiveInputs
     inDataPortTupleVector = {
-        {&infrastructureIn_e, &applicationIn_e},
-        {&infrastructureIn_r, &applicationIn_r},
         {&infrastructureIn_d, &applicationIn_d}
     };
 
@@ -89,24 +87,63 @@ dispatch_baseline_cpp_pkg_interfaces::msg::Empty proc_psink_base::get_e() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "e", applicationIn_e);
+    if (applicationIn_e.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_e: port e holds no value for this dispatch (see has_e); returning a default");
+        return dispatch_baseline_cpp_pkg_interfaces::msg::Empty();
+    }
     MsgType msg = applicationIn_e.front();
     return std::get<dispatch_baseline_cpp_pkg_interfaces::msg::Empty>(msg);
+}
+
+bool proc_psink_base::has_e() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_e.empty();
+    HAMR_HOOK("HAS", "e", has);
+    return has;
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 proc_psink_base::get_r() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "r", applicationIn_r);
+    if (applicationIn_r.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_r: port r holds no value for this dispatch (see has_r); returning a default");
+        return dispatch_baseline_cpp_pkg_interfaces::msg::Integer32();
+    }
     MsgType msg = applicationIn_r.front();
     return std::get<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(msg);
+}
+
+bool proc_psink_base::has_r() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_r.empty();
+    HAMR_HOOK("HAS", "r", has);
+    return has;
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 proc_psink_base::get_d() {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "d", applicationIn_d);
+    if (applicationIn_d.empty()) {
+        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "get_d: port d holds no value for this dispatch (see has_d); returning a default");
+        return dispatch_baseline_cpp_pkg_interfaces::msg::Integer32();
+    }
     MsgType msg = applicationIn_d.front();
     return std::get<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(msg);
+}
+
+bool proc_psink_base::has_d() {
+    // Called from the compute entry point, which runs without state_mutex_ held.
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const bool has = !applicationIn_d.empty();
+    HAMR_HOOK("HAS", "d", has);
+    return has;
 }
 
 void proc_psink_base::sendOut_echo(MsgType msg)
@@ -141,6 +178,13 @@ void proc_psink_base::timeTriggeredCaller() {
     }
 
     invoke_timeTriggered();
+
+    {
+        // The period's events are consumed: an event is seen by one period only
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        clearEvents({InPort::in_e, InPort::in_r});
+        HAMR_HOOK("CLEAR", "tick", hamr_hook_queues());
+    }
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "tick");
@@ -208,6 +252,25 @@ void proc_psink_base::invoke_timeTriggered() {
     HAMR_HOOK("PRE", "tick");
     timeTriggered();
     HAMR_HOOK("POST", "tick");
+}
+
+void proc_psink_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool proc_psink_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    (void) timeout;  // no out port has a subscriber in the model
+    return true;
 }
 
 void proc_psink_base::enqueue(std::queue<MsgType>& queue, MsgType val) {

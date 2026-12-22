@@ -90,6 +90,25 @@ void proc_heartbeat_base::invoke_timeTriggered() {
     HAMR_HOOK("POST", "tick");
 }
 
+void proc_heartbeat_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool proc_heartbeat_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    (void) timeout;  // no out port has a subscriber in the model
+    return true;
+}
+
 void proc_heartbeat_base::enqueue(std::queue<MsgType>& queue, MsgType val) {
     if (queue.size() >= 1) {
         queue.pop();

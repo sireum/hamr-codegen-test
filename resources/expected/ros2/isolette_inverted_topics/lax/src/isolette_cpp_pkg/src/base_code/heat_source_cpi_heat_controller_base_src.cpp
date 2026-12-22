@@ -19,7 +19,7 @@ heat_source_cpi_heat_controller_base::heat_source_cpi_heat_controller_base() : N
 
     // timeTriggered callback timer
     periodTimer_ = this->create_wall_timer(std::chrono::nanoseconds(1000000000),
-        std::bind(&heat_source_cpi_heat_controller_base::timeTriggered, this), cb_group_);
+        std::bind(&heat_source_cpi_heat_controller_base::timeTriggeredCaller, this), cb_group_);
 
 }
 
@@ -48,3 +48,18 @@ void heat_source_cpi_heat_controller_base::put_heat_out(isolette_cpp_pkg_interfa
     HAMR_PUBLISH("heat_out", 1, heat_source_cpi_heat_controller_heat_out_publisher_, msg);
 }
 
+void heat_source_cpi_heat_controller_base::timeTriggeredCaller() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
+    std::unique_lock<std::mutex> dispatch(dispatch_mutex_, std::try_to_lock);
+    if (!dispatch.owns_lock()) {
+        HAMR_HOOK("SKIP_TICK");
+        RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "timeTriggered is still running: this period's dispatch is skipped");
+        return;
+    }
+    HAMR_HOOK("DISPATCH_BEGIN", "tick");
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
+    HAMR_HOOK("DISPATCH_END", "tick");
+}

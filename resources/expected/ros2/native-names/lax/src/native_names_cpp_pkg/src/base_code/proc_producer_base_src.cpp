@@ -20,7 +20,7 @@ proc_producer_base::proc_producer_base() : Node(hamr::ConstructionGuard::nodeNam
 
     // timeTriggered callback timer
     periodTimer_ = this->create_wall_timer(std::chrono::nanoseconds(1000000000),
-        std::bind(&proc_producer_base::timeTriggered, this), cb_group_);
+        std::bind(&proc_producer_base::timeTriggeredCaller, this), cb_group_);
 
 }
 
@@ -43,3 +43,18 @@ void proc_producer_base::put_ownPose(native_names_cpp_pkg_interfaces::msg::Pose 
     HAMR_PUBLISH("ownPose", 1, proc_producer_ownPose_publisher_, msg);
 }
 
+void proc_producer_base::timeTriggeredCaller() {
+    HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
+    std::unique_lock<std::mutex> dispatch(dispatch_mutex_, std::try_to_lock);
+    if (!dispatch.owns_lock()) {
+        HAMR_HOOK("SKIP_TICK");
+        RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
+            "timeTriggered is still running: this period's dispatch is skipped");
+        return;
+    }
+    HAMR_HOOK("DISPATCH_BEGIN", "tick");
+    HAMR_HOOK("PRE", "tick");
+    timeTriggered();
+    HAMR_HOOK("POST", "tick");
+    HAMR_HOOK("DISPATCH_END", "tick");
+}

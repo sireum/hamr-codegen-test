@@ -14,6 +14,8 @@
 #include <utility>
 #include <algorithm>
 #include <cstdint>
+#include <chrono>
+#include <thread>
 #include "isolette_cpp_pkg/base_headers/enum_converter.hpp"
 #include "isolette_cpp_pkg/base_headers/example_types.hpp"
 #include "isolette_cpp_pkg/base_headers/message_to_string.hpp"
@@ -46,15 +48,32 @@ protected:
     void put_interface_failure(isolette_cpp_pkg_interfaces::msg::FailureFlagimpl msg);
 
     isolette_cpp_pkg_interfaces::msg::TempWstatusimpl get_upper_alarm_tempWstatus();
+    bool has_upper_alarm_tempWstatus();
     isolette_cpp_pkg_interfaces::msg::TempWstatusimpl get_lower_alarm_tempWstatus();
+    bool has_lower_alarm_tempWstatus();
     isolette_cpp_pkg_interfaces::msg::TempWstatusimpl get_current_tempWstatus();
+    bool has_current_tempWstatus();
     isolette_cpp_pkg_interfaces::msg::MonitorMode get_monitor_mode();
+    bool has_monitor_mode();
 
     // Methods to be used to set initial values for data ports
     void init_upper_alarm_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val);
     void init_lower_alarm_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val);
     void init_current_tempWstatus(isolette_cpp_pkg_interfaces::msg::TempWstatusimpl val);
     void init_monitor_mode(isolette_cpp_pkg_interfaces::msg::MonitorMode val);
+
+public:
+    // Releases the initialization entry point's outputs, as ART does after initialize.  The regenerated runner
+    // calls it once, after construction and before spinning (a later call does nothing); a custom main must
+    // call it before the node's first dispatch.  Delivery is volatile: a subscriber in another process that
+    // has not been discovered yet misses the release.
+    void completeInitialization();
+
+    // Waits, at most timeout, until the publishers of every out port holding an initialization output have
+    // matched the model's subscribers (one per topic; with inverted topic bindings, the port's connection
+    // count), so that completeInitialization's volatile release reaches them; false on timeout.  The
+    // regenerated runner calls it just before completeInitialization.
+    bool awaitInitializationSubscribers(std::chrono::milliseconds timeout);
 
 private:
     rclcpp::CallbackGroup::SharedPtr cb_group_;
@@ -93,10 +112,9 @@ private:
     void stage_monitor_mode(MsgType msg);
 
     // Freezes the inputs: every data port's value (inDataPortTupleVector) copied, then the given ports'
-    // waiting events moved, to the application queues (an event's arrival number frozen with it);
+    // waiting values moved, to the application queues (an event's arrival number frozen with it);
     // returns the given ports whose application queue then holds a value.  A periodic node passes
-    // every in port, data ports too, and its data vector holds every in port (as before milestone 2's
-    // runtime fixes).
+    // every in port, data ports too.
     std::vector<InPort> receiveInputs(const std::vector<InPort>& ports);
 
     // Consumes the given ports' frozen values (meant for event ports)
@@ -165,6 +183,9 @@ private:
     // group is Reentrant, so without this two arrivals on the same port could run the
     // entry point concurrently.
     std::mutex dispatch_mutex_;
+
+    // Set by completeInitialization (under state_mutex_)
+    bool initializationCompleted_ = false;
 
     // Used by receiveInputs
     std::vector<std::tuple<std::queue<MsgType>*, std::queue<MsgType>*>> inDataPortTupleVector;

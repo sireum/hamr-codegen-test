@@ -242,8 +242,8 @@ void proc_counter_base::invoke_fastTick() {
 }
 
 // The production dispatch of event port fastTick: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void proc_counter_base::dispatch_fastTick() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -252,10 +252,11 @@ void proc_counter_base::dispatch_fastTick() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "fastTick");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "fastTick", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_fastTick});
+        held = receiveInputs({InPort::in_fastTick});
         HAMR_HOOK("ACQUIRE_AFTER", "fastTick", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "fastTick");
@@ -267,7 +268,7 @@ void proc_counter_base::dispatch_fastTick() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_fastTick});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "fastTick", hamr_hook_queues());
     }
 
@@ -294,8 +295,8 @@ void proc_counter_base::invoke_halfTick() {
 }
 
 // The production dispatch of event port halfTick: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void proc_counter_base::dispatch_halfTick() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -304,10 +305,11 @@ void proc_counter_base::dispatch_halfTick() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "halfTick");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "halfTick", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_halfTick});
+        held = receiveInputs({InPort::in_halfTick});
         HAMR_HOOK("ACQUIRE_AFTER", "halfTick", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "halfTick");
@@ -319,7 +321,7 @@ void proc_counter_base::dispatch_halfTick() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_halfTick});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "halfTick", hamr_hook_queues());
     }
 
@@ -346,8 +348,8 @@ void proc_counter_base::invoke_oddTick() {
 }
 
 // The production dispatch of event port oddTick: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void proc_counter_base::dispatch_oddTick() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -356,10 +358,11 @@ void proc_counter_base::dispatch_oddTick() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "oddTick");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "oddTick", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_oddTick});
+        held = receiveInputs({InPort::in_oddTick});
         HAMR_HOOK("ACQUIRE_AFTER", "oddTick", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "oddTick");
@@ -371,7 +374,7 @@ void proc_counter_base::dispatch_oddTick() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_oddTick});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "oddTick", hamr_hook_queues());
     }
 
@@ -398,8 +401,8 @@ void proc_counter_base::invoke_slowTick() {
 }
 
 // The production dispatch of event port slowTick: one dispatch at a time (dispatch_mutex_); the
-// port's event and every data port's value frozen; an early exit when an earlier dispatch took the
-// event; the entry point; the event consumed; the outputs released.
+// port's event and every data port's value frozen; an early exit when an earlier dispatch took
+// the event; the entry point; the frozen events consumed; the outputs released.
 void proc_counter_base::dispatch_slowTick() {
     // One dispatch at a time.  This is what the old single mutex_ achieved by being
     // held for the whole dispatch; it is kept separate so that the state lock can be
@@ -408,10 +411,11 @@ void proc_counter_base::dispatch_slowTick() {
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
     HAMR_HOOK("DISPATCH_BEGIN", "slowTick");
 
+    std::vector<InPort> held;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         HAMR_HOOK("ACQUIRE_BEFORE", "slowTick", hamr_hook_queues());
-        const std::vector<InPort> held = receiveInputs({InPort::in_slowTick});
+        held = receiveInputs({InPort::in_slowTick});
         HAMR_HOOK("ACQUIRE_AFTER", "slowTick", hamr_hook_queues());
         if (held.empty()) {
             HAMR_HOOK("EARLY_EXIT", "slowTick");
@@ -423,7 +427,7 @@ void proc_counter_base::dispatch_slowTick() {
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        clearEvents({InPort::in_slowTick});
+        clearEvents(held);
         HAMR_HOOK("CLEAR", "slowTick", hamr_hook_queues());
     }
 
@@ -443,10 +447,10 @@ void proc_counter_base::invoke(InPort port) {
     }
 }
 
-// ART's sporadic dispatch (a test's; production runs dispatch_<port> per arrival, for every event
-// port, Dispatch_Trigger or not): every event port's waiting event and every data port's value frozen
-// at once; the dispatch triggers' entry points in pendingTriggers order (a non-trigger's event is
-// frozen and consumed without one); one release.
+// ART's sporadic dispatch (a test's; production runs a trigger's dispatch_<port> per arrival): every
+// event port's waiting event and every data port's value frozen at once; the dispatch triggers' entry
+// points in pendingTriggers order (a non-trigger's event is frozen and consumed without one); one
+// release.
 void proc_counter_base::dispatchArt() {
     HAMR_HOOK("DISPATCH_ATTEMPT", "art");
     std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
@@ -478,6 +482,25 @@ void proc_counter_base::dispatchArt() {
 
     sendOutputs();
     HAMR_HOOK("DISPATCH_END", "art");
+}
+
+void proc_counter_base::completeInitialization() {
+    std::lock_guard<std::mutex> dispatch(dispatch_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (initializationCompleted_) {
+            LOG_WARN("completeInitialization: already called; nothing is released");
+            return;
+        }
+        initializationCompleted_ = true;
+    }
+    HAMR_HOOK("INIT_DONE");
+    sendOutputs();
+}
+
+bool proc_counter_base::awaitInitializationSubscribers(std::chrono::milliseconds timeout) {
+    (void) timeout;  // no out port has a subscriber in the model
+    return true;
 }
 
 void proc_counter_base::enqueue(std::queue<MsgType>& queue, MsgType val) {
