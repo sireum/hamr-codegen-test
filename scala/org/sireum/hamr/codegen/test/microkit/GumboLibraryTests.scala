@@ -1,24 +1,31 @@
 package org.sireum.hamr.codegen.test.microkit
 
-// Regression tests for which GUMBO library functions get an assume_specification, and its
-// shape (GumboRustPlugin.libraryFnsWithExecSpecs / LibraryBodyScan / libraryExecSpecs), and for
-// the library layout of plan step 8a (hamr/codegen/doc/GumboVerusInvariants-design.md, O10): the
+// Regression tests for the GUMBO library crates (hamr/codegen/doc/GumboVerusInvariants-design.md,
+// O10): the verified executable functions of plan step 8b (GumboRustLibraryExec), and the
+// library layout of plan step 8a: the
 // specs and the developer's spec realizations in data_inv, the library crates' ghost-gated
 // re-exports, the developer files, the manifests, and the migration of a project generated before
 // that step (pre-step8/GumboLib-lib.rs is GumboLib's lib.rs from then, from the structs_arrays
 // expected output, with the developer's edits to librarySpecFunction_Assume's two realizations).
 //
 // models/GumboLibrary/sysml is gumbo-verus/structs_arrays (without its //@ HAMR: lines)
-// plus Collision.sysml: library Foreign's f uses arithmetic, and library Local has a
-// same-named f that qualifies, a callForeign that calls Foreign's f, a callLocal that calls
+// plus Collision.sysml: library Foreign's f uses arithmetic that its guard makes safe, and
+// library Local has a same-named f, a callForeign that calls Foreign's f, a callLocal that calls
 // its own f, and a resultNames whose parameters are named res and res_.
 //
-// .slang/Sys_i_Instance.json was produced from the .sysml files, with the AADL libraries
-// of structs_arrays (sysml-aadl-libraries) beside them, by
+// models/GumboLibrary/sysml-exec has a library whose functions verify only because of their
+// parameters' data invariants and their guards, and two that are not verified (signed division,
+// and a call of it); models/GumboLibrary/sysml-overflow has a library function that overflows;
+// models/GumboLibrary/sysml-mixed a conditional whose spec doesn't type-check (codegen only).
+//
+// Each model's .slang/<system>_Instance.json was produced from its .sysml files, with the AADL
+// libraries (sysml-aadl-libraries) beside them, by
 //   sireum hamr sysml codegen --platform Microkit --package-name sysml --no-proyek-ive \
 //     --output-dir <out> --workspace-root-dir <dir> --sourcepath <dir> \
-//     --system-name Gubmo_Structs_Arrays::Sys_i
-// Regenerate it the same way after changing a .sysml file.
+//     --system-name <system> --air-output <dir>/.slang/<system>_Instance.json
+// (Gubmo_Structs_Arrays::Sys_i, LibExec::Top_impl, LibOverflow::Top_impl, LibMixed::Top_impl), and its source URIs
+// were made relative to the model's directory.  Regenerate it the same way after changing a
+// .sysml file.
 
 import org.sireum._
 import org.sireum.hamr.codegen.CodeGen
@@ -34,13 +41,15 @@ class GumboLibraryTests extends TestSuite with TestScratch {
 
   val sysmlDir: Os.Path = MicrokitTestUtil.resourcesDir / "models" / "GumboLibrary" / "sysml"
 
-  def runCodegen(out: Os.Path, clean: Boolean): Reporter = {
+  def runCodegen(out: Os.Path, clean: Boolean): Reporter = runModel(sysmlDir, "Sys_i_Instance.json", out, clean)
+
+  def runModel(dir: Os.Path, air: Predef.String, out: Os.Path, clean: Boolean): Reporter = {
     if (clean) {
       out.removeAll()
     }
-    val model = TestUtil.getModel(Some(sysmlDir / ".slang" / "Sys_i_Instance.json"), None(), sysmlDir, ISZ(), "lib", F)
+    val model = TestUtil.getModel(Some(dir / ".slang" / air), None(), dir, ISZ(), "lib", F)
     val opts = MicrokitTests.baseOptions(
-      workspaceRootDir = Some(sysmlDir.canon.value),
+      workspaceRootDir = Some(dir.canon.value),
       packageName = Some("lib"),
       outputDir = Some(out.canon.value),
       slangOutputDir = Some((out / "slang").value),
@@ -65,18 +74,19 @@ class GumboLibraryTests extends TestSuite with TestScratch {
 
   def libRs(lib: String): ops.StringOps = ops.StringOps((generated / "crates" / lib / "src" / "lib.rs").read)
 
-  "a library function that calls a same-named function of another library gets no assume_specification" in {
-    val local = libRs("Local")
-    assert(local.contains("pub assume_specification[ f ](x: i32) -> (res: bool)"), "Local's own f should qualify")
-    assert(!local.contains("assume_specification[ callForeign ]"), "callForeign calls Foreign's f, which uses arithmetic")
-    assert(local.contains("// No assume_specification, so not callable from verified code: callForeign."))
-    assert(local.contains("calls something outside this library (such as a conversion\n  // or another library's function)"))
-    // Foreign's f itself uses arithmetic
-    assert(!libRs("Foreign").contains("assume_specification[ f ]"))
+  def squashS(s: ops.StringOps): Predef.String = s.s.value.replaceAll("\\s+", " ")
+
+  "a library function calls another library's same-named function through that crate's path, and its own unqualified" in {
+    val local = squashS(libRs("Local"))
+    assert(local.contains("pub fn callForeign(x: i32) -> (res: bool) ensures res == callForeign_spec(x), { ::Foreign::f(x) }"), local)
+    assert(local.contains("pub fn callLocal(x: i32) -> (res: bool) ensures res == callLocal_spec(x), { f(x) }"), local)
+    assert(!local.contains("assume_specification"), local)
   }
 
-  "a library function that calls its own library's function still gets one" in {
-    assert(libRs("Local").contains("pub assume_specification[ callLocal ](x: i32) -> (res: bool)"))
+  "a library function's arithmetic is in the machine type, under its guard" in {
+    val foreign = squashS(libRs("Foreign"))
+    assert(foreign.contains("pub fn f(x: i32) -> (res: bool) ensures res == f_spec(x), { (!(x < 2147483647i32) || ((x + 1i32) > x)) }"), foreign)
+    assert(foreign.contains("// The library's functions are verified: they are in the verus! block below."), foreign)
   }
 
   def cargoToml(lib: String): ops.StringOps = ops.StringOps((generated / "crates" / lib / "Cargo.toml").read)
@@ -135,12 +145,21 @@ class GumboLibraryTests extends TestSuite with TestScratch {
     assert(gumboLib.contains("""include!("GumboLib/helpers.rs");"""), gumboLib)
   }
 
-  "a library crate re-exports its specs for Verus only, and its assume_specifications use them" in {
+  "a library crate re-exports its specs for Verus only, and its functions are verified against them" in {
     val lib = squash(generated / "crates" / "GumboLib" / "src" / "lib.rs")
     assert(lib.contains("#[cfg(verus_keep_ghost)] pub use data_inv::libraries::GumboLib::{ normalLibraryFunction_spec, " +
       "librarySpecFunction_Assume_spec, librarySpecFunction_Guarantee_spec, librarySpecFunction_Assume__developer_verus, " +
       "librarySpecFunction_Guarantee__developer_verus};"), lib)
-    assert(lib.contains("ensures res == librarySpecFunction_Assume_spec(a);"), lib)
+    // a spec method delegates to the developer's realization
+    assert(lib.contains("pub fn librarySpecFunction_Assume(a: Gubmo_Structs_Arrays::MyArrayInt32) -> (res: bool) " +
+      "ensures res == librarySpecFunction_Assume_spec(a), { librarySpecFunction_Assume__developer_gumbox(a) }"), lib)
+    // a quantifier is a loop in a helper, which the function calls under the guard before it
+    assert(lib.contains("pub fn normalLibraryFunction(a: Gubmo_Structs_Arrays::MyArrayInt32) -> (res: bool) " +
+      "ensures res == normalLibraryFunction_spec(a), { (librarySpecFunction_Guarantee(a) && normalLibraryFunction__q0(a)) }"), lib)
+    assert(lib.contains("fn normalLibraryFunction__q0(a: Gubmo_Structs_Arrays::MyArrayInt32) -> (r: bool) requires librarySpecFunction_Guarantee_spec(a), " +
+      "ensures r == (forall|i:int| 0 <= i <= a.len() - 2 ==> #[trigger] a[i] <= a[i + 1]),"), lib)
+    assert(!lib.contains("assume_specification"), lib)
+    assert(!lib.contains("pub fn normalLibraryFunction(a: Gubmo_Structs_Arrays::MyArrayInt32) -> bool"), "GUMBOX's unverified rendering is still there")
   }
 
   "components call a library through the extern crate's path" in {
@@ -332,8 +351,130 @@ class GumboLibraryTests extends TestSuite with TestScratch {
   }
 
   "the result name differs from every parameter name" in {
-    val local = libRs("Local")
-    assert(local.contains("pub assume_specification[ resultNames ](res: i32, res_: i32) -> (res__: bool)"), local.s.value)
-    assert(local.contains("ensures res__ == resultNames_spec(res, res_);"))
+    val local = squashS(libRs("Local"))
+    assert(local.contains("pub fn resultNames(res: i32, res_: i32) -> (res__: bool) ensures res__ == resultNames_spec(res, res_), { true }"), local)
+  }
+
+  // ---- plan step 8b: verified executable library functions ----
+
+  val execDir: Os.Path = sysmlDir.up / "sysml-exec"
+
+  lazy val execReporter: Reporter = runModel(execDir, "Top_impl_Instance.json", scratchBase / "lib-exec", clean = true)
+
+  lazy val execGenerated: Os.Path = {
+    val r = execReporter
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/GumboLibrary/sysml-exec reported errors")
+    scratchBase / "lib-exec" / "microkit"
+  }
+
+  def levelOps: Predef.String = squash(execGenerated / "crates" / "LevelOps" / "src" / "lib.rs")
+
+  "a library function requires its parameters' invariants and ensures its result's" in {
+    val lib = levelOps
+    assert(lib.contains("pub fn next(l: LibExec::Level) -> (res: i32) requires // D-Inv LibExec::Level, parameter l " +
+      "data_inv::LibExec::D_Inv_Level_spec(l), ensures res == next_spec(l), { (l.amount + 1i32) }"), lib)
+    assert(lib.contains("pub fn keep(l: LibExec::Level) -> (res: LibExec::Level) requires // D-Inv LibExec::Level, parameter l " +
+      "data_inv::LibExec::D_Inv_Level_spec(l), ensures res == keep_spec(l), // D-Inv LibExec::Level::Bounded, result " +
+      "data_inv::LibExec::Level_Bounded_spec(res), // D-Inv LibExec::Level, result data_inv::LibExec::D_Inv_Level_spec(res), { l }"), lib)
+    // the quantifier's helper requires the function's requires, keeps it as an invariant, and
+    // gets the array as a parameter
+    assert(lib.contains("fn allNext__q0(ls: LibExec::Levels) -> (r: bool) requires // D-Inv LibExec::Levels, parameter ls " +
+      "data_inv::LibExec::D_Inv_Levels_spec(ls), ensures"), lib)
+    assert(lib.contains("next(ls[(q__i) as usize]) > 0i32"), lib)
+    assert(lib.contains("pub fn ratio(a: u32, b: u32) -> (res: bool) ensures res == ratio_spec(a, b), { (!(b != 0u32) || ((a / b) <= a)) }"), lib)
+  }
+
+  "a library function that can't be verified keeps GUMBOX's rendering, with a warning, and so does its caller" in {
+    val warnings = execReporter.warnings.elements.map(_.text.value)
+    assert(warnings.exists(w => w.contains("GUMBO library function LevelOps::half is not verified (signed division")), warnings)
+    assert(warnings.exists(w => w.contains("GUMBO library function LevelOps::halfPositive is not verified (it calls LevelOps::half, which is not verified)")), warnings)
+    val lib = levelOps
+    assert(lib.contains("// Not verified, so verified code can't call them"), lib)
+    assert(lib.contains("pub fn half(x: i32) -> i32"), lib)
+    assert(lib.contains("pub fn halfPositive(x: i32) -> bool"), lib)
+    assert(!lib.contains("pub fn half(x: i32) -> (res"), lib)
+  }
+
+  "a quantifier's helper avoids the model's names, and a nested one requires the enclosing range (Codex implementation review)" in {
+    val lib = levelOps
+    // a parameter named r, a quantified variable named lo
+    assert(lib.contains("fn renamed__q0(r: LibExec::Levels) -> (r_: bool) requires"), lib)
+    assert(lib.contains("let q__lo_: i128 = 0i128; let q__hi: i128 = 3i128; if q__lo_ > q__hi { return true; } let mut q__lo: i128 = q__lo_; loop"), lib)
+    assert(lib.contains("next(r[(q__lo) as usize]) > 0i32"), lib)
+    // the inner quantifier's helper takes i and requires its range, which keeps ls[i] in bounds
+    assert(lib.contains("fn nested__q1(ls: LibExec::Levels, i: i128) -> (r: bool) requires // D-Inv LibExec::Levels, parameter ls " +
+      "data_inv::LibExec::D_Inv_Levels_spec(ls), 0 <= i && i <= 3,"), lib)
+    assert(lib.contains("{ nested__q0(ls) }") && lib.contains("nested__q1(ls, q__i)"), lib)
+    // in its contract, the i128 parameter i indexes the spec as an int; the guard before the
+    // inner quantifier is one of its requires
+    assert(lib.contains("0 <= i && i <= 3, ls[(i as int)].amount >= 0i32, ensures r == (exists|j:int| 0 <= j <= (i as int) && "), lib)
+    // an inclusive range ends at its last value, also at i128::MAX: no increment past it
+    assert(lib.contains("if q__i == q__hi { return true; } q__i = q__i + 1i128;"), lib)
+  }
+
+  "an integer-valued conditional whose spec branches differ in type is not verified (Codex implementation review)" in {
+    val out = scratchBase / "lib-mixed"
+    val r = runModel(sysmlDir.up / "sysml-mixed", "Top_impl_Instance.json", out, clean = true)
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    assert(r.warnings.elements.exists(m => m.text.value.contains("GUMBO library function Mixed::mixedBranches is not verified " +
+      "(an integer-valued conditional whose branches the spec renders at different types)")), s"no warning: ${r.warnings}")
+    val lib = squash(out / "microkit" / "crates" / "Mixed" / "src" / "lib.rs")
+    assert(lib.contains("pub fn mixedBranches( a: u32, b: u32) -> bool"), lib)
+    assert(!lib.contains("pub fn mixedBranches(a: u32, b: u32) -> (res"), lib)
+  }
+
+  "the developer's realization of a library spec method requires the parameters' invariants" in {
+    val stub = squash(execGenerated / "crates" / "LevelOps" / "src" / "acceptable.developer_gumbox.rs")
+    assert(stub.contains("pub exec fn acceptable__developer_gumbox(l: LibExec::Level) -> (res: bool) requires " +
+      "// D-Inv LibExec::Level, parameter l data_inv::LibExec::D_Inv_Level_spec(l), ensures res == acceptable__developer_verus(l), {"), stub)
+    assert(levelOps.contains("pub fn acceptable(l: LibExec::Level) -> (res: bool) requires // D-Inv LibExec::Level, parameter l " +
+      "data_inv::LibExec::D_Inv_Level_spec(l), ensures res == acceptable_spec(l), { acceptable__developer_gumbox(l) }"), levelOps)
+    // GumboLib's spec methods take an array without an invariant: no requires
+    val gumbox = squash(generated / "crates" / "GumboLib" / "src" / "librarySpecFunction_Assume.developer_gumbox.rs")
+    assert(gumbox.contains("-> (res: bool) ensures res == librarySpecFunction_Assume__developer_verus(a), {"), gumbox)
+  }
+
+  // the consumer's compute entry point, with `code` at its start
+  def withConsumerCode(crates: Os.Path, code: Predef.String): Unit = {
+    val app = crates / "consumer_consumer" / "src" / "component" / "consumer_consumer_app.rs"
+    val text = app.read.value
+    val anchor = "pub fn timeTriggered"
+    val i = text.indexOf(anchor)
+    assert(i >= 0, s"no $anchor in ${app}")
+    val open = text.indexOf("{", text.indexOf(")", i))
+    app.writeOver(String(text.substring(0, open + 1) + "\n" + code + "\n" + text.substring(open + 1)))
+  }
+
+  "Verus: the library verifies, and a component may call it only with values that satisfy its invariants" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val crates = scratchBase / "lib-exec-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    (execGenerated / "crates").copyOverTo(crates)
+    for (c <- Seq("data_inv", "LevelOps")) {
+      val (ok, out) = make(crates / c, "verus")
+      assert(ok, s"make verus failed in $c:\n$out")
+    }
+    // the in port's value satisfies Level's invariant (its getter ensures it)
+    withConsumerCode(crates, "    let l = api.get_level();\n    let n = ::LevelOps::next(l);")
+    val (ok, out) = make(crates / "consumer_consumer", "verus")
+    assert(ok, s"make verus failed in consumer_consumer:\n$out")
+    // a value made locally need not (firewall-simple's stale field)
+    (execGenerated / "crates" / "consumer_consumer").copyOverTo(crates / "consumer_consumer")
+    withConsumerCode(crates, "    let l = LibExec::Level { amount: -1i32 };\n    let n = ::LevelOps::next(l);")
+    val (ok2, out2) = make(crates / "consumer_consumer", "verus")
+    assert(!ok2 && out2.contains("precondition not satisfied"), s"Verus accepted a call that breaks next's requires:\n$out2")
+  }
+
+  "Verus rejects a library function whose machine arithmetic can overflow" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val out = scratchBase / "lib-overflow"
+    val r = runModel(sysmlDir.up / "sysml-overflow", "Top_impl_Instance.json", out, clean = true)
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val raw = out / "microkit" / "crates" / "Raw"
+    assert(squash(raw / "src" / "lib.rs").contains("pub fn inc(x: i32) -> (res: i32) ensures res == inc_spec(x), { (x + 1i32) }"))
+    val (ok, text) = make(raw, "verus")
+    assert(!ok && text.contains("possible arithmetic underflow/overflow"), s"Verus accepted x + 1 on an unbounded i32:\n$text")
   }
 }

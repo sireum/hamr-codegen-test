@@ -1,8 +1,10 @@
 package org.sireum.hamr.codegen.test.microkit
 
-// Regression tests for SlangExpUtil's rendering of GUMBO expressions into executable Rust
-// (GUMBOX) and Verus. Each GUMBO library function in models/GumboExpRendering exercises a
-// shape that used to be rendered with a different meaning, or not compile:
+// Regression tests for the rendering of GUMBO expressions into Verus specs (SlangExpUtil) and
+// into the verified executable library functions (GumboRustLibraryExec, plan step 8b; until
+// then the library crate held GUMBOX's plain-Rust rendering, which these tests checked). Each
+// GUMBO library function in models/GumboExpRendering exercises a shape that used to be
+// rendered with a different meaning, or not compile:
 //
 //   orOverCondAnd        `(a and b) | c` was emitted as `a && b | c`, which Rust parses as
 //                        `a && (b | c)` (Slang's && binds tighter than |, Rust's looser)
@@ -78,14 +80,14 @@ class GumboExpRenderingTests extends TestSuite with TestScratch {
     lib.read.value.replaceAll("\\s+", " ")
   }
 
-  // The library crate holds executable Rust (GUMBOX) before its `verus! {` block; the Verus spec
-  // functions live in data_inv's module for the library (plan step 8a)
+  // The library crate's verified executable functions are in its `verus! {` block (plan step
+  // 8b); the Verus spec functions live in data_inv's module for the library (plan step 8a)
   lazy val verusStart: Int = {
     val i = libText.indexOf("verus! {")
     assert(i >= 0, "no verus! block in the generated ExpLib crate")
     i
   }
-  lazy val rustText: Predef.String = libText.substring(0, verusStart)
+  lazy val execText: Predef.String = libText.substring(verusStart)
   lazy val verusText: Predef.String = {
     val lib = generated / "crates" / "data_inv" / "src" / "libraries" / "ExpLib.rs"
     assert(lib.exists, s"$lib was not generated")
@@ -102,17 +104,25 @@ class GumboExpRenderingTests extends TestSuite with TestScratch {
   }
 
   // ------------------------------------------------------------------------------------------
-  // executable Rust (GUMBOX)
+  // verified executable functions (plan step 8b)
 
-  "Rust: a short-circuit `and` under a non-short-circuit `|` is parenthesized" in {
-    assertRendered(rustText, "Rust", "orOverCondAnd", "(a && b) | c")
+  "exec: every operation is parenthesized, and `|` short-circuits like `and`" in {
+    assertRendered(execText, "exec", "orOverCondAnd", "{ ((a && b) || c) }")
   }
 
-  "Rust: quantifiers render as range iterators" in {
-    assertRendered(rustText, "Rust", "existsOr", "(0..=3).any(|i| (v[i] == 1u8) | (v[i] == 2u8))")
-    assertRendered(rustText, "Rust", "forallLeftOfImplies", "implies!( (0..=3).all(|i| v[i] == 0u8), b)")
-    assertRendered(rustText, "Rust", "forallLeftOfOr", "(0..=3).all(|i| v[i] == 0u8) | b")
-    assertRendered(rustText, "Rust", "twoQuantifiers", "(0..=3).all(|i| v[i] == 0u8) & (0..=3).any(|j| v[j + 4] == 1u8)")
+  "exec: quantifiers are loops in helpers, each with its own" in {
+    assertRendered(execText, "exec", "existsOr", "{ existsOr__q0(v) }")
+    assertRendered(execText, "exec", "existsOr__q0",
+      "if ((v[(q__i) as usize] == 1u8) || (v[(q__i) as usize] == 2u8)) { return true; }")
+    assertRendered(execText, "exec", "existsImplies__q0",
+      "if (!(v[(q__i) as usize] == 1u8) || (v[((q__i + 1i128)) as usize] == 2u8)) { return true; }")
+    assertRendered(execText, "exec", "forallLeftOfImplies", "{ (!forallLeftOfImplies__q0(v, b) || b) }")
+    assertRendered(execText, "exec", "forallLeftOfOr", "{ (forallLeftOfOr__q0(v, b) || b) }")
+    assertRendered(execText, "exec", "twoQuantifiers", "{ (twoQuantifiers__q0(v) && twoQuantifiers__q1(v)) }")
+    assertRendered(execText, "exec", "twoQuantifiers__q1", "if (v[((q__j + 4i128)) as usize] == 1u8) { return true; }")
+    // each helper's postcondition is its quantifier as the spec renders it
+    assertRendered(execText, "exec", "existsOr__q0",
+      "ensures r == (exists|i:int| 0 <= i <= 3 && ((#[trigger] v[i] == 1u8) || (v[i] == 2u8))),")
   }
 
   "Rust: a Z literal beyond Int renders as a number, not Slang's z\"...\"" in {

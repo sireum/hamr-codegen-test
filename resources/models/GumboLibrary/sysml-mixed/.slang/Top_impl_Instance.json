@@ -1,0 +1,4844 @@
+{
+  "type" : "Aadl",
+  "components" : [
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["Top_impl_Instance"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/LibMixed.sysml"
+            },
+            "beginLine" : 49,
+            "beginColumn" : 4,
+            "endLine" : 58,
+            "endColumn" : 4,
+            "offset" : 1998,
+            "length" : 409
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "System"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "LibMixed::Top_impl"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Top_impl_Instance", "proc"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/LibMixed.sysml"
+                },
+                "beginLine" : 50,
+                "beginColumn" : 8,
+                "endLine" : 50,
+                "endColumn" : 23,
+                "offset" : 2036,
+                "length" : 15
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Processor"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "LibMixed::Proc"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Timing_Properties::Frame_Period"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 45,
+                    "beginColumn" : 8,
+                    "endLine" : 45,
+                    "endColumn" : 45,
+                    "offset" : 1904,
+                    "length" : 37
+                  }
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "UnitProp",
+                  "value" : "1.0000E+12",
+                  "unit" : {
+                    "type" : "Some",
+                    "value" : "ps"
+                  }
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Timing_Properties::Clock_Period"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 46,
+                    "beginColumn" : 8,
+                    "endLine" : 46,
+                    "endColumn" : 42,
+                    "offset" : 1951,
+                    "length" : 34
+                  }
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "UnitProp",
+                  "value" : "2.0E+9",
+                  "unit" : {
+                    "type" : "Some",
+                    "value" : "ps"
+                  }
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Top_impl_Instance", "producer"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/LibMixed.sysml"
+                },
+                "beginLine" : 51,
+                "beginColumn" : 8,
+                "endLine" : 51,
+                "endColumn" : 33,
+                "offset" : 2061,
+                "length" : 25
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Process"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "LibMixed::Producer_p"
+            }
+          },
+          "features" : [
+            {
+              "type" : "FeatureEnd",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "producer", "value"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 31,
+                    "beginColumn" : 8,
+                    "endLine" : 31,
+                    "endColumn" : 70,
+                    "offset" : 1401,
+                    "length" : 62
+                  }
+                }
+              },
+              "direction" : {
+                "type" : "Direction",
+                "value" : "Out"
+              },
+              "category" : {
+                "type" : "FeatureCategory",
+                "value" : "DataPort"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Base_Types::Integer_32"
+                }
+              },
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Communication_Properties::Queue_Size"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 31,
+                        "beginColumn" : 8,
+                        "endLine" : 31,
+                        "endColumn" : 70,
+                        "offset" : 1401,
+                        "length" : 62
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1",
+                      "unit" : {
+                        "type" : "None"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "producer", "producer"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 32,
+                    "beginColumn" : 8,
+                    "endLine" : 32,
+                    "endColumn" : 31,
+                    "offset" : 1473,
+                    "length" : 23
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "LibMixed::Producer"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "producer", "producer", "value"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 17,
+                        "beginColumn" : 8,
+                        "endLine" : 17,
+                        "endColumn" : 70,
+                        "offset" : 820,
+                        "length" : 62
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/LibMixed.sysml"
+                            },
+                            "beginLine" : 17,
+                            "beginColumn" : 8,
+                            "endLine" : 17,
+                            "endColumn" : 70,
+                            "offset" : 820,
+                            "length" : 62
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR::Implementation_Language"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 13,
+                        "beginColumn" : 8,
+                        "endLine" : 13,
+                        "endColumn" : 78,
+                        "offset" : 590,
+                        "length" : 70
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Rust"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Compute_Execution_Time"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 14,
+                        "beginColumn" : 8,
+                        "endLine" : 14,
+                        "endColumn" : 89,
+                        "offset" : 670,
+                        "length" : 81
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "RangeProp",
+                      "low" : {
+                        "type" : "UnitProp",
+                        "value" : "1.00E+10",
+                        "unit" : {
+                          "type" : "Some",
+                          "value" : "ps"
+                        }
+                      },
+                      "high" : {
+                        "type" : "UnitProp",
+                        "value" : "1.00E+10",
+                        "unit" : {
+                          "type" : "Some",
+                          "value" : "ps"
+                        }
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 12,
+                        "beginColumn" : 8,
+                        "endLine" : 12,
+                        "endColumn" : 80,
+                        "offset" : 508,
+                        "length" : 72
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Periodic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 11,
+                        "beginColumn" : 8,
+                        "endLine" : 11,
+                        "endColumn" : 39,
+                        "offset" : 467,
+                        "length" : 31
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1.0000E+12",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Memory_Properties::Stack_Size"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 15,
+                        "beginColumn" : 8,
+                        "endLine" : 15,
+                        "endColumn" : 56,
+                        "offset" : 761,
+                        "length" : 48
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "8388608",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "bits"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Deployment_Properties::Actual_Processor_Binding"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 56,
+                        "beginColumn" : 8,
+                        "endLine" : 56,
+                        "endColumn" : 97,
+                        "offset" : 2213,
+                        "length" : 89
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ReferenceProp",
+                      "value" : {
+                        "type" : "Name",
+                        "name" : ["Top_impl_Instance", "proc"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/LibMixed.sysml"
+                            },
+                            "beginLine" : 56,
+                            "beginColumn" : 8,
+                            "endLine" : 56,
+                            "endColumn" : 97,
+                            "offset" : 2213,
+                            "length" : 89
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "producer", "c1"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 33,
+                    "beginColumn" : 8,
+                    "endLine" : 33,
+                    "endColumn" : 69,
+                    "offset" : 1506,
+                    "length" : 61
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "producer", "producer"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 46,
+                        "endLine" : 33,
+                        "endColumn" : 53,
+                        "offset" : 1544,
+                        "length" : 8
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["Top_impl_Instance", "producer", "producer", "value"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/LibMixed.sysml"
+                          },
+                          "beginLine" : 33,
+                          "beginColumn" : 46,
+                          "endLine" : 33,
+                          "endColumn" : 53,
+                          "offset" : 1544,
+                          "length" : 8
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "producer"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 33,
+                        "beginColumn" : 64,
+                        "endLine" : 33,
+                        "endColumn" : 68,
+                        "offset" : 1562,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["Top_impl_Instance", "producer", "value"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/LibMixed.sysml"
+                          },
+                          "beginLine" : 33,
+                          "beginColumn" : 64,
+                          "endLine" : 33,
+                          "endColumn" : 68,
+                          "offset" : 1562,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["CASE_Scheduling::Domain"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 34,
+                    "beginColumn" : 8,
+                    "endLine" : 34,
+                    "endColumn" : 32,
+                    "offset" : 1577,
+                    "length" : 24
+                  }
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "UnitProp",
+                  "value" : "2",
+                  "unit" : {
+                    "type" : "None"
+                  }
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Deployment_Properties::Actual_Processor_Binding"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 56,
+                    "beginColumn" : 8,
+                    "endLine" : 56,
+                    "endColumn" : 97,
+                    "offset" : 2213,
+                    "length" : 89
+                  }
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ReferenceProp",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 56,
+                        "beginColumn" : 8,
+                        "endLine" : 56,
+                        "endColumn" : 97,
+                        "offset" : 2213,
+                        "length" : 89
+                      }
+                    }
+                  }
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Top_impl_Instance", "consumer"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/LibMixed.sysml"
+                },
+                "beginLine" : 52,
+                "beginColumn" : 8,
+                "endLine" : 52,
+                "endColumn" : 33,
+                "offset" : 2096,
+                "length" : 25
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Process"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "LibMixed::Consumer_p"
+            }
+          },
+          "features" : [
+            {
+              "type" : "FeatureEnd",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "consumer", "value"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 38,
+                    "beginColumn" : 8,
+                    "endLine" : 38,
+                    "endColumn" : 69,
+                    "offset" : 1655,
+                    "length" : 61
+                  }
+                }
+              },
+              "direction" : {
+                "type" : "Direction",
+                "value" : "In"
+              },
+              "category" : {
+                "type" : "FeatureCategory",
+                "value" : "DataPort"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Base_Types::Integer_32"
+                }
+              },
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Communication_Properties::Queue_Size"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 38,
+                        "beginColumn" : 8,
+                        "endLine" : 38,
+                        "endColumn" : 69,
+                        "offset" : 1655,
+                        "length" : 61
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1",
+                      "unit" : {
+                        "type" : "None"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "consumer", "consumer"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 39,
+                    "beginColumn" : 8,
+                    "endLine" : 39,
+                    "endColumn" : 31,
+                    "offset" : 1726,
+                    "length" : 23
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Thread"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "LibMixed::Consumer"
+                }
+              },
+              "features" : [
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "consumer", "consumer", "value"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 27,
+                        "beginColumn" : 8,
+                        "endLine" : 27,
+                        "endColumn" : 69,
+                        "offset" : 1286,
+                        "length" : 61
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/LibMixed.sysml"
+                            },
+                            "beginLine" : 27,
+                            "beginColumn" : 8,
+                            "endLine" : 27,
+                            "endColumn" : 69,
+                            "offset" : 1286,
+                            "length" : 61
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["HAMR::Implementation_Language"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 23,
+                        "beginColumn" : 8,
+                        "endLine" : 23,
+                        "endColumn" : 78,
+                        "offset" : 1056,
+                        "length" : 70
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Rust"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Compute_Execution_Time"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 24,
+                        "beginColumn" : 8,
+                        "endLine" : 24,
+                        "endColumn" : 89,
+                        "offset" : 1136,
+                        "length" : 81
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "RangeProp",
+                      "low" : {
+                        "type" : "UnitProp",
+                        "value" : "1.00E+10",
+                        "unit" : {
+                          "type" : "Some",
+                          "value" : "ps"
+                        }
+                      },
+                      "high" : {
+                        "type" : "UnitProp",
+                        "value" : "1.00E+10",
+                        "unit" : {
+                          "type" : "Some",
+                          "value" : "ps"
+                        }
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Thread_Properties::Dispatch_Protocol"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 22,
+                        "beginColumn" : 8,
+                        "endLine" : 22,
+                        "endColumn" : 80,
+                        "offset" : 974,
+                        "length" : 72
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Periodic"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Timing_Properties::Period"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 21,
+                        "beginColumn" : 8,
+                        "endLine" : 21,
+                        "endColumn" : 39,
+                        "offset" : 933,
+                        "length" : 31
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1.0000E+12",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "ps"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Memory_Properties::Stack_Size"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 25,
+                        "beginColumn" : 8,
+                        "endLine" : 25,
+                        "endColumn" : 56,
+                        "offset" : 1227,
+                        "length" : 48
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "8388608",
+                      "unit" : {
+                        "type" : "Some",
+                        "value" : "bits"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Deployment_Properties::Actual_Processor_Binding"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 57,
+                        "beginColumn" : 8,
+                        "endLine" : 57,
+                        "endColumn" : 97,
+                        "offset" : 2312,
+                        "length" : 89
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ReferenceProp",
+                      "value" : {
+                        "type" : "Name",
+                        "name" : ["Top_impl_Instance", "proc"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/LibMixed.sysml"
+                            },
+                            "beginLine" : 57,
+                            "beginColumn" : 8,
+                            "endLine" : 57,
+                            "endColumn" : 97,
+                            "offset" : 2312,
+                            "length" : 89
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "consumer", "c1"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 40,
+                    "beginColumn" : 8,
+                    "endLine" : 40,
+                    "endColumn" : 69,
+                    "offset" : 1759,
+                    "length" : 61
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "consumer"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 40,
+                        "beginColumn" : 46,
+                        "endLine" : 40,
+                        "endColumn" : 50,
+                        "offset" : 1797,
+                        "length" : 5
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["Top_impl_Instance", "consumer", "value"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/LibMixed.sysml"
+                          },
+                          "beginLine" : 40,
+                          "beginColumn" : 46,
+                          "endLine" : 40,
+                          "endColumn" : 50,
+                          "offset" : 1797,
+                          "length" : 5
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "consumer", "consumer"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 40,
+                        "beginColumn" : 55,
+                        "endLine" : 40,
+                        "endColumn" : 62,
+                        "offset" : 1806,
+                        "length" : 8
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["Top_impl_Instance", "consumer", "consumer", "value"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/LibMixed.sysml"
+                          },
+                          "beginLine" : 40,
+                          "beginColumn" : 55,
+                          "endLine" : 40,
+                          "endColumn" : 62,
+                          "offset" : 1806,
+                          "length" : 8
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "In"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["CASE_Scheduling::Domain"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 41,
+                    "beginColumn" : 8,
+                    "endLine" : 41,
+                    "endColumn" : 32,
+                    "offset" : 1830,
+                    "length" : 24
+                  }
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "UnitProp",
+                  "value" : "3",
+                  "unit" : {
+                    "type" : "None"
+                  }
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Deployment_Properties::Actual_Processor_Binding"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 57,
+                    "beginColumn" : 8,
+                    "endLine" : 57,
+                    "endColumn" : 97,
+                    "offset" : 2312,
+                    "length" : 89
+                  }
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ReferenceProp",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "proc"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/LibMixed.sysml"
+                        },
+                        "beginLine" : 57,
+                        "beginColumn" : 8,
+                        "endLine" : 57,
+                        "endColumn" : 97,
+                        "offset" : 2312,
+                        "length" : 89
+                      }
+                    }
+                  }
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+        {
+          "type" : "Connection",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Top_impl_Instance", "c1"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/LibMixed.sysml"
+                },
+                "beginLine" : 54,
+                "beginColumn" : 8,
+                "endLine" : 54,
+                "endColumn" : 78,
+                "offset" : 2132,
+                "length" : 70
+              }
+            }
+          },
+          "src" : [
+            {
+              "type" : "EndPoint",
+              "component" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "producer"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 54,
+                    "beginColumn" : 46,
+                    "endLine" : 54,
+                    "endColumn" : 53,
+                    "offset" : 2170,
+                    "length" : 8
+                  }
+                }
+              },
+              "feature" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Name",
+                  "name" : ["Top_impl_Instance", "producer", "value"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/LibMixed.sysml"
+                      },
+                      "beginLine" : 54,
+                      "beginColumn" : 46,
+                      "endLine" : 54,
+                      "endColumn" : 53,
+                      "offset" : 2170,
+                      "length" : 8
+                    }
+                  }
+                }
+              },
+              "direction" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Direction",
+                  "value" : "Out"
+                }
+              }
+            }
+          ],
+          "dst" : [
+            {
+              "type" : "EndPoint",
+              "component" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "consumer"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 54,
+                    "beginColumn" : 64,
+                    "endLine" : 54,
+                    "endColumn" : 71,
+                    "offset" : 2188,
+                    "length" : 8
+                  }
+                }
+              },
+              "feature" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Name",
+                  "name" : ["Top_impl_Instance", "consumer", "value"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/LibMixed.sysml"
+                      },
+                      "beginLine" : 54,
+                      "beginColumn" : 64,
+                      "endLine" : 54,
+                      "endColumn" : 71,
+                      "offset" : 2188,
+                      "length" : 8
+                    }
+                  }
+                }
+              },
+              "direction" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Direction",
+                  "value" : "In"
+                }
+              }
+            }
+          ],
+          "kind" : {
+            "type" : "ConnectionKind",
+            "value" : "Port"
+          },
+          "isBiDirectional" : false,
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connectionInstances" : [
+        {
+          "type" : "ConnectionInstance",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Top_impl_Instance.producer.producer.value -> Top_impl_Instance.consumer.consumer.value"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "src" : {
+            "type" : "EndPoint",
+            "component" : {
+              "type" : "Name",
+              "name" : ["Top_impl_Instance", "producer", "producer"],
+              "pos" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Position",
+                  "uriOpt" : {
+                    "type" : "Some",
+                    "value" : "\/LibMixed.sysml"
+                  },
+                  "beginLine" : 33,
+                  "beginColumn" : 46,
+                  "endLine" : 33,
+                  "endColumn" : 53,
+                  "offset" : 1544,
+                  "length" : 8
+                }
+              }
+            },
+            "feature" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "producer", "producer", "value"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 33,
+                    "beginColumn" : 46,
+                    "endLine" : 33,
+                    "endColumn" : 53,
+                    "offset" : 1544,
+                    "length" : 8
+                  }
+                }
+              }
+            },
+            "direction" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Direction",
+                "value" : "Out"
+              }
+            }
+          },
+          "dst" : {
+            "type" : "EndPoint",
+            "component" : {
+              "type" : "Name",
+              "name" : ["Top_impl_Instance", "consumer", "consumer"],
+              "pos" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Position",
+                  "uriOpt" : {
+                    "type" : "Some",
+                    "value" : "\/LibMixed.sysml"
+                  },
+                  "beginLine" : 40,
+                  "beginColumn" : 55,
+                  "endLine" : 40,
+                  "endColumn" : 62,
+                  "offset" : 1806,
+                  "length" : 8
+                }
+              }
+            },
+            "feature" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "consumer", "consumer", "value"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 40,
+                    "beginColumn" : 55,
+                    "endLine" : 40,
+                    "endColumn" : 62,
+                    "offset" : 1806,
+                    "length" : 8
+                  }
+                }
+              }
+            },
+            "direction" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Direction",
+                "value" : "In"
+              }
+            }
+          },
+          "kind" : {
+            "type" : "ConnectionKind",
+            "value" : "Port"
+          },
+          "connectionRefs" : [
+            {
+              "type" : "ConnectionReference",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "producer", "c1"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 33,
+                    "beginColumn" : 8,
+                    "endLine" : 33,
+                    "endColumn" : 69,
+                    "offset" : 1506,
+                    "length" : 61
+                  }
+                }
+              },
+              "context" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "producer"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 51,
+                    "beginColumn" : 8,
+                    "endLine" : 51,
+                    "endColumn" : 33,
+                    "offset" : 2061,
+                    "length" : 25
+                  }
+                }
+              },
+              "isParent" : false
+            },
+            {
+              "type" : "ConnectionReference",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "c1"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 54,
+                    "beginColumn" : 8,
+                    "endLine" : 54,
+                    "endColumn" : 78,
+                    "offset" : 2132,
+                    "length" : 70
+                  }
+                }
+              },
+              "context" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 49,
+                    "beginColumn" : 4,
+                    "endLine" : 58,
+                    "endColumn" : 4,
+                    "offset" : 1998,
+                    "length" : 409
+                  }
+                }
+              },
+              "isParent" : true
+            },
+            {
+              "type" : "ConnectionReference",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "consumer", "c1"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 40,
+                    "beginColumn" : 8,
+                    "endLine" : 40,
+                    "endColumn" : 69,
+                    "offset" : 1759,
+                    "length" : 61
+                  }
+                }
+              },
+              "context" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "consumer"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/LibMixed.sysml"
+                    },
+                    "beginLine" : 52,
+                    "beginColumn" : 8,
+                    "endLine" : 52,
+                    "endColumn" : 33,
+                    "offset" : 2096,
+                    "length" : 25
+                  }
+                }
+              },
+              "isParent" : false
+            }
+          ],
+          "properties" : [
+          ]
+        }
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    }
+  ],
+  "annexLib" : [
+    {
+      "type" : "GclLib",
+      "containingPackage" : {
+        "type" : "Name",
+        "name" : ["Mixed"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/LibMixed.sysml"
+            },
+            "beginLine" : 61,
+            "beginColumn" : 8,
+            "endLine" : 61,
+            "endColumn" : 12,
+            "offset" : 2420,
+            "length" : 5
+          }
+        }
+      },
+      "methods" : [
+        {
+          "type" : "GclBodyMethod",
+          "method" : {
+            "type" : "org.sireum.lang.ast.Stmt.Method",
+            "typeChecked" : false,
+            "purity" : {
+              "type" : "org.sireum.lang.ast.Purity",
+              "value" : "StrictPure"
+            },
+            "modifiers" : [],
+            "sig" : {
+              "type" : "org.sireum.lang.ast.MethodSig",
+              "purity" : {
+                "type" : "org.sireum.lang.ast.Purity",
+                "value" : "StrictPure"
+              },
+              "annotations" : [
+              ],
+              "id" : {
+                "type" : "org.sireum.lang.ast.Id",
+                "value" : "mixedBranches",
+                "attr" : {
+                  "type" : "org.sireum.lang.ast.Attr",
+                  "posOpt" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/LibMixed.sysml"
+                      },
+                      "beginLine" : 69,
+                      "beginColumn" : 16,
+                      "endLine" : 69,
+                      "endColumn" : 16,
+                      "offset" : 2610,
+                      "length" : 0
+                    }
+                  }
+                }
+              },
+              "rTypeParams" : [
+              ],
+              "typeParams" : [
+              ],
+              "hasParams" : true,
+              "params" : [
+                {
+                  "type" : "org.sireum.lang.ast.Param",
+                  "isHidden" : false,
+                  "id" : {
+                    "type" : "org.sireum.lang.ast.Id",
+                    "value" : "a",
+                    "attr" : {
+                      "type" : "org.sireum.lang.ast.Attr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/LibMixed.sysml"
+                          },
+                          "beginLine" : 69,
+                          "beginColumn" : 30,
+                          "endLine" : 69,
+                          "endColumn" : 45,
+                          "offset" : 2624,
+                          "length" : 15
+                        }
+                      }
+                    }
+                  },
+                  "tipe" : {
+                    "type" : "org.sireum.lang.ast.Type.Named",
+                    "name" : {
+                      "type" : "org.sireum.lang.ast.Name",
+                      "ids" : [
+                        {
+                          "type" : "org.sireum.lang.ast.Id",
+                          "value" : "Base_Types",
+                          "attr" : {
+                            "type" : "org.sireum.lang.ast.Attr",
+                            "posOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                                },
+                                "beginLine" : 92,
+                                "beginColumn" : 2,
+                                "endLine" : 95,
+                                "endColumn" : 2,
+                                "offset" : 2173,
+                                "length" : 166
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type" : "org.sireum.lang.ast.Id",
+                          "value" : "Unsigned_32",
+                          "attr" : {
+                            "type" : "org.sireum.lang.ast.Attr",
+                            "posOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                                },
+                                "beginLine" : 92,
+                                "beginColumn" : 2,
+                                "endLine" : 95,
+                                "endColumn" : 2,
+                                "offset" : 2173,
+                                "length" : 166
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "attr" : {
+                        "type" : "org.sireum.lang.ast.Attr",
+                        "posOpt" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                            },
+                            "beginLine" : 92,
+                            "beginColumn" : 2,
+                            "endLine" : 95,
+                            "endColumn" : 2,
+                            "offset" : 2173,
+                            "length" : 166
+                          }
+                        }
+                      }
+                    },
+                    "rTypeOpt" : {
+                      "type" : "None"
+                    },
+                    "typeArgs" : [
+                    ],
+                    "attr" : {
+                      "type" : "org.sireum.lang.ast.TypedAttr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                          },
+                          "beginLine" : 92,
+                          "beginColumn" : 2,
+                          "endLine" : 95,
+                          "endColumn" : 2,
+                          "offset" : 2173,
+                          "length" : 166
+                        }
+                      },
+                      "typedOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "org.sireum.lang.ast.Typed.Name",
+                          "ids" : ["Base_Types", "Unsigned_32"],
+                          "rTypeOpt" : {
+                            "type" : "None"
+                          },
+                          "args" : [
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type" : "org.sireum.lang.ast.Param",
+                  "isHidden" : false,
+                  "id" : {
+                    "type" : "org.sireum.lang.ast.Id",
+                    "value" : "b",
+                    "attr" : {
+                      "type" : "org.sireum.lang.ast.Attr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/LibMixed.sysml"
+                          },
+                          "beginLine" : 69,
+                          "beginColumn" : 58,
+                          "endLine" : 69,
+                          "endColumn" : 73,
+                          "offset" : 2652,
+                          "length" : 15
+                        }
+                      }
+                    }
+                  },
+                  "tipe" : {
+                    "type" : "org.sireum.lang.ast.Type.Named",
+                    "name" : {
+                      "type" : "org.sireum.lang.ast.Name",
+                      "ids" : [
+                        {
+                          "type" : "org.sireum.lang.ast.Id",
+                          "value" : "Base_Types",
+                          "attr" : {
+                            "type" : "org.sireum.lang.ast.Attr",
+                            "posOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                                },
+                                "beginLine" : 92,
+                                "beginColumn" : 2,
+                                "endLine" : 95,
+                                "endColumn" : 2,
+                                "offset" : 2173,
+                                "length" : 166
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type" : "org.sireum.lang.ast.Id",
+                          "value" : "Unsigned_32",
+                          "attr" : {
+                            "type" : "org.sireum.lang.ast.Attr",
+                            "posOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                                },
+                                "beginLine" : 92,
+                                "beginColumn" : 2,
+                                "endLine" : 95,
+                                "endColumn" : 2,
+                                "offset" : 2173,
+                                "length" : 166
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "attr" : {
+                        "type" : "org.sireum.lang.ast.Attr",
+                        "posOpt" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                            },
+                            "beginLine" : 92,
+                            "beginColumn" : 2,
+                            "endLine" : 95,
+                            "endColumn" : 2,
+                            "offset" : 2173,
+                            "length" : 166
+                          }
+                        }
+                      }
+                    },
+                    "rTypeOpt" : {
+                      "type" : "None"
+                    },
+                    "typeArgs" : [
+                    ],
+                    "attr" : {
+                      "type" : "org.sireum.lang.ast.TypedAttr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                          },
+                          "beginLine" : 92,
+                          "beginColumn" : 2,
+                          "endLine" : 95,
+                          "endColumn" : 2,
+                          "offset" : 2173,
+                          "length" : 166
+                        }
+                      },
+                      "typedOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "org.sireum.lang.ast.Typed.Name",
+                          "ids" : ["Base_Types", "Unsigned_32"],
+                          "rTypeOpt" : {
+                            "type" : "None"
+                          },
+                          "args" : [
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "returnType" : {
+                "type" : "org.sireum.lang.ast.Type.Named",
+                "name" : {
+                  "type" : "org.sireum.lang.ast.Name",
+                  "ids" : [
+                    {
+                      "type" : "org.sireum.lang.ast.Id",
+                      "value" : "Base_Types",
+                      "attr" : {
+                        "type" : "org.sireum.lang.ast.Attr",
+                        "posOpt" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                            },
+                            "beginLine" : 20,
+                            "beginColumn" : 2,
+                            "endLine" : 22,
+                            "endColumn" : 2,
+                            "offset" : 388,
+                            "length" : 68
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type" : "org.sireum.lang.ast.Id",
+                      "value" : "Boolean",
+                      "attr" : {
+                        "type" : "org.sireum.lang.ast.Attr",
+                        "posOpt" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                            },
+                            "beginLine" : 20,
+                            "beginColumn" : 2,
+                            "endLine" : 22,
+                            "endColumn" : 2,
+                            "offset" : 388,
+                            "length" : 68
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "attr" : {
+                    "type" : "org.sireum.lang.ast.Attr",
+                    "posOpt" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                        },
+                        "beginLine" : 20,
+                        "beginColumn" : 2,
+                        "endLine" : 22,
+                        "endColumn" : 2,
+                        "offset" : 388,
+                        "length" : 68
+                      }
+                    }
+                  }
+                },
+                "rTypeOpt" : {
+                  "type" : "None"
+                },
+                "typeArgs" : [
+                ],
+                "attr" : {
+                  "type" : "org.sireum.lang.ast.TypedAttr",
+                  "posOpt" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+                      },
+                      "beginLine" : 20,
+                      "beginColumn" : 2,
+                      "endLine" : 22,
+                      "endColumn" : 2,
+                      "offset" : 388,
+                      "length" : 68
+                    }
+                  },
+                  "typedOpt" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "org.sireum.lang.ast.Typed.Name",
+                      "ids" : ["Base_Types", "Boolean"],
+                      "rTypeOpt" : {
+                        "type" : "None"
+                      },
+                      "args" : [
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "mcontract" : {
+              "type" : "org.sireum.lang.ast.MethodContract.Simple",
+              "readsClause" : {
+                "type" : "org.sireum.lang.ast.MethodContract.Accesses",
+                "refs" : [
+                ],
+                "attr" : {
+                  "type" : "org.sireum.lang.ast.Attr",
+                  "posOpt" : {
+                    "type" : "None"
+                  }
+                }
+              },
+              "requiresClause" : {
+                "type" : "org.sireum.lang.ast.MethodContract.Claims",
+                "claims" : [
+                ],
+                "attr" : {
+                  "type" : "org.sireum.lang.ast.Attr",
+                  "posOpt" : {
+                    "type" : "None"
+                  }
+                }
+              },
+              "modifiesClause" : {
+                "type" : "org.sireum.lang.ast.MethodContract.Accesses",
+                "refs" : [
+                ],
+                "attr" : {
+                  "type" : "org.sireum.lang.ast.Attr",
+                  "posOpt" : {
+                    "type" : "None"
+                  }
+                }
+              },
+              "ensuresClause" : {
+                "type" : "org.sireum.lang.ast.MethodContract.Claims",
+                "claims" : [
+                ],
+                "attr" : {
+                  "type" : "org.sireum.lang.ast.Attr",
+                  "posOpt" : {
+                    "type" : "None"
+                  }
+                }
+              },
+              "infoFlowsClause" : {
+                "type" : "org.sireum.lang.ast.MethodContract.InfoFlows",
+                "flows" : [
+                ],
+                "attr" : {
+                  "type" : "org.sireum.lang.ast.Attr",
+                  "posOpt" : {
+                    "type" : "None"
+                  }
+                }
+              },
+              "attr" : {
+                "type" : "org.sireum.lang.ast.Attr",
+                "posOpt" : {
+                  "type" : "None"
+                }
+              }
+            },
+            "bodyOpt" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "org.sireum.lang.ast.Body",
+                "stmts" : [
+                  {
+                    "type" : "org.sireum.lang.ast.Stmt.Return",
+                    "expOpt" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "org.sireum.lang.ast.Exp.Binary",
+                        "left" : {
+                          "type" : "org.sireum.lang.ast.Exp.If",
+                          "cond" : {
+                            "type" : "org.sireum.lang.ast.Exp.Binary",
+                            "left" : {
+                              "type" : "org.sireum.lang.ast.Exp.Ident",
+                              "id" : {
+                                "type" : "org.sireum.lang.ast.Id",
+                                "value" : "b",
+                                "attr" : {
+                                  "type" : "org.sireum.lang.ast.Attr",
+                                  "posOpt" : {
+                                    "type" : "Some",
+                                    "value" : {
+                                      "type" : "Position",
+                                      "uriOpt" : {
+                                        "type" : "Some",
+                                        "value" : "\/LibMixed.sysml"
+                                      },
+                                      "beginLine" : 70,
+                                      "beginColumn" : 20,
+                                      "endLine" : 70,
+                                      "endColumn" : 20,
+                                      "offset" : 2724,
+                                      "length" : 1
+                                    }
+                                  }
+                                }
+                              },
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/LibMixed.sysml"
+                                    },
+                                    "beginLine" : 70,
+                                    "beginColumn" : 20,
+                                    "endLine" : 70,
+                                    "endColumn" : 20,
+                                    "offset" : 2724,
+                                    "length" : 1
+                                  }
+                                },
+                                "resOpt" : {
+                                  "type" : "None"
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              }
+                            },
+                            "op" : "!=",
+                            "right" : {
+                              "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
+                              "prefix" : "u32",
+                              "lits" : [
+                                {
+                                  "type" : "org.sireum.lang.ast.Exp.LitString",
+                                  "value" : "0",
+                                  "attr" : {
+                                    "type" : "org.sireum.lang.ast.Attr",
+                                    "posOpt" : {
+                                      "type" : "Some",
+                                      "value" : {
+                                        "type" : "Position",
+                                        "uriOpt" : {
+                                          "type" : "Some",
+                                          "value" : "\/LibMixed.sysml"
+                                        },
+                                        "beginLine" : 70,
+                                        "beginColumn" : 28,
+                                        "endLine" : 70,
+                                        "endColumn" : 30,
+                                        "offset" : 2732,
+                                        "length" : 3
+                                      }
+                                    }
+                                  }
+                                }
+                              ],
+                              "args" : [
+                              ],
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.TypedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/LibMixed.sysml"
+                                    },
+                                    "beginLine" : 70,
+                                    "beginColumn" : 25,
+                                    "endLine" : 70,
+                                    "endColumn" : 31,
+                                    "offset" : 2729,
+                                    "length" : 6
+                                  }
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              }
+                            },
+                            "attr" : {
+                              "type" : "org.sireum.lang.ast.ResolvedAttr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/LibMixed.sysml"
+                                  },
+                                  "beginLine" : 70,
+                                  "beginColumn" : 20,
+                                  "endLine" : 70,
+                                  "endColumn" : 31,
+                                  "offset" : 2724,
+                                  "length" : 11
+                                }
+                              },
+                              "resOpt" : {
+                                "type" : "None"
+                              },
+                              "typedOpt" : {
+                                "type" : "None"
+                              }
+                            },
+                            "opPosOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/LibMixed.sysml"
+                                },
+                                "beginLine" : 70,
+                                "beginColumn" : 20,
+                                "endLine" : 70,
+                                "endColumn" : 31,
+                                "offset" : 2724,
+                                "length" : 11
+                              }
+                            }
+                          },
+                          "thenExp" : {
+                            "type" : "org.sireum.lang.ast.Exp.Binary",
+                            "left" : {
+                              "type" : "org.sireum.lang.ast.Exp.Ident",
+                              "id" : {
+                                "type" : "org.sireum.lang.ast.Id",
+                                "value" : "a",
+                                "attr" : {
+                                  "type" : "org.sireum.lang.ast.Attr",
+                                  "posOpt" : {
+                                    "type" : "Some",
+                                    "value" : {
+                                      "type" : "Position",
+                                      "uriOpt" : {
+                                        "type" : "Some",
+                                        "value" : "\/LibMixed.sysml"
+                                      },
+                                      "beginLine" : 70,
+                                      "beginColumn" : 35,
+                                      "endLine" : 70,
+                                      "endColumn" : 35,
+                                      "offset" : 2739,
+                                      "length" : 1
+                                    }
+                                  }
+                                }
+                              },
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/LibMixed.sysml"
+                                    },
+                                    "beginLine" : 70,
+                                    "beginColumn" : 35,
+                                    "endLine" : 70,
+                                    "endColumn" : 35,
+                                    "offset" : 2739,
+                                    "length" : 1
+                                  }
+                                },
+                                "resOpt" : {
+                                  "type" : "None"
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              }
+                            },
+                            "op" : "+",
+                            "right" : {
+                              "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
+                              "prefix" : "u32",
+                              "lits" : [
+                                {
+                                  "type" : "org.sireum.lang.ast.Exp.LitString",
+                                  "value" : "0",
+                                  "attr" : {
+                                    "type" : "org.sireum.lang.ast.Attr",
+                                    "posOpt" : {
+                                      "type" : "Some",
+                                      "value" : {
+                                        "type" : "Position",
+                                        "uriOpt" : {
+                                          "type" : "Some",
+                                          "value" : "\/LibMixed.sysml"
+                                        },
+                                        "beginLine" : 70,
+                                        "beginColumn" : 42,
+                                        "endLine" : 70,
+                                        "endColumn" : 44,
+                                        "offset" : 2746,
+                                        "length" : 3
+                                      }
+                                    }
+                                  }
+                                }
+                              ],
+                              "args" : [
+                              ],
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.TypedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/LibMixed.sysml"
+                                    },
+                                    "beginLine" : 70,
+                                    "beginColumn" : 39,
+                                    "endLine" : 70,
+                                    "endColumn" : 45,
+                                    "offset" : 2743,
+                                    "length" : 6
+                                  }
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              }
+                            },
+                            "attr" : {
+                              "type" : "org.sireum.lang.ast.ResolvedAttr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/LibMixed.sysml"
+                                  },
+                                  "beginLine" : 70,
+                                  "beginColumn" : 35,
+                                  "endLine" : 70,
+                                  "endColumn" : 45,
+                                  "offset" : 2739,
+                                  "length" : 10
+                                }
+                              },
+                              "resOpt" : {
+                                "type" : "None"
+                              },
+                              "typedOpt" : {
+                                "type" : "None"
+                              }
+                            },
+                            "opPosOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/LibMixed.sysml"
+                                },
+                                "beginLine" : 70,
+                                "beginColumn" : 35,
+                                "endLine" : 70,
+                                "endColumn" : 45,
+                                "offset" : 2739,
+                                "length" : 10
+                              }
+                            }
+                          },
+                          "elseExp" : {
+                            "type" : "org.sireum.lang.ast.Exp.Ident",
+                            "id" : {
+                              "type" : "org.sireum.lang.ast.Id",
+                              "value" : "a",
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.Attr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/LibMixed.sysml"
+                                    },
+                                    "beginLine" : 70,
+                                    "beginColumn" : 52,
+                                    "endLine" : 70,
+                                    "endColumn" : 52,
+                                    "offset" : 2756,
+                                    "length" : 1
+                                  }
+                                }
+                              }
+                            },
+                            "attr" : {
+                              "type" : "org.sireum.lang.ast.ResolvedAttr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/LibMixed.sysml"
+                                  },
+                                  "beginLine" : 70,
+                                  "beginColumn" : 52,
+                                  "endLine" : 70,
+                                  "endColumn" : 52,
+                                  "offset" : 2756,
+                                  "length" : 1
+                                }
+                              },
+                              "resOpt" : {
+                                "type" : "None"
+                              },
+                              "typedOpt" : {
+                                "type" : "None"
+                              }
+                            }
+                          },
+                          "attr" : {
+                            "type" : "org.sireum.lang.ast.TypedAttr",
+                            "posOpt" : {
+                              "type" : "None"
+                            },
+                            "typedOpt" : {
+                              "type" : "None"
+                            }
+                          }
+                        },
+                        "op" : "==",
+                        "right" : {
+                          "type" : "org.sireum.lang.ast.Exp.Ident",
+                          "id" : {
+                            "type" : "org.sireum.lang.ast.Id",
+                            "value" : "a",
+                            "attr" : {
+                              "type" : "org.sireum.lang.ast.Attr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/LibMixed.sysml"
+                                  },
+                                  "beginLine" : 70,
+                                  "beginColumn" : 58,
+                                  "endLine" : 70,
+                                  "endColumn" : 58,
+                                  "offset" : 2762,
+                                  "length" : 1
+                                }
+                              }
+                            }
+                          },
+                          "attr" : {
+                            "type" : "org.sireum.lang.ast.ResolvedAttr",
+                            "posOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/LibMixed.sysml"
+                                },
+                                "beginLine" : 70,
+                                "beginColumn" : 58,
+                                "endLine" : 70,
+                                "endColumn" : 58,
+                                "offset" : 2762,
+                                "length" : 1
+                              }
+                            },
+                            "resOpt" : {
+                              "type" : "None"
+                            },
+                            "typedOpt" : {
+                              "type" : "None"
+                            }
+                          }
+                        },
+                        "attr" : {
+                          "type" : "org.sireum.lang.ast.ResolvedAttr",
+                          "posOpt" : {
+                            "type" : "Some",
+                            "value" : {
+                              "type" : "Position",
+                              "uriOpt" : {
+                                "type" : "Some",
+                                "value" : "\/LibMixed.sysml"
+                              },
+                              "beginLine" : 70,
+                              "beginColumn" : 58,
+                              "endLine" : 70,
+                              "endColumn" : 58,
+                              "offset" : 2762,
+                              "length" : 1
+                            }
+                          },
+                          "resOpt" : {
+                            "type" : "None"
+                          },
+                          "typedOpt" : {
+                            "type" : "None"
+                          }
+                        },
+                        "opPosOpt" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/LibMixed.sysml"
+                            },
+                            "beginLine" : 70,
+                            "beginColumn" : 58,
+                            "endLine" : 70,
+                            "endColumn" : 58,
+                            "offset" : 2762,
+                            "length" : 1
+                          }
+                        }
+                      }
+                    },
+                    "annotations" : [
+                    ],
+                    "attr" : {
+                      "type" : "org.sireum.lang.ast.TypedAttr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/LibMixed.sysml"
+                          },
+                          "beginLine" : 69,
+                          "beginColumn" : 87,
+                          "endLine" : 69,
+                          "endColumn" : 105,
+                          "offset" : 2681,
+                          "length" : 19
+                        }
+                      },
+                      "typedOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "org.sireum.lang.ast.Typed.Name",
+                          "ids" : ["Base_Types", "Boolean"],
+                          "rTypeOpt" : {
+                            "type" : "None"
+                          },
+                          "args" : [
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "undecls" : [
+                ]
+              }
+            },
+            "attr" : {
+              "type" : "org.sireum.lang.ast.ResolvedAttr",
+              "posOpt" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Position",
+                  "uriOpt" : {
+                    "type" : "Some",
+                    "value" : "\/LibMixed.sysml"
+                  },
+                  "beginLine" : 69,
+                  "beginColumn" : 12,
+                  "endLine" : 70,
+                  "endColumn" : 58,
+                  "offset" : 2606,
+                  "length" : 156
+                }
+              },
+              "resOpt" : {
+                "type" : "None"
+              },
+              "typedOpt" : {
+                "type" : "None"
+              }
+            }
+          }
+        }
+      ],
+      "attr" : {
+        "type" : "Attr",
+        "posOpt" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/LibMixed.sysml"
+            },
+            "beginLine" : 67,
+            "beginColumn" : 8,
+            "endLine" : 70,
+            "endColumn" : 59,
+            "offset" : 2507,
+            "length" : 256
+          }
+        }
+      }
+    }
+  ],
+  "dataComponents" : [
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["Number_Representation"],
+        "pos" : {
+          "type" : "None"
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Data_Model::Number_Representation_enum"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Data_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Enum"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        },
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Enumerators"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Signed"
+            },
+            {
+              "type" : "ValueProp",
+              "value" : "Unsigned"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        }
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 92,
+            "beginColumn" : 2,
+            "endLine" : 95,
+            "endColumn" : 2,
+            "offset" : 2173,
+            "length" : 166
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Unsigned_32"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 20,
+            "beginColumn" : 2,
+            "endLine" : 22,
+            "endColumn" : 2,
+            "offset" : 388,
+            "length" : 68
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Boolean"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["value"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 54,
+            "beginColumn" : 2,
+            "endLine" : 56,
+            "endColumn" : 2,
+            "offset" : 1171,
+            "length" : 76
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Integer_32"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 41,
+            "beginColumn" : 2,
+            "endLine" : 44,
+            "endColumn" : 2,
+            "offset" : 835,
+            "length" : 170
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Integer"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 46,
+            "beginColumn" : 2,
+            "endLine" : 48,
+            "endColumn" : 2,
+            "offset" : 1010,
+            "length" : 75
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Integer_8"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 50,
+            "beginColumn" : 2,
+            "endLine" : 52,
+            "endColumn" : 2,
+            "offset" : 1090,
+            "length" : 76
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Integer_16"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 58,
+            "beginColumn" : 2,
+            "endLine" : 60,
+            "endColumn" : 2,
+            "offset" : 1252,
+            "length" : 76
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Integer_64"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 82,
+            "beginColumn" : 2,
+            "endLine" : 85,
+            "endColumn" : 2,
+            "offset" : 1828,
+            "length" : 165
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Unsigned_8"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 87,
+            "beginColumn" : 2,
+            "endLine" : 90,
+            "endColumn" : 2,
+            "offset" : 1998,
+            "length" : 166
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Unsigned_16"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 97,
+            "beginColumn" : 2,
+            "endLine" : 100,
+            "endColumn" : 2,
+            "offset" : 2348,
+            "length" : 166
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Unsigned_64"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["Number_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::Number_Representation_enum"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Signed"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Unsigned"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 115,
+            "beginColumn" : 2,
+            "endLine" : 117,
+            "endColumn" : 2,
+            "offset" : 2783,
+            "length" : 63
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Float"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["IEEE754_Precisiion"],
+        "pos" : {
+          "type" : "None"
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Data_Model::IEEE754_Precision"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Data_Representation"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Enum"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        },
+        {
+          "type" : "Property",
+          "name" : {
+            "type" : "Name",
+            "name" : ["Data_Model::Enumerators"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "propertyValues" : [
+            {
+              "type" : "ValueProp",
+              "value" : "Simple"
+            },
+            {
+              "type" : "ValueProp",
+              "value" : "Double"
+            }
+          ],
+          "appliesTo" : [
+          ]
+        }
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 119,
+            "beginColumn" : 2,
+            "endLine" : 122,
+            "endColumn" : 2,
+            "offset" : 2851,
+            "length" : 141
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Float_32"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["IEEE754_Precisiion"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::IEEE754_Precision"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Simple"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Double"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 124,
+            "beginColumn" : 2,
+            "endLine" : 127,
+            "endColumn" : 2,
+            "offset" : 2997,
+            "length" : 142
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Float_64"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["IEEE754_Precisiion"],
+            "pos" : {
+              "type" : "None"
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Data_Model::IEEE754_Precision"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Data_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Enum"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            },
+            {
+              "type" : "Property",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Data_Model::Enumerators"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "propertyValues" : [
+                {
+                  "type" : "ValueProp",
+                  "value" : "Simple"
+                },
+                {
+                  "type" : "ValueProp",
+                  "value" : "Double"
+                }
+              ],
+              "appliesTo" : [
+              ]
+            }
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 141,
+            "beginColumn" : 2,
+            "endLine" : 143,
+            "endColumn" : 2,
+            "offset" : 3371,
+            "length" : 72
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::Character"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : [],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+            },
+            "beginLine" : 145,
+            "beginColumn" : 2,
+            "endLine" : 147,
+            "endColumn" : 2,
+            "offset" : 3448,
+            "length" : 66
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "Base_Types::String"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+      ],
+      "uriFrag" : ""
+    }
+  ]
+}

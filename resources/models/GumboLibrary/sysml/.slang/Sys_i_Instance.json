@@ -46414,11 +46414,11 @@
               "type" : "Some",
               "value" : "\/Collision.sysml"
             },
-            "beginLine" : 4,
+            "beginLine" : 3,
             "beginColumn" : 8,
-            "endLine" : 4,
+            "endLine" : 3,
             "endColumn" : 14,
-            "offset" : 259,
+            "offset" : 192,
             "length" : 7
           }
         }
@@ -46455,11 +46455,11 @@
                         "type" : "Some",
                         "value" : "\/Collision.sysml"
                       },
-                      "beginLine" : 9,
+                      "beginLine" : 8,
                       "beginColumn" : 12,
-                      "endLine" : 9,
+                      "endLine" : 8,
                       "endColumn" : 12,
-                      "offset" : 410,
+                      "offset" : 343,
                       "length" : 0
                     }
                   }
@@ -46487,11 +46487,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 9,
+                          "beginLine" : 8,
                           "beginColumn" : 14,
-                          "endLine" : 9,
+                          "endLine" : 8,
                           "endColumn" : 34,
-                          "offset" : 412,
+                          "offset" : 345,
                           "length" : 20
                         }
                       }
@@ -46810,11 +46810,11 @@
                                       "type" : "Some",
                                       "value" : "\/Collision.sysml"
                                     },
-                                    "beginLine" : 9,
+                                    "beginLine" : 8,
                                     "beginColumn" : 75,
-                                    "endLine" : 9,
+                                    "endLine" : 8,
                                     "endColumn" : 75,
-                                    "offset" : 473,
+                                    "offset" : 406,
                                     "length" : 1
                                   }
                                 }
@@ -46830,11 +46830,11 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 9,
+                                  "beginLine" : 8,
                                   "beginColumn" : 75,
-                                  "endLine" : 9,
+                                  "endLine" : 8,
                                   "endColumn" : 75,
-                                  "offset" : 473,
+                                  "offset" : 406,
                                   "length" : 1
                                 }
                               },
@@ -46846,14 +46846,14 @@
                               }
                             }
                           },
-                          "op" : "+",
+                          "op" : "<",
                           "right" : {
                             "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
                             "prefix" : "s32",
                             "lits" : [
                               {
                                 "type" : "org.sireum.lang.ast.Exp.LitString",
-                                "value" : "1",
+                                "value" : "2147483647",
                                 "attr" : {
                                   "type" : "org.sireum.lang.ast.Attr",
                                   "posOpt" : {
@@ -46864,11 +46864,11 @@
                                         "type" : "Some",
                                         "value" : "\/Collision.sysml"
                                       },
-                                      "beginLine" : 9,
-                                      "beginColumn" : 81,
-                                      "endLine" : 9,
-                                      "endColumn" : 83,
-                                      "offset" : 479,
+                                      "beginLine" : 8,
+                                      "beginColumn" : 90,
+                                      "endLine" : 8,
+                                      "endColumn" : 92,
+                                      "offset" : 421,
                                       "length" : 3
                                     }
                                   }
@@ -46887,12 +46887,12 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 9,
+                                  "beginLine" : 8,
                                   "beginColumn" : 79,
-                                  "endLine" : 9,
-                                  "endColumn" : 84,
-                                  "offset" : 477,
-                                  "length" : 5
+                                  "endLine" : 8,
+                                  "endColumn" : 93,
+                                  "offset" : 410,
+                                  "length" : 14
                                 }
                               },
                               "typedOpt" : {
@@ -46910,12 +46910,12 @@
                                   "type" : "Some",
                                   "value" : "\/Collision.sysml"
                                 },
-                                "beginLine" : 9,
+                                "beginLine" : 8,
                                 "beginColumn" : 75,
-                                "endLine" : 9,
-                                "endColumn" : 84,
-                                "offset" : 473,
-                                "length" : 9
+                                "endLine" : 8,
+                                "endColumn" : 93,
+                                "offset" : 406,
+                                "length" : 18
                               }
                             },
                             "resOpt" : {
@@ -46933,23 +46933,127 @@
                                 "type" : "Some",
                                 "value" : "\/Collision.sysml"
                               },
-                              "beginLine" : 9,
+                              "beginLine" : 8,
                               "beginColumn" : 75,
-                              "endLine" : 9,
-                              "endColumn" : 84,
-                              "offset" : 473,
-                              "length" : 9
+                              "endLine" : 8,
+                              "endColumn" : 93,
+                              "offset" : 406,
+                              "length" : 18
                             }
                           }
                         },
-                        "op" : ">",
+                        "op" : "___>:",
                         "right" : {
-                          "type" : "org.sireum.lang.ast.Exp.Ident",
-                          "id" : {
-                            "type" : "org.sireum.lang.ast.Id",
-                            "value" : "x",
+                          "type" : "org.sireum.lang.ast.Exp.Binary",
+                          "left" : {
+                            "type" : "org.sireum.lang.ast.Exp.Binary",
+                            "left" : {
+                              "type" : "org.sireum.lang.ast.Exp.Ident",
+                              "id" : {
+                                "type" : "org.sireum.lang.ast.Id",
+                                "value" : "x",
+                                "attr" : {
+                                  "type" : "org.sireum.lang.ast.Attr",
+                                  "posOpt" : {
+                                    "type" : "Some",
+                                    "value" : {
+                                      "type" : "Position",
+                                      "uriOpt" : {
+                                        "type" : "Some",
+                                        "value" : "\/Collision.sysml"
+                                      },
+                                      "beginLine" : 8,
+                                      "beginColumn" : 103,
+                                      "endLine" : 8,
+                                      "endColumn" : 103,
+                                      "offset" : 434,
+                                      "length" : 1
+                                    }
+                                  }
+                                }
+                              },
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.ResolvedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/Collision.sysml"
+                                    },
+                                    "beginLine" : 8,
+                                    "beginColumn" : 103,
+                                    "endLine" : 8,
+                                    "endColumn" : 103,
+                                    "offset" : 434,
+                                    "length" : 1
+                                  }
+                                },
+                                "resOpt" : {
+                                  "type" : "None"
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              }
+                            },
+                            "op" : "+",
+                            "right" : {
+                              "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
+                              "prefix" : "s32",
+                              "lits" : [
+                                {
+                                  "type" : "org.sireum.lang.ast.Exp.LitString",
+                                  "value" : "1",
+                                  "attr" : {
+                                    "type" : "org.sireum.lang.ast.Attr",
+                                    "posOpt" : {
+                                      "type" : "Some",
+                                      "value" : {
+                                        "type" : "Position",
+                                        "uriOpt" : {
+                                          "type" : "Some",
+                                          "value" : "\/Collision.sysml"
+                                        },
+                                        "beginLine" : 8,
+                                        "beginColumn" : 109,
+                                        "endLine" : 8,
+                                        "endColumn" : 111,
+                                        "offset" : 440,
+                                        "length" : 3
+                                      }
+                                    }
+                                  }
+                                }
+                              ],
+                              "args" : [
+                              ],
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.TypedAttr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/Collision.sysml"
+                                    },
+                                    "beginLine" : 8,
+                                    "beginColumn" : 107,
+                                    "endLine" : 8,
+                                    "endColumn" : 112,
+                                    "offset" : 438,
+                                    "length" : 5
+                                  }
+                                },
+                                "typedOpt" : {
+                                  "type" : "None"
+                                }
+                              }
+                            },
                             "attr" : {
-                              "type" : "org.sireum.lang.ast.Attr",
+                              "type" : "org.sireum.lang.ast.ResolvedAttr",
                               "posOpt" : {
                                 "type" : "Some",
                                 "value" : {
@@ -46958,13 +47062,87 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 9,
-                                  "beginColumn" : 88,
-                                  "endLine" : 9,
-                                  "endColumn" : 88,
-                                  "offset" : 486,
+                                  "beginLine" : 8,
+                                  "beginColumn" : 103,
+                                  "endLine" : 8,
+                                  "endColumn" : 112,
+                                  "offset" : 434,
+                                  "length" : 9
+                                }
+                              },
+                              "resOpt" : {
+                                "type" : "None"
+                              },
+                              "typedOpt" : {
+                                "type" : "None"
+                              }
+                            },
+                            "opPosOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/Collision.sysml"
+                                },
+                                "beginLine" : 8,
+                                "beginColumn" : 103,
+                                "endLine" : 8,
+                                "endColumn" : 112,
+                                "offset" : 434,
+                                "length" : 9
+                              }
+                            }
+                          },
+                          "op" : ">",
+                          "right" : {
+                            "type" : "org.sireum.lang.ast.Exp.Ident",
+                            "id" : {
+                              "type" : "org.sireum.lang.ast.Id",
+                              "value" : "x",
+                              "attr" : {
+                                "type" : "org.sireum.lang.ast.Attr",
+                                "posOpt" : {
+                                  "type" : "Some",
+                                  "value" : {
+                                    "type" : "Position",
+                                    "uriOpt" : {
+                                      "type" : "Some",
+                                      "value" : "\/Collision.sysml"
+                                    },
+                                    "beginLine" : 8,
+                                    "beginColumn" : 116,
+                                    "endLine" : 8,
+                                    "endColumn" : 116,
+                                    "offset" : 447,
+                                    "length" : 1
+                                  }
+                                }
+                              }
+                            },
+                            "attr" : {
+                              "type" : "org.sireum.lang.ast.ResolvedAttr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/Collision.sysml"
+                                  },
+                                  "beginLine" : 8,
+                                  "beginColumn" : 116,
+                                  "endLine" : 8,
+                                  "endColumn" : 116,
+                                  "offset" : 447,
                                   "length" : 1
                                 }
+                              },
+                              "resOpt" : {
+                                "type" : "None"
+                              },
+                              "typedOpt" : {
+                                "type" : "None"
                               }
                             }
                           },
@@ -46978,12 +47156,12 @@
                                   "type" : "Some",
                                   "value" : "\/Collision.sysml"
                                 },
-                                "beginLine" : 9,
-                                "beginColumn" : 88,
-                                "endLine" : 9,
-                                "endColumn" : 88,
-                                "offset" : 486,
-                                "length" : 1
+                                "beginLine" : 8,
+                                "beginColumn" : 103,
+                                "endLine" : 8,
+                                "endColumn" : 116,
+                                "offset" : 434,
+                                "length" : 14
                               }
                             },
                             "resOpt" : {
@@ -46991,6 +47169,22 @@
                             },
                             "typedOpt" : {
                               "type" : "None"
+                            }
+                          },
+                          "opPosOpt" : {
+                            "type" : "Some",
+                            "value" : {
+                              "type" : "Position",
+                              "uriOpt" : {
+                                "type" : "Some",
+                                "value" : "\/Collision.sysml"
+                              },
+                              "beginLine" : 8,
+                              "beginColumn" : 103,
+                              "endLine" : 8,
+                              "endColumn" : 116,
+                              "offset" : 434,
+                              "length" : 14
                             }
                           }
                         },
@@ -47004,12 +47198,12 @@
                                 "type" : "Some",
                                 "value" : "\/Collision.sysml"
                               },
-                              "beginLine" : 9,
+                              "beginLine" : 8,
                               "beginColumn" : 75,
-                              "endLine" : 9,
-                              "endColumn" : 88,
-                              "offset" : 473,
-                              "length" : 14
+                              "endLine" : 8,
+                              "endColumn" : 116,
+                              "offset" : 406,
+                              "length" : 42
                             }
                           },
                           "resOpt" : {
@@ -47027,12 +47221,12 @@
                               "type" : "Some",
                               "value" : "\/Collision.sysml"
                             },
-                            "beginLine" : 9,
+                            "beginLine" : 8,
                             "beginColumn" : 75,
-                            "endLine" : 9,
-                            "endColumn" : 88,
-                            "offset" : 473,
-                            "length" : 14
+                            "endLine" : 8,
+                            "endColumn" : 116,
+                            "offset" : 406,
+                            "length" : 42
                           }
                         }
                       }
@@ -47049,11 +47243,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 9,
+                          "beginLine" : 8,
                           "beginColumn" : 47,
-                          "endLine" : 9,
+                          "endLine" : 8,
                           "endColumn" : 70,
-                          "offset" : 445,
+                          "offset" : 378,
                           "length" : 24
                         }
                       },
@@ -47086,12 +47280,12 @@
                     "type" : "Some",
                     "value" : "\/Collision.sysml"
                   },
-                  "beginLine" : 9,
+                  "beginLine" : 8,
                   "beginColumn" : 8,
-                  "endLine" : 9,
-                  "endColumn" : 88,
-                  "offset" : 406,
-                  "length" : 80
+                  "endLine" : 8,
+                  "endColumn" : 116,
+                  "offset" : 339,
+                  "length" : 108
                 }
               },
               "resOpt" : {
@@ -47114,12 +47308,12 @@
               "type" : "Some",
               "value" : "\/Collision.sysml"
             },
-            "beginLine" : 7,
+            "beginLine" : 6,
             "beginColumn" : 6,
-            "endLine" : 9,
-            "endColumn" : 89,
-            "offset" : 310,
-            "length" : 177
+            "endLine" : 8,
+            "endColumn" : 117,
+            "offset" : 243,
+            "length" : 205
           }
         }
       }
@@ -47137,11 +47331,11 @@
               "type" : "Some",
               "value" : "\/Collision.sysml"
             },
-            "beginLine" : 12,
+            "beginLine" : 11,
             "beginColumn" : 8,
-            "endLine" : 12,
+            "endLine" : 11,
             "endColumn" : 12,
-            "offset" : 505,
+            "offset" : 466,
             "length" : 5
           }
         }
@@ -47178,11 +47372,11 @@
                         "type" : "Some",
                         "value" : "\/Collision.sysml"
                       },
-                      "beginLine" : 17,
+                      "beginLine" : 15,
                       "beginColumn" : 12,
-                      "endLine" : 17,
+                      "endLine" : 15,
                       "endColumn" : 12,
-                      "offset" : 621,
+                      "offset" : 537,
                       "length" : 0
                     }
                   }
@@ -47210,11 +47404,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 17,
+                          "beginLine" : 15,
                           "beginColumn" : 14,
-                          "endLine" : 17,
+                          "endLine" : 15,
                           "endColumn" : 34,
-                          "offset" : 623,
+                          "offset" : 539,
                           "length" : 20
                         }
                       }
@@ -47527,11 +47721,11 @@
                                 "type" : "Some",
                                 "value" : "\/Collision.sysml"
                               },
-                              "beginLine" : 17,
+                              "beginLine" : 15,
                               "beginColumn" : 75,
-                              "endLine" : 17,
+                              "endLine" : 15,
                               "endColumn" : 75,
-                              "offset" : 684,
+                              "offset" : 600,
                               "length" : 0
                             }
                           }
@@ -47550,11 +47744,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 17,
+                          "beginLine" : 15,
                           "beginColumn" : 47,
-                          "endLine" : 17,
+                          "endLine" : 15,
                           "endColumn" : 70,
-                          "offset" : 656,
+                          "offset" : 572,
                           "length" : 24
                         }
                       },
@@ -47587,11 +47781,11 @@
                     "type" : "Some",
                     "value" : "\/Collision.sysml"
                   },
-                  "beginLine" : 17,
+                  "beginLine" : 15,
                   "beginColumn" : 8,
-                  "endLine" : 17,
+                  "endLine" : 15,
                   "endColumn" : 75,
-                  "offset" : 617,
+                  "offset" : 533,
                   "length" : 67
                 }
               },
@@ -47635,11 +47829,11 @@
                         "type" : "Some",
                         "value" : "\/Collision.sysml"
                       },
-                      "beginLine" : 19,
+                      "beginLine" : 17,
                       "beginColumn" : 12,
-                      "endLine" : 19,
+                      "endLine" : 17,
                       "endColumn" : 12,
-                      "offset" : 762,
+                      "offset" : 660,
                       "length" : 0
                     }
                   }
@@ -47667,11 +47861,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 19,
+                          "beginLine" : 17,
                           "beginColumn" : 24,
-                          "endLine" : 19,
+                          "endLine" : 17,
                           "endColumn" : 44,
-                          "offset" : 774,
+                          "offset" : 672,
                           "length" : 20
                         }
                       }
@@ -47994,11 +48188,11 @@
                                           "type" : "Some",
                                           "value" : "\/Collision.sysml"
                                         },
-                                        "beginLine" : 19,
+                                        "beginLine" : 17,
                                         "beginColumn" : 85,
-                                        "endLine" : 19,
+                                        "endLine" : 17,
                                         "endColumn" : 91,
-                                        "offset" : 835,
+                                        "offset" : 733,
                                         "length" : 7
                                       }
                                     }
@@ -48014,11 +48208,11 @@
                                         "type" : "Some",
                                         "value" : "\/Collision.sysml"
                                       },
-                                      "beginLine" : 19,
+                                      "beginLine" : 17,
                                       "beginColumn" : 85,
-                                      "endLine" : 19,
+                                      "endLine" : 17,
                                       "endColumn" : 91,
-                                      "offset" : 835,
+                                      "offset" : 733,
                                       "length" : 7
                                     }
                                   },
@@ -48044,11 +48238,11 @@
                                       "type" : "Some",
                                       "value" : "\/Collision.sysml"
                                     },
-                                    "beginLine" : 19,
+                                    "beginLine" : 17,
                                     "beginColumn" : 94,
-                                    "endLine" : 19,
+                                    "endLine" : 17,
                                     "endColumn" : 107,
-                                    "offset" : 844,
+                                    "offset" : 742,
                                     "length" : 14
                                   }
                                 }
@@ -48066,11 +48260,11 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 19,
+                                  "beginLine" : 17,
                                   "beginColumn" : 85,
-                                  "endLine" : 19,
+                                  "endLine" : 17,
                                   "endColumn" : 107,
-                                  "offset" : 835,
+                                  "offset" : 733,
                                   "length" : 23
                                 }
                               },
@@ -48098,11 +48292,11 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 19,
+                                  "beginLine" : 17,
                                   "beginColumn" : 110,
-                                  "endLine" : 19,
+                                  "endLine" : 17,
                                   "endColumn" : 110,
-                                  "offset" : 860,
+                                  "offset" : 758,
                                   "length" : 1
                                 }
                               }
@@ -48118,11 +48312,11 @@
                                   "type" : "Some",
                                   "value" : "\/Collision.sysml"
                                 },
-                                "beginLine" : 19,
+                                "beginLine" : 17,
                                 "beginColumn" : 110,
-                                "endLine" : 19,
+                                "endLine" : 17,
                                 "endColumn" : 110,
-                                "offset" : 860,
+                                "offset" : 758,
                                 "length" : 1
                               }
                             },
@@ -48154,11 +48348,11 @@
                                       "type" : "Some",
                                       "value" : "\/Collision.sysml"
                                     },
-                                    "beginLine" : 19,
+                                    "beginLine" : 17,
                                     "beginColumn" : 112,
-                                    "endLine" : 19,
+                                    "endLine" : 17,
                                     "endColumn" : 112,
-                                    "offset" : 862,
+                                    "offset" : 760,
                                     "length" : 1
                                   }
                                 }
@@ -48174,11 +48368,11 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 19,
+                                  "beginLine" : 17,
                                   "beginColumn" : 112,
-                                  "endLine" : 19,
+                                  "endLine" : 17,
                                   "endColumn" : 112,
-                                  "offset" : 862,
+                                  "offset" : 760,
                                   "length" : 1
                                 }
                               },
@@ -48201,11 +48395,11 @@
                                 "type" : "Some",
                                 "value" : "\/Collision.sysml"
                               },
-                              "beginLine" : 19,
+                              "beginLine" : 17,
                               "beginColumn" : 85,
-                              "endLine" : 19,
+                              "endLine" : 17,
                               "endColumn" : 113,
-                              "offset" : 835,
+                              "offset" : 733,
                               "length" : 28
                             }
                           },
@@ -48230,11 +48424,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 19,
+                          "beginLine" : 17,
                           "beginColumn" : 57,
-                          "endLine" : 19,
+                          "endLine" : 17,
                           "endColumn" : 80,
-                          "offset" : 807,
+                          "offset" : 705,
                           "length" : 24
                         }
                       },
@@ -48267,11 +48461,11 @@
                     "type" : "Some",
                     "value" : "\/Collision.sysml"
                   },
-                  "beginLine" : 19,
+                  "beginLine" : 17,
                   "beginColumn" : 8,
-                  "endLine" : 19,
+                  "endLine" : 17,
                   "endColumn" : 113,
-                  "offset" : 758,
+                  "offset" : 656,
                   "length" : 105
                 }
               },
@@ -48315,11 +48509,11 @@
                         "type" : "Some",
                         "value" : "\/Collision.sysml"
                       },
-                      "beginLine" : 21,
+                      "beginLine" : 19,
                       "beginColumn" : 12,
-                      "endLine" : 21,
+                      "endLine" : 19,
                       "endColumn" : 12,
-                      "offset" : 920,
+                      "offset" : 807,
                       "length" : 0
                     }
                   }
@@ -48347,11 +48541,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 21,
+                          "beginLine" : 19,
                           "beginColumn" : 22,
-                          "endLine" : 21,
+                          "endLine" : 19,
                           "endColumn" : 42,
-                          "offset" : 930,
+                          "offset" : 817,
                           "length" : 20
                         }
                       }
@@ -48671,11 +48865,11 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 21,
+                                  "beginLine" : 19,
                                   "beginColumn" : 83,
-                                  "endLine" : 21,
+                                  "endLine" : 19,
                                   "endColumn" : 83,
-                                  "offset" : 991,
+                                  "offset" : 878,
                                   "length" : 1
                                 }
                               }
@@ -48691,11 +48885,11 @@
                                   "type" : "Some",
                                   "value" : "\/Collision.sysml"
                                 },
-                                "beginLine" : 21,
+                                "beginLine" : 19,
                                 "beginColumn" : 83,
-                                "endLine" : 21,
+                                "endLine" : 19,
                                 "endColumn" : 83,
-                                "offset" : 991,
+                                "offset" : 878,
                                 "length" : 1
                               }
                             },
@@ -48727,11 +48921,11 @@
                                       "type" : "Some",
                                       "value" : "\/Collision.sysml"
                                     },
-                                    "beginLine" : 21,
+                                    "beginLine" : 19,
                                     "beginColumn" : 85,
-                                    "endLine" : 21,
+                                    "endLine" : 19,
                                     "endColumn" : 85,
-                                    "offset" : 993,
+                                    "offset" : 880,
                                     "length" : 1
                                   }
                                 }
@@ -48747,11 +48941,11 @@
                                     "type" : "Some",
                                     "value" : "\/Collision.sysml"
                                   },
-                                  "beginLine" : 21,
+                                  "beginLine" : 19,
                                   "beginColumn" : 85,
-                                  "endLine" : 21,
+                                  "endLine" : 19,
                                   "endColumn" : 85,
-                                  "offset" : 993,
+                                  "offset" : 880,
                                   "length" : 1
                                 }
                               },
@@ -48774,11 +48968,11 @@
                                 "type" : "Some",
                                 "value" : "\/Collision.sysml"
                               },
-                              "beginLine" : 21,
+                              "beginLine" : 19,
                               "beginColumn" : 83,
-                              "endLine" : 21,
+                              "endLine" : 19,
                               "endColumn" : 86,
-                              "offset" : 991,
+                              "offset" : 878,
                               "length" : 3
                             }
                           },
@@ -48803,11 +48997,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 21,
+                          "beginLine" : 19,
                           "beginColumn" : 55,
-                          "endLine" : 21,
+                          "endLine" : 19,
                           "endColumn" : 78,
-                          "offset" : 963,
+                          "offset" : 850,
                           "length" : 24
                         }
                       },
@@ -48840,11 +49034,11 @@
                     "type" : "Some",
                     "value" : "\/Collision.sysml"
                   },
-                  "beginLine" : 21,
+                  "beginLine" : 19,
                   "beginColumn" : 8,
-                  "endLine" : 21,
+                  "endLine" : 19,
                   "endColumn" : 86,
-                  "offset" : 916,
+                  "offset" : 803,
                   "length" : 78
                 }
               },
@@ -48888,11 +49082,11 @@
                         "type" : "Some",
                         "value" : "\/Collision.sysml"
                       },
-                      "beginLine" : 23,
+                      "beginLine" : 21,
                       "beginColumn" : 12,
-                      "endLine" : 23,
+                      "endLine" : 21,
                       "endColumn" : 12,
-                      "offset" : 1084,
+                      "offset" : 971,
                       "length" : 0
                     }
                   }
@@ -48920,11 +49114,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 23,
+                          "beginLine" : 21,
                           "beginColumn" : 24,
-                          "endLine" : 23,
+                          "endLine" : 21,
                           "endColumn" : 46,
-                          "offset" : 1096,
+                          "offset" : 983,
                           "length" : 22
                         }
                       }
@@ -49056,11 +49250,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 23,
+                          "beginLine" : 21,
                           "beginColumn" : 58,
-                          "endLine" : 23,
+                          "endLine" : 21,
                           "endColumn" : 81,
-                          "offset" : 1130,
+                          "offset" : 1017,
                           "length" : 23
                         }
                       }
@@ -49373,11 +49567,11 @@
                                 "type" : "Some",
                                 "value" : "\/Collision.sysml"
                               },
-                              "beginLine" : 23,
+                              "beginLine" : 21,
                               "beginColumn" : 122,
-                              "endLine" : 23,
+                              "endLine" : 21,
                               "endColumn" : 122,
-                              "offset" : 1194,
+                              "offset" : 1081,
                               "length" : 0
                             }
                           }
@@ -49396,11 +49590,11 @@
                             "type" : "Some",
                             "value" : "\/Collision.sysml"
                           },
-                          "beginLine" : 23,
+                          "beginLine" : 21,
                           "beginColumn" : 94,
-                          "endLine" : 23,
+                          "endLine" : 21,
                           "endColumn" : 117,
-                          "offset" : 1166,
+                          "offset" : 1053,
                           "length" : 24
                         }
                       },
@@ -49433,11 +49627,11 @@
                     "type" : "Some",
                     "value" : "\/Collision.sysml"
                   },
-                  "beginLine" : 23,
+                  "beginLine" : 21,
                   "beginColumn" : 8,
-                  "endLine" : 23,
+                  "endLine" : 21,
                   "endColumn" : 122,
-                  "offset" : 1080,
+                  "offset" : 967,
                   "length" : 114
                 }
               },
@@ -49461,12 +49655,12 @@
               "type" : "Some",
               "value" : "\/Collision.sysml"
             },
-            "beginLine" : 15,
+            "beginLine" : 14,
             "beginColumn" : 6,
-            "endLine" : 23,
+            "endLine" : 21,
             "endColumn" : 126,
-            "offset" : 554,
-            "length" : 644
+            "offset" : 515,
+            "length" : 570
           }
         }
       }
