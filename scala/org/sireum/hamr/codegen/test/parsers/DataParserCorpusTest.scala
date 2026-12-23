@@ -149,6 +149,13 @@ class DataParserCorpusTest extends TestSuite {
     * - {
       val t0 = System.nanoTime
       val ins = inputs
+      // (a manifest of the inputs, when asked for: format, label, SHA-256; the oracle run lists the same, Codex p6c #12)
+      scala.Option(System.getenv("HAMR_DATACORPUS_MANIFEST")).foreach { m =>
+        def sha(s: Predef.String): Predef.String = java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes("UTF-8")).map(b => f"$b%02x").mkString
+        val lines = ins.map(i => s"${i.fmt}\t${i.label}\t${sha(i.text)}").sorted
+        java.nio.file.Files.write(java.nio.file.Paths.get(m), lines.mkString("", "\n", "\n").getBytes("UTF-8"))
+        println(s"[datacorpus] manifest of ${lines.size} inputs written to $m")
+      }
       val outs = ins.par.map(parse).seq.toVector
       var bad = Vector[Predef.String]()
       for (((fmt, corpus), os) <- outs.groupBy(o => (o.input.fmt, o.input.corpus)).toSeq.sortBy(_._1)) {
@@ -186,15 +193,35 @@ class DataParserCorpusTest extends TestSuite {
       def ms(v: Long): Predef.String = f"${v / 1e6}%.1f ms"
       def med(v: Vector[Long]): Long = v(v.size / 2)
       println(s"[dataspeed] machine: ${System.getProperty("os.arch")} ${Runtime.getRuntime.availableProcessors} cores, Java ${System.getProperty("java.version")} (${System.getProperty("java.vm.name")}), -Xmx ${Runtime.getRuntime.maxMemory / (1L << 20)} MB")
+      // (the parse alone, the source text made from the file's text included and the corpus checks left out; then the
+      // parse with the lookup indexes the index builds once on first use, Codex p6c #11)
+      def parseOnly(i: Input): Any = {
+        val st = SourceText.create(None(), String(i.text))
+        i.fmt match {
+          case "xml" => XmlSyntax.parse(st, Reporter.create)
+          case "json" => JsonSyntax.parse(st, if (i.mode == "HashComment") JsonMode.HashComment else if (i.mode == "Jsonc") JsonMode.Jsonc else JsonMode.Strict, Reporter.create)
+          case "toml" => TomlSyntax.parse(st, Reporter.create)
+          case _ => RosInterface.parse(st, if (i.mode == "Service") RosInterfaceKind.Service else if (i.mode == "Action") RosInterfaceKind.Action else RosInterfaceKind.Message, Reporter.create)
+        }
+      }
+      def withIndexes(i: Input): Any = parseOnly(i) match {
+        case x: XmlIndex => (x.byName, x.byChild, x.byExpandedName)
+        case j: JsonIndex => j.byMember
+        case t: TomlIndex => (t.byPath, t.byTable)
+        case r: RosInterfaceIndex => r.byFieldName
+        case o => o
+      }
       for (fmt <- Seq("xml", "json", "toml", "ros")) {
         val fs = ins.filter(_.fmt == fmt)
         val bytes = fs.map(_.text.getBytes("UTF-8").length.toLong).sum
         val toks = fs.map(i => parse(i).tokens).sum
-        val all = nanos(() => for (i <- fs) parse(i), rounds = 5, warm = 2)
+        val all = nanos(() => for (i <- fs) parseOnly(i), rounds = 5, warm = 2)
+        val idx = nanos(() => for (i <- fs) withIndexes(i), rounds = 5, warm = 2)
         val big = fs.maxBy(_.text.length)
-        val one = nanos(() => parse(big))
-        println(s"[dataspeed] $fmt corpus: ${fs.size} files, $bytes bytes, $toks tokens: median ${ms(med(all))}, max ${ms(all.last)} " +
-          s"(${ms(med(all) * 1000 / math.max(1L, bytes / 1000))} per MB); largest ${big.label} (${big.text.length} chars): median ${ms(med(one))}, max ${ms(one.last)}")
+        val one = nanos(() => parseOnly(big))
+        println(s"[dataspeed] $fmt corpus: ${fs.size} files, $bytes bytes, $toks tokens: parse median ${ms(med(all))}, max ${ms(all.last)} " +
+          s"(${ms(med(all) * 1000 / math.max(1L, bytes / 1000))} per MB); with the lookup indexes median ${ms(med(idx))}; " +
+          s"largest ${big.label} (${big.text.length} chars): median ${ms(med(one))}, max ${ms(one.last)}")
       }
       // generated 10,000-line files, one per format, against the one-second target
       val gen = Seq(
@@ -203,13 +230,13 @@ class DataParserCorpusTest extends TestSuite {
         Input("toml", "", "generated", "gen", (0 until 2500).map(i => s"[t$i]\nname = \"n$i\"\nversion = \"1.$i\" # c\nfeatures = [\"a\", \"b\"]\n").mkString),
         Input("ros", "Message", "generated", "gen", (0 until 5000).map(i => s"# doc $i\nint32[<=4] f$i [1, 2]\n").mkString))
       for (g <- gen) {
-        val t = nanos(() => parse(g))
+        val t = nanos(() => parseOnly(g))
         println(s"[dataspeed] ${g.fmt} generated ${g.text.count(_ == '\n')} lines (${g.text.length} chars): median ${ms(med(t))}, max ${ms(t.last)}")
         assert(med(t) < 1000000000L, g.fmt)
       }
       // the largest AIR instance model (DF5: one second per 10 MB)
       val air = ins.filter(i => i.fmt == "json" && i.label.endsWith("_Instance.json")).maxBy(_.text.length)
-      val ta = nanos(() => parse(air), rounds = 5, warm = 2)
+      val ta = nanos(() => parseOnly(air), rounds = 5, warm = 2)
       val per10 = med(ta) * 10L * 1000000L / air.text.getBytes("UTF-8").length.toLong
       // (the target holds on a machine other work does not saturate: with a load average at or over the core count, the
       // timing is recorded with the load and not held to the target)
@@ -240,11 +267,11 @@ class DataParserCorpusTest extends TestSuite {
       val msds = ins.filter(i => i.fmt == "xml" && i.corpus != "bundles" && i.text.contains("<system")).map(i => testRoot / i.label)
       def oldMsd(f: Os.Path): Unit = try { org.sireum.hamr.codegen.microkit.plugins.reporting.MSDParser.parse(f, f.up, Reporter.create) } catch { case _: Throwable => }
       val readable = msds.filter { f => try { org.sireum.hamr.codegen.microkit.plugins.reporting.MSDParser.parse(f, f.up, Reporter.create).nonEmpty.value } catch { case _: Throwable => false } }
-      val texts = readable.map(f => (f, f.read))
+      // (both with their file reads, as the reporter calls them, Codex p6c #11)
       val tOld = nanos(() => for (f <- readable) oldMsd(f), rounds = 5, warm = 2)
-      val tNew = nanos(() => for ((f, t) <- texts) org.sireum.hamr.codegen.microkit.plugins.reporting.MsdLegacyProjection.project(
-        XmlSyntax.parse(SourceText.create(Some(f.name), t), Reporter.create), f.up, Reporter.create), rounds = 5, warm = 2)
-      println(s"[dataspeed] MSD (${readable.size} descriptions): old SAX reader median ${ms(med(tOld))} (with reads), robust parse and projection median ${ms(med(tNew))}")
+      val tNew = nanos(() => for (f <- readable) org.sireum.hamr.codegen.microkit.plugins.reporting.MsdLegacyProjection.project(
+        XmlSyntax.parse(SourceText.create(Some(f.name), f.read), Reporter.create), f.up, Reporter.create), rounds = 5, warm = 2)
+      println(s"[dataspeed] MSD (${readable.size} descriptions, each read from its file): old SAX reader median ${ms(med(tOld))}, robust parse and projection median ${ms(med(tNew))}")
       // the deepest nesting in the corpus (for the nesting limit, §4)
       def depthXml(i: Input): Int = {
         val idx = XmlSyntax.parse(SourceText.create(None(), String(i.text)), Reporter.create)

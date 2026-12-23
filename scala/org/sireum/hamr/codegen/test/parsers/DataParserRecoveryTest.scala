@@ -144,9 +144,12 @@ class DataParserRecoveryTest extends TestSuite {
 
     def reattributes(p: Parsed, t: Tok, it: Item): Boolean = false
 
-    /** a start tag destroyed (its `<` or name lost): its element is gone, and what was in it is read in its parent */
+    /** a start tag destroyed (its `<` or its name edited, not an attribute): its element is gone, and its direct
+      * children are read in its parent (Codex p6c #3: only they; what is under its intact child elements keeps its
+      * parents) */
     override def reparents(p: Parsed, t: Tok, it: Item): Boolean =
-      p.items.exists(e => e.desc.startsWith("tag ") && e.start <= t.offset && e.end >= t.end && it.start >= e.extent._1 && it.end <= e.extent._2)
+      p.items.exists(e => e.desc.startsWith("tag ") && (t.offset == e.start || (t.offset >= e.pos(0) && t.end <= e.pos(1))) &&
+        it.parent == e.extent)
   }
 
   case class JsonF(mode: JsonMode.Type) extends Fmt {
@@ -189,9 +192,11 @@ class DataParserRecoveryTest extends TestSuite {
     def reattributes(p: Parsed, t: Tok, it: Item): Boolean = false
 
     /** an opener or closer lost or added: the next closer closes another container than the one it closed (a parent
-      * early), so what follows may be read in another container (the AADL grids' rule for a lost `{`, Phase 5) */
+      * early), so what follows may be read in another container (the AADL grids' rule for a lost `{`, Phase 5); only
+      * what was in a container holding the edit (Codex p6c #3: members of intact later containers keep their parents) */
     override def reparents(p: Parsed, t: Tok, it: Item): Boolean =
-      (t.kind == "LBrace" || t.kind == "LBracket" || t.kind == "RBrace" || t.kind == "RBracket") && it.start > t.offset
+      (t.kind == "LBrace" || t.kind == "LBracket" || t.kind == "RBrace" || t.kind == "RBracket") && it.start > t.offset &&
+        it.parent._1 >= 0 && it.parent._1 <= t.offset && it.parent._2 >= t.end
   }
 
   object TomlF extends Fmt {
@@ -314,11 +319,14 @@ class DataParserRecoveryTest extends TestSuite {
       val it = orig.items(k)
       val parent = if (it.parent._1 < 0) -1L else mapped(it.parent._1)
       def holdsEdit(x: (Long, Long)): Boolean = x._1 >= 0 && x._1 <= editEnd && x._2 >= o
-      // (uncertain is right where its own element or container, or its parent, holds the edit: recovery closed it)
-      def flagged(c: Item): Boolean = c.uncertain && (holdsEdit(c.parent) || holdsEdit(c.extent))
+      // (the original structure decides, not the candidate's own parent, Codex p6c #3: an item's parent or uncertainty
+      // may change only where its original parent's extent, or its own element's or container's, holds the edit)
+      val origParent = (if (it.parent._1 < 0) -1L else mapped(it.parent._1), if (it.parent._2 < 0) -1L else mapped(it.parent._2))
+      val origExtent = (if (it.extent._1 < 0) -1L else mapped(it.extent._1), if (it.extent._2 < 0) -1L else mapped(it.extent._2))
+      val affected = holdsEdit(origParent) || holdsEdit(origExtent)
       def parentOk(c: Item): Boolean =
-        if (c.parent._1 == parent) !c.uncertain || flagged(c)
-        else reparent(it) || flagged(c)
+        if (c.parent._1 == parent) !c.uncertain || affected
+        else affected && (reparent(it) || c.uncertain)
       have.get((it.desc, it.pos.map(mapped))) match {
         case scala.Some(cands) =>
           if (!cands.exists(c => parentOk(c) && (c.attr == it.attr || reattr(it)))) {
@@ -328,6 +336,31 @@ class DataParserRecoveryTest extends TestSuite {
         case _ => r :+= s"${it.desc} at ${it.start}: lost or moved"
       }
     }
+    r
+  }
+
+  /** Negative checks of the comparison (Codex p6c #3): wrong edited records it must reject. An XML attribute value
+    * edited, with an intact child element's item moved to the root, still certain; a JSON `]` deleted, with a member of
+    * an intact later object moved to the root. */
+  def negatives(): Vector[Predef.String] = {
+    var r = Vector[Predef.String]()
+    def moved(f: Fmt, src: Predef.String, at: Long, len: Long, repl: Predef.String, which: Item => Boolean,
+              root: Item => Boolean, label: Predef.String): Unit = {
+      val orig = f.parse(src)
+      val e = f.parse(cpReplace(src, at, len, repl))
+      val to = e.items.find(root).get.extent
+      assert(e.items.exists(which), label)
+      val bad = e.copy(items = e.items.map(c => if (which(c)) c.copy(parent = to, uncertain = false) else c))
+      val t = orig.toks.find(t => t.offset == at).get
+      if (compare(f, orig, bad, at, len, repl, f.excused(orig, t), it => f.reattributes(orig, t, it), it => f.reparents(orig, t, it)).isEmpty)
+        r :+= s"$label: a wrong parent was accepted"
+    }
+    val xv = cp(xmlFixture, "\"p\" priority")
+    moved(XmlF, xmlFixture, xv, 3, "!", c => c.desc.startsWith("tag program_image"), c => c.desc.startsWith("tag system"),
+      "xml attribute value")
+    val jb = cp(jsonFixture, "null]") + 4
+    moved(JsonF(JsonMode.Strict), jsonFixture, jb, 1, "", c => c.desc.startsWith("open Array \"a\""),
+      c => c.desc.startsWith("open Object") && c.parent._1 < 0, "json ]")
     r
   }
 
@@ -545,7 +578,8 @@ class DataParserRecoveryTest extends TestSuite {
       // shifted), not uncertain, and attributed as before. Excused by the envelopes: a container's members when its
       // opener is lost (JSON, TOML), the next line's items when a newline is lost (TOML, ROS 2), and the table or
       // section of what follows a damaged header (TOML) or separator (ROS 2)
-      var all = Vector[Predef.String]()
+      var all = negatives()
+      for (x <- all) println(s"[datarecovery]   NEGATIVE $x")
       for ((f, src) <- formats) {
         val (n, fails) = grid(f, src)
         println(s"[datarecovery] grid ${f.name}: $n edits, ${fails.size} failures")
@@ -760,6 +794,20 @@ class DataParserRecoveryTest extends TestSuite {
       val jr = Reporter.create
       val jd = JsonSyntax.parse(SourceText.create(None(), String(dj)), JsonMode.Strict, jr)
       assert(jr.errors.elements.exists(_.text.value.contains("Nested too deep")) && jd.values.elements.exists(v => v.kind == JsonValueKind.Num))
+      // the skip matches as the parser does (Codex p6c #1, #2, #4), with a limit of 1
+      val one = org.sireum.hamr.codegen.common.parsers.ParserLimits.default(maxDataNesting = 1)
+      val x1 = XmlSyntax.parseWith(SourceText.create(None(), String("<r><a><b</b><leak/></a><keep/></r>")), one, Reporter.create)
+      val leak = x1.elements(String("leak"))
+      assert(leak.isEmpty && x1.elements(String("keep")).size == 1 && x1.elements(String("keep"))(0).parent == x1.rootElement &&
+        x1.elements(String("a"))(0).uncertain.value)
+      val x2 = XmlSyntax.parseWith(SourceText.create(None(), String("<r><x><a></x><keep/></r>")), one, Reporter.create)
+      assert(x2.elements(String("keep")).size == 1 && x2.elements(String("keep"))(0).parent == x2.rootElement)
+      val j1 = JsonSyntax.parseWith(SourceText.create(None(), String("[{],1},2]")), JsonMode.Strict, one, Reporter.create)
+      assert(!j1.values.elements.exists(v => v.kind == JsonValueKind.Num && L(v.parent) >= 0 && !v.uncertain.value &&
+        j1.values(v.parent).kind == JsonValueKind.Array && L(j1.values(v.parent).span.offset) == 0L && j1.source.text(v.span).value == "1"))
+      val jr3 = Reporter.create
+      val j2 = JsonSyntax.parseWith(SourceText.create(None(), String("{\"a\":\"b\":1}")), JsonMode.Strict, one, jr3)
+      assert(jr3.errors.elements.exists(_.text.value.contains("Nested too deep")) && j2.values.elements.count(_.kind == JsonValueKind.Object) == 1)
       val big = org.sireum.hamr.codegen.common.parsers.ParserLimits.default(maxDataNesting = 300000)
       val xr2 = Reporter.create
       assert(L(XmlSyntax.parseWith(SourceText.create(None(), String(dx)), big, xr2).nodes.size) == 200001L && !xr2.hasError.value)
