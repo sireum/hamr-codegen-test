@@ -750,8 +750,21 @@ class DataParserRecoveryTest extends TestSuite {
       val deepMsd = "<system>" + "<protection_domain name='p' domain='d'><program_image path='p.elf'/>" * 100000 + "</protection_domain>" * 100000 + "</system>"
       msd(deepMsd)
       // deep values parse whole, no stack overflow; TOML's nesting limit is reported
-      assert(L(xml("<d>" * 200000 + "</d>" * 200000).nodes.size) == 200000L)
-      assert(L(json("[" * 200000 + "]" * 200000).values.size) == 200000L)
+      // the data nesting limit (§4; owner, 2026-12-23): beyond `maxDataNesting` (10,000) the content is skipped to its
+      // matching closer, reported, as one recovered region; a larger limit reads 200,000 levels whole, without recursion
+      val (dx, dj) = ("<d>" * 200000 + "</d>" * 200000 + "<!--after-->", "[[" + "[" * 200000 + "]" * 200000 + ", 1]]")
+      val xr = Reporter.create
+      val xd = XmlSyntax.parse(SourceText.create(None(), String(dx)), xr)
+      assert(L(xd.nodes.size) == 10002L && xr.errors.elements.exists(_.text.value.contains("nested too deep")) &&
+        xd.regions.elements.exists(r => r.reason.value == "nested too deep") && xd.nodes.elements.last.kind == XmlNodeKind.Comment)
+      val jr = Reporter.create
+      val jd = JsonSyntax.parse(SourceText.create(None(), String(dj)), JsonMode.Strict, jr)
+      assert(jr.errors.elements.exists(_.text.value.contains("Nested too deep")) && jd.values.elements.exists(v => v.kind == JsonValueKind.Num))
+      val big = org.sireum.hamr.codegen.common.parsers.ParserLimits.default(maxDataNesting = 300000)
+      val xr2 = Reporter.create
+      assert(L(XmlSyntax.parseWith(SourceText.create(None(), String(dx)), big, xr2).nodes.size) == 200001L && !xr2.hasError.value)
+      val jr2 = Reporter.create
+      assert(L(JsonSyntax.parseWith(SourceText.create(None(), String(dj)), JsonMode.Strict, big, jr2).values.size) == 200003L && !jr2.hasError.value)
       val tr = Reporter.create
       TomlSyntax.parse(SourceText.create(None(), String("a = " + "[" * 200000 + "]" * 200000 + "\nb = 1\n")), tr)
       assert(tr.errors.elements.exists(_.text.value.contains("too deep")))

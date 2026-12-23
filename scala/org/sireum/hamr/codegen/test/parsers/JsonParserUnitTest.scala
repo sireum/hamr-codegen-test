@@ -119,9 +119,13 @@ class JsonParserUnitTest extends TestSuite {
       check("{\"a\": [1, 2}", "Not closed", idx => idx.values.elements.filter(v => v.kind == JsonValueKind.Num).forall(_.uncertain.value))
       val (pt, _) = parse("{\"~2\":1,\"~\":2,\"\":3}")
       assert(pt.pointer(String("/~2")).isEmpty && pt.pointer(String("/~")).isEmpty && pt.pointer(String("/")).size == 1)
-      // deep nesting: no recursion
+      // deep nesting: no recursion; beyond `maxDataNesting` (10,000) reported and skipped, a larger limit reads it whole
       val deep = "[" * 100000 + "]" * 100000
-      noErrors(parse(deep)._2)
+      check(deep, "Nested too deep", idx => idx.regions.elements.exists(_.reason.value == "nested too deep"))
+      val r2 = Reporter.create
+      JsonSyntax.parseWith(SourceText.create(None(), String(deep)), JsonMode.Strict,
+        org.sireum.hamr.codegen.common.parsers.ParserLimits.default(maxDataNesting = 200000), r2)
+      noErrors(r2)
     }
 
     * - {

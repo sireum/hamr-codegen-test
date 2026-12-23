@@ -172,5 +172,98 @@ class DataParserCorpusTest extends TestSuite {
       for (f <- Seq("xml", "json", "toml", "ros")) assert(outs.exists(o => o.input.fmt == f && o.input.corpus == "bundles") || f == "ros", f)
       assert(outs.size > 4000 && bad.isEmpty)
     }
+
+    * - {
+      // criterion 9 (the §4 protocol): medians and tails of timed rounds after warm-up, one thread, excluding I/O; input
+      // bytes and tokens; the corpus per format, its largest file, a generated 10,000-line file against the one-second
+      // target, the largest AIR model against its own target (one second per 10 MB, DF5), lookup latency on a built
+      // index, the old MSD reader (SAX) against the robust one with its projection, and the deepest nesting
+      val ins = inputs
+      def nanos(f: () => Unit, rounds: Int = 7, warm: Int = 3): Vector[Long] = {
+        for (_ <- 0 until warm) f()
+        (0 until rounds).map { _ => val t0 = System.nanoTime; f(); System.nanoTime - t0 }.toVector.sorted
+      }
+      def ms(v: Long): Predef.String = f"${v / 1e6}%.1f ms"
+      def med(v: Vector[Long]): Long = v(v.size / 2)
+      println(s"[dataspeed] machine: ${System.getProperty("os.arch")} ${Runtime.getRuntime.availableProcessors} cores, Java ${System.getProperty("java.version")} (${System.getProperty("java.vm.name")}), -Xmx ${Runtime.getRuntime.maxMemory / (1L << 20)} MB")
+      for (fmt <- Seq("xml", "json", "toml", "ros")) {
+        val fs = ins.filter(_.fmt == fmt)
+        val bytes = fs.map(_.text.getBytes("UTF-8").length.toLong).sum
+        val toks = fs.map(i => parse(i).tokens).sum
+        val all = nanos(() => for (i <- fs) parse(i), rounds = 5, warm = 2)
+        val big = fs.maxBy(_.text.length)
+        val one = nanos(() => parse(big))
+        println(s"[dataspeed] $fmt corpus: ${fs.size} files, $bytes bytes, $toks tokens: median ${ms(med(all))}, max ${ms(all.last)} " +
+          s"(${ms(med(all) * 1000 / math.max(1L, bytes / 1000))} per MB); largest ${big.label} (${big.text.length} chars): median ${ms(med(one))}, max ${ms(one.last)}")
+      }
+      // generated 10,000-line files, one per format, against the one-second target
+      val gen = Seq(
+        Input("xml", "", "generated", "gen", "<system>\n" + (0 until 3333).map(i => s"  <memory_region name=\"m$i\" size=\"0x1000\" />\n  <!-- c$i -->\n  <protection_domain name=\"p$i\" domain=\"d\"><map mr=\"m$i\" vaddr=\"0x$i\" perms=\"rw\" /></protection_domain>\n").mkString + "</system>\n"),
+        Input("json", "Strict", "generated", "gen", "{\n" + (0 until 9998).map(i => s"  \"k$i\": [$i, \"s$i\", {\"a\": true}]").mkString(",\n") + "\n}\n"),
+        Input("toml", "", "generated", "gen", (0 until 2500).map(i => s"[t$i]\nname = \"n$i\"\nversion = \"1.$i\" # c\nfeatures = [\"a\", \"b\"]\n").mkString),
+        Input("ros", "Message", "generated", "gen", (0 until 5000).map(i => s"# doc $i\nint32[<=4] f$i [1, 2]\n").mkString))
+      for (g <- gen) {
+        val t = nanos(() => parse(g))
+        println(s"[dataspeed] ${g.fmt} generated ${g.text.count(_ == '\n')} lines (${g.text.length} chars): median ${ms(med(t))}, max ${ms(t.last)}")
+        assert(med(t) < 1000000000L, g.fmt)
+      }
+      // the largest AIR instance model (DF5: one second per 10 MB)
+      val air = ins.filter(i => i.fmt == "json" && i.label.endsWith("_Instance.json")).maxBy(_.text.length)
+      val ta = nanos(() => parse(air), rounds = 5, warm = 2)
+      val per10 = med(ta) * 10L * 1000000L / air.text.getBytes("UTF-8").length.toLong
+      // (the target holds on a machine other work does not saturate: with a load average at or over the core count, the
+      // timing is recorded with the load and not held to the target)
+      val load = java.lang.management.ManagementFactory.getOperatingSystemMXBean.getSystemLoadAverage
+      val cores = Runtime.getRuntime.availableProcessors
+      println(f"[dataspeed] AIR ${air.label} (${air.text.getBytes("UTF-8").length} bytes): median ${ms(med(ta))}, min ${ms(ta.head)}, max ${ms(ta.last)}, ${ms(per10)} per 10 MB (target 1000 ms; load average $load%.1f on $cores cores${if (load >= cores) ": not held to the target" else ""})")
+      if (load < cores) assert(per10 < 1000000000L)
+      // lookup latency on a built index (median of 10,000 calls)
+      def lat(label: Predef.String, f: Int => Unit): Unit = {
+        for (k <- 0 until 2000) f(k)
+        val v = (0 until 10000).map { k => val t0 = System.nanoTime; f(k); System.nanoTime - t0 }.toVector.sorted
+        println(s"[dataspeed] lookup $label: median ${v(v.size / 2)} ns, p99 ${v(v.size * 99 / 100)} ns")
+      }
+      val bigMsd = ins.filter(i => i.fmt == "xml" && i.text.contains("<system")).maxBy(_.text.length)
+      val xi = XmlSyntax.parse(SourceText.create(None(), String(bigMsd.text)), Reporter.create)
+      val names = xi.nodes.elements.filter(_.isElement.value).map(_.name).distinct.toVector
+      lat(s"xml elements(name) (${bigMsd.label}, ${xi.nodes.size} nodes)", k => xi.elements(names(k % names.size)))
+      lat("xml path(system/protection_domain[@name=...])", k => xi.path(String("system/memory_region")))
+      val ji = JsonSyntax.parse(SourceText.create(None(), String(air.text)), JsonMode.Strict, Reporter.create)
+      lat(s"json pointer (AIR, ${ji.values.size} values)", k => ji.pointer(String("/components/0/identifier")))
+      lat("json member (AIR root)", k => ji.member(ji.roots(0), String("components")))
+      val bigToml = ins.filter(_.fmt == "toml").maxBy(_.text.length)
+      val ti = TomlSyntax.parse(SourceText.create(None(), String(bigToml.text)), Reporter.create)
+      val paths = ti.keys.elements.map(k => k.path.elements.map(p => "\"" + p.value.replace("\"", "\\\"") + "\"").mkString(".")).toVector
+      lat(s"toml value(path) (${bigToml.label}, ${ti.keys.size} keys)", k => ti.value(String(paths(k % paths.size))))
+      lat("toml cargoDependencies", _ => ti.cargoDependencies)
+      // the old MSD reader against the robust one, on the corpus descriptions the old one reads
+      val msds = ins.filter(i => i.fmt == "xml" && i.corpus != "bundles" && i.text.contains("<system")).map(i => testRoot / i.label)
+      def oldMsd(f: Os.Path): Unit = try { org.sireum.hamr.codegen.microkit.plugins.reporting.MSDParser.parse(f, f.up, Reporter.create) } catch { case _: Throwable => }
+      val readable = msds.filter { f => try { org.sireum.hamr.codegen.microkit.plugins.reporting.MSDParser.parse(f, f.up, Reporter.create).nonEmpty.value } catch { case _: Throwable => false } }
+      val texts = readable.map(f => (f, f.read))
+      val tOld = nanos(() => for (f <- readable) oldMsd(f), rounds = 5, warm = 2)
+      val tNew = nanos(() => for ((f, t) <- texts) org.sireum.hamr.codegen.microkit.plugins.reporting.MsdLegacyProjection.project(
+        XmlSyntax.parse(SourceText.create(Some(f.name), t), Reporter.create), f.up, Reporter.create), rounds = 5, warm = 2)
+      println(s"[dataspeed] MSD (${readable.size} descriptions): old SAX reader median ${ms(med(tOld))} (with reads), robust parse and projection median ${ms(med(tNew))}")
+      // the deepest nesting in the corpus (for the nesting limit, §4)
+      def depthXml(i: Input): Int = {
+        val idx = XmlSyntax.parse(SourceText.create(None(), String(i.text)), Reporter.create)
+        val d = new Array[Int](idx.nodes.size.toInt)
+        var m = 0
+        for (nd <- idx.nodes.elements) { val k = nd.id.toInt; d(k) = if (L(nd.parent) >= 0) d(nd.parent.toInt) + 1 else 1; m = math.max(m, d(k)) }
+        m
+      }
+      def depthJson(i: Input): Int = {
+        val mode = if (i.mode == "HashComment") JsonMode.HashComment else if (i.mode == "Jsonc") JsonMode.Jsonc else JsonMode.Strict
+        val idx = JsonSyntax.parse(SourceText.create(None(), String(i.text)), mode, Reporter.create)
+        val d = new Array[Int](idx.values.size.toInt)
+        var m = 0
+        for (v <- idx.values.elements) { val k = v.id.toInt; d(k) = if (L(v.parent) >= 0) d(v.parent.toInt) + 1 else 1; m = math.max(m, d(k)) }
+        m
+      }
+      val dx = ins.filter(_.fmt == "xml").map(i => (depthXml(i), i.label)).maxBy(_._1)
+      val dj = ins.filter(_.fmt == "json").map(i => (depthJson(i), i.label)).maxBy(_._1)
+      println(s"[dataspeed] deepest nesting: XML ${dx._1} (${dx._2}), JSON ${dj._1} (${dj._2})")
+    }
   }
 }
