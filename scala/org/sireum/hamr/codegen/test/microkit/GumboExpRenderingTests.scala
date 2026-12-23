@@ -78,14 +78,19 @@ class GumboExpRenderingTests extends TestSuite with TestScratch {
     lib.read.value.replaceAll("\\s+", " ")
   }
 
-  // The library crate holds executable Rust (GUMBOX) before its `verus! {` block, Verus after.
+  // The library crate holds executable Rust (GUMBOX) before its `verus! {` block; the Verus spec
+  // functions live in data_inv's module for the library (plan step 8a)
   lazy val verusStart: Int = {
     val i = libText.indexOf("verus! {")
     assert(i >= 0, "no verus! block in the generated ExpLib crate")
     i
   }
   lazy val rustText: Predef.String = libText.substring(0, verusStart)
-  lazy val verusText: Predef.String = libText.substring(verusStart)
+  lazy val verusText: Predef.String = {
+    val lib = generated / "crates" / "data_inv" / "src" / "libraries" / "ExpLib.rs"
+    assert(lib.exists, s"$lib was not generated")
+    lib.read.value.replaceAll("\\s+", " ")
+  }
 
   def assertRendered(text: Predef.String, kind: Predef.String, fn: Predef.String, expected: Predef.String): Unit = {
     if (!text.contains(expected)) {

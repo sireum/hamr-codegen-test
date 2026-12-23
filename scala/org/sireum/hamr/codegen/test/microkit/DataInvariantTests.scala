@@ -6,7 +6,7 @@ package org.sireum.hamr.codegen.test.microkit
 // models/DataInvariants/sysml has no GUMBO library, a struct with an invariant (Temp), an array
 // of it (Temps, also used directly as a port), and a struct holding that array with an invariant
 // of its own (Reading).  models/DataInvariants/sysml-libcall has an invariant that calls a GUMBO
-// library function, which codegen rejects until the library specs move into data_inv (step 8).
+// library function: data_inv takes it since plan step 8a, data_inv_exec's checker not until 8c.
 // sysml-names and sysml-clash cover names (Codex's review of step 1): an enum path of a package
 // that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
 // GUMBO library named data_inv.  sysml-witness and sysml-witness-infeasible cover the witness
@@ -191,14 +191,72 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(check.ok, s"make check failed:\n${check.out}\n${check.err}")
   }
 
-  "an invariant that calls a GUMBO library function is a positioned codegen error" in {
+  // plan step 8a: data_inv takes an invariant that calls a GUMBO library function (the library's
+  // specs live in data_inv), but its executable checker can't call one until 8c
+  "an invariant that calls a GUMBO library function: data_inv takes it, its checker is a positioned error" in {
     val r = runCodegen(libCallDir, "dil", scratch / "libcall")
-    val errs = r.errors.elements.filter(m => m.text.value.contains("calls GUMBO library function"))
-    assert(errs.size == 1, s"expected one library-call error, got: ${r.errors}")
+    assert(!r.errors.elements.exists(m => m.text.value.contains("calls GUMBO library function")),
+      s"data_inv still rejects the library call: ${r.errors}")
+    val errs = r.errors.elements.filter(m => m.text.value.contains("can't be checked at run time yet: a call"))
+    assert(errs.size == 1, s"expected one checker error, got: ${r.errors}")
     val e = errs(0)
     assert(e.text.value.contains("Data invariant NonNegative of DataInvariantsLibCall::Level"), e.text.value)
-    assert(e.text.value.contains("LevelLib::nonNegative"), e.text.value)
     assert(e.posOpt.nonEmpty, "the error has no position")
+    assert(r.errors.size == 1, s"expected no other error, got: ${r.errors}")
+  }
+
+  // Codex implementation review of 8a, P2: the clause calls data_inv's own module for the library.
+  // Codegen writes nothing after an error, and until plan step 8c the model's checker is one: the
+  // reporter below turns that one expected error into a warning, so that the crates are written.
+  class CheckerCallErrorAsWarning(inner: Reporter) extends Reporter {
+    var downgraded: ISZ[org.sireum.message.Message] = ISZ()
+    def messages: ISZ[org.sireum.message.Message] = inner.messages
+    def ignore: B = inner.ignore
+    def setIgnore(newIgnore: B): Unit = inner.setIgnore(newIgnore)
+    def setMessages(newMessages: ISZ[org.sireum.message.Message]): Unit = inner.setMessages(newMessages)
+    def timing(desc: String, timeInMs: Z): Unit = inner.timing(desc, timeInMs)
+    override def error(posOpt: Option[org.sireum.message.Position], kind: String, message: String): Unit = {
+      if (message.value.contains("can't be checked at run time yet: a call")) {
+        downgraded = downgraded :+ org.sireum.message.Message(org.sireum.message.Level.Error, posOpt, kind, message)
+        inner.warn(posOpt, kind, message)
+      } else {
+        inner.error(posOpt, kind, message)
+      }
+    }
+    def $clonable: Boolean = false
+    def $clonable_=(b: Boolean): org.sireum.$internal.MutableMarker = this
+    def $owned: Boolean = false
+    def $owned_=(b: Boolean): org.sireum.$internal.MutableMarker = this
+    def $clone: org.sireum.$internal.MutableMarker = this
+    def string: String = "CheckerCallErrorAsWarning"
+  }
+
+  "an invariant that calls a GUMBO library function: data_inv's predicate calls its library module, and verifies" in {
+    val out = scratch / "libcall-crates"
+    out.removeAll()
+    val opts = MicrokitTests.baseOptions(
+      workspaceRootDir = Some(libCallDir.canon.value),
+      packageName = Some("dil"),
+      outputDir = Some(out.canon.value),
+      slangOutputDir = Some((out / "slang").value),
+      slangOutputCDir = Some((out / "c").value),
+      sel4OutputDir = Some((out / "microkit").value))
+    val reporter = new CheckerCallErrorAsWarning(Reporter.create)
+    val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT,
+      CodegenReporting.emptyToolReport, Map.empty)
+    CodeGen.codeGen(loadModel(libCallDir, "dil"), T, opts,
+      ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
+      store, reporter, (_, _) => 0, _ => 0, (_, _) => 0, (_, _) => 0)
+    assert(reporter.downgraded.size == 1, s"expected the one checker error, got: ${reporter.downgraded}")
+    assert(!reporter.hasError, s"other errors: ${reporter.errors}")
+    val crates = out / "microkit" / "crates"
+    val pred = squash(crates / "data_inv" / "src" / "DataInvariantsLibCall.rs")
+    assert(pred.contains("crate::libraries::LevelLib::nonNegative_spec(value.amount)"), pred)
+    assert(squash(crates / "data_inv" / "src" / "libraries" / "LevelLib.rs").contains("pub open spec fn nonNegative_spec(x: i32) -> bool"))
+    if (proc"which cargo-verus".run().ok) {
+      val (ok, text) = make(crates / "data_inv", "verus")
+      assert(ok, s"make verus failed in data_inv:\n$text")
+    }
   }
 
   // models/DataInvariants/sysml-names (Codex step 1 review): an enum path of a package that also
@@ -560,9 +618,10 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(!fixme.exists, "a Cargo.toml_fixme was written")
     assert(squash(cargo).contains("""# BEGIN MARKER GUMBO CARGO DEPENDENCIES data_inv = { path = "../data_inv" } data_inv_exec = { path = "../data_inv_exec" } # END MARKER GUMBO CARGO DEPENDENCIES"""),
       cargo.read.value)
-    // a dependency the user added by hand would be declared twice: an error naming the line, no _fixme
+    // a dependency the user added by hand, unlike the region's (an identical entry moves into the region,
+    // plan step 8a), would be declared twice: an error naming the line, no _fixme
     cargo.writeOver(String(cargo.read.value.replaceAll("(?s)# BEGIN MARKER GUMBO CARGO DEPENDENCIES.*# END MARKER GUMBO CARGO DEPENDENCIES\n", "")
-      .replace("[dependencies]\n", "[dependencies]\ndata_inv = { path = \"../data_inv\" }\n")))
+      .replace("[dependencies]\n", "[dependencies]\ndata_inv = { path = \"../../data_inv\" }\n")))
     val hand = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out, clean = false)
     assert(hand.errors.elements.exists(m => m.text.value.contains("declares `data_inv` by hand")), s"no duplicate-key error: ${hand.errors}")
     assert(!fixme.exists, "a Cargo.toml_fixme was written")

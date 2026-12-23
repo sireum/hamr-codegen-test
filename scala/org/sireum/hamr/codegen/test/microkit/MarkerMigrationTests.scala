@@ -10,11 +10,15 @@ package org.sireum.hamr.codegen.test.microkit
 // in attribute syntax) and isolate-ethernet's ArduPilot (plain Rust).  The other cases are small
 // texts.  Results are checked to keep every existing line, in order, and, where it matters, are
 // verified with Verus when `verus` is on the PATH (cancelled otherwise).
+//
+// Plan step 8a adds MarkerMigration.relocate (moving a GUMBO library's developer functions out of
+// a lib.rs generated before that step; GumboLibraryTests runs it through the writer on a real
+// one) and the adoption of a manifest entry an older codegen wrote outside the region.
 
 import org.sireum._
 import org.sireum.hamr.codegen.CodeGen
 import org.sireum.hamr.codegen.common.StringUtil
-import org.sireum.hamr.codegen.common.containers.{Marker, PlaceholderMarker}
+import org.sireum.hamr.codegen.common.containers.{Marker, PlaceholderMarker, RelocateMove}
 import org.sireum.hamr.codegen.common.util.ResourceUtil
 import org.sireum.hamr.codegen.microkit.util.MarkerMigration
 import org.sireum.message.Reporter
@@ -414,7 +418,7 @@ class MarkerMigrationTests extends TestSuite with TestScratch {
   }
 
   "Cargo.toml: a hand-added key is an error naming its line; a TOML form the scan can misread falls back" in {
-    val hand = migrate("Cargo.toml", "[dependencies]\ndata_inv = { path = \"../data_inv\" }\n", generatedToml)
+    val hand = migrate("Cargo.toml", "[dependencies]\ndata_inv = { path = \"../../data_inv\" }\n", generatedToml)
     assert(hand.fatal && hand.reasons.string.value.contains("line 2 declares `data_inv` by hand"), hand.reasons.string)
     // Codex's counterexamples: a header inside a multiline string, and a subtable of the key
     val multiline = migrate("Cargo.toml", "[package]\ndescription = \"\"\"\n[dependencies]\n\"\"\"\n\n[dependencies.data]\npath = \"../data\"\n", generatedToml)
@@ -491,5 +495,168 @@ class MarkerMigrationTests extends TestSuite with TestScratch {
     val r = writeOver(f, Some(existing), "verus! {\nfn notify()\n{\n}\n// BEGIN MARKER STATE VARS\n// END MARKER STATE VARS\n}\n")
     assert(r.errors.elements.exists(m => m.text.value.contains("no longer generates") && m.text.value.contains("MARKER NOTIFY REQUIRES (lines 4-6)")), r.errors.string)
     assert(f.read.value == existing)
+  }
+
+  // ---- plan step 8a ----
+
+  "Cargo.toml: an entry exactly as the region declares it moves into the region (plan step 8a)" in {
+    // spacing aside, as an older codegen wrote a library crate's callee entries outside the region
+    val existing = "[dependencies]\ndata = { path = \"../data\" }\ndata_inv = {path=\"../data_inv\"}\nmine = \"1\"\n"
+    val after = migrated("Cargo.toml", existing, generatedToml)
+    assert(after == "[dependencies]\ndata = { path = \"../data\" }\nmine = \"1\"\n# BEGIN MARKER GUMBO CARGO DEPENDENCIES\ndata_inv = { path = \"../data_inv\" }\n# END MARKER GUMBO CARGO DEPENDENCIES\n", after)
+  }
+
+  val libHeader: Predef.String =
+    """#![cfg_attr(not(test), no_std)]
+      |
+      |use data::*;
+      |use vstd::prelude::*;
+      |
+      |macro_rules! implies {
+      |  ($lhs: expr, $rhs: expr) => {
+      |    !$lhs || $rhs
+      |  };
+      |}
+      |
+      |// BEGIN MARKER GUMBO RUST MARKER
+      |pub fn f(x: i32) -> bool { f__developer_gumbox(x) }
+      |// END MARKER GUMBO RUST MARKER
+      |
+      |verus! {
+      |
+      |  // BEGIN MARKER GUMBO VERUS MARKER
+      |  pub open spec fn f_spec(x: i32) -> bool { f__developer_verus(x) }
+      |  pub open spec fn g_spec(x: i32) -> bool { x > 0 }
+      |  // END MARKER GUMBO VERUS MARKER
+      |""".stripMargin
+
+  val devVerus: Predef.String =
+    """
+      |  /// Developer-supplied Verus realization of f.
+      |  #[verifier::opaque]
+      |  pub open spec fn f__developer_verus(x: i32) -> (res: bool)
+      |  {
+      |    g_spec(x) && x < 10
+      |  }
+      |""".stripMargin
+
+  val devGumbox: Predef.String =
+    """
+      |  pub exec fn f__developer_gumbox(x: i32) -> (res: bool)
+      |    ensures
+      |      res == f__developer_verus(x),
+      |  {
+      |    x > 0 && x < 10
+      |  }
+      |""".stripMargin
+
+  def libText(dev: Predef.String): Predef.String = s"$libHeader$dev\n}\n"
+
+  val moveVerus: RelocateMove = RelocateMove(fnName = "f__developer_verus", dstPath = "/d/data_inv/f.developer_verus.rs",
+    header = "// HEADER V", otherCrate = T)
+  val moveGumbox: RelocateMove = RelocateMove(fnName = "f__developer_gumbox", dstPath = "/d/L/f.developer_gumbox.rs",
+    header = "// HEADER G", otherCrate = F)
+
+  def relocate(text: Predef.String, moves: Seq[RelocateMove], exists: Seq[Boolean] = Seq()): MarkerMigration.Relocation =
+    MarkerMigration.relocate(source = String(text), moves = ISZ(moves: _*), libraries = ISZ(String("Other")),
+      dstExists = ISZ((if (exists.isEmpty) moves.map(_ => false) else exists).map(b => B(b)): _*),
+      dstShown = ISZ(moves.map(m => String(s"shown/${m.fnName}")): _*))
+
+  "relocate: both developer functions move with their docs and attributes, each leaving a comment" in {
+    val r = relocate(libText(devVerus + devGumbox), Seq(moveVerus, moveGumbox))
+    assert(r.errors.isEmpty, r.errors.string)
+    val src = r.sourceOpt.get.value
+    assert(!src.contains("fn f__developer_verus") && !src.contains("fn f__developer_gumbox"), src)
+    assert(!src.contains("#[verifier::opaque]") && !src.contains("/// Developer-supplied"), src)
+    assert(src.contains("\n  // f__developer_verus moved to shown/f__developer_verus by HAMR codegen\n"), src)
+    assert(src.contains("\n  // f__developer_gumbox moved to shown/f__developer_gumbox by HAMR codegen\n"), src)
+    // the regions and everything else are untouched
+    assert(src.startsWith(libHeader), src)
+    val created = r.created.elements.map(c => (c._1.value, c._2.value)).toMap
+    assert(created("/d/data_inv/f.developer_verus.rs") ==
+      "// HEADER V\n\nverus! {\n\n  /// Developer-supplied Verus realization of f.\n  #[verifier::opaque]\n  pub open spec fn f__developer_verus(x: i32) -> (res: bool)\n  {\n    g_spec(x) && x < 10\n  }\n}\n",
+      created("/d/data_inv/f.developer_verus.rs"))
+    assert(created("/d/L/f.developer_gumbox.rs").contains("verus! {\n\n  pub exec fn f__developer_gumbox(x: i32) -> (res: bool)\n    ensures"),
+      created("/d/L/f.developer_gumbox.rs"))
+  }
+
+  "relocate: nothing to move when the functions aren't there (only in a comment, or in a region)" in {
+    val commented = libText("\n  /* pub open spec fn f__developer_verus(x: i32) -> bool { true } */\n")
+    val r = relocate(commented, Seq(moveVerus))
+    assert(r.errors.isEmpty && r.sourceOpt.isEmpty && r.created.isEmpty, r.string)
+    val inRegion = libText("").replace("pub open spec fn g_spec", "pub open spec fn f__developer_verus")
+    val r2 = relocate(inRegion, Seq(moveVerus))
+    assert(r2.errors.isEmpty && r2.sourceOpt.isEmpty, r2.string)
+  }
+
+  "relocate: defined twice, defined in both places, outside verus!, or an unterminated comment is an error" in {
+    val twice = relocate(libText(devVerus + devVerus), Seq(moveVerus))
+    assert(twice.sourceOpt.isEmpty && twice.errors.string.value.contains("f__developer_verus is defined 2 times"), twice.errors.string)
+    val both = relocate(libText(devVerus), Seq(moveVerus), Seq(true))
+    assert(both.errors.string.value.contains("f__developer_verus is defined both here (line") &&
+      both.errors.string.value.contains("and in shown/f__developer_verus; delete the one here"), both.errors.string)
+    val outside = relocate(s"$libHeader\n}\n$devGumbox", Seq(moveGumbox))
+    assert(outside.errors.string.value.contains("inside the file") && outside.errors.string.value.contains("verus! block"), outside.errors.string)
+    val open = relocate(libText(devVerus) + "/* unterminated\n", Seq(moveVerus))
+    assert(open.errors.string.value.contains("unterminated comment or string literal"), open.errors.string)
+    val sharedLine = relocate(libText(devVerus.replace("  }\n", "  } pub open spec fn h() -> bool { true }\n")), Seq(moveVerus))
+    assert(sharedLine.errors.string.value.contains("something follows its `}`"), sharedLine.errors.string)
+  }
+
+  "relocate: a function moving to another crate takes nothing of the file along (Codex plan review, P2)" in {
+    // a helper of lib.rs, an import, a crate:: path, a glob use, and the file's macro
+    val helper = libText(devVerus.replace("g_spec(x) && x < 10", "small(x)") +
+      "\n  pub open spec fn small(x: i32) -> bool { x < 10 }\n")
+    val rh = relocate(helper, Seq(moveVerus))
+    assert(rh.sourceOpt.isEmpty && rh.errors.string.value.contains("f__developer_verus uses `small`, which this file defines or imports"), rh.errors.string)
+    val imported = libText(devVerus.replace("g_spec(x) && x < 10", "lemma_ok(x)")).replace("use vstd::prelude::*;\n", "use vstd::prelude::*;\nuse other::lemma_ok;\n")
+    val ri = relocate(imported, Seq(moveVerus))
+    assert(ri.errors.string.value.contains("uses `lemma_ok`"), ri.errors.string)
+    val cratePath = relocate(libText(devVerus.replace("g_spec(x) && x < 10", "crate::g_spec(x)")), Seq(moveVerus))
+    assert(cratePath.errors.string.value.contains("has a `crate::` path"), cratePath.errors.string)
+    val glob = relocate(libText(devVerus).replace("use vstd::prelude::*;\n", "use vstd::prelude::*;\nuse other::*;\n"), Seq(moveVerus))
+    assert(glob.errors.string.value.contains("has `use other::*;`"), glob.errors.string)
+    val macroUse = relocate(libText(devVerus.replace("g_spec(x) && x < 10", "implies!(x > 0, x < 10)")), Seq(moveVerus))
+    assert(macroUse.errors.string.value.contains("uses `implies`"), macroUse.errors.string)
+    // the same helper is fine for a move within the crate
+    val gumboxHelper = libText(devGumbox.replace("x > 0 && x < 10", "small_exec(x)") + "\n  pub fn small_exec(x: i32) -> bool { x < 10 }\n")
+    val rg = relocate(gumboxHelper, Seq(moveGumbox))
+    assert(rg.errors.isEmpty && rg.sourceOpt.nonEmpty, rg.errors.string)
+    // and the other developer functions moving along don't count
+    val rb = relocate(libText(devVerus.replace("g_spec(x) && x < 10", "h__developer_verus(x)") +
+      "\n  pub open spec fn h__developer_verus(x: i32) -> bool { x < 10 }\n"),
+      Seq(moveVerus, RelocateMove(fnName = "h__developer_verus", dstPath = "/d/data_inv/h.rs", header = "// H", otherCrate = T)))
+    assert(rb.errors.isEmpty && rb.created.size == 2, rb.errors.string)
+  }
+
+  "relocate: an attribute or doc comment that would stay behind is an error (Codex implementation review, P1)" in {
+    // the attribute belongs to the function across a blank line or a comment, and may span lines
+    for ((above, why) <- Seq(
+      ("\n  #[verifier::external_body]\n\n", "is separated from it by blank lines or comments"),
+      ("\n  #[verifier::external_body]\n  // note\n", "is separated from it by blank lines or comments"),
+      ("\n  /// the doc\n\n", "is separated from it by blank lines or comments"),
+      ("\n  #[verifier::rlimit(\n    20)]\n", "an attribute spanning lines"))) {
+      val r = relocate(libText(above + devGumbox.substring(1)), Seq(moveGumbox))
+      assert(r.sourceOpt.isEmpty && r.created.isEmpty && r.errors.string.value.contains(why), s"$above: ${r.errors}")
+    }
+  }
+
+  "relocate: an aliased import, an absolute path or a library crate's path is an error (Codex implementation review, P2)" in {
+    val alias = relocate(libText(devVerus.replace("(x: i32) -> (res: bool)", "(x: Alias) -> (res: bool)"))
+      .replace("use vstd::prelude::*;\n", "use vstd::prelude::*;\nuse data::Pkg::T as Alias;\n"), Seq(moveVerus))
+    assert(alias.errors.string.value.contains("uses `Alias`"), alias.errors.string)
+    val absolute = relocate(libText(devVerus.replace("g_spec(x) && x < 10", "::Other::g_spec(x)")), Seq(moveVerus))
+    assert(absolute.errors.string.value.contains("names the crate `::Other`"), absolute.errors.string)
+    val libPath = relocate(libText(devVerus.replace("g_spec(x) && x < 10", "Other::g_spec(x)")), Seq(moveVerus))
+    assert(libPath.errors.string.value.contains("calls `Other::g_spec` through the library crate") &&
+      libPath.errors.string.value.contains("crate::libraries::Other::g_spec"), libPath.errors.string)
+    // a path to a crate data_inv depends on, and a type of a package named like a library, are fine
+    val fine = relocate(libText(devVerus.replace("g_spec(x) && x < 10", "::vstd::prelude::true_spec(x) && Other::Kind::A == Other::Kind::A")), Seq(moveVerus))
+    assert(fine.errors.isEmpty, fine.errors.string)
+  }
+
+  "Cargo.toml: an entry that differs only inside its quotes is not the region's (Codex implementation review, P2)" in {
+    val r = migrate("Cargo.toml", "[dependencies]\ndata_inv = { path = \"../data _inv\" }\n", generatedToml)
+    assert(r.fatal && r.reasons.string.value.contains("line 2 declares `data_inv` by hand"), r.reasons.string)
   }
 }
