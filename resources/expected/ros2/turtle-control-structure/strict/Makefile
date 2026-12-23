@@ -95,7 +95,7 @@ build-ros2:
 
 test: check-ros2
 	bash -c "$(SOURCE_BASE) && colcon build --cmake-args -DBUILD_TESTING=ON && colcon test-result --delete-yes > /dev/null && colcon test && colcon test-result --verbose"
-	@bash -c "$(SOURCE_BASE) && colcon test-result" | grep -q '^Summary: [1-9]' || { echo "ERROR: no test ran: no package here defines a test."; exit 1; }
+	@bash -c "$(SOURCE_BASE) && colcon test-result" | grep -q '^Summary: [1-9]' || { echo "ERROR: no test ran: no package here defines a test (a C++ node's test is src/$(ROS2_PKG)/test/<node>_test.cpp)."; exit 1; }
 
 check-terminal:
 	@test -n "$(TERMINAL_EXEC)" || { echo "ERROR: NODE_TERMINAL=$(NODE_TERMINAL) is not supported; use gnome-terminal or terminator, or run 'make launch', which needs no terminal program."; exit 1; }

@@ -123,10 +123,13 @@ private:
 
     std::queue<MsgType> infrastructureIn_current_tempWstatus;
     std::queue<MsgType> applicationIn_current_tempWstatus;
+    hamr::LogThrottle absentLog_current_tempWstatus_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_interface_failure;
     std::queue<MsgType> applicationIn_interface_failure;
+    hamr::LogThrottle absentLog_interface_failure_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_internal_failure;
     std::queue<MsgType> applicationIn_internal_failure;
+    hamr::LogThrottle absentLog_internal_failure_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_monitor_mode;
     std::queue<MsgType> applicationOut_monitor_mode;

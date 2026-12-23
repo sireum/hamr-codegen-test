@@ -80,11 +80,22 @@ public:
     std::function<void(fanOut_consumer1 &, const char *)> post;
 
     //=================================================
+    //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
+    //=================================================
+    // The event of myInteger that the running entry point (call_myInteger's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<fan_in_fan_out_system_cpp_pkg_interfaces::msg::Integer64> frozen_myInteger() const {
+        return frozenEvent_myInteger_;
+    }
+
+    //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // myInteger: runs the port's handler on the event, as its subscription does
+    // myInteger: runs the port's handler on the event, as its subscription does (meanwhile frozen_myInteger() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myInteger(const fan_in_fan_out_system_cpp_pkg_interfaces::msg::Integer64 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<fan_in_fan_out_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::optional<fan_in_fan_out_system_cpp_pkg_interfaces::msg::Integer64>(value));
             node_->testObserve(false, "myInteger");
             node_->handle_myInteger(std::make_shared<fan_in_fan_out_system_cpp_pkg_interfaces::msg::Integer64>(value));
             node_->testObserve(true, "myInteger");
@@ -113,6 +124,7 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<fan_in_fan_out_system_cpp_pkg_interfaces::msg::Integer64> frozenEvent_myInteger_;  // the event of the running call_myInteger (frozen_myInteger)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

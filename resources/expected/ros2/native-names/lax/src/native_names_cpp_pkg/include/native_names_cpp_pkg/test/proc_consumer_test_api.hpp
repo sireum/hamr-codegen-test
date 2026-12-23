@@ -80,11 +80,36 @@ public:
     std::function<void(proc_consumer &, const char *)> post;
 
     //=================================================
+    //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
+    //=================================================
+    // The event of turtlePose that the running entry point (call_turtlePose's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<turtlesim::msg::Pose> frozen_turtlePose() const {
+        return frozenEvent_turtlePose_;
+    }
+
+    // The event of geometryPose that the running entry point (call_geometryPose's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<geometry_msgs::msg::Pose> frozen_geometryPose() const {
+        return frozenEvent_geometryPose_;
+    }
+
+    // The event of ownPose that the running entry point (call_ownPose's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<native_names_cpp_pkg_interfaces::msg::Pose> frozen_ownPose() const {
+        return frozenEvent_ownPose_;
+    }
+
+    //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // turtlePose: runs the port's handler on the event, as its subscription does
+    // turtlePose: runs the port's handler on the event, as its subscription does (meanwhile frozen_turtlePose() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_turtlePose(const turtlesim::msg::Pose &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<turtlesim::msg::Pose>> event_turtlePose(frozenEvent_turtlePose_, std::optional<turtlesim::msg::Pose>(value));
+            hamr::ScopedValue<std::optional<geometry_msgs::msg::Pose>> event_geometryPose(frozenEvent_geometryPose_, std::nullopt);
+            hamr::ScopedValue<std::optional<native_names_cpp_pkg_interfaces::msg::Pose>> event_ownPose(frozenEvent_ownPose_, std::nullopt);
             node_->testObserve(false, "turtlePose");
             node_->handle_turtlePose(std::make_shared<turtlesim::msg::Pose>(value));
             node_->testObserve(true, "turtlePose");
@@ -92,9 +117,13 @@ public:
         });
     }
 
-    // geometryPose: runs the port's handler on the event, as its subscription does
+    // geometryPose: runs the port's handler on the event, as its subscription does (meanwhile frozen_geometryPose() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_geometryPose(const geometry_msgs::msg::Pose &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<turtlesim::msg::Pose>> event_turtlePose(frozenEvent_turtlePose_, std::nullopt);
+            hamr::ScopedValue<std::optional<geometry_msgs::msg::Pose>> event_geometryPose(frozenEvent_geometryPose_, std::optional<geometry_msgs::msg::Pose>(value));
+            hamr::ScopedValue<std::optional<native_names_cpp_pkg_interfaces::msg::Pose>> event_ownPose(frozenEvent_ownPose_, std::nullopt);
             node_->testObserve(false, "geometryPose");
             node_->handle_geometryPose(std::make_shared<geometry_msgs::msg::Pose>(value));
             node_->testObserve(true, "geometryPose");
@@ -102,9 +131,13 @@ public:
         });
     }
 
-    // ownPose: runs the port's handler on the event, as its subscription does
+    // ownPose: runs the port's handler on the event, as its subscription does (meanwhile frozen_ownPose() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_ownPose(const native_names_cpp_pkg_interfaces::msg::Pose &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<turtlesim::msg::Pose>> event_turtlePose(frozenEvent_turtlePose_, std::nullopt);
+            hamr::ScopedValue<std::optional<geometry_msgs::msg::Pose>> event_geometryPose(frozenEvent_geometryPose_, std::nullopt);
+            hamr::ScopedValue<std::optional<native_names_cpp_pkg_interfaces::msg::Pose>> event_ownPose(frozenEvent_ownPose_, std::optional<native_names_cpp_pkg_interfaces::msg::Pose>(value));
             node_->testObserve(false, "ownPose");
             node_->handle_ownPose(std::make_shared<native_names_cpp_pkg_interfaces::msg::Pose>(value));
             node_->testObserve(true, "ownPose");
@@ -133,6 +166,9 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<turtlesim::msg::Pose> frozenEvent_turtlePose_;  // the event of the running call_turtlePose (frozen_turtlePose)
+    std::optional<geometry_msgs::msg::Pose> frozenEvent_geometryPose_;  // the event of the running call_geometryPose (frozen_geometryPose)
+    std::optional<native_names_cpp_pkg_interfaces::msg::Pose> frozenEvent_ownPose_;  // the event of the running call_ownPose (frozen_ownPose)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

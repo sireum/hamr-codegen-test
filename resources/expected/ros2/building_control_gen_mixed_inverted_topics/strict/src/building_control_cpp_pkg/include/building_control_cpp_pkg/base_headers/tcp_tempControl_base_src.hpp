@@ -162,6 +162,7 @@ private:
 
     std::queue<MsgType> infrastructureIn_currentTemp;
     std::queue<MsgType> applicationIn_currentTemp;
+    hamr::LogThrottle absentLog_currentTemp_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_fanAck;
     std::queue<MsgType> applicationIn_fanAck;
     std::queue<MsgType> infrastructureIn_setPoint;

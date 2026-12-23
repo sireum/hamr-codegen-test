@@ -71,16 +71,29 @@ overwrites:
   the export off, build with `--cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=OFF`.
 - Everything under `base_code/` and `base_headers/` -- the base classes, which hold the ports and
   the dispatch, the C++ nodes' constructors (`<node>_ctor.cpp`), the shared support and
-  message-printing headers, and the runners -- is regenerated on every run: do not edit it.
+  message-printing headers, and the runners -- is regenerated on every run, and so are the
+  test APIs under `include/urgency_cpp_pkg/test/`: do not edit them.
 - Each C++ node is built as a library, `<node>_lib` (the base class, the constructor and your
-  code), and an executable, `<node>_exe`, with only the runner's `main`.  A test of the node links
-  the library: add it in the `CMakeLists.txt` block, under `if(BUILD_TESTING)`.
+  code), and an executable, `<node>_exe`, with only the runner's `main`.
+- A node's unit test is a GoogleTest file you write,
+  `src/urgency_cpp_pkg/test/<node>_test.cpp`.  When the file exists, the generated
+  `CMakeLists.txt` builds it as the target `<node>_test` (do not define that target
+  yourself), linking the node's library, and runs it in an isolated ROS domain.  It
+  includes the node's test API, `urgency_cpp_pkg/test/<node>_test_api.hpp`, whose class
+  `<node>_test_access` constructs the node in test mode under the test's own context
+  (`hamr::TestContext`): outputs are captured instead of published, and no executor, timer or
+  dispatch thread runs the node.  The test puts inputs as arrivals (`put_<port>`,
+  `put_concrete_inputs`), calls entry points, which run the production dispatch (`call_<port>`,
+  `dispatch_<port>`, `call_timeTriggered`), and reads the outputs (`get_<port>`, `captured_<port>`)
+  and each call's `hamr::TestResult`.  `set(<node>_TEST_LIBRARIES ...)` in the `CMakeLists.txt`
+  block links more, such as another node's library for a test of two node types.  `make test`
+  builds and runs the tests.
 - What a node package needs beyond the generated code goes between the markers of its
   `package.xml` (`<depend>`) and `CMakeLists.txt`; codegen preserves those blocks.  The
   `CMakeLists.txt` block comes before the node targets: there go `find_package` calls, a
   node's extra sources and libraries as `set(<node>_EXTRA_SOURCES src/user_code/helper.cpp)`
   and `set(<node>_EXTRA_LIBRARIES ...)` (the generated targets add them to the node's
-  library), and tests, under `if(BUILD_TESTING)`.
+  library), and a node test's `set(<node>_TEST_LIBRARIES ...)`.
 
 ## Manual Steps
 

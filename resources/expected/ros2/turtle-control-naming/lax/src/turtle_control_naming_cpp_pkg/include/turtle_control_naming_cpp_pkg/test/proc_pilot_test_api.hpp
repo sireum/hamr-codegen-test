@@ -82,6 +82,18 @@ public:
     //=================================================
     //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
     //=================================================
+    // The event of speed that the running entry point (call_speed's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::WheelSpeed> frozen_speed() const {
+        return frozenEvent_speed_;
+    }
+
+    // The event of overspeed that the running entry point (call_overspeed's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::Empty> frozen_overspeed() const {
+        return frozenEvent_overspeed_;
+    }
+
     // The latched data of pose that the running entry point reads (none: nothing arrived)
     std::optional<turtlesim::msg::Pose> frozen_pose() {
         if (!node_->pose_msg_holder) {
@@ -106,9 +118,12 @@ public:
     //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // speed: runs the port's handler on the event, as its subscription does
+    // speed: runs the port's handler on the event, as its subscription does (meanwhile frozen_speed() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_speed(const turtle_control_naming_cpp_pkg_interfaces::msg::WheelSpeed &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::WheelSpeed>> event_speed(frozenEvent_speed_, std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::WheelSpeed>(value));
+            hamr::ScopedValue<std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::Empty>> event_overspeed(frozenEvent_overspeed_, std::nullopt);
             node_->testObserve(false, "speed");
             node_->handle_speed(std::make_shared<turtle_control_naming_cpp_pkg_interfaces::msg::WheelSpeed>(value));
             node_->testObserve(true, "speed");
@@ -116,9 +131,12 @@ public:
         });
     }
 
-    // overspeed: runs the port's handler on the event, as its subscription does
+    // overspeed: runs the port's handler on the event, as its subscription does (meanwhile frozen_overspeed() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_overspeed() {
         return run([&]() {
+            hamr::ScopedValue<std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::WheelSpeed>> event_speed(frozenEvent_speed_, std::nullopt);
+            hamr::ScopedValue<std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::Empty>> event_overspeed(frozenEvent_overspeed_, std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::Empty>(turtle_control_naming_cpp_pkg_interfaces::msg::Empty()));
             node_->testObserve(false, "overspeed");
             node_->event_handle_overspeed(std::make_shared<turtle_control_naming_cpp_pkg_interfaces::msg::Empty>());
             node_->testObserve(true, "overspeed");
@@ -197,6 +215,8 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::WheelSpeed> frozenEvent_speed_;  // the event of the running call_speed (frozen_speed)
+    std::optional<turtle_control_naming_cpp_pkg_interfaces::msg::Empty> frozenEvent_overspeed_;  // the event of the running call_overspeed (frozen_overspeed)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

@@ -91,8 +91,10 @@ dispatch_baseline_cpp_pkg_interfaces::msg::Empty proc_psink_base::get_e() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "e", applicationIn_e);
     if (applicationIn_e.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_e: port e holds no value for this dispatch (see has_e); returning a default");
+        if (absentLog_e_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_e: port e holds no value for this dispatch (see has_e); returning a default");
+        }
         testFailure("get_e: port e holds no value for this dispatch");
         return dispatch_baseline_cpp_pkg_interfaces::msg::Empty();
     }
@@ -113,8 +115,10 @@ dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 proc_psink_base::get_r() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "r", applicationIn_r);
     if (applicationIn_r.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_r: port r holds no value for this dispatch (see has_r); returning a default");
+        if (absentLog_r_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_r: port r holds no value for this dispatch (see has_r); returning a default");
+        }
         testFailure("get_r: port r holds no value for this dispatch");
         return dispatch_baseline_cpp_pkg_interfaces::msg::Integer32();
     }
@@ -135,8 +139,10 @@ dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 proc_psink_base::get_d() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "d", applicationIn_d);
     if (applicationIn_d.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_d: port d holds no value for this dispatch (see has_d); returning a default");
+        if (absentLog_d_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_d: port d holds no value for this dispatch (see has_d); returning a default");
+        }
         testFailure("get_d: port d holds no value for this dispatch");
         return dispatch_baseline_cpp_pkg_interfaces::msg::Integer32();
     }

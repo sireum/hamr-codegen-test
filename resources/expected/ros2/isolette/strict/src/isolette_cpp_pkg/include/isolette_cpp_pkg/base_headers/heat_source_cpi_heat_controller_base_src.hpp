@@ -112,6 +112,7 @@ private:
 
     std::queue<MsgType> infrastructureIn_heat_control;
     std::queue<MsgType> applicationIn_heat_control;
+    hamr::LogThrottle absentLog_heat_control_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_heat_out;
     std::queue<MsgType> applicationOut_heat_out;

@@ -124,10 +124,13 @@ private:
 
     std::queue<MsgType> infrastructureIn_e;
     std::queue<MsgType> applicationIn_e;
+    hamr::LogThrottle absentLog_e_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_r;
     std::queue<MsgType> applicationIn_r;
+    hamr::LogThrottle absentLog_r_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_d;
     std::queue<MsgType> applicationIn_d;
+    hamr::LogThrottle absentLog_d_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_echo;
     std::queue<MsgType> applicationOut_echo;

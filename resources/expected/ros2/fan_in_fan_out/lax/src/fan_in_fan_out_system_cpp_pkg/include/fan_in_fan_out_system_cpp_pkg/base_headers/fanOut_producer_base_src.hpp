@@ -57,7 +57,9 @@ private:
     // The timer's callback: one dispatch at a time (a tick that finds one running is skipped), the
     // held events handed over to it; returns whether it dispatched
     bool timeTriggeredCaller();
-    std::mutex dispatch_mutex_;
+    // Set while timeTriggeredCaller dispatches
+    std::atomic<bool> tickRunning_{false};
+    hamr::LogThrottle skippedTickLog_{std::chrono::milliseconds(10000)};
 
     //=================================================
     //  T e s t   m o d e

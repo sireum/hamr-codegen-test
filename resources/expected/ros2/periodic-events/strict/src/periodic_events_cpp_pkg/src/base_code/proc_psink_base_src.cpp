@@ -91,8 +91,10 @@ periodic_events_cpp_pkg_interfaces::msg::Empty proc_psink_base::get_tick() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "tick", applicationIn_tick);
     if (applicationIn_tick.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_tick: port tick holds no value for this dispatch (see has_tick); returning a default");
+        if (absentLog_tick_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_tick: port tick holds no value for this dispatch (see has_tick); returning a default");
+        }
         testFailure("get_tick: port tick holds no value for this dispatch");
         return periodic_events_cpp_pkg_interfaces::msg::Empty();
     }
@@ -113,8 +115,10 @@ periodic_events_cpp_pkg_interfaces::msg::Integer32 proc_psink_base::get_reading(
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "reading", applicationIn_reading);
     if (applicationIn_reading.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_reading: port reading holds no value for this dispatch (see has_reading); returning a default");
+        if (absentLog_reading_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_reading: port reading holds no value for this dispatch (see has_reading); returning a default");
+        }
         testFailure("get_reading: port reading holds no value for this dispatch");
         return periodic_events_cpp_pkg_interfaces::msg::Integer32();
     }
@@ -135,8 +139,10 @@ periodic_events_cpp_pkg_interfaces::msg::Integer32 proc_psink_base::get_level() 
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "level", applicationIn_level);
     if (applicationIn_level.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_level: port level holds no value for this dispatch (see has_level); returning a default");
+        if (absentLog_level_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_level: port level holds no value for this dispatch (see has_level); returning a default");
+        }
         testFailure("get_level: port level holds no value for this dispatch");
         return periodic_events_cpp_pkg_interfaces::msg::Integer32();
     }

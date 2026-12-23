@@ -90,8 +90,10 @@ trigger_data_cpp_pkg_interfaces::msg::Integer32 p_consumer_base::get_level() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "level", applicationIn_level);
     if (applicationIn_level.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_level: port level holds no value for this dispatch (see has_level); returning a default");
+        if (absentLog_level_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_level: port level holds no value for this dispatch (see has_level); returning a default");
+        }
         testFailure("get_level: port level holds no value for this dispatch");
         return trigger_data_cpp_pkg_interfaces::msg::Integer32();
     }
@@ -112,8 +114,10 @@ trigger_data_cpp_pkg_interfaces::msg::Integer32 p_consumer_base::get_extra() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "extra", applicationIn_extra);
     if (applicationIn_extra.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_extra: port extra holds no value for this dispatch (see has_extra); returning a default");
+        if (absentLog_extra_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_extra: port extra holds no value for this dispatch (see has_extra); returning a default");
+        }
         testFailure("get_extra: port extra holds no value for this dispatch");
         return trigger_data_cpp_pkg_interfaces::msg::Integer32();
     }

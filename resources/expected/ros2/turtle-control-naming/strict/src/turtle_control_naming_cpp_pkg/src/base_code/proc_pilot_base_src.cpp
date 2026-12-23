@@ -106,8 +106,10 @@ turtlesim::msg::Pose proc_pilot_base::get_pose() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "pose", applicationIn_pose);
     if (applicationIn_pose.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_pose: port pose holds no value for this dispatch (see has_pose); returning a default");
+        if (absentLog_pose_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_pose: port pose holds no value for this dispatch (see has_pose); returning a default");
+        }
         testFailure("get_pose: port pose holds no value for this dispatch");
         return turtlesim::msg::Pose();
     }

@@ -690,6 +690,41 @@ trait  Ros2TestUtil {
     assert(matching.nonEmpty, s"expected a warning containing: $expectedWarning; got: ${reporter.warnings.map(_.text)}")
   }
 
+  // A C++ fixture suite (milestone 2 of doc/CppPythonTestingAndMonitoring-design.md), suiteDir =
+  // ros2-tools/cpp-tests/<test>/<mode>: user sources (*_src.cpp, replacing the generated ones), fixture_control.hpp
+  // (into include/), the test node's test/<node>_test.cpp, and suite.properties (node; tests, the number of
+  // gtests the suite runs; and libraries: the <node>_TEST_LIBRARIES the CMake preserved block sets, another
+  // node's library for a test of two node types).  Overlaid on the generated node package pkgDir; returns the
+  // node and the number of tests, or why it could not be overlaid.
+  def overlayCppTests(suiteDir: Os.Path, pkgDir: Os.Path): scala.Either[Predef.String, (Predef.String, Int)] = {
+    val props = new java.util.Properties()
+    val in = new java.io.FileInputStream((suiteDir / "suite.properties").value.value)
+    try props.load(in) finally in.close()
+    val node: Predef.String = props.getProperty("node", "")
+    val libraries: Predef.String = props.getProperty("libraries", "")
+    val tests: Int = scala.util.Try(props.getProperty("tests", "").toInt).getOrElse(0)
+    if (node.isEmpty) return scala.Left(s"$suiteDir/suite.properties names no node")
+    if (tests <= 0) return scala.Left(s"$suiteDir/suite.properties gives no number of tests")
+    (pkgDir / "test").mkdirAll()
+    for (f <- suiteDir.list.elements if f.isFile) {
+      val name = f.name.value
+      if (name.endsWith("_src.cpp")) f.copyOverTo(pkgDir / "src" / "user_code" / name)
+      else if (name == "fixture_control.hpp") f.copyOverTo(pkgDir / "include" / name)
+      else if (name.endsWith("_test.cpp")) f.copyOverTo(pkgDir / "test" / name)
+    }
+    if (!(pkgDir / "test" / s"${node}_test.cpp").exists) return scala.Left(s"$suiteDir has no ${node}_test.cpp")
+    if (libraries.nonEmpty) {
+      val cmake = pkgDir / "CMakeLists.txt"
+      val marker = "# Additions within these tags will be preserved when re-running Codegen\n"
+      val text = cmake.read.value
+      val at = text.indexOf(marker)
+      if (at < 0) return scala.Left(s"$cmake has no preserved block")
+      cmake.writeOver(String(text.substring(0, at + marker.length) + s"set(${node}_TEST_LIBRARIES $libraries)\n" +
+        text.substring(at + marker.length)))
+    }
+    return scala.Right((node, tests))
+  }
+
   def testRos(testName: String, airFile: Os.Path, modelDir: Os.Path, config: CodegenOption, clearDestDir: B, verbose: B): Unit = {
     val reporter = Reporter.create
 
@@ -777,6 +812,21 @@ trait  Ros2TestUtil {
       val pkgName: Predef.String =
         srcPkgs.find(n => !n.endsWith("_interfaces") && !n.endsWith("_bringup")).getOrElse("<no node package>")
 
+      // A C++ fixture suite of the test (ros2-tools/cpp-tests/<test>/<mode>, overlayCppTests), overlaid now that
+      // the results were compared, built with the package (these builds leave BUILD_TESTING on) and run by
+      // colcon test among the checks
+      val cppSuiteDir: Os.Path = expectedRoot.up.up / "ros2-tools" / "cpp-tests" / testName / strictModeString
+      val hasCppTests: B = B(cppSuiteDir.exists)
+      // the suite's test node and number of gtests
+      val cppSuite: scala.Option[(Predef.String, Int)] =
+        if (!hasCppTests) scala.None
+        else overlayCppTests(cppSuiteDir, destDir / "src" / pkgName) match {
+          case scala.Left(why) =>
+            failureReasons = failureReasons :+ s"C++ test suite overlay failed: $why"
+            scala.None
+          case scala.Right(suite) => scala.Some(suite)
+        }
+
       // A Python node package is checked after it is built: every module imports on its own, every
       // node instantiates, every entry point resolves, and the enum converter labels every value
       // (doc/Ros2PythonNodes-design.md, milestone 2).  A C++ package is checked by its compiler.
@@ -825,9 +875,23 @@ trait  Ros2TestUtil {
         else Seq(s"(cd $ws && { colcon test --base-paths src --packages-select $pyPkgName --return-code-on-test-failure " +
           s"> colcon-test.log 2>&1; tested=$$?; colcon test-result --verbose --test-result-base build/$pyPkgName; " +
           s"reported=$$?; [ $$tested -eq 0 ] && [ $$reported -eq 0 ] || { tail -40 colcon-test.log; false; }; })")
+      // The C++ node package's gtest suite, from its fixture suite (cppSuite): as the Python package's tests, and
+      // the test node's gtest results must show the suite's number of tests run (colcon succeeds with none, as
+      // when the test is not registered)
+      def colconCppTest(ws: Predef.String): Seq[Predef.String] = cppSuite match {
+        case scala.None => Seq()
+        case scala.Some((node, tests)) =>
+          val results = s"build/$pkgName/test_results/$pkgName/${node}_test.gtest.xml"
+          val q: Predef.String = "\""
+          Seq(s"(cd $ws && { colcon test --base-paths src --packages-select $pkgName --return-code-on-test-failure " +
+            s"> colcon-cpp-test.log 2>&1; tested=$$?; colcon test-result --verbose --test-result-base build/$pkgName; " +
+            s"reported=$$?; [ $$tested -eq 0 ] && [ $$reported -eq 0 ] || { tail -60 colcon-cpp-test.log; false; }; } && " +
+            s"{ grep -q '<testsuites tests=$q$tests$q failures=${q}0$q disabled=${q}0$q errors=${q}0$q' $results || " +
+            s"{ echo 'the C++ suite did not run its $tests tests:'; head -3 $results; false; }; })")
+      }
       def checkCommands(ws: Predef.String, tools: Predef.String, twin: scala.Option[Predef.String]): Seq[Predef.String] = {
         val checks = (if (hasPyNodePkg) Seq(s"python3 $tools/validate_python_workspace.py $ws") else Seq()) ++
-          colconTest(ws) ++
+          colconTest(ws) ++ colconCppTest(ws) ++
           (if (hasDispatchTests) Seq(s"python3 $tools/dispatch_semantics_test.py $ws") else Seq()) ++
           (if (hasTimingTests) Seq(s"python3 $tools/timing_test.py $ws") else Seq()) ++
           (if (hasHybridTests) Seq(s"$tools/hybrid_dispatch_test.sh $ws") else Seq()) ++

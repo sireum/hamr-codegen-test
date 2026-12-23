@@ -82,6 +82,24 @@ public:
     //=================================================
     //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
     //=================================================
+    // The event of a that the running entry point (call_a's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32> frozen_a() const {
+        return frozenEvent_a_;
+    }
+
+    // The event of b that the running entry point (call_b's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32> frozen_b() const {
+        return frozenEvent_b_;
+    }
+
+    // The event of e that the running entry point (call_e's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Empty> frozen_e() const {
+        return frozenEvent_e_;
+    }
+
     // The latched data of d that the running entry point reads (none: nothing arrived)
     std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32> frozen_d() {
         if (!node_->d_msg_holder) {
@@ -106,9 +124,13 @@ public:
     //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // a: runs the port's handler on the event, as its subscription does
+    // a: runs the port's handler on the event, as its subscription does (meanwhile frozen_a() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_a(const dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>> event_a(frozenEvent_a_, std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(value));
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>> event_b(frozenEvent_b_, std::nullopt);
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Empty>> event_e(frozenEvent_e_, std::nullopt);
             node_->testObserve(false, "a");
             node_->handle_a(std::make_shared<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "a");
@@ -116,9 +138,13 @@ public:
         });
     }
 
-    // b: runs the port's handler on the event, as its subscription does
+    // b: runs the port's handler on the event, as its subscription does (meanwhile frozen_b() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_b(const dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>> event_a(frozenEvent_a_, std::nullopt);
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>> event_b(frozenEvent_b_, std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(value));
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Empty>> event_e(frozenEvent_e_, std::nullopt);
             node_->testObserve(false, "b");
             node_->handle_b(std::make_shared<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "b");
@@ -126,9 +152,13 @@ public:
         });
     }
 
-    // e: runs the port's handler on the event, as its subscription does
+    // e: runs the port's handler on the event, as its subscription does (meanwhile frozen_e() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_e() {
         return run([&]() {
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>> event_a(frozenEvent_a_, std::nullopt);
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>> event_b(frozenEvent_b_, std::nullopt);
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Empty>> event_e(frozenEvent_e_, std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Empty>(dispatch_baseline_cpp_pkg_interfaces::msg::Empty()));
             node_->testObserve(false, "e");
             node_->event_handle_e(std::make_shared<dispatch_baseline_cpp_pkg_interfaces::msg::Empty>());
             node_->testObserve(true, "e");
@@ -191,6 +221,9 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32> frozenEvent_a_;  // the event of the running call_a (frozen_a)
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32> frozenEvent_b_;  // the event of the running call_b (frozen_b)
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Empty> frozenEvent_e_;  // the event of the running call_e (frozen_e)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

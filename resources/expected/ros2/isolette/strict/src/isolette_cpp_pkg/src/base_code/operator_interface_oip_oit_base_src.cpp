@@ -154,8 +154,10 @@ isolette_cpp_pkg_interfaces::msg::Status operator_interface_oip_oit_base::get_re
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "regulator_status", applicationIn_regulator_status);
     if (applicationIn_regulator_status.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_regulator_status: port regulator_status holds no value for this dispatch (see has_regulator_status); returning a default");
+        if (absentLog_regulator_status_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_regulator_status: port regulator_status holds no value for this dispatch (see has_regulator_status); returning a default");
+        }
         testFailure("get_regulator_status: port regulator_status holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::Status();
     }
@@ -176,8 +178,10 @@ isolette_cpp_pkg_interfaces::msg::Status operator_interface_oip_oit_base::get_mo
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "monitor_status", applicationIn_monitor_status);
     if (applicationIn_monitor_status.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_monitor_status: port monitor_status holds no value for this dispatch (see has_monitor_status); returning a default");
+        if (absentLog_monitor_status_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_monitor_status: port monitor_status holds no value for this dispatch (see has_monitor_status); returning a default");
+        }
         testFailure("get_monitor_status: port monitor_status holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::Status();
     }
@@ -198,8 +202,10 @@ isolette_cpp_pkg_interfaces::msg::Tempimpl operator_interface_oip_oit_base::get_
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "display_temperature", applicationIn_display_temperature);
     if (applicationIn_display_temperature.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_display_temperature: port display_temperature holds no value for this dispatch (see has_display_temperature); returning a default");
+        if (absentLog_display_temperature_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_display_temperature: port display_temperature holds no value for this dispatch (see has_display_temperature); returning a default");
+        }
         testFailure("get_display_temperature: port display_temperature holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::Tempimpl();
     }
@@ -220,8 +226,10 @@ isolette_cpp_pkg_interfaces::msg::OnOff operator_interface_oip_oit_base::get_ala
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "alarm_control", applicationIn_alarm_control);
     if (applicationIn_alarm_control.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_alarm_control: port alarm_control holds no value for this dispatch (see has_alarm_control); returning a default");
+        if (absentLog_alarm_control_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_alarm_control: port alarm_control holds no value for this dispatch (see has_alarm_control); returning a default");
+        }
         testFailure("get_alarm_control: port alarm_control holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::OnOff();
     }

@@ -132,12 +132,16 @@ private:
 
     std::queue<MsgType> infrastructureIn_regulator_status;
     std::queue<MsgType> applicationIn_regulator_status;
+    hamr::LogThrottle absentLog_regulator_status_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_monitor_status;
     std::queue<MsgType> applicationIn_monitor_status;
+    hamr::LogThrottle absentLog_monitor_status_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_display_temperature;
     std::queue<MsgType> applicationIn_display_temperature;
+    hamr::LogThrottle absentLog_display_temperature_{std::chrono::milliseconds(10000)};
     std::queue<MsgType> infrastructureIn_alarm_control;
     std::queue<MsgType> applicationIn_alarm_control;
+    hamr::LogThrottle absentLog_alarm_control_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_lower_desired_tempWstatus;
     std::queue<MsgType> applicationOut_lower_desired_tempWstatus;

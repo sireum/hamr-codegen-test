@@ -53,8 +53,10 @@ temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd tcp_fan_base::get_fanCm
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "fanCmd", applicationIn_fanCmd);
     if (applicationIn_fanCmd.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_fanCmd: port fanCmd holds no value for this dispatch (see has_fanCmd); returning a default");
+        if (absentLog_fanCmd_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_fanCmd: port fanCmd holds no value for this dispatch (see has_fanCmd); returning a default");
+        }
         testFailure("get_fanCmd: port fanCmd holds no value for this dispatch");
         return temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd();
     }

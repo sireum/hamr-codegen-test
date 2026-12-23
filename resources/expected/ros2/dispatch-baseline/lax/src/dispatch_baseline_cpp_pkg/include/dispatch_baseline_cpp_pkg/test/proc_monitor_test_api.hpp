@@ -80,11 +80,22 @@ public:
     std::function<void(proc_monitor &, const char *)> post;
 
     //=================================================
+    //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
+    //=================================================
+    // The event of r that the running entry point (call_r's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32> frozen_r() const {
+        return frozenEvent_r_;
+    }
+
+    //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // r: runs the port's handler on the event, as its subscription does
+    // r: runs the port's handler on the event, as its subscription does (meanwhile frozen_r() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_r(const dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>> event_r(frozenEvent_r_, std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(false, "r");
             node_->handle_r(std::make_shared<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "r");
@@ -113,6 +124,7 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32> frozenEvent_r_;  // the event of the running call_r (frozen_r)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

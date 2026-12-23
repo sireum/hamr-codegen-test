@@ -80,11 +80,22 @@ public:
     std::function<void(proc_logger &, const char *)> post;
 
     //=================================================
+    //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
+    //=================================================
+    // The event of rosout that the running entry point (call_rosout's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<rcl_interfaces::msg::Log> frozen_rosout() const {
+        return frozenEvent_rosout_;
+    }
+
+    //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // rosout: runs the port's handler on the event, as its subscription does
+    // rosout: runs the port's handler on the event, as its subscription does (meanwhile frozen_rosout() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_rosout(const rcl_interfaces::msg::Log &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<rcl_interfaces::msg::Log>> event_rosout(frozenEvent_rosout_, std::optional<rcl_interfaces::msg::Log>(value));
             node_->testObserve(false, "rosout");
             node_->handle_rosout(std::make_shared<rcl_interfaces::msg::Log>(value));
             node_->testObserve(true, "rosout");
@@ -113,6 +124,7 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<rcl_interfaces::msg::Log> frozenEvent_rosout_;  // the event of the running call_rosout (frozen_rosout)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

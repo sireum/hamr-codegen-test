@@ -96,8 +96,10 @@ urgency_cpp_pkg_interfaces::msg::Empty p_consumer_dispatch_trigger_1_3x_base::ge
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "in2", applicationIn_in2);
     if (applicationIn_in2.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_in2: port in2 holds no value for this dispatch (see has_in2); returning a default");
+        if (absentLog_in2_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_in2: port in2 holds no value for this dispatch (see has_in2); returning a default");
+        }
         testFailure("get_in2: port in2 holds no value for this dispatch");
         return urgency_cpp_pkg_interfaces::msg::Empty();
     }

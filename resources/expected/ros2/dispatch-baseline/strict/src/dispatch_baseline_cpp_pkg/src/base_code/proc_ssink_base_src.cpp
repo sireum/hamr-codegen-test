@@ -125,8 +125,10 @@ dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 proc_ssink_base::get_d() {
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "d", applicationIn_d);
     if (applicationIn_d.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_d: port d holds no value for this dispatch (see has_d); returning a default");
+        if (absentLog_d_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_d: port d holds no value for this dispatch (see has_d); returning a default");
+        }
         testFailure("get_d: port d holds no value for this dispatch");
         return dispatch_baseline_cpp_pkg_interfaces::msg::Integer32();
     }

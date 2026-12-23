@@ -90,6 +90,24 @@ public:
         return *node_->currentTemp_msg_holder;
     }
 
+    // The event of fanAck that the running entry point (call_fanAck's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<building_control_cpp_pkg_interfaces::msg::FanAck> frozen_fanAck() const {
+        return frozenEvent_fanAck_;
+    }
+
+    // The event of setPoint that the running entry point (call_setPoint's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<building_control_cpp_pkg_interfaces::msg::SetPointimpl> frozen_setPoint() const {
+        return frozenEvent_setPoint_;
+    }
+
+    // The event of tempChanged that the running entry point (call_tempChanged's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<building_control_cpp_pkg_interfaces::msg::Empty> frozen_tempChanged() const {
+        return frozenEvent_tempChanged_;
+    }
+
     //=================================================
     //  I n p u t s  (as an arrival on the port: a waiting event is replaced)
     //=================================================
@@ -106,9 +124,13 @@ public:
     //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // fanAck: runs the port's handler on the event, as its subscription does
+    // fanAck: runs the port's handler on the event, as its subscription does (meanwhile frozen_fanAck() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_fanAck(const building_control_cpp_pkg_interfaces::msg::FanAck &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::FanAck>> event_fanAck(frozenEvent_fanAck_, std::optional<building_control_cpp_pkg_interfaces::msg::FanAck>(value));
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::SetPointimpl>> event_setPoint(frozenEvent_setPoint_, std::nullopt);
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::Empty>> event_tempChanged(frozenEvent_tempChanged_, std::nullopt);
             node_->testObserve(false, "fanAck");
             node_->handle_fanAck(std::make_shared<building_control_cpp_pkg_interfaces::msg::FanAck>(value));
             node_->testObserve(true, "fanAck");
@@ -116,9 +138,13 @@ public:
         });
     }
 
-    // setPoint: runs the port's handler on the event, as its subscription does
+    // setPoint: runs the port's handler on the event, as its subscription does (meanwhile frozen_setPoint() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_setPoint(const building_control_cpp_pkg_interfaces::msg::SetPointimpl &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::FanAck>> event_fanAck(frozenEvent_fanAck_, std::nullopt);
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::SetPointimpl>> event_setPoint(frozenEvent_setPoint_, std::optional<building_control_cpp_pkg_interfaces::msg::SetPointimpl>(value));
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::Empty>> event_tempChanged(frozenEvent_tempChanged_, std::nullopt);
             node_->testObserve(false, "setPoint");
             node_->handle_setPoint(std::make_shared<building_control_cpp_pkg_interfaces::msg::SetPointimpl>(value));
             node_->testObserve(true, "setPoint");
@@ -126,9 +152,13 @@ public:
         });
     }
 
-    // tempChanged: runs the port's handler on the event, as its subscription does
+    // tempChanged: runs the port's handler on the event, as its subscription does (meanwhile frozen_tempChanged() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_tempChanged() {
         return run([&]() {
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::FanAck>> event_fanAck(frozenEvent_fanAck_, std::nullopt);
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::SetPointimpl>> event_setPoint(frozenEvent_setPoint_, std::nullopt);
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::Empty>> event_tempChanged(frozenEvent_tempChanged_, std::optional<building_control_cpp_pkg_interfaces::msg::Empty>(building_control_cpp_pkg_interfaces::msg::Empty()));
             node_->testObserve(false, "tempChanged");
             node_->event_handle_tempChanged(std::make_shared<building_control_cpp_pkg_interfaces::msg::Empty>());
             node_->testObserve(true, "tempChanged");
@@ -175,6 +205,9 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<building_control_cpp_pkg_interfaces::msg::FanAck> frozenEvent_fanAck_;  // the event of the running call_fanAck (frozen_fanAck)
+    std::optional<building_control_cpp_pkg_interfaces::msg::SetPointimpl> frozenEvent_setPoint_;  // the event of the running call_setPoint (frozen_setPoint)
+    std::optional<building_control_cpp_pkg_interfaces::msg::Empty> frozenEvent_tempChanged_;  // the event of the running call_tempChanged (frozen_tempChanged)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

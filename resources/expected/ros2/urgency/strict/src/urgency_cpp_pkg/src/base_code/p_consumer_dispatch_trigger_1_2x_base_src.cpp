@@ -96,8 +96,10 @@ urgency_cpp_pkg_interfaces::msg::Empty p_consumer_dispatch_trigger_1_2x_base::ge
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "in3_urgencyMax", applicationIn_in3_urgencyMax);
     if (applicationIn_in3_urgencyMax.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_in3_urgencyMax: port in3_urgencyMax holds no value for this dispatch (see has_in3_urgencyMax); returning a default");
+        if (absentLog_in3_urgencyMax_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_in3_urgencyMax: port in3_urgencyMax holds no value for this dispatch (see has_in3_urgencyMax); returning a default");
+        }
         testFailure("get_in3_urgencyMax: port in3_urgencyMax holds no value for this dispatch");
         return urgency_cpp_pkg_interfaces::msg::Empty();
     }

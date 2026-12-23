@@ -63,8 +63,10 @@ isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl temperature_sensor_cpi_thermo
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "air", applicationIn_air);
     if (applicationIn_air.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_air: port air holds no value for this dispatch (see has_air); returning a default");
+        if (absentLog_air_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_air: port air holds no value for this dispatch (see has_air); returning a default");
+        }
         testFailure("get_air: port air holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::PhysicalTempimpl();
     }

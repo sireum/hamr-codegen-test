@@ -80,11 +80,155 @@ public:
     std::function<void(consumer_consumer &, const char *)> post;
 
     //=================================================
+    //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
+    //=================================================
+    // The event of myBoolean that the running entry point (call_myBoolean's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean> frozen_myBoolean() const {
+        return frozenEvent_myBoolean_;
+    }
+
+    // The event of myInteger that the running entry point (call_myInteger's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64> frozen_myInteger() const {
+        return frozenEvent_myInteger_;
+    }
+
+    // The event of myFloat that the running entry point (call_myFloat's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64> frozen_myFloat() const {
+        return frozenEvent_myFloat_;
+    }
+
+    // The event of myCharacter that the running entry point (call_myCharacter's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character> frozen_myCharacter() const {
+        return frozenEvent_myCharacter_;
+    }
+
+    // The event of myString that the running entry point (call_myString's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::String> frozen_myString() const {
+        return frozenEvent_myString_;
+    }
+
+    // The event of myInt8 that the running entry point (call_myInt8's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8> frozen_myInt8() const {
+        return frozenEvent_myInt8_;
+    }
+
+    // The event of myInt16 that the running entry point (call_myInt16's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16> frozen_myInt16() const {
+        return frozenEvent_myInt16_;
+    }
+
+    // The event of myInt32 that the running entry point (call_myInt32's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32> frozen_myInt32() const {
+        return frozenEvent_myInt32_;
+    }
+
+    // The event of myInt64 that the running entry point (call_myInt64's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64> frozen_myInt64() const {
+        return frozenEvent_myInt64_;
+    }
+
+    // The event of myUInt8 that the running entry point (call_myUInt8's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8> frozen_myUInt8() const {
+        return frozenEvent_myUInt8_;
+    }
+
+    // The event of myUInt16 that the running entry point (call_myUInt16's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16> frozen_myUInt16() const {
+        return frozenEvent_myUInt16_;
+    }
+
+    // The event of myUInt32 that the running entry point (call_myUInt32's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32> frozen_myUInt32() const {
+        return frozenEvent_myUInt32_;
+    }
+
+    // The event of myUInt64 that the running entry point (call_myUInt64's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64> frozen_myUInt64() const {
+        return frozenEvent_myUInt64_;
+    }
+
+    // The event of myFloat32 that the running entry point (call_myFloat32's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32> frozen_myFloat32() const {
+        return frozenEvent_myFloat32_;
+    }
+
+    // The event of myFloat64 that the running entry point (call_myFloat64's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64> frozen_myFloat64() const {
+        return frozenEvent_myFloat64_;
+    }
+
+    // The event of myEnum that the running entry point (call_myEnum's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum> frozen_myEnum() const {
+        return frozenEvent_myEnum_;
+    }
+
+    // The event of myStruct that the running entry point (call_myStruct's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi> frozen_myStruct() const {
+        return frozenEvent_myStruct_;
+    }
+
+    // The event of myArray1 that the running entry point (call_myArray1's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim> frozen_myArray1() const {
+        return frozenEvent_myArray1_;
+    }
+
+    // The event of myArray2 that the running entry point (call_myArray2's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded> frozen_myArray2() const {
+        return frozenEvent_myArray2_;
+    }
+
+    // The event of myArray3 that the running entry point (call_myArray3's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim> frozen_myArray3() const {
+        return frozenEvent_myArray3_;
+    }
+
+    //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // myBoolean: runs the port's handler on the event, as its subscription does
+    // myBoolean: runs the port's handler on the event, as its subscription does (meanwhile frozen_myBoolean() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myBoolean(const datatypes_system_cpp_pkg_interfaces::msg::Boolean &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myBoolean");
             node_->handle_myBoolean(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Boolean>(value));
             node_->testObserve(true, "myBoolean");
@@ -92,9 +236,30 @@ public:
         });
     }
 
-    // myInteger: runs the port's handler on the event, as its subscription does
+    // myInteger: runs the port's handler on the event, as its subscription does (meanwhile frozen_myInteger() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myInteger(const datatypes_system_cpp_pkg_interfaces::msg::Integer64 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myInteger");
             node_->handle_myInteger(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Integer64>(value));
             node_->testObserve(true, "myInteger");
@@ -102,9 +267,30 @@ public:
         });
     }
 
-    // myFloat: runs the port's handler on the event, as its subscription does
+    // myFloat: runs the port's handler on the event, as its subscription does (meanwhile frozen_myFloat() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myFloat(const datatypes_system_cpp_pkg_interfaces::msg::Float64 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myFloat");
             node_->handle_myFloat(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Float64>(value));
             node_->testObserve(true, "myFloat");
@@ -112,9 +298,30 @@ public:
         });
     }
 
-    // myCharacter: runs the port's handler on the event, as its subscription does
+    // myCharacter: runs the port's handler on the event, as its subscription does (meanwhile frozen_myCharacter() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myCharacter(const datatypes_system_cpp_pkg_interfaces::msg::Character &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myCharacter");
             node_->handle_myCharacter(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Character>(value));
             node_->testObserve(true, "myCharacter");
@@ -122,9 +329,30 @@ public:
         });
     }
 
-    // myString: runs the port's handler on the event, as its subscription does
+    // myString: runs the port's handler on the event, as its subscription does (meanwhile frozen_myString() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myString(const datatypes_system_cpp_pkg_interfaces::msg::String &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myString");
             node_->handle_myString(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::String>(value));
             node_->testObserve(true, "myString");
@@ -132,9 +360,30 @@ public:
         });
     }
 
-    // myInt8: runs the port's handler on the event, as its subscription does
+    // myInt8: runs the port's handler on the event, as its subscription does (meanwhile frozen_myInt8() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myInt8(const datatypes_system_cpp_pkg_interfaces::msg::Integer8 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myInt8");
             node_->handle_myInt8(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Integer8>(value));
             node_->testObserve(true, "myInt8");
@@ -142,9 +391,30 @@ public:
         });
     }
 
-    // myInt16: runs the port's handler on the event, as its subscription does
+    // myInt16: runs the port's handler on the event, as its subscription does (meanwhile frozen_myInt16() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myInt16(const datatypes_system_cpp_pkg_interfaces::msg::Integer16 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myInt16");
             node_->handle_myInt16(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Integer16>(value));
             node_->testObserve(true, "myInt16");
@@ -152,9 +422,30 @@ public:
         });
     }
 
-    // myInt32: runs the port's handler on the event, as its subscription does
+    // myInt32: runs the port's handler on the event, as its subscription does (meanwhile frozen_myInt32() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myInt32(const datatypes_system_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myInt32");
             node_->handle_myInt32(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "myInt32");
@@ -162,9 +453,30 @@ public:
         });
     }
 
-    // myInt64: runs the port's handler on the event, as its subscription does
+    // myInt64: runs the port's handler on the event, as its subscription does (meanwhile frozen_myInt64() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myInt64(const datatypes_system_cpp_pkg_interfaces::msg::Integer64 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myInt64");
             node_->handle_myInt64(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Integer64>(value));
             node_->testObserve(true, "myInt64");
@@ -172,9 +484,30 @@ public:
         });
     }
 
-    // myUInt8: runs the port's handler on the event, as its subscription does
+    // myUInt8: runs the port's handler on the event, as its subscription does (meanwhile frozen_myUInt8() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myUInt8(const datatypes_system_cpp_pkg_interfaces::msg::Unsigned8 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myUInt8");
             node_->handle_myUInt8(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>(value));
             node_->testObserve(true, "myUInt8");
@@ -182,9 +515,30 @@ public:
         });
     }
 
-    // myUInt16: runs the port's handler on the event, as its subscription does
+    // myUInt16: runs the port's handler on the event, as its subscription does (meanwhile frozen_myUInt16() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myUInt16(const datatypes_system_cpp_pkg_interfaces::msg::Unsigned16 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myUInt16");
             node_->handle_myUInt16(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>(value));
             node_->testObserve(true, "myUInt16");
@@ -192,9 +546,30 @@ public:
         });
     }
 
-    // myUInt32: runs the port's handler on the event, as its subscription does
+    // myUInt32: runs the port's handler on the event, as its subscription does (meanwhile frozen_myUInt32() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myUInt32(const datatypes_system_cpp_pkg_interfaces::msg::Unsigned32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myUInt32");
             node_->handle_myUInt32(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>(value));
             node_->testObserve(true, "myUInt32");
@@ -202,9 +577,30 @@ public:
         });
     }
 
-    // myUInt64: runs the port's handler on the event, as its subscription does
+    // myUInt64: runs the port's handler on the event, as its subscription does (meanwhile frozen_myUInt64() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myUInt64(const datatypes_system_cpp_pkg_interfaces::msg::Unsigned64 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myUInt64");
             node_->handle_myUInt64(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>(value));
             node_->testObserve(true, "myUInt64");
@@ -212,9 +608,30 @@ public:
         });
     }
 
-    // myFloat32: runs the port's handler on the event, as its subscription does
+    // myFloat32: runs the port's handler on the event, as its subscription does (meanwhile frozen_myFloat32() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myFloat32(const datatypes_system_cpp_pkg_interfaces::msg::Float32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myFloat32");
             node_->handle_myFloat32(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Float32>(value));
             node_->testObserve(true, "myFloat32");
@@ -222,9 +639,30 @@ public:
         });
     }
 
-    // myFloat64: runs the port's handler on the event, as its subscription does
+    // myFloat64: runs the port's handler on the event, as its subscription does (meanwhile frozen_myFloat64() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myFloat64(const datatypes_system_cpp_pkg_interfaces::msg::Float64 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myFloat64");
             node_->handle_myFloat64(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::Float64>(value));
             node_->testObserve(true, "myFloat64");
@@ -232,9 +670,30 @@ public:
         });
     }
 
-    // myEnum: runs the port's handler on the event, as its subscription does
+    // myEnum: runs the port's handler on the event, as its subscription does (meanwhile frozen_myEnum() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myEnum(const datatypes_system_cpp_pkg_interfaces::msg::MyEnum &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myEnum");
             node_->handle_myEnum(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>(value));
             node_->testObserve(true, "myEnum");
@@ -242,9 +701,30 @@ public:
         });
     }
 
-    // myStruct: runs the port's handler on the event, as its subscription does
+    // myStruct: runs the port's handler on the event, as its subscription does (meanwhile frozen_myStruct() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myStruct(const datatypes_system_cpp_pkg_interfaces::msg::MyStructi &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myStruct");
             node_->handle_myStruct(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>(value));
             node_->testObserve(true, "myStruct");
@@ -252,9 +732,30 @@ public:
         });
     }
 
-    // myArray1: runs the port's handler on the event, as its subscription does
+    // myArray1: runs the port's handler on the event, as its subscription does (meanwhile frozen_myArray1() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myArray1(const datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myArray1");
             node_->handle_myArray1(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>(value));
             node_->testObserve(true, "myArray1");
@@ -262,9 +763,30 @@ public:
         });
     }
 
-    // myArray2: runs the port's handler on the event, as its subscription does
+    // myArray2: runs the port's handler on the event, as its subscription does (meanwhile frozen_myArray2() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myArray2(const datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>(value));
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::nullopt);
             node_->testObserve(false, "myArray2");
             node_->handle_myArray2(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>(value));
             node_->testObserve(true, "myArray2");
@@ -272,9 +794,30 @@ public:
         });
     }
 
-    // myArray3: runs the port's handler on the event, as its subscription does
+    // myArray3: runs the port's handler on the event, as its subscription does (meanwhile frozen_myArray3() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_myArray3(const datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean>> event_myBoolean(frozenEvent_myBoolean_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInteger(frozenEvent_myInteger_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat(frozenEvent_myFloat_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character>> event_myCharacter(frozenEvent_myCharacter_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::String>> event_myString(frozenEvent_myString_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8>> event_myInt8(frozenEvent_myInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16>> event_myInt16(frozenEvent_myInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32>> event_myInt32(frozenEvent_myInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64>> event_myInt64(frozenEvent_myInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8>> event_myUInt8(frozenEvent_myUInt8_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16>> event_myUInt16(frozenEvent_myUInt16_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32>> event_myUInt32(frozenEvent_myUInt32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64>> event_myUInt64(frozenEvent_myUInt64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32>> event_myFloat32(frozenEvent_myFloat32_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64>> event_myFloat64(frozenEvent_myFloat64_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum>> event_myEnum(frozenEvent_myEnum_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi>> event_myStruct(frozenEvent_myStruct_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim>> event_myArray1(frozenEvent_myArray1_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded>> event_myArray2(frozenEvent_myArray2_, std::nullopt);
+            hamr::ScopedValue<std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>> event_myArray3(frozenEvent_myArray3_, std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>(value));
             node_->testObserve(false, "myArray3");
             node_->handle_myArray3(std::make_shared<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim>(value));
             node_->testObserve(true, "myArray3");
@@ -303,6 +846,26 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Boolean> frozenEvent_myBoolean_;  // the event of the running call_myBoolean (frozen_myBoolean)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64> frozenEvent_myInteger_;  // the event of the running call_myInteger (frozen_myInteger)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64> frozenEvent_myFloat_;  // the event of the running call_myFloat (frozen_myFloat)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Character> frozenEvent_myCharacter_;  // the event of the running call_myCharacter (frozen_myCharacter)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::String> frozenEvent_myString_;  // the event of the running call_myString (frozen_myString)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer8> frozenEvent_myInt8_;  // the event of the running call_myInt8 (frozen_myInt8)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer16> frozenEvent_myInt16_;  // the event of the running call_myInt16 (frozen_myInt16)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer32> frozenEvent_myInt32_;  // the event of the running call_myInt32 (frozen_myInt32)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Integer64> frozenEvent_myInt64_;  // the event of the running call_myInt64 (frozen_myInt64)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8> frozenEvent_myUInt8_;  // the event of the running call_myUInt8 (frozen_myUInt8)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16> frozenEvent_myUInt16_;  // the event of the running call_myUInt16 (frozen_myUInt16)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32> frozenEvent_myUInt32_;  // the event of the running call_myUInt32 (frozen_myUInt32)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64> frozenEvent_myUInt64_;  // the event of the running call_myUInt64 (frozen_myUInt64)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float32> frozenEvent_myFloat32_;  // the event of the running call_myFloat32 (frozen_myFloat32)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::Float64> frozenEvent_myFloat64_;  // the event of the running call_myFloat64 (frozen_myFloat64)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyEnum> frozenEvent_myEnum_;  // the event of the running call_myEnum (frozen_myEnum)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyStructi> frozenEvent_myStruct_;  // the event of the running call_myStruct (frozen_myStruct)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim> frozenEvent_myArray1_;  // the event of the running call_myArray1 (frozen_myArray1)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded> frozenEvent_myArray2_;  // the event of the running call_myArray2 (frozen_myArray2)
+    std::optional<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim> frozenEvent_myArray3_;  // the event of the running call_myArray3 (frozen_myArray3)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

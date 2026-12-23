@@ -160,6 +160,7 @@ private:
     std::queue<MsgType> applicationIn_in2;
     std::queue<MsgType> infrastructureIn_in3_urgencyMax;
     std::queue<MsgType> applicationIn_in3_urgencyMax;
+    hamr::LogThrottle absentLog_in3_urgencyMax_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_out1;
     std::queue<MsgType> applicationOut_out1;

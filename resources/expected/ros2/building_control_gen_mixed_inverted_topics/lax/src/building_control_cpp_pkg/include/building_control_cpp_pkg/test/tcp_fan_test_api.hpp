@@ -80,11 +80,22 @@ public:
     std::function<void(tcp_fan &, const char *)> post;
 
     //=================================================
+    //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
+    //=================================================
+    // The event of fanCmd that the running entry point (call_fanCmd's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<building_control_cpp_pkg_interfaces::msg::FanCmd> frozen_fanCmd() const {
+        return frozenEvent_fanCmd_;
+    }
+
+    //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // fanCmd: runs the port's handler on the event, as its subscription does
+    // fanCmd: runs the port's handler on the event, as its subscription does (meanwhile frozen_fanCmd() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_fanCmd(const building_control_cpp_pkg_interfaces::msg::FanCmd &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<building_control_cpp_pkg_interfaces::msg::FanCmd>> event_fanCmd(frozenEvent_fanCmd_, std::optional<building_control_cpp_pkg_interfaces::msg::FanCmd>(value));
             node_->testObserve(false, "fanCmd");
             node_->handle_fanCmd(std::make_shared<building_control_cpp_pkg_interfaces::msg::FanCmd>(value));
             node_->testObserve(true, "fanCmd");
@@ -131,6 +142,7 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<building_control_cpp_pkg_interfaces::msg::FanCmd> frozenEvent_fanCmd_;  // the event of the running call_fanCmd (frozen_fanCmd)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

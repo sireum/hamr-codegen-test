@@ -161,6 +161,7 @@ private:
     std::queue<MsgType> applicationIn_overspeed;
     std::queue<MsgType> infrastructureIn_pose;
     std::queue<MsgType> applicationIn_pose;
+    hamr::LogThrottle absentLog_pose_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_cmdVel;
     std::queue<MsgType> applicationOut_cmdVel;

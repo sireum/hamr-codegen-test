@@ -112,6 +112,7 @@ private:
 
     std::queue<MsgType> infrastructureIn_air;
     std::queue<MsgType> applicationIn_air;
+    hamr::LogThrottle absentLog_air_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_current_tempWstatus;
     std::queue<MsgType> applicationOut_current_tempWstatus;

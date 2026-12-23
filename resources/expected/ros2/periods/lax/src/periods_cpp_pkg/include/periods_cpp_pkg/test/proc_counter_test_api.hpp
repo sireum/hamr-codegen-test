@@ -80,11 +80,43 @@ public:
     std::function<void(proc_counter &, const char *)> post;
 
     //=================================================
+    //  O b s e r v a t i o n  (for pre and post: what the running entry point reads and has staged)
+    //=================================================
+    // The event of fastTick that the running entry point (call_fastTick's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozen_fastTick() const {
+        return frozenEvent_fastTick_;
+    }
+
+    // The event of halfTick that the running entry point (call_halfTick's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozen_halfTick() const {
+        return frozenEvent_halfTick_;
+    }
+
+    // The event of oddTick that the running entry point (call_oddTick's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozen_oddTick() const {
+        return frozenEvent_oddTick_;
+    }
+
+    // The event of slowTick that the running entry point (call_slowTick's handler) runs on (none: another port's
+    // handler runs, or no handler)
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozen_slowTick() const {
+        return frozenEvent_slowTick_;
+    }
+
+    //=================================================
     //  E n t r y   p o i n t s  (each clears the captures first; after one throws, the node refuses calls)
     //=================================================
-    // fastTick: runs the port's handler on the event, as its subscription does
+    // fastTick: runs the port's handler on the event, as its subscription does (meanwhile frozen_fastTick() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_fastTick(const periods_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_fastTick(frozenEvent_fastTick_, std::optional<periods_cpp_pkg_interfaces::msg::Integer32>(value));
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_halfTick(frozenEvent_halfTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_oddTick(frozenEvent_oddTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_slowTick(frozenEvent_slowTick_, std::nullopt);
             node_->testObserve(false, "fastTick");
             node_->handle_fastTick(std::make_shared<periods_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "fastTick");
@@ -92,9 +124,14 @@ public:
         });
     }
 
-    // halfTick: runs the port's handler on the event, as its subscription does
+    // halfTick: runs the port's handler on the event, as its subscription does (meanwhile frozen_halfTick() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_halfTick(const periods_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_fastTick(frozenEvent_fastTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_halfTick(frozenEvent_halfTick_, std::optional<periods_cpp_pkg_interfaces::msg::Integer32>(value));
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_oddTick(frozenEvent_oddTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_slowTick(frozenEvent_slowTick_, std::nullopt);
             node_->testObserve(false, "halfTick");
             node_->handle_halfTick(std::make_shared<periods_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "halfTick");
@@ -102,9 +139,14 @@ public:
         });
     }
 
-    // oddTick: runs the port's handler on the event, as its subscription does
+    // oddTick: runs the port's handler on the event, as its subscription does (meanwhile frozen_oddTick() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_oddTick(const periods_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_fastTick(frozenEvent_fastTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_halfTick(frozenEvent_halfTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_oddTick(frozenEvent_oddTick_, std::optional<periods_cpp_pkg_interfaces::msg::Integer32>(value));
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_slowTick(frozenEvent_slowTick_, std::nullopt);
             node_->testObserve(false, "oddTick");
             node_->handle_oddTick(std::make_shared<periods_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "oddTick");
@@ -112,9 +154,14 @@ public:
         });
     }
 
-    // slowTick: runs the port's handler on the event, as its subscription does
+    // slowTick: runs the port's handler on the event, as its subscription does (meanwhile frozen_slowTick() is the
+    // event and the other ports' frozen_ none; a nested call's for that call only)
     hamr::TestResult call_slowTick(const periods_cpp_pkg_interfaces::msg::Integer32 &value) {
         return run([&]() {
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_fastTick(frozenEvent_fastTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_halfTick(frozenEvent_halfTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_oddTick(frozenEvent_oddTick_, std::nullopt);
+            hamr::ScopedValue<std::optional<periods_cpp_pkg_interfaces::msg::Integer32>> event_slowTick(frozenEvent_slowTick_, std::optional<periods_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(false, "slowTick");
             node_->handle_slowTick(std::make_shared<periods_cpp_pkg_interfaces::msg::Integer32>(value));
             node_->testObserve(true, "slowTick");
@@ -143,6 +190,10 @@ private:
     bool failed_ = false;
     int running_ = 0;  // the entry-point calls running on the test's thread (nested: from an observer)
     std::exception_ptr observerError_;  // the first exception an observer threw during the call
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozenEvent_fastTick_;  // the event of the running call_fastTick (frozen_fastTick)
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozenEvent_halfTick_;  // the event of the running call_halfTick (frozen_halfTick)
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozenEvent_oddTick_;  // the event of the running call_oddTick (frozen_oddTick)
+    std::optional<periods_cpp_pkg_interfaces::msg::Integer32> frozenEvent_slowTick_;  // the event of the running call_slowTick (frozen_slowTick)
 
     // One entry-point call: the captures cleared, the call, an exception made a component failure (the
     // node then failed), the call's failures collected, an observer's exception rethrown

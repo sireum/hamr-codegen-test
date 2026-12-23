@@ -63,8 +63,10 @@ isolette_cpp_pkg_interfaces::msg::OnOff heat_source_cpi_heat_controller_base::ge
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "heat_control", applicationIn_heat_control);
     if (applicationIn_heat_control.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_heat_control: port heat_control holds no value for this dispatch (see has_heat_control); returning a default");
+        if (absentLog_heat_control_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_heat_control: port heat_control holds no value for this dispatch (see has_heat_control); returning a default");
+        }
         testFailure("get_heat_control: port heat_control holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::OnOff();
     }

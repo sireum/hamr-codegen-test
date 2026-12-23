@@ -111,8 +111,10 @@ isolette_cpp_pkg_interfaces::msg::TempWstatusimpl thermostat_monitor_temperature
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "current_tempWstatus", applicationIn_current_tempWstatus);
     if (applicationIn_current_tempWstatus.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch (see has_current_tempWstatus); returning a default");
+        if (absentLog_current_tempWstatus_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch (see has_current_tempWstatus); returning a default");
+        }
         testFailure("get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::TempWstatusimpl();
     }
@@ -133,8 +135,10 @@ isolette_cpp_pkg_interfaces::msg::FailureFlagimpl thermostat_monitor_temperature
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "interface_failure", applicationIn_interface_failure);
     if (applicationIn_interface_failure.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_interface_failure: port interface_failure holds no value for this dispatch (see has_interface_failure); returning a default");
+        if (absentLog_interface_failure_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_interface_failure: port interface_failure holds no value for this dispatch (see has_interface_failure); returning a default");
+        }
         testFailure("get_interface_failure: port interface_failure holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::FailureFlagimpl();
     }
@@ -155,8 +159,10 @@ isolette_cpp_pkg_interfaces::msg::FailureFlagimpl thermostat_monitor_temperature
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "internal_failure", applicationIn_internal_failure);
     if (applicationIn_internal_failure.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_internal_failure: port internal_failure holds no value for this dispatch (see has_internal_failure); returning a default");
+        if (absentLog_internal_failure_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_internal_failure: port internal_failure holds no value for this dispatch (see has_internal_failure); returning a default");
+        }
         testFailure("get_internal_failure: port internal_failure holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::FailureFlagimpl();
     }

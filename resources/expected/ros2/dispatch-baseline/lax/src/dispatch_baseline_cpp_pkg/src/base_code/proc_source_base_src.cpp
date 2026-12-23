@@ -97,13 +97,20 @@ void proc_source_base::put_d(dispatch_baseline_cpp_pkg_interfaces::msg::Integer3
 
 bool proc_source_base::timeTriggeredCaller() {
     HAMR_HOOK("DISPATCH_ATTEMPT", "tick");
-    std::unique_lock<std::mutex> dispatch(dispatch_mutex_, std::try_to_lock);
-    if (!dispatch.owns_lock()) {
+    bool idle = false;
+    if (!tickRunning_.compare_exchange_strong(idle, true, std::memory_order_acquire)) {
         HAMR_HOOK("SKIP_TICK");
-        RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "timeTriggered is still running: this period's dispatch is skipped");
+        if (skippedTickLog_.allow()) {
+            RCLCPP_WARN(this->get_logger(), "timeTriggered is still running: this period's dispatch is skipped");
+        }
         return false;
     }
+    struct Running {
+        std::atomic<bool> &running;
+        ~Running() {
+            running.store(false, std::memory_order_release);
+        }
+    } running{tickRunning_};
     HAMR_HOOK("DISPATCH_BEGIN", "tick");
     HAMR_HOOK("PRE", "tick");
     testObserve(false, "timeTriggered");

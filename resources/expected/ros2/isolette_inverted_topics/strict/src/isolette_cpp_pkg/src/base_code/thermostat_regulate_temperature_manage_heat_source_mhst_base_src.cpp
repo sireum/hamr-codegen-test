@@ -135,8 +135,10 @@ isolette_cpp_pkg_interfaces::msg::TempWstatusimpl thermostat_regulate_temperatur
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "current_tempWstatus", applicationIn_current_tempWstatus);
     if (applicationIn_current_tempWstatus.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch (see has_current_tempWstatus); returning a default");
+        if (absentLog_current_tempWstatus_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch (see has_current_tempWstatus); returning a default");
+        }
         testFailure("get_current_tempWstatus: port current_tempWstatus holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::TempWstatusimpl();
     }
@@ -157,8 +159,10 @@ isolette_cpp_pkg_interfaces::msg::Tempimpl thermostat_regulate_temperature_manag
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "lower_desired_temp", applicationIn_lower_desired_temp);
     if (applicationIn_lower_desired_temp.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_lower_desired_temp: port lower_desired_temp holds no value for this dispatch (see has_lower_desired_temp); returning a default");
+        if (absentLog_lower_desired_temp_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_lower_desired_temp: port lower_desired_temp holds no value for this dispatch (see has_lower_desired_temp); returning a default");
+        }
         testFailure("get_lower_desired_temp: port lower_desired_temp holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::Tempimpl();
     }
@@ -179,8 +183,10 @@ isolette_cpp_pkg_interfaces::msg::Tempimpl thermostat_regulate_temperature_manag
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "upper_desired_temp", applicationIn_upper_desired_temp);
     if (applicationIn_upper_desired_temp.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_upper_desired_temp: port upper_desired_temp holds no value for this dispatch (see has_upper_desired_temp); returning a default");
+        if (absentLog_upper_desired_temp_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_upper_desired_temp: port upper_desired_temp holds no value for this dispatch (see has_upper_desired_temp); returning a default");
+        }
         testFailure("get_upper_desired_temp: port upper_desired_temp holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::Tempimpl();
     }
@@ -201,8 +207,10 @@ isolette_cpp_pkg_interfaces::msg::RegulatorMode thermostat_regulate_temperature_
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "regulator_mode", applicationIn_regulator_mode);
     if (applicationIn_regulator_mode.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_regulator_mode: port regulator_mode holds no value for this dispatch (see has_regulator_mode); returning a default");
+        if (absentLog_regulator_mode_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_regulator_mode: port regulator_mode holds no value for this dispatch (see has_regulator_mode); returning a default");
+        }
         testFailure("get_regulator_mode: port regulator_mode holds no value for this dispatch");
         return isolette_cpp_pkg_interfaces::msg::RegulatorMode();
     }

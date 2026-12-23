@@ -116,8 +116,10 @@ building_control_cpp_pkg_interfaces::msg::Temperatureimpl tcp_tempControl_base::
     std::lock_guard<std::mutex> lock(state_mutex_);
     HAMR_HOOK("GET", "currentTemp", applicationIn_currentTemp);
     if (applicationIn_currentTemp.empty()) {
-        RCLCPP_ERROR_THROTTLE(this->get_logger(), *this->get_clock(), 10000,
-            "get_currentTemp: port currentTemp holds no value for this dispatch (see has_currentTemp); returning a default");
+        if (absentLog_currentTemp_.allow()) {
+            RCLCPP_ERROR(this->get_logger(),
+                "get_currentTemp: port currentTemp holds no value for this dispatch (see has_currentTemp); returning a default");
+        }
         testFailure("get_currentTemp: port currentTemp holds no value for this dispatch");
         return building_control_cpp_pkg_interfaces::msg::Temperatureimpl();
     }

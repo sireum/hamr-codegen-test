@@ -111,6 +111,7 @@ private:
 
     std::queue<MsgType> infrastructureIn_fanCmd;
     std::queue<MsgType> applicationIn_fanCmd;
+    hamr::LogThrottle absentLog_fanCmd_{std::chrono::milliseconds(10000)};
 
     std::queue<MsgType> infrastructureOut_fanAck;
     std::queue<MsgType> applicationOut_fanAck;

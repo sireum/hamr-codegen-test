@@ -74,7 +74,9 @@ private:
     // Guards the event holders: a subscription sets one, timeTriggeredCaller takes them all
     std::mutex holder_mutex_;
     temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr fanCmd_taken;  // the event this dispatch took
-    std::mutex dispatch_mutex_;
+    // Set while timeTriggeredCaller dispatches
+    std::atomic<bool> tickRunning_{false};
+    hamr::LogThrottle skippedTickLog_{std::chrono::milliseconds(10000)};
 
     //=================================================
     //  T e s t   m o d e

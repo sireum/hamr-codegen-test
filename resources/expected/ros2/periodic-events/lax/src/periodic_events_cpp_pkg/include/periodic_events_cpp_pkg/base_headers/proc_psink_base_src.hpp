@@ -88,7 +88,9 @@ private:
     std::mutex holder_mutex_;
     periodic_events_cpp_pkg_interfaces::msg::Empty::SharedPtr tick_taken;  // the event this dispatch took
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr reading_taken;  // the event this dispatch took
-    std::mutex dispatch_mutex_;
+    // Set while timeTriggeredCaller dispatches
+    std::atomic<bool> tickRunning_{false};
+    hamr::LogThrottle skippedTickLog_{std::chrono::milliseconds(10000)};
 
     //=================================================
     //  T e s t   m o d e
