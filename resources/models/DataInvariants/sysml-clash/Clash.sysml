@@ -2,6 +2,8 @@
 // collide (Codex's review of plan step 1), both positioned codegen errors.
 //  - T's guard predicate and Guard_T's D-Inv would both be D_Inv_Guard_T_spec.
 //  - A GUMBO library named data_inv would collide with the generated data_inv crate.
+//  - A package named DInvFailure, with a data invariant, would put a module next to
+//    data_inv_exec's DInvFailure type (Codex's review of the plan step 7 implementation).
 
 package Clash {
 
@@ -19,6 +21,7 @@ package Clash {
 
     part def Guard_T :> Struct {
         part t: T;
+        part u: DInvFailure::U;
     }
 
     part def Producer :> Thread {
@@ -82,4 +85,18 @@ package data_inv {
             def isSmall(x: Base_Types::Integer_32): Base_Types::Boolean :=
                 x < 10 [i32];
     }*/
+}
+
+package DInvFailure {
+    private import HAMR::*;
+
+    part def U :> Struct {
+        part n: Base_Types::Integer_32;
+
+        language "GUMBO" /*{
+            invariants
+                inv Pos:
+                    n > 0 [i32];
+        }*/
+    }
 }

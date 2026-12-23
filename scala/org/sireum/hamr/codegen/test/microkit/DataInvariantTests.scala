@@ -240,6 +240,9 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val reserved = r.errors.elements.filter(m => m.text.value.contains("A GUMBO library named data_inv collides"))
     assert(reserved.size == 1, s"expected one reserved-name error, got: ${r.errors}")
     assert(reserved(0).posOpt.nonEmpty, "the reserved-name error has no position")
+    // plan step 7 implementation review: a package module named like data_inv_exec's failure type
+    val failureType = r.errors.elements.filter(m => m.text.value.contains("The AADL package DInvFailure has data invariants, and data_inv_exec declares a type DInvFailure"))
+    assert(failureType.size == 1, s"expected one DInvFailure package error, got: ${r.errors}")
   }
 
   // ---- witness defaults (plan step 2) ----
@@ -535,7 +538,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     }
   }
 
-  "contracts: regeneration keeps the regions current, and an old manifest gets the missing-marker error" in {
+  "contracts: regeneration keeps the regions current, and adds the region to an old manifest (plan step 7)" in {
     val out = scratch / "contracts-regen"
     val first = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out)
     assert(!first.hasError, s"codegen failed: ${first.errors}")
@@ -550,9 +553,19 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val cargo = crates / "consumer_consumer" / "Cargo.toml"
     cargo.writeOver(String(cargo.read.value.replaceAll("(?s)# BEGIN MARKER GUMBO CARGO DEPENDENCIES.*# END MARKER GUMBO CARGO DEPENDENCIES\n", "")))
     val old = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out, clean = false)
-    assert(old.errors.elements.exists(m => m.text.value.contains("MARKER GUMBO CARGO DEPENDENCIES")), s"no missing-marker error: ${old.errors}")
+    assert(!old.hasError, s"migration failed: ${old.errors}")
+    assert(old.warnings.elements.exists(m => m.text.value.contains("Migrated") && m.text.value.contains("MARKER GUMBO CARGO DEPENDENCIES")),
+      s"no migration warning: ${old.warnings}")
     val fixme = crates / "consumer_consumer" / "Cargo.toml_fixme"
-    assert(fixme.exists && fixme.read.value.contains("""data_inv = { path = "../data_inv" }"""), "no Cargo.toml_fixme with the region")
+    assert(!fixme.exists, "a Cargo.toml_fixme was written")
+    assert(squash(cargo).contains("""# BEGIN MARKER GUMBO CARGO DEPENDENCIES data_inv = { path = "../data_inv" } data_inv_exec = { path = "../data_inv_exec" } # END MARKER GUMBO CARGO DEPENDENCIES"""),
+      cargo.read.value)
+    // a dependency the user added by hand would be declared twice: an error naming the line, no _fixme
+    cargo.writeOver(String(cargo.read.value.replaceAll("(?s)# BEGIN MARKER GUMBO CARGO DEPENDENCIES.*# END MARKER GUMBO CARGO DEPENDENCIES\n", "")
+      .replace("[dependencies]\n", "[dependencies]\ndata_inv = { path = \"../data_inv\" }\n")))
+    val hand = runCodegen(dir = modelDir / "sysml-contracts", packageName = "dic3", out = out, clean = false)
+    assert(hand.errors.elements.exists(m => m.text.value.contains("declares `data_inv` by hand")), s"no duplicate-key error: ${hand.errors}")
+    assert(!fixme.exists, "a Cargo.toml_fixme was written")
   }
 
   "writer: a region that went back to a placeholder loses its stale block (Codex step 3 review)" in {
@@ -811,7 +824,9 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val cbs = squash(contractCrates / "producer_producer" / "src" / "test" / "util" / "cb_apis.rs")
     // taken from initialize: a failure; generated: a rejection
     assert(cbs.contains("if !GUMBOX::compute_CEP_Pre_State_DInv(In_band, In_last, In_same) { return HarnessResult::FailedPostcondition("), cbs)
-    assert(cbs.contains("if !GUMBOX::compute_CEP_Pre_State_DInv(In_band, In_last, In_same) { return HarnessResult::RejectedPrecondition; }"), cbs)
+    // (plan step 7: rejected with the reason when the companion names one)
+    assert(cbs.contains("if !GUMBOX::compute_CEP_Pre_State_DInv(In_band, In_last, In_same) { if let Some((what, f)) = GUMBOX::compute_CEP_Pre_State_DInv_failure(In_band, In_last, In_same) { " +
+      "return HarnessResult::RejectedDInv(format!(\"Precondition failed: {} breaks {}\", what, f.without_indices())); } return HarnessResult::RejectedPrecondition; }"), cbs)
     val cons = squash(contractCrates / "consumer_consumer" / "src" / "bridge" / "consumer_consumer_GUMBOX.rs")
     assert(cons.contains("if !(data_inv_exec::Contracts::D_Inv_Reading(api_reading) && data_inv_exec::Contracts::D_Inv_Temps(api_temps)) { return false; }"), cons)
   }
@@ -876,6 +891,118 @@ class DataInvariantTests extends TestSuite with TestScratch {
         val r = proc"make test".at(crates / c).run()
         assert(r.ok, s"make test in $c failed:\n${r.out}\n${r.err}")
       }
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "GUMBOX (plan step 7): the harness names the value, clause and field that break a D-Inv" in {
+    val lib = (contractCrates / "data_inv_exec" / "src" / "lib.rs").read.value
+    assert(lib.contains("pub struct DInvFailure {") && lib.contains("impl core::fmt::Display for DInvFailure"), lib)
+    // flattened through the nested types: Band's own clause, then its fields' (static paths)
+    assert(execCheckers.contains("pub fn D_Inv_Failure_Band(value: data::Contracts::Band) -> (r: Option<crate::DInvFailure>) { " +
+      "if !crate::Contracts::Band_Ordered(value) { return Some(crate::DInvFailure { clause: \"Contracts::Band::Ordered\", field: \"\", index: [0, 0, 0, 0], depth: 0 }); } " +
+      "if !crate::Contracts::Temp_Bounds(value.low) { return Some(crate::DInvFailure { clause: \"Contracts::Temp::Bounds\", field: \"low\", index: [0, 0, 0, 0], depth: 0 }); }"), execCheckers)
+    // an array: a loop that records the index
+    assert(execCheckers.contains("if !crate::Contracts::Temp_Bounds(value[i0]) { return Some(crate::DInvFailure { clause: \"Contracts::Temp::Bounds\", field: \"[]\", index: [i0, 0, 0, 0], depth: 1 }); }"), execCheckers)
+    val prod = squash(contractCrates / "producer_producer" / "src" / "bridge" / "producer_producer_GUMBOX.rs")
+    assert(prod.contains("pub fn compute_CEP_Post_DInv_failure(") &&
+      prod.contains("if let Some(f) = data_inv_exec::Contracts::D_Inv_Failure_Band(band) { return Some((\"state variable band\", f)); }") &&
+      prod.contains("if let Some(v) = api_alarm { if let Some(f) = data_inv_exec::Contracts::D_Inv_Failure_Temp(v) { return Some((\"out port alarm\", f)); } }"), prod)
+    val cbs = squash(contractCrates / "producer_producer" / "src" / "test" / "util" / "cb_apis.rs")
+    assert(cbs.contains("RejectedDInv(String),"), cbs)
+    assert(cbs.contains("Some((what, f)) => format!(\"Postcondition failed: {} breaks {}\", what, f),"), cbs)
+    // generated inputs and state: rejected with the reason (without indices), which the macros pass to proptest
+    assert(cbs.contains("if let Some((what, f)) = GUMBOX::compute_CEP_Pre_State_DInv_failure(In_band, In_last, In_same) { " +
+      "return HarnessResult::RejectedDInv(format!(\"Precondition failed: {} breaks {}\", what, f.without_indices())); }"), cbs)
+    assert(cbs.contains("HarnessResult::RejectedDInv(reason) => { return Err(proptest::test_runner::TestCaseError::reject(reason)) }"), cbs)
+    // the user's guide to these messages and to --expand-errors, regenerated for existing projects
+    val readme = (contractCrates / "data_inv" / "README.md").read.value
+    assert(readme.contains("--expand-errors --multiple-errors 10") && readme.contains("D_Inv_Failure_<T>"), readme)
+  }
+
+  "Cargo (plan step 7): D_Inv_Failure names the clause, field and index, and fails exactly when the checker does" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "failure-host" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    val lib = crates / "data_inv_exec" / "src" / "lib.rs"
+    lib.writeOver(String(lib.read.value +
+      """
+        |#[cfg(test)]
+        |mod failures {
+        |  use data::Contracts::{Band, Ratio, Temp};
+        |  fn t(d: i32) -> Temp { Temp { degrees: d } }
+        |  fn band(lo: i32, hi: i32, d: u32) -> Band { Band { low: t(lo), high: t(hi), r: Ratio { d: d } } }
+        |  #[test]
+        |  fn names() {
+        |    assert!(crate::Contracts::D_Inv_Failure_Band(band(60, 70, 50)).is_none());
+        |    let own = crate::Contracts::D_Inv_Failure_Band(band(40, 70, 50)).unwrap();
+        |    assert_eq!(format!("{}", own), "the data invariant Contracts::Band::Ordered");
+        |    let field = crate::Contracts::D_Inv_Failure_Band(band(60, 70, 200)).unwrap();
+        |    assert_eq!(format!("{}", field), "the data invariant Contracts::Ratio::Guarded (field r)");
+        |    let elem = crate::Contracts::D_Inv_Failure_Temps([t(1), t(500)]).unwrap();
+        |    assert_eq!(format!("{}", elem), "the data invariant Contracts::Temp::Bounds (field [1])");
+        |    assert_eq!(format!("{}", elem.without_indices()), "the data invariant Contracts::Temp::Bounds (field [])");
+        |  }
+        |  #[test]
+        |  fn agree() {
+        |    for lo in [-200, -128, 40, 50, 60, 110, 134, 135] {
+        |      for hi in [-200, 40, 60, 110, 111, 134, 135] {
+        |        for d in [0u32, 1, 50, 100, 101, 200, u32::MAX] {
+        |          let b = band(lo, hi, d);
+        |          assert_eq!(crate::Contracts::D_Inv_Band(b), crate::Contracts::D_Inv_Failure_Band(b).is_none());
+        |          let ts = [t(lo), t(hi)];
+        |          assert_eq!(crate::Contracts::D_Inv_Temps(ts), crate::Contracts::D_Inv_Failure_Temps(ts).is_none());
+        |        }
+        |      }
+        |    }
+        |  }
+        |}
+        |""".stripMargin))
+    try {
+      val r = Os.proc(ISZ[String]("cargo", "test")).at(crates / "data_inv_exec").env(ISZ[(String, String)]((String("RUSTC_BOOTSTRAP"), String("1")))).run()
+      val out = s"${r.out}${r.err}"
+      assert(r.ok && out.contains("test failures::names ... ok") && out.contains("test failures::agree ... ok"), s"cargo test in data_inv_exec failed:\n$out")
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "Cargo (plan step 7): a GUMBOX test that catches a bad output names it" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "gumbox-bad" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    writeComponentBodies(crates)
+    // compute puts an alarm outside Temp's Bounds (Verus would reject this; the test catches it)
+    edit(app(crates, "producer_producer"), "if s.degrees >= 30i32 { api.put_alarm(s); }", "api.put_alarm(Contracts::Temp { degrees: 500i32 });")
+    try {
+      val r = proc"make test".at(crates / "producer_producer").run()
+      val out = s"${r.out}\n${r.err}"
+      assert(!r.ok && out.contains("Postcondition failed: out port alarm breaks the data invariant Contracts::Temp::Bounds"), out)
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "Cargo (plan step 7 implementation review): a bad state from initialize is a named failure, not a rejection" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "gumbox-bad-init" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    writeComponentBodies(crates)
+    // initialize leaves band below Ordered's low bound; the compute tests that take their state
+    // from initialize must fail on it too, not reject it as a bad generated state
+    edit(app(crates, "producer_producer"), "low: Contracts::Temp { degrees: 60i32 }", "low: Contracts::Temp { degrees: 40i32 }")
+    try {
+      val r = proc"make test".at(crates / "producer_producer").run()
+      val out = s"${r.out}\n${r.err}"
+      assert(!r.ok && out.contains("Postcondition failed: state variable band breaks the data invariant Contracts::Band::Ordered"), out)
+      assert(!out.contains("Too many global rejects") && !out.contains("Precondition failed: state variable band"), out)
     } finally {
       crates.up.removeAll()
     }

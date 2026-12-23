@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/sysml-clash\/Clash.sysml"
             },
-            "beginLine" : 63,
+            "beginLine" : 66,
             "beginColumn" : 4,
-            "endLine" : 72,
+            "endLine" : 75,
             "endColumn" : 4,
-            "offset" : 2121,
+            "offset" : 2329,
             "length" : 401
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-clash\/Clash.sysml"
                 },
-                "beginLine" : 64,
+                "beginLine" : 67,
                 "beginColumn" : 8,
-                "endLine" : 64,
+                "endLine" : 67,
                 "endColumn" : 23,
-                "offset" : 2159,
+                "offset" : 2367,
                 "length" : 15
               }
             }
@@ -92,11 +92,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 59,
+                    "beginLine" : 62,
                     "beginColumn" : 8,
-                    "endLine" : 59,
+                    "endLine" : 62,
                     "endColumn" : 45,
-                    "offset" : 2027,
+                    "offset" : 2235,
                     "length" : 37
                   }
                 }
@@ -127,11 +127,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 60,
+                    "beginLine" : 63,
                     "beginColumn" : 8,
-                    "endLine" : 60,
+                    "endLine" : 63,
                     "endColumn" : 42,
-                    "offset" : 2074,
+                    "offset" : 2282,
                     "length" : 34
                   }
                 }
@@ -171,11 +171,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-clash\/Clash.sysml"
                 },
-                "beginLine" : 65,
+                "beginLine" : 68,
                 "beginColumn" : 8,
-                "endLine" : 65,
+                "endLine" : 68,
                 "endColumn" : 33,
-                "offset" : 2184,
+                "offset" : 2392,
                 "length" : 25
               }
             }
@@ -205,11 +205,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 45,
+                    "beginLine" : 48,
                     "beginColumn" : 8,
-                    "endLine" : 45,
+                    "endLine" : 48,
                     "endColumn" : 51,
-                    "offset" : 1578,
+                    "offset" : 1786,
                     "length" : 43
                   }
                 }
@@ -243,11 +243,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 45,
+                        "beginLine" : 48,
                         "beginColumn" : 8,
-                        "endLine" : 45,
+                        "endLine" : 48,
                         "endColumn" : 51,
-                        "offset" : 1578,
+                        "offset" : 1786,
                         "length" : 43
                       }
                     }
@@ -282,11 +282,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 46,
+                    "beginLine" : 49,
                     "beginColumn" : 8,
-                    "endLine" : 46,
+                    "endLine" : 49,
                     "endColumn" : 31,
-                    "offset" : 1631,
+                    "offset" : 1839,
                     "length" : 23
                   }
                 }
@@ -316,11 +316,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 34,
                         "beginColumn" : 8,
-                        "endLine" : 31,
+                        "endLine" : 34,
                         "endColumn" : 51,
-                        "offset" : 1035,
+                        "offset" : 1243,
                         "length" : 43
                       }
                     }
@@ -354,11 +354,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-clash\/Clash.sysml"
                             },
-                            "beginLine" : 31,
+                            "beginLine" : 34,
                             "beginColumn" : 8,
-                            "endLine" : 31,
+                            "endLine" : 34,
                             "endColumn" : 51,
-                            "offset" : 1035,
+                            "offset" : 1243,
                             "length" : 43
                           }
                         }
@@ -399,11 +399,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 27,
+                        "beginLine" : 30,
                         "beginColumn" : 8,
-                        "endLine" : 27,
+                        "endLine" : 30,
                         "endColumn" : 78,
-                        "offset" : 805,
+                        "offset" : 1013,
                         "length" : 70
                       }
                     }
@@ -430,11 +430,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 28,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 28,
+                        "endLine" : 31,
                         "endColumn" : 89,
-                        "offset" : 885,
+                        "offset" : 1093,
                         "length" : 81
                       }
                     }
@@ -476,11 +476,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 26,
+                        "beginLine" : 29,
                         "beginColumn" : 8,
-                        "endLine" : 26,
+                        "endLine" : 29,
                         "endColumn" : 80,
-                        "offset" : 723,
+                        "offset" : 931,
                         "length" : 72
                       }
                     }
@@ -507,11 +507,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 25,
+                        "beginLine" : 28,
                         "beginColumn" : 8,
-                        "endLine" : 25,
+                        "endLine" : 28,
                         "endColumn" : 39,
-                        "offset" : 682,
+                        "offset" : 890,
                         "length" : 31
                       }
                     }
@@ -542,11 +542,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 29,
+                        "beginLine" : 32,
                         "beginColumn" : 8,
-                        "endLine" : 29,
+                        "endLine" : 32,
                         "endColumn" : 56,
-                        "offset" : 976,
+                        "offset" : 1184,
                         "length" : 48
                       }
                     }
@@ -577,11 +577,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 70,
+                        "beginLine" : 73,
                         "beginColumn" : 8,
-                        "endLine" : 70,
+                        "endLine" : 73,
                         "endColumn" : 97,
-                        "offset" : 2328,
+                        "offset" : 2536,
                         "length" : 89
                       }
                     }
@@ -600,11 +600,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-clash\/Clash.sysml"
                             },
-                            "beginLine" : 70,
+                            "beginLine" : 73,
                             "beginColumn" : 8,
-                            "endLine" : 70,
+                            "endLine" : 73,
                             "endColumn" : 97,
-                            "offset" : 2328,
+                            "offset" : 2536,
                             "length" : 89
                           }
                         }
@@ -638,11 +638,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 47,
+                    "beginLine" : 50,
                     "beginColumn" : 8,
-                    "endLine" : 47,
+                    "endLine" : 50,
                     "endColumn" : 61,
-                    "offset" : 1664,
+                    "offset" : 1872,
                     "length" : 53
                   }
                 }
@@ -661,11 +661,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 50,
                         "beginColumn" : 46,
-                        "endLine" : 47,
+                        "endLine" : 50,
                         "endColumn" : 53,
-                        "offset" : 1702,
+                        "offset" : 1910,
                         "length" : 8
                       }
                     }
@@ -683,11 +683,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 47,
+                          "beginLine" : 50,
                           "beginColumn" : 46,
-                          "endLine" : 47,
+                          "endLine" : 50,
                           "endColumn" : 53,
-                          "offset" : 1702,
+                          "offset" : 1910,
                           "length" : 8
                         }
                       }
@@ -716,11 +716,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 50,
                         "beginColumn" : 60,
-                        "endLine" : 47,
+                        "endLine" : 50,
                         "endColumn" : 60,
-                        "offset" : 1716,
+                        "offset" : 1924,
                         "length" : 1
                       }
                     }
@@ -738,11 +738,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 47,
+                          "beginLine" : 50,
                           "beginColumn" : 60,
-                          "endLine" : 47,
+                          "endLine" : 50,
                           "endColumn" : 60,
-                          "offset" : 1716,
+                          "offset" : 1924,
                           "length" : 1
                         }
                       }
@@ -785,11 +785,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 48,
+                    "beginLine" : 51,
                     "beginColumn" : 8,
-                    "endLine" : 48,
+                    "endLine" : 51,
                     "endColumn" : 32,
-                    "offset" : 1727,
+                    "offset" : 1935,
                     "length" : 24
                   }
                 }
@@ -819,11 +819,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 70,
+                    "beginLine" : 73,
                     "beginColumn" : 8,
-                    "endLine" : 70,
+                    "endLine" : 73,
                     "endColumn" : 97,
-                    "offset" : 2328,
+                    "offset" : 2536,
                     "length" : 89
                   }
                 }
@@ -842,11 +842,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 70,
+                        "beginLine" : 73,
                         "beginColumn" : 8,
-                        "endLine" : 70,
+                        "endLine" : 73,
                         "endColumn" : 97,
-                        "offset" : 2328,
+                        "offset" : 2536,
                         "length" : 89
                       }
                     }
@@ -878,11 +878,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-clash\/Clash.sysml"
                 },
-                "beginLine" : 66,
+                "beginLine" : 69,
                 "beginColumn" : 8,
-                "endLine" : 66,
+                "endLine" : 69,
                 "endColumn" : 33,
-                "offset" : 2219,
+                "offset" : 2427,
                 "length" : 25
               }
             }
@@ -912,11 +912,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 52,
+                    "beginLine" : 55,
                     "beginColumn" : 8,
-                    "endLine" : 52,
+                    "endLine" : 55,
                     "endColumn" : 50,
-                    "offset" : 1805,
+                    "offset" : 2013,
                     "length" : 42
                   }
                 }
@@ -950,11 +950,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 52,
+                        "beginLine" : 55,
                         "beginColumn" : 8,
-                        "endLine" : 52,
+                        "endLine" : 55,
                         "endColumn" : 50,
-                        "offset" : 1805,
+                        "offset" : 2013,
                         "length" : 42
                       }
                     }
@@ -989,11 +989,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 53,
+                    "beginLine" : 56,
                     "beginColumn" : 8,
-                    "endLine" : 53,
+                    "endLine" : 56,
                     "endColumn" : 31,
-                    "offset" : 1857,
+                    "offset" : 2065,
                     "length" : 23
                   }
                 }
@@ -1023,11 +1023,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 41,
+                        "beginLine" : 44,
                         "beginColumn" : 8,
-                        "endLine" : 41,
+                        "endLine" : 44,
                         "endColumn" : 50,
-                        "offset" : 1482,
+                        "offset" : 1690,
                         "length" : 42
                       }
                     }
@@ -1061,11 +1061,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-clash\/Clash.sysml"
                             },
-                            "beginLine" : 41,
+                            "beginLine" : 44,
                             "beginColumn" : 8,
-                            "endLine" : 41,
+                            "endLine" : 44,
                             "endColumn" : 50,
-                            "offset" : 1482,
+                            "offset" : 1690,
                             "length" : 42
                           }
                         }
@@ -1106,11 +1106,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 37,
+                        "beginLine" : 40,
                         "beginColumn" : 8,
-                        "endLine" : 37,
+                        "endLine" : 40,
                         "endColumn" : 78,
-                        "offset" : 1252,
+                        "offset" : 1460,
                         "length" : 70
                       }
                     }
@@ -1137,11 +1137,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 38,
+                        "beginLine" : 41,
                         "beginColumn" : 8,
-                        "endLine" : 38,
+                        "endLine" : 41,
                         "endColumn" : 89,
-                        "offset" : 1332,
+                        "offset" : 1540,
                         "length" : 81
                       }
                     }
@@ -1183,11 +1183,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 36,
+                        "beginLine" : 39,
                         "beginColumn" : 8,
-                        "endLine" : 36,
+                        "endLine" : 39,
                         "endColumn" : 80,
-                        "offset" : 1170,
+                        "offset" : 1378,
                         "length" : 72
                       }
                     }
@@ -1214,11 +1214,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 35,
+                        "beginLine" : 38,
                         "beginColumn" : 8,
-                        "endLine" : 35,
+                        "endLine" : 38,
                         "endColumn" : 39,
-                        "offset" : 1129,
+                        "offset" : 1337,
                         "length" : 31
                       }
                     }
@@ -1249,11 +1249,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 39,
+                        "beginLine" : 42,
                         "beginColumn" : 8,
-                        "endLine" : 39,
+                        "endLine" : 42,
                         "endColumn" : 56,
-                        "offset" : 1423,
+                        "offset" : 1631,
                         "length" : 48
                       }
                     }
@@ -1284,11 +1284,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 71,
+                        "beginLine" : 74,
                         "beginColumn" : 8,
-                        "endLine" : 71,
+                        "endLine" : 74,
                         "endColumn" : 97,
-                        "offset" : 2427,
+                        "offset" : 2635,
                         "length" : 89
                       }
                     }
@@ -1307,11 +1307,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-clash\/Clash.sysml"
                             },
-                            "beginLine" : 71,
+                            "beginLine" : 74,
                             "beginColumn" : 8,
-                            "endLine" : 71,
+                            "endLine" : 74,
                             "endColumn" : 97,
-                            "offset" : 2427,
+                            "offset" : 2635,
                             "length" : 89
                           }
                         }
@@ -1345,11 +1345,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 54,
+                    "beginLine" : 57,
                     "beginColumn" : 8,
-                    "endLine" : 54,
+                    "endLine" : 57,
                     "endColumn" : 61,
-                    "offset" : 1890,
+                    "offset" : 2098,
                     "length" : 53
                   }
                 }
@@ -1368,11 +1368,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 54,
+                        "beginLine" : 57,
                         "beginColumn" : 46,
-                        "endLine" : 54,
+                        "endLine" : 57,
                         "endColumn" : 46,
-                        "offset" : 1928,
+                        "offset" : 2136,
                         "length" : 1
                       }
                     }
@@ -1390,11 +1390,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 54,
+                          "beginLine" : 57,
                           "beginColumn" : 46,
-                          "endLine" : 54,
+                          "endLine" : 57,
                           "endColumn" : 46,
-                          "offset" : 1928,
+                          "offset" : 2136,
                           "length" : 1
                         }
                       }
@@ -1423,11 +1423,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 54,
+                        "beginLine" : 57,
                         "beginColumn" : 51,
-                        "endLine" : 54,
+                        "endLine" : 57,
                         "endColumn" : 58,
-                        "offset" : 1933,
+                        "offset" : 2141,
                         "length" : 8
                       }
                     }
@@ -1445,11 +1445,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 54,
+                          "beginLine" : 57,
                           "beginColumn" : 51,
-                          "endLine" : 54,
+                          "endLine" : 57,
                           "endColumn" : 58,
-                          "offset" : 1933,
+                          "offset" : 2141,
                           "length" : 8
                         }
                       }
@@ -1492,11 +1492,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 55,
+                    "beginLine" : 58,
                     "beginColumn" : 8,
-                    "endLine" : 55,
+                    "endLine" : 58,
                     "endColumn" : 32,
-                    "offset" : 1953,
+                    "offset" : 2161,
                     "length" : 24
                   }
                 }
@@ -1526,11 +1526,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 71,
+                    "beginLine" : 74,
                     "beginColumn" : 8,
-                    "endLine" : 71,
+                    "endLine" : 74,
                     "endColumn" : 97,
-                    "offset" : 2427,
+                    "offset" : 2635,
                     "length" : 89
                   }
                 }
@@ -1549,11 +1549,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 71,
+                        "beginLine" : 74,
                         "beginColumn" : 8,
-                        "endLine" : 71,
+                        "endLine" : 74,
                         "endColumn" : 97,
-                        "offset" : 2427,
+                        "offset" : 2635,
                         "length" : 89
                       }
                     }
@@ -1587,11 +1587,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-clash\/Clash.sysml"
                 },
-                "beginLine" : 68,
+                "beginLine" : 71,
                 "beginColumn" : 8,
-                "endLine" : 68,
+                "endLine" : 71,
                 "endColumn" : 70,
-                "offset" : 2255,
+                "offset" : 2463,
                 "length" : 62
               }
             }
@@ -1610,11 +1610,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 68,
+                    "beginLine" : 71,
                     "beginColumn" : 46,
-                    "endLine" : 68,
+                    "endLine" : 71,
                     "endColumn" : 53,
-                    "offset" : 2293,
+                    "offset" : 2501,
                     "length" : 8
                   }
                 }
@@ -1632,11 +1632,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-clash\/Clash.sysml"
                       },
-                      "beginLine" : 68,
+                      "beginLine" : 71,
                       "beginColumn" : 46,
-                      "endLine" : 68,
+                      "endLine" : 71,
                       "endColumn" : 53,
-                      "offset" : 2293,
+                      "offset" : 2501,
                       "length" : 8
                     }
                   }
@@ -1665,11 +1665,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 68,
+                    "beginLine" : 71,
                     "beginColumn" : 60,
-                    "endLine" : 68,
+                    "endLine" : 71,
                     "endColumn" : 67,
-                    "offset" : 2307,
+                    "offset" : 2515,
                     "length" : 8
                   }
                 }
@@ -1687,11 +1687,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-clash\/Clash.sysml"
                       },
-                      "beginLine" : 68,
+                      "beginLine" : 71,
                       "beginColumn" : 60,
-                      "endLine" : 68,
+                      "endLine" : 71,
                       "endColumn" : 67,
-                      "offset" : 2307,
+                      "offset" : 2515,
                       "length" : 8
                     }
                   }
@@ -1741,11 +1741,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-clash\/Clash.sysml"
                   },
-                  "beginLine" : 47,
+                  "beginLine" : 50,
                   "beginColumn" : 46,
-                  "endLine" : 47,
+                  "endLine" : 50,
                   "endColumn" : 53,
-                  "offset" : 1702,
+                  "offset" : 1910,
                   "length" : 8
                 }
               }
@@ -1763,11 +1763,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 47,
+                    "beginLine" : 50,
                     "beginColumn" : 46,
-                    "endLine" : 47,
+                    "endLine" : 50,
                     "endColumn" : 53,
-                    "offset" : 1702,
+                    "offset" : 1910,
                     "length" : 8
                   }
                 }
@@ -1794,11 +1794,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-clash\/Clash.sysml"
                   },
-                  "beginLine" : 54,
+                  "beginLine" : 57,
                   "beginColumn" : 51,
-                  "endLine" : 54,
+                  "endLine" : 57,
                   "endColumn" : 58,
-                  "offset" : 1933,
+                  "offset" : 2141,
                   "length" : 8
                 }
               }
@@ -1816,11 +1816,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 54,
+                    "beginLine" : 57,
                     "beginColumn" : 51,
-                    "endLine" : 54,
+                    "endLine" : 57,
                     "endColumn" : 58,
-                    "offset" : 1933,
+                    "offset" : 2141,
                     "length" : 8
                   }
                 }
@@ -1852,11 +1852,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 47,
+                    "beginLine" : 50,
                     "beginColumn" : 8,
-                    "endLine" : 47,
+                    "endLine" : 50,
                     "endColumn" : 61,
-                    "offset" : 1664,
+                    "offset" : 1872,
                     "length" : 53
                   }
                 }
@@ -1872,11 +1872,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 65,
+                    "beginLine" : 68,
                     "beginColumn" : 8,
-                    "endLine" : 65,
+                    "endLine" : 68,
                     "endColumn" : 33,
-                    "offset" : 2184,
+                    "offset" : 2392,
                     "length" : 25
                   }
                 }
@@ -1896,11 +1896,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 68,
+                    "beginLine" : 71,
                     "beginColumn" : 8,
-                    "endLine" : 68,
+                    "endLine" : 71,
                     "endColumn" : 70,
-                    "offset" : 2255,
+                    "offset" : 2463,
                     "length" : 62
                   }
                 }
@@ -1916,11 +1916,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 63,
+                    "beginLine" : 66,
                     "beginColumn" : 4,
-                    "endLine" : 72,
+                    "endLine" : 75,
                     "endColumn" : 4,
-                    "offset" : 2121,
+                    "offset" : 2329,
                     "length" : 401
                   }
                 }
@@ -1940,11 +1940,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 54,
+                    "beginLine" : 57,
                     "beginColumn" : 8,
-                    "endLine" : 54,
+                    "endLine" : 57,
                     "endColumn" : 61,
-                    "offset" : 1890,
+                    "offset" : 2098,
                     "length" : 53
                   }
                 }
@@ -1960,11 +1960,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 66,
+                    "beginLine" : 69,
                     "beginColumn" : 8,
-                    "endLine" : 66,
+                    "endLine" : 69,
                     "endColumn" : 33,
-                    "offset" : 2219,
+                    "offset" : 2427,
                     "length" : 25
                   }
                 }
@@ -2001,11 +2001,11 @@
               "type" : "Some",
               "value" : "\/sysml-clash\/Clash.sysml"
             },
-            "beginLine" : 75,
+            "beginLine" : 78,
             "beginColumn" : 8,
-            "endLine" : 75,
+            "endLine" : 78,
             "endColumn" : 15,
-            "offset" : 2535,
+            "offset" : 2743,
             "length" : 8
           }
         }
@@ -2042,11 +2042,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-clash\/Clash.sysml"
                       },
-                      "beginLine" : 82,
+                      "beginLine" : 85,
                       "beginColumn" : 16,
-                      "endLine" : 82,
+                      "endLine" : 85,
                       "endColumn" : 16,
-                      "offset" : 2651,
+                      "offset" : 2859,
                       "length" : 0
                     }
                   }
@@ -2074,11 +2074,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 82,
+                          "beginLine" : 85,
                           "beginColumn" : 24,
-                          "endLine" : 82,
+                          "endLine" : 85,
                           "endColumn" : 39,
-                          "offset" : 2659,
+                          "offset" : 2867,
                           "length" : 15
                         }
                       }
@@ -2395,11 +2395,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-clash\/Clash.sysml"
                                   },
-                                  "beginLine" : 83,
+                                  "beginLine" : 86,
                                   "beginColumn" : 16,
-                                  "endLine" : 83,
+                                  "endLine" : 86,
                                   "endColumn" : 16,
-                                  "offset" : 2726,
+                                  "offset" : 2934,
                                   "length" : 1
                                 }
                               }
@@ -2415,11 +2415,11 @@
                                   "type" : "Some",
                                   "value" : "\/sysml-clash\/Clash.sysml"
                                 },
-                                "beginLine" : 83,
+                                "beginLine" : 86,
                                 "beginColumn" : 16,
-                                "endLine" : 83,
+                                "endLine" : 86,
                                 "endColumn" : 16,
-                                "offset" : 2726,
+                                "offset" : 2934,
                                 "length" : 1
                               }
                             },
@@ -2449,11 +2449,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-clash\/Clash.sysml"
                                     },
-                                    "beginLine" : 83,
+                                    "beginLine" : 86,
                                     "beginColumn" : 24,
-                                    "endLine" : 83,
+                                    "endLine" : 86,
                                     "endColumn" : 26,
-                                    "offset" : 2734,
+                                    "offset" : 2942,
                                     "length" : 3
                                   }
                                 }
@@ -2472,11 +2472,11 @@
                                   "type" : "Some",
                                   "value" : "\/sysml-clash\/Clash.sysml"
                                 },
-                                "beginLine" : 83,
+                                "beginLine" : 86,
                                 "beginColumn" : 20,
-                                "endLine" : 83,
+                                "endLine" : 86,
                                 "endColumn" : 27,
-                                "offset" : 2730,
+                                "offset" : 2938,
                                 "length" : 7
                               }
                             },
@@ -2495,11 +2495,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-clash\/Clash.sysml"
                               },
-                              "beginLine" : 83,
+                              "beginLine" : 86,
                               "beginColumn" : 16,
-                              "endLine" : 83,
+                              "endLine" : 86,
                               "endColumn" : 27,
-                              "offset" : 2726,
+                              "offset" : 2934,
                               "length" : 11
                             }
                           },
@@ -2518,11 +2518,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-clash\/Clash.sysml"
                             },
-                            "beginLine" : 83,
+                            "beginLine" : 86,
                             "beginColumn" : 16,
-                            "endLine" : 83,
+                            "endLine" : 86,
                             "endColumn" : 27,
-                            "offset" : 2726,
+                            "offset" : 2934,
                             "length" : 11
                           }
                         }
@@ -2540,11 +2540,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 82,
+                          "beginLine" : 85,
                           "beginColumn" : 52,
-                          "endLine" : 82,
+                          "endLine" : 85,
                           "endColumn" : 70,
-                          "offset" : 2687,
+                          "offset" : 2895,
                           "length" : 19
                         }
                       },
@@ -2577,11 +2577,11 @@
                     "type" : "Some",
                     "value" : "\/sysml-clash\/Clash.sysml"
                   },
-                  "beginLine" : 82,
+                  "beginLine" : 85,
                   "beginColumn" : 12,
-                  "endLine" : 83,
+                  "endLine" : 86,
                   "endColumn" : 27,
-                  "offset" : 2647,
+                  "offset" : 2855,
                   "length" : 90
                 }
               },
@@ -2605,11 +2605,11 @@
               "type" : "Some",
               "value" : "\/sysml-clash\/Clash.sysml"
             },
-            "beginLine" : 81,
+            "beginLine" : 84,
             "beginColumn" : 8,
-            "endLine" : 83,
+            "endLine" : 86,
             "endColumn" : 28,
-            "offset" : 2625,
+            "offset" : 2833,
             "length" : 113
           }
         }
@@ -2888,11 +2888,11 @@
               "type" : "Some",
               "value" : "\/sysml-clash\/Clash.sysml"
             },
-            "beginLine" : 10,
+            "beginLine" : 12,
             "beginColumn" : 4,
-            "endLine" : 18,
+            "endLine" : 20,
             "endColumn" : 4,
-            "offset" : 384,
+            "offset" : 560,
             "length" : 194
           }
         }
@@ -2924,11 +2924,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-clash\/Clash.sysml"
                 },
-                "beginLine" : 11,
+                "beginLine" : 13,
                 "beginColumn" : 8,
-                "endLine" : 11,
+                "endLine" : 13,
                 "endColumn" : 38,
-                "offset" : 415,
+                "offset" : 591,
                 "length" : 30
               }
             }
@@ -3085,11 +3085,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-clash\/Clash.sysml"
                             },
-                            "beginLine" : 16,
+                            "beginLine" : 18,
                             "beginColumn" : 20,
-                            "endLine" : 16,
+                            "endLine" : 18,
                             "endColumn" : 20,
-                            "offset" : 548,
+                            "offset" : 724,
                             "length" : 1
                           }
                         }
@@ -3105,11 +3105,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 16,
+                          "beginLine" : 18,
                           "beginColumn" : 20,
-                          "endLine" : 16,
+                          "endLine" : 18,
                           "endColumn" : 20,
-                          "offset" : 548,
+                          "offset" : 724,
                           "length" : 1
                         }
                       },
@@ -3139,11 +3139,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-clash\/Clash.sysml"
                               },
-                              "beginLine" : 16,
+                              "beginLine" : 18,
                               "beginColumn" : 28,
-                              "endLine" : 16,
+                              "endLine" : 18,
                               "endColumn" : 30,
-                              "offset" : 556,
+                              "offset" : 732,
                               "length" : 3
                             }
                           }
@@ -3162,11 +3162,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 16,
+                          "beginLine" : 18,
                           "beginColumn" : 25,
-                          "endLine" : 16,
+                          "endLine" : 18,
                           "endColumn" : 31,
-                          "offset" : 553,
+                          "offset" : 729,
                           "length" : 6
                         }
                       },
@@ -3185,11 +3185,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-clash\/Clash.sysml"
                         },
-                        "beginLine" : 16,
+                        "beginLine" : 18,
                         "beginColumn" : 20,
-                        "endLine" : 16,
+                        "endLine" : 18,
                         "endColumn" : 31,
-                        "offset" : 548,
+                        "offset" : 724,
                         "length" : 11
                       }
                     },
@@ -3208,11 +3208,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-clash\/Clash.sysml"
                       },
-                      "beginLine" : 16,
+                      "beginLine" : 18,
                       "beginColumn" : 20,
-                      "endLine" : 16,
+                      "endLine" : 18,
                       "endColumn" : 31,
-                      "offset" : 548,
+                      "offset" : 724,
                       "length" : 11
                     }
                   }
@@ -3227,11 +3227,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-clash\/Clash.sysml"
                       },
-                      "beginLine" : 15,
+                      "beginLine" : 17,
                       "beginColumn" : 16,
-                      "endLine" : 16,
+                      "endLine" : 18,
                       "endColumn" : 32,
-                      "offset" : 516,
+                      "offset" : 692,
                       "length" : 44
                     }
                   }
@@ -3262,12 +3262,413 @@
                     "type" : "Some",
                     "value" : "\/sysml-clash\/Clash.sysml"
                   },
-                  "beginLine" : 14,
+                  "beginLine" : 16,
                   "beginColumn" : 12,
-                  "endLine" : 16,
+                  "endLine" : 18,
                   "endColumn" : 32,
-                  "offset" : 489,
+                  "offset" : 665,
                   "length" : 71
+                }
+              }
+            }
+          }
+        }
+      ],
+      "uriFrag" : ""
+    },
+    {
+      "type" : "Component",
+      "identifier" : {
+        "type" : "Name",
+        "name" : ["u"],
+        "pos" : {
+          "type" : "Some",
+          "value" : {
+            "type" : "Position",
+            "uriOpt" : {
+              "type" : "Some",
+              "value" : "\/sysml-clash\/Clash.sysml"
+            },
+            "beginLine" : 93,
+            "beginColumn" : 4,
+            "endLine" : 101,
+            "endColumn" : 4,
+            "offset" : 3014,
+            "length" : 190
+          }
+        }
+      },
+      "category" : {
+        "type" : "ComponentCategory",
+        "value" : "Data"
+      },
+      "classifier" : {
+        "type" : "Some",
+        "value" : {
+          "type" : "Classifier",
+          "name" : "DInvFailure::U"
+        }
+      },
+      "features" : [
+      ],
+      "subComponents" : [
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["n"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/sysml-clash\/Clash.sysml"
+                },
+                "beginLine" : 94,
+                "beginColumn" : 8,
+                "endLine" : 94,
+                "endColumn" : 38,
+                "offset" : 3045,
+                "length" : 30
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "Base_Types::Integer_32"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["Number_Representation"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Data"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Data_Model::Number_Representation_enum"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Data_Representation"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Enum"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                },
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Data_Model::Enumerators"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Signed"
+                    },
+                    {
+                      "type" : "ValueProp",
+                      "value" : "Unsigned"
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+          ],
+          "uriFrag" : ""
+        }
+      ],
+      "connections" : [
+      ],
+      "connectionInstances" : [
+      ],
+      "properties" : [
+      ],
+      "flows" : [
+      ],
+      "modes" : [
+      ],
+      "annexes" : [
+        {
+          "type" : "Annex",
+          "name" : "GUMBO",
+          "clause" : {
+            "type" : "GclSubclause",
+            "state" : [
+            ],
+            "methods" : [
+            ],
+            "invariants" : [
+              {
+                "type" : "GclInvariant",
+                "id" : "Pos",
+                "descriptor" : {
+                  "type" : "None"
+                },
+                "exp" : {
+                  "type" : "org.sireum.lang.ast.Exp.Binary",
+                  "left" : {
+                    "type" : "org.sireum.lang.ast.Exp.Ident",
+                    "id" : {
+                      "type" : "org.sireum.lang.ast.Id",
+                      "value" : "n",
+                      "attr" : {
+                        "type" : "org.sireum.lang.ast.Attr",
+                        "posOpt" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-clash\/Clash.sysml"
+                            },
+                            "beginLine" : 99,
+                            "beginColumn" : 20,
+                            "endLine" : 99,
+                            "endColumn" : 20,
+                            "offset" : 3175,
+                            "length" : 1
+                          }
+                        }
+                      }
+                    },
+                    "attr" : {
+                      "type" : "org.sireum.lang.ast.ResolvedAttr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-clash\/Clash.sysml"
+                          },
+                          "beginLine" : 99,
+                          "beginColumn" : 20,
+                          "endLine" : 99,
+                          "endColumn" : 20,
+                          "offset" : 3175,
+                          "length" : 1
+                        }
+                      },
+                      "resOpt" : {
+                        "type" : "None"
+                      },
+                      "typedOpt" : {
+                        "type" : "None"
+                      }
+                    }
+                  },
+                  "op" : ">",
+                  "right" : {
+                    "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
+                    "prefix" : "s32",
+                    "lits" : [
+                      {
+                        "type" : "org.sireum.lang.ast.Exp.LitString",
+                        "value" : "0",
+                        "attr" : {
+                          "type" : "org.sireum.lang.ast.Attr",
+                          "posOpt" : {
+                            "type" : "Some",
+                            "value" : {
+                              "type" : "Position",
+                              "uriOpt" : {
+                                "type" : "Some",
+                                "value" : "\/sysml-clash\/Clash.sysml"
+                              },
+                              "beginLine" : 99,
+                              "beginColumn" : 27,
+                              "endLine" : 99,
+                              "endColumn" : 29,
+                              "offset" : 3182,
+                              "length" : 3
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "args" : [
+                    ],
+                    "attr" : {
+                      "type" : "org.sireum.lang.ast.TypedAttr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-clash\/Clash.sysml"
+                          },
+                          "beginLine" : 99,
+                          "beginColumn" : 24,
+                          "endLine" : 99,
+                          "endColumn" : 30,
+                          "offset" : 3179,
+                          "length" : 6
+                        }
+                      },
+                      "typedOpt" : {
+                        "type" : "None"
+                      }
+                    }
+                  },
+                  "attr" : {
+                    "type" : "org.sireum.lang.ast.ResolvedAttr",
+                    "posOpt" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-clash\/Clash.sysml"
+                        },
+                        "beginLine" : 99,
+                        "beginColumn" : 20,
+                        "endLine" : 99,
+                        "endColumn" : 30,
+                        "offset" : 3175,
+                        "length" : 10
+                      }
+                    },
+                    "resOpt" : {
+                      "type" : "None"
+                    },
+                    "typedOpt" : {
+                      "type" : "None"
+                    }
+                  },
+                  "opPosOpt" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/sysml-clash\/Clash.sysml"
+                      },
+                      "beginLine" : 99,
+                      "beginColumn" : 20,
+                      "endLine" : 99,
+                      "endColumn" : 30,
+                      "offset" : 3175,
+                      "length" : 10
+                    }
+                  }
+                },
+                "attr" : {
+                  "type" : "Attr",
+                  "posOpt" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/sysml-clash\/Clash.sysml"
+                      },
+                      "beginLine" : 98,
+                      "beginColumn" : 16,
+                      "endLine" : 99,
+                      "endColumn" : 31,
+                      "offset" : 3146,
+                      "length" : 40
+                    }
+                  }
+                }
+              }
+            ],
+            "initializes" : {
+              "type" : "None"
+            },
+            "integration" : {
+              "type" : "None"
+            },
+            "compute" : {
+              "type" : "None"
+            },
+            "monitor" : {
+              "type" : "None"
+            },
+            "compositions" : [
+            ],
+            "attr" : {
+              "type" : "Attr",
+              "posOpt" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Position",
+                  "uriOpt" : {
+                    "type" : "Some",
+                    "value" : "\/sysml-clash\/Clash.sysml"
+                  },
+                  "beginLine" : 97,
+                  "beginColumn" : 12,
+                  "endLine" : 99,
+                  "endColumn" : 31,
+                  "offset" : 3119,
+                  "length" : 67
                 }
               }
             }
@@ -3289,12 +3690,12 @@
               "type" : "Some",
               "value" : "\/sysml-clash\/Clash.sysml"
             },
-            "beginLine" : 20,
+            "beginLine" : 22,
             "beginColumn" : 4,
-            "endLine" : 22,
+            "endLine" : 25,
             "endColumn" : 4,
-            "offset" : 585,
-            "length" : 52
+            "offset" : 761,
+            "length" : 84
           }
         }
       },
@@ -3325,11 +3726,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-clash\/Clash.sysml"
                 },
-                "beginLine" : 21,
+                "beginLine" : 23,
                 "beginColumn" : 8,
-                "endLine" : 21,
+                "endLine" : 23,
                 "endColumn" : 17,
-                "offset" : 622,
+                "offset" : 798,
                 "length" : 9
               }
             }
@@ -3361,11 +3762,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-clash\/Clash.sysml"
                     },
-                    "beginLine" : 11,
+                    "beginLine" : 13,
                     "beginColumn" : 8,
-                    "endLine" : 11,
+                    "endLine" : 13,
                     "endColumn" : 38,
-                    "offset" : 415,
+                    "offset" : 591,
                     "length" : 30
                   }
                 }
@@ -3522,11 +3923,11 @@
                                   "type" : "Some",
                                   "value" : "\/sysml-clash\/Clash.sysml"
                                 },
-                                "beginLine" : 16,
+                                "beginLine" : 18,
                                 "beginColumn" : 20,
-                                "endLine" : 16,
+                                "endLine" : 18,
                                 "endColumn" : 20,
-                                "offset" : 548,
+                                "offset" : 724,
                                 "length" : 1
                               }
                             }
@@ -3542,11 +3943,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-clash\/Clash.sysml"
                               },
-                              "beginLine" : 16,
+                              "beginLine" : 18,
                               "beginColumn" : 20,
-                              "endLine" : 16,
+                              "endLine" : 18,
                               "endColumn" : 20,
-                              "offset" : 548,
+                              "offset" : 724,
                               "length" : 1
                             }
                           },
@@ -3576,11 +3977,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-clash\/Clash.sysml"
                                   },
-                                  "beginLine" : 16,
+                                  "beginLine" : 18,
                                   "beginColumn" : 28,
-                                  "endLine" : 16,
+                                  "endLine" : 18,
                                   "endColumn" : 30,
-                                  "offset" : 556,
+                                  "offset" : 732,
                                   "length" : 3
                                 }
                               }
@@ -3599,11 +4000,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-clash\/Clash.sysml"
                               },
-                              "beginLine" : 16,
+                              "beginLine" : 18,
                               "beginColumn" : 25,
-                              "endLine" : 16,
+                              "endLine" : 18,
                               "endColumn" : 31,
-                              "offset" : 553,
+                              "offset" : 729,
                               "length" : 6
                             }
                           },
@@ -3622,11 +4023,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-clash\/Clash.sysml"
                             },
-                            "beginLine" : 16,
+                            "beginLine" : 18,
                             "beginColumn" : 20,
-                            "endLine" : 16,
+                            "endLine" : 18,
                             "endColumn" : 31,
-                            "offset" : 548,
+                            "offset" : 724,
                             "length" : 11
                           }
                         },
@@ -3645,11 +4046,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 16,
+                          "beginLine" : 18,
                           "beginColumn" : 20,
-                          "endLine" : 16,
+                          "endLine" : 18,
                           "endColumn" : 31,
-                          "offset" : 548,
+                          "offset" : 724,
                           "length" : 11
                         }
                       }
@@ -3664,11 +4065,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-clash\/Clash.sysml"
                           },
-                          "beginLine" : 15,
+                          "beginLine" : 17,
                           "beginColumn" : 16,
-                          "endLine" : 16,
+                          "endLine" : 18,
                           "endColumn" : 32,
-                          "offset" : 516,
+                          "offset" : 692,
                           "length" : 44
                         }
                       }
@@ -3699,12 +4100,413 @@
                         "type" : "Some",
                         "value" : "\/sysml-clash\/Clash.sysml"
                       },
-                      "beginLine" : 14,
+                      "beginLine" : 16,
                       "beginColumn" : 12,
-                      "endLine" : 16,
+                      "endLine" : 18,
                       "endColumn" : 32,
-                      "offset" : 489,
+                      "offset" : 665,
                       "length" : 71
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "uriFrag" : ""
+        },
+        {
+          "type" : "Component",
+          "identifier" : {
+            "type" : "Name",
+            "name" : ["u"],
+            "pos" : {
+              "type" : "Some",
+              "value" : {
+                "type" : "Position",
+                "uriOpt" : {
+                  "type" : "Some",
+                  "value" : "\/sysml-clash\/Clash.sysml"
+                },
+                "beginLine" : 24,
+                "beginColumn" : 8,
+                "endLine" : 24,
+                "endColumn" : 30,
+                "offset" : 817,
+                "length" : 22
+              }
+            }
+          },
+          "category" : {
+            "type" : "ComponentCategory",
+            "value" : "Data"
+          },
+          "classifier" : {
+            "type" : "Some",
+            "value" : {
+              "type" : "Classifier",
+              "name" : "DInvFailure::U"
+            }
+          },
+          "features" : [
+          ],
+          "subComponents" : [
+            {
+              "type" : "Component",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["n"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/sysml-clash\/Clash.sysml"
+                    },
+                    "beginLine" : 94,
+                    "beginColumn" : 8,
+                    "endLine" : 94,
+                    "endColumn" : 38,
+                    "offset" : 3045,
+                    "length" : 30
+                  }
+                }
+              },
+              "category" : {
+                "type" : "ComponentCategory",
+                "value" : "Data"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Base_Types::Integer_32"
+                }
+              },
+              "features" : [
+              ],
+              "subComponents" : [
+                {
+                  "type" : "Component",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["Number_Representation"],
+                    "pos" : {
+                      "type" : "None"
+                    }
+                  },
+                  "category" : {
+                    "type" : "ComponentCategory",
+                    "value" : "Data"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Data_Model::Number_Representation_enum"
+                    }
+                  },
+                  "features" : [
+                  ],
+                  "subComponents" : [
+                  ],
+                  "connections" : [
+                  ],
+                  "connectionInstances" : [
+                  ],
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Data_Model::Data_Representation"],
+                        "pos" : {
+                          "type" : "None"
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "Enum"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    },
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Data_Model::Enumerators"],
+                        "pos" : {
+                          "type" : "None"
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "ValueProp",
+                          "value" : "Signed"
+                        },
+                        {
+                          "type" : "ValueProp",
+                          "value" : "Unsigned"
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "flows" : [
+                  ],
+                  "modes" : [
+                  ],
+                  "annexes" : [
+                  ],
+                  "uriFrag" : ""
+                }
+              ],
+              "connections" : [
+              ],
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "flows" : [
+              ],
+              "modes" : [
+              ],
+              "annexes" : [
+              ],
+              "uriFrag" : ""
+            }
+          ],
+          "connections" : [
+          ],
+          "connectionInstances" : [
+          ],
+          "properties" : [
+          ],
+          "flows" : [
+          ],
+          "modes" : [
+          ],
+          "annexes" : [
+            {
+              "type" : "Annex",
+              "name" : "GUMBO",
+              "clause" : {
+                "type" : "GclSubclause",
+                "state" : [
+                ],
+                "methods" : [
+                ],
+                "invariants" : [
+                  {
+                    "type" : "GclInvariant",
+                    "id" : "Pos",
+                    "descriptor" : {
+                      "type" : "None"
+                    },
+                    "exp" : {
+                      "type" : "org.sireum.lang.ast.Exp.Binary",
+                      "left" : {
+                        "type" : "org.sireum.lang.ast.Exp.Ident",
+                        "id" : {
+                          "type" : "org.sireum.lang.ast.Id",
+                          "value" : "n",
+                          "attr" : {
+                            "type" : "org.sireum.lang.ast.Attr",
+                            "posOpt" : {
+                              "type" : "Some",
+                              "value" : {
+                                "type" : "Position",
+                                "uriOpt" : {
+                                  "type" : "Some",
+                                  "value" : "\/sysml-clash\/Clash.sysml"
+                                },
+                                "beginLine" : 99,
+                                "beginColumn" : 20,
+                                "endLine" : 99,
+                                "endColumn" : 20,
+                                "offset" : 3175,
+                                "length" : 1
+                              }
+                            }
+                          }
+                        },
+                        "attr" : {
+                          "type" : "org.sireum.lang.ast.ResolvedAttr",
+                          "posOpt" : {
+                            "type" : "Some",
+                            "value" : {
+                              "type" : "Position",
+                              "uriOpt" : {
+                                "type" : "Some",
+                                "value" : "\/sysml-clash\/Clash.sysml"
+                              },
+                              "beginLine" : 99,
+                              "beginColumn" : 20,
+                              "endLine" : 99,
+                              "endColumn" : 20,
+                              "offset" : 3175,
+                              "length" : 1
+                            }
+                          },
+                          "resOpt" : {
+                            "type" : "None"
+                          },
+                          "typedOpt" : {
+                            "type" : "None"
+                          }
+                        }
+                      },
+                      "op" : ">",
+                      "right" : {
+                        "type" : "org.sireum.lang.ast.Exp.StringInterpolate",
+                        "prefix" : "s32",
+                        "lits" : [
+                          {
+                            "type" : "org.sireum.lang.ast.Exp.LitString",
+                            "value" : "0",
+                            "attr" : {
+                              "type" : "org.sireum.lang.ast.Attr",
+                              "posOpt" : {
+                                "type" : "Some",
+                                "value" : {
+                                  "type" : "Position",
+                                  "uriOpt" : {
+                                    "type" : "Some",
+                                    "value" : "\/sysml-clash\/Clash.sysml"
+                                  },
+                                  "beginLine" : 99,
+                                  "beginColumn" : 27,
+                                  "endLine" : 99,
+                                  "endColumn" : 29,
+                                  "offset" : 3182,
+                                  "length" : 3
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "args" : [
+                        ],
+                        "attr" : {
+                          "type" : "org.sireum.lang.ast.TypedAttr",
+                          "posOpt" : {
+                            "type" : "Some",
+                            "value" : {
+                              "type" : "Position",
+                              "uriOpt" : {
+                                "type" : "Some",
+                                "value" : "\/sysml-clash\/Clash.sysml"
+                              },
+                              "beginLine" : 99,
+                              "beginColumn" : 24,
+                              "endLine" : 99,
+                              "endColumn" : 30,
+                              "offset" : 3179,
+                              "length" : 6
+                            }
+                          },
+                          "typedOpt" : {
+                            "type" : "None"
+                          }
+                        }
+                      },
+                      "attr" : {
+                        "type" : "org.sireum.lang.ast.ResolvedAttr",
+                        "posOpt" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-clash\/Clash.sysml"
+                            },
+                            "beginLine" : 99,
+                            "beginColumn" : 20,
+                            "endLine" : 99,
+                            "endColumn" : 30,
+                            "offset" : 3175,
+                            "length" : 10
+                          }
+                        },
+                        "resOpt" : {
+                          "type" : "None"
+                        },
+                        "typedOpt" : {
+                          "type" : "None"
+                        }
+                      },
+                      "opPosOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-clash\/Clash.sysml"
+                          },
+                          "beginLine" : 99,
+                          "beginColumn" : 20,
+                          "endLine" : 99,
+                          "endColumn" : 30,
+                          "offset" : 3175,
+                          "length" : 10
+                        }
+                      }
+                    },
+                    "attr" : {
+                      "type" : "Attr",
+                      "posOpt" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-clash\/Clash.sysml"
+                          },
+                          "beginLine" : 98,
+                          "beginColumn" : 16,
+                          "endLine" : 99,
+                          "endColumn" : 31,
+                          "offset" : 3146,
+                          "length" : 40
+                        }
+                      }
+                    }
+                  }
+                ],
+                "initializes" : {
+                  "type" : "None"
+                },
+                "integration" : {
+                  "type" : "None"
+                },
+                "compute" : {
+                  "type" : "None"
+                },
+                "monitor" : {
+                  "type" : "None"
+                },
+                "compositions" : [
+                ],
+                "attr" : {
+                  "type" : "Attr",
+                  "posOpt" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/sysml-clash\/Clash.sysml"
+                      },
+                      "beginLine" : 97,
+                      "beginColumn" : 12,
+                      "endLine" : 99,
+                      "endColumn" : 31,
+                      "offset" : 3119,
+                      "length" : 67
                     }
                   }
                 }
