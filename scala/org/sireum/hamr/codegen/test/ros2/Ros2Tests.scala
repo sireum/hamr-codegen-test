@@ -488,6 +488,49 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
     testPython("python-dispatch-baseline", ros_base / "dispatch-baseline", T, F)
   }
 
+  // The pilots of milestone 3 of doc/CppPythonTestingAndMonitoring-design.md (C++ unit testing): the
+  // temperature controller with every thread an rclcpp node, the Simple Isolette GUMBO solution of the
+  // tutorials, and a type model (every fixed width, a fixed array of records with an invariant, a record
+  // only a state variable uses, Character and String ports, a thread whose only contract is its port type's
+  // invariant, a platform-provided type with mirror fields).  Strict, which milestone 3 tests; the
+  // controller also lax, whose tree milestone 3 must leave unchanged
+
+  "temp-control-cpp_strict" in {
+    val testName = "temp-control-cpp"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "temp-control-cpp_lax" in {
+    val testName = "temp-control-cpp"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = false, invertTopicBinding = false), T, verbose)
+  }
+
+  "isolette-simple-gumbo_strict" in {
+    val testName = "isolette-simple-gumbo"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  "gumbox-types_strict" in {
+    val testName = "gumbox-types"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
   // Urgencies (0, none, the maximum) and Dispatch_Trigger subsets: the generated pendingTriggers order and
   // ART's sporadic composition (milestone 2 of doc/CppPythonTestingAndMonitoring-design.md; strict only)
   // The urgency AIR with consumer_dispatch_trigger_1_2x's Dispatch_Trigger values (the first two references to its

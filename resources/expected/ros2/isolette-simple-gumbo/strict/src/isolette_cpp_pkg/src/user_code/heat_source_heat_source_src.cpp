@@ -1,0 +1,33 @@
+#include "isolette_cpp_pkg/user_headers/heat_source_heat_source_src.hpp"
+#include "isolette_cpp_pkg/base_headers/enum_converter.hpp"
+
+// This file will not be overwritten if HAMR codegen is rerun
+
+//=================================================
+//  I n i t i a l i z e    E n t r y    P o i n t
+//=================================================
+void heat_source_heat_source::initialize()
+{
+    LOG_INFO("Initialize Entry Point invoked");
+
+    // Initialize the node
+    // Optional: override the default-constructed values of the node's incoming data ports.
+    // The generated constructor already gives every incoming data port a default value.
+    isolette_cpp_pkg_interfaces::msg::OnOff heat_control = isolette_cpp_pkg_interfaces::msg::OnOff();
+    init_heat_control(heat_control);
+
+}
+
+//=================================================
+//  C o m p u t e    E n t r y    P o i n t
+//=================================================
+void heat_source_heat_source::timeTriggered()
+{
+    // Handle communication
+
+    // example receiving messages on data ports
+    isolette_cpp_pkg_interfaces::msg::OnOff heat_control = get_heat_control();
+    LOG_INFO("Received heat_control: %s", MESSAGE_TO_STRING(heat_control));
+
+}
+

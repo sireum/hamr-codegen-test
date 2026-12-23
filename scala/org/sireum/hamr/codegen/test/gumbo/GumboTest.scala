@@ -75,6 +75,18 @@ class GumboTest extends CodegenTest with BeforeAndAfterAll {
       None(), None(), ISZ())
   }
 
+  "array-handler" in {
+    // a handler on an array-typed event data port (arsit took the port's AADL type from its Slang typing,
+    // IS[I, E], and halted)
+    val name = "array-handler"
+    val modelDir = testResources.modelsDir / name
+    val model = Some(getJson(modelDir))
+    var platform: CodegenHamrPlatform.Type = CodegenHamrPlatform.JVM
+    testAir(s"$name--${platform}", modelDir, model, None(),
+      baseOptions(platform = platform),
+      None(), None(), ISZ())
+  }
+
   "handler-only--runtime-monitoring" in {
     // the runtime monitor observes each handler of a sporadic dispatch separately; its hooks record
     // each outgoing event port's put count before a handler, so each post-state shows only the
