@@ -3,6 +3,7 @@ package org.sireum.hamr.codegen.test.parsers
 import org.sireum._
 import org.sireum.hamr.codegen.common.parsers.{RegionKind, SourceText}
 import org.sireum.hamr.codegen.common.parsers.aadl._
+import org.sireum.hamr.codegen.common.parsers.gumbo.{GumboLexer, GumboTokenKind}
 import org.sireum.hamr.codegen.microkit.plugins.reporting.ReportUtil
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.message.Reporter
@@ -116,11 +117,15 @@ class AadlParserCorpusTest extends TestSuite {
   /** per file: (path, SHA-256 of its text, UTF-8 bytes, tokens, declarations by kind, GUMBO clauses by kind, errors
     * (lexical, AADL, GUMBO) and the first few, their lines, recovered regions (AADL and GUMBO), uncertain declarations,
     * the tokens in recovered, opaque, and uncertain regions (each token in one category: recovered, else opaque, else
-    * uncertain, else parsed), and the opaque tokens by reason) */
+    * uncertain, else parsed), and the opaque tokens by reason; the same for the GUMBO layer, each GUMBO annex's own
+    * tokens (an annex body is one AADL token): recovered, else opaque (its expressions: predicates, function bodies,
+    * `modifies` lists), else uncertain, else parsed, Codex p5d #7) */
   case class Result(path: Predef.String, sha: Predef.String, bytes: Int, tokens: Long, kinds: SMap[Predef.String, Int],
                     clauses: SMap[Predef.String, Int], errors: Int, firstErrors: Seq[Predef.String],
                     errorLines: scala.collection.immutable.Set[Int], recovered: Int, uncertain: Int,
-                    recoveredTokens: Long, opaqueTokens: Long, uncertainTokens: Long, opaqueReasons: SMap[Predef.String, Long])
+                    recoveredTokens: Long, opaqueTokens: Long, uncertainTokens: Long, opaqueReasons: SMap[Predef.String, Long],
+                    gumboTokens: Long = 0, gumboRecoveredTokens: Long = 0, gumboOpaqueTokens: Long = 0,
+                    gumboUncertainTokens: Long = 0)
 
   def parseText(path: Predef.String, text: Predef.String): Result = {
     val r = Reporter.create
@@ -155,6 +160,28 @@ class AadlParserCorpusTest extends TestSuite {
     for (g <- idx.regions.elements if g.kind == RegionKind.Recovered)
       mark(g.span.offset.toLong, (g.span.offset + g.span.length).toLong, 3, "", _ => true)
     val gumboRecovered = idx.gumbo.elements.map(_._2.regions.size.toInt).sum
+    // the GUMBO layer: each annex's tokens, by the same precedence
+    var (gTok, gRec, gOpq, gUnc) = (0L, 0L, 0L, 0L)
+    for ((_, ga) <- idx.gumbo.elements) {
+      val gts = GumboLexer.lex(source = idx.source, body = ga.body, dialect = ga.dialect, reporter = Reporter.create)
+        .tokens.elements.filter(_.kind != GumboTokenKind.Eof)
+      val goffs = gts.map(_.span.offset.toLong).toArray
+      val gcat = new Array[Int](goffs.length)
+      def gmark(a: Long, b: Long, c: Int): Unit = {
+        var i = java.util.Arrays.binarySearch(goffs, a) match { case x if x >= 0 => x; case x => -x - 1 }
+        while (i < goffs.length && goffs(i) < b) {
+          if (gcat(i) < c) gcat(i) = c
+          i += 1
+        }
+      }
+      for (c <- ga.clauses.elements if c.uncertain.value) gmark(c.span.offset.toLong, (c.span.offset + c.span.length).toLong, 1)
+      for (c <- ga.clauses.elements; e <- c.exprs.elements) gmark(e.offset.toLong, (e.offset + e.length).toLong, 2)
+      for (g <- ga.regions.elements if g.kind == RegionKind.Recovered) gmark(g.span.offset.toLong, (g.span.offset + g.span.length).toLong, 3)
+      gTok += goffs.length
+      gRec += gcat.count(_ == 3)
+      gOpq += gcat.count(_ == 2)
+      gUnc += gcat.count(_ == 1)
+    }
     val bytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8)
     val sha = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).map(b => f"${b & 0xff}%02x").mkString
     Result(path = path, sha = sha, bytes = bytes.length, tokens = offs.length.toLong,
@@ -171,7 +198,8 @@ class AadlParserCorpusTest extends TestSuite {
       recovered = idx.regions.elements.count(_.kind == RegionKind.Recovered) + gumboRecovered,
       uncertain = syms.count(_.uncertain.value), recoveredTokens = cat.count(_ == 3).toLong,
       opaqueTokens = cat.count(_ == 2).toLong, uncertainTokens = cat.count(_ == 1).toLong,
-      opaqueReasons = cat.indices.filter(cat(_) == 2).groupBy(reason(_)).map(e => (e._1, e._2.size.toLong)))
+      opaqueReasons = cat.indices.filter(cat(_) == 2).groupBy(reason(_)).map(e => (e._1, e._2.size.toLong)),
+      gumboTokens = gTok, gumboRecoveredTokens = gRec, gumboOpaqueTokens = gOpq, gumboUncertainTokens = gUnc)
   }
 
   def crash(path: Predef.String, e: Throwable): Result =
@@ -216,6 +244,11 @@ class AadlParserCorpusTest extends TestSuite {
     val reasons = rs.flatMap(_.opaqueReasons.toVector).groupBy(_._1).map(e => (e._1, e._2.map(_._2).sum)).toVector
       .sortBy(e => (-e._2, e._1))
     for ((why, n) <- reasons) println(s"[aadlcorpus] manifest $label: opaque $n tokens: $why")
+    val gt = rs.map(_.gumboTokens).sum
+    val (gr, go, gu) = (rs.map(_.gumboRecoveredTokens).sum, rs.map(_.gumboOpaqueTokens).sum, rs.map(_.gumboUncertainTokens).sum)
+    def gpct(n: Long): Predef.String = f"${if (gt == 0) 0.0 else 100.0 * n / gt}%.2f%%"
+    println(s"[aadlcorpus] manifest $label: GUMBO layer tokens=$gt parsedTokens=${gt - gr - go - gu} (${gpct(gt - gr - go - gu)}) " +
+      s"uncertainTokens=$gu (${gpct(gu)}) opaqueTokens=$go (${gpct(go)}, expressions) recoveredTokens=$gr (${gpct(gr)})")
     println(s"[aadlcorpus] manifest $label: declarations ${kinds.map(e => s"${e._1}=${e._2}").mkString(" ")}")
     println(s"[aadlcorpus] manifest $label: GUMBO clauses ${sum(_.clauses).map(e => s"${e._1}=${e._2}").mkString(" ")}")
     val inventory = rs.map(x => s"${x.path}\t${x.sha}\t${x.bytes}\t${x.tokens}\t${x.tokens - x.opaqueTokens - x.recoveredTokens - x.uncertainTokens}\t" +

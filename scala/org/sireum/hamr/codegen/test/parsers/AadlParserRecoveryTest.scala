@@ -67,16 +67,22 @@ class AadlParserRecoveryTest extends TestSuite {
     if (r.nonEmpty) return r
     val idx = AadlSyntax.parse(st, Reporter.create)
     for (a <- idx.symbols.elements if a.isAnnex.value && a.valueSpanOpt.nonEmpty) {
-      val body = a.valueSpanOpt.get
-      val g = GumboLexer.lex(source = st, body = body, dialect = GumboDialect.Aadl, reporter = Reporter.create)
-      val spans = (g.tokens.elements.map(_.span) ++ g.trivia.elements.map(_.span)).filter(_.length > 0).sortBy(_.offset.toLong)
-      var pos = body.offset.toLong
-      for (sp <- spans) {
-        if (sp.offset.toLong != pos) return s"GUMBO body at ${body.offset}: ${sp.offset} expected $pos"
-        pos = sp.offset.toLong + sp.length.toLong
-      }
-      if (pos != body.offset.toLong + body.length.toLong) return s"GUMBO body at ${body.offset}: covered to $pos"
+      val r2 = gumboTiles(st, a.valueSpanOpt.get)
+      if (r2.nonEmpty) return r2
     }
+    ""
+  }
+
+  /** the GUMBO tokens and trivia of `body` in `st` tile it: "" or an error */
+  def gumboTiles(st: SourceText, body: Span): Predef.String = {
+    val g = GumboLexer.lex(source = st, body = body, dialect = GumboDialect.Aadl, reporter = Reporter.create)
+    val spans = (g.tokens.elements.map(_.span) ++ g.trivia.elements.map(_.span)).filter(_.length > 0).sortBy(_.offset.toLong)
+    var pos = body.offset.toLong
+    for (sp <- spans) {
+      if (sp.offset.toLong != pos) return s"GUMBO body at ${body.offset}: ${sp.offset} expected $pos"
+      pos = sp.offset.toLong + sp.length.toLong
+    }
+    if (pos != body.offset.toLong + body.length.toLong) return s"GUMBO body at ${body.offset}: covered to $pos"
     ""
   }
 
@@ -182,6 +188,8 @@ class AadlParserRecoveryTest extends TestSuite {
             val (idx2, rep2) = parse(mutated)
             cases += 1
             if (parseErrors(rep2) == 0) failures += s"$label: no diagnostic"
+            val lo = lossless(mutated)
+            if (lo.nonEmpty) failures += s"$label: not lossless: $lo"
             def mapped(o: Long): Long = if (o >= q && p >= 0) o + shift else o
             val exp = decls(idx, others, mapped)
             val got = decls(idx2, idx2.symbols.elements.filter(s => !(vFrom <= s.span.offset.toLong && end(s.span) <= vUntil + shift)), o => o)
@@ -216,6 +224,8 @@ class AadlParserRecoveryTest extends TestSuite {
           val (idx2, rep2) = parse(mutated)
           cases += 1
           if (parseErrors(rep2) == 0) failures += s"${victim.name}: no diagnostic"
+          val lo = lossless(mutated)
+          if (lo.nonEmpty) failures += s"${victim.name}: not lossless: $lo"
           val v2 = idx2.symbols.elements.filter(s => s.isClassifier.value && s.name == victim.name && s.span.offset == victim.span.offset)
           if (v2.size != 1 || !v2.head.uncertain.value) failures += s"${victim.name}: not uncertain: $v2"
           def keep(s: AadlSymbol): Boolean = !(s.isClassifier.value && s.span.offset == victim.span.offset) && s.kind != AadlSymbolKind.Package
@@ -477,6 +487,8 @@ class AadlParserRecoveryTest extends TestSuite {
         val shift = cpLen(repl) - l
         val label = s"'${t.text}' at $o ${if (repl == "") "deleted" else "replaced"}"
         try {
+          val gl = { val st2 = SourceText.create(None(), String(edited)); gumboTiles(st2, Span(0, st2.size)) }
+          if (gl.nonEmpty) return scala.Some(s"$label: not lossless: $gl")
           val (g2, _) = gparse(edited)
           def mapped(p: Long): Long = if (p >= o + l) p + shift else if (p > o) o else p
           val ex = gumboExcused(cls, toks, t)
@@ -528,6 +540,10 @@ class AadlParserRecoveryTest extends TestSuite {
       val p1 = cls.find(_.name == String("P1")).get
       assert(!gumboExcused(cls, toks, semi).contains(p1.id.toLong))
       assert(compareEdit(semi, "").isEmpty && compareEdit(semi, "", cs => cs.filter(_.name != String("P1"))).nonEmpty)
+      // ... and the schema's closing `}` lost keeps the later property too (Codex p5d #3)
+      val schemaClose = toks.filter(x => x.isPunct(String("}")).value && x.span.offset.toLong < src.indexOf("property P1").toLong).last
+      assert(!gumboExcused(cls, toks, schemaClose).contains(p1.id.toLong))
+      assert(compareEdit(schemaClose, "").isEmpty && compareEdit(schemaClose, "", cs => cs.filter(_.name != String("P1"))).nonEmpty)
       val compKw = toks.find(x => x.text == String("components")).get
       val bAlias = cls.find(c => c.kind == GumboClauseKind.ComponentAlias && c.name == String("b")).get
       assert(!gumboExcused(cls, toks, compKw).contains(bAlias.id.toLong))
@@ -582,8 +598,9 @@ class AadlParserRecoveryTest extends TestSuite {
     * `state`) excuses the aliases after it up to the next group (they are read in the group before), `components` (the
     * default group) only the first alias after it, and a schema's structure (a token of the schema outside its labels,
     * references, and separators: braces, `split`, `sequence`) excuses the schema's elements and the composition's
-    * clauses after it (a brace lost or added regroups the elements, reads the later clauses into the schema, or the
-    * schema's rest into them). A separator between an owner's elements (`;`, `,` in a schema) excuses the elements on
+    * clauses after it: a closer lost, those up to the next property (the parser stops a schema at `property` or
+    * `abstract`, closed or not, Codex p5d #3); an opener (`{`, `split`, `sequence`) lost, all of them (its extra `}`
+    * closes the composition early). A separator between an owner's elements (`;`, `,` in a schema) excuses the elements on
     * both sides of it; an owner's header ends at its first `{` (Codex p5c #5). */
   def gumboExcused(cls: Vector[GumboClause], toks: Vector[GumboToken], t: GumboToken): scala.collection.immutable.Set[Long] = {
     val o = t.span.offset.toLong
@@ -594,6 +611,14 @@ class AadlParserRecoveryTest extends TestSuite {
     def owns(c: GumboClause): Boolean = cls.exists(_.owner == c.id)
     val leaves = holds.filter(c => !owns(c))
     val separator = t.isPunct(String(";")).value || t.isPunct(String(",")).value
+    // (a schema stops before the next `property` or `abstract` of its composition, closed or not: the parser reads on
+    // from there as usual, Codex p5d #3)
+    val innermost = if (holds.isEmpty) scala.None else scala.Some(holds.maxBy(_.span.offset.toLong))
+    val inSchemaOwner = innermost.exists(c => c.kind == GumboClauseKind.Schema ||
+      (cls.exists(s => s.id == c.owner && s.kind == GumboClauseKind.Schema)))
+    def nextProperty(after: Long, within: GumboClause): Long =
+      toks.find(x => x.span.offset.toLong > after && x.span.offset.toLong < end(within.span) &&
+        (x.text == String("property") || x.text == String("abstract"))).map(_.span.offset.toLong).getOrElse(end(within.span))
     if (separator && leaves.isEmpty && holds.nonEmpty) {
       // (a separator between an owner's elements, a schema's `a; b`: the elements on both sides may join)
       val in = holds.maxBy(_.span.offset.toLong)
@@ -601,9 +626,13 @@ class AadlParserRecoveryTest extends TestSuite {
       cls.filter(c => c.owner == in.id && c.span.offset.toLong > o).sortBy(_.span.offset.toLong).headOption.foreach(n => r += n.id.toLong)
     } else if (t.isPunct(String(";")).value || t.isPunct(String(")")).value || t.isPunct(String("]")).value || t.isPunct(String("}")).value) {
       val m = (if (leaves.nonEmpty) leaves else holds).maxBy(_.span.offset.toLong)
-      next(end(m.span)).foreach(n => r += n.id.toLong)
-      // (a lost `}` of an owner reads what follows into it)
-      if (t.isPunct(String("}")).value) holds.filter(owns).foreach(c => r ++= cls.filter(x => x.span.offset.toLong >= end(c.span)).map(_.id.toLong))
+      // (not after a schema's `}`: the parser stops the schema at the next property, which it then reads as usual)
+      if (!(t.isPunct(String("}")).value && inSchemaOwner)) next(end(m.span)).foreach(n => r += n.id.toLong)
+      // (a lost `}` of an owner reads what follows into it; a schema's, only up to the next property)
+      if (t.isPunct(String("}")).value && inSchemaOwner) {
+        holds.filter(_.kind == GumboClauseKind.Composition).foreach(comp => r ++= cls.filter(x => x.owner == comp.id &&
+          x.span.offset.toLong > o && x.span.offset.toLong < nextProperty(o, comp)).map(_.id.toLong))
+      } else if (t.isPunct(String("}")).value) holds.filter(owns).foreach(c => r ++= cls.filter(x => x.span.offset.toLong >= end(c.span)).map(_.id.toLong))
     }
     // the header of a section or owner (its keyword through its name, descriptor, `:`, `:>` list, or `{`: through its
     // first `{` if it has one before its first clause; a composition's `components` after its `{` is no header)
@@ -636,7 +665,10 @@ class AadlParserRecoveryTest extends TestSuite {
       val inElement = holds.exists(c => c.kind == GumboClauseKind.SchemaLabel || c.kind == GumboClauseKind.SchemaRef)
       if (inSchema && !inElement && !separator) {
         r ++= holds.filter(_.kind == GumboClauseKind.Schema).map(_.id.toLong)
-        r ++= inComp.filter(c => c.span.offset.toLong > o).map(_.id.toLong)
+        // (a closer lost: the schema reads on to the next property; an opener lost: its extra `}` closes the
+        // composition early, and everything after it in the composition may go)
+        val bound = if (t.isPunct(String("}")).value) nextProperty(o, comp) else end(comp.span)
+        r ++= inComp.filter(c => c.span.offset.toLong > o && c.span.offset.toLong < bound).map(_.id.toLong)
       }
     }
     var grew = true

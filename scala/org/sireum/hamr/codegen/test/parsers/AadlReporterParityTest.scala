@@ -2,7 +2,7 @@ package org.sireum.hamr.codegen.test.parsers
 
 import org.sireum._
 import org.sireum.hamr.codegen.common.parsers.SourceText
-import org.sireum.hamr.codegen.common.parsers.aadl.{AadlIndex, AadlSymbol, AadlSymbolKind, AadlSyntax}
+import org.sireum.hamr.codegen.common.parsers.aadl.{AadlIndex, AadlLexer, AadlSymbol, AadlSymbolKind, AadlSyntax, AadlToken, AadlTokenKind}
 import org.sireum.hamr.codegen.microkit.plugins.reporting.{AadlLegacyProjection, Parsers_Ext, ReportLookup, ReportUtil}
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.message.{Level, Reporter}
@@ -18,9 +18,10 @@ import org.sireum.test.TestSuite
   *  - classifiers the old scanner does not read (A2: other categories, other spellings, a header not first on its line);
   *  - a package declared in several files, or a classifier declared twice, is ambiguous (the old scanner keeps the last).
   * Library annexes are listed, not compared (A5); iteration order is not compared (A6). Each category is allowed only
-  * when the source confirms the projection (Codex p5b #7): a classifier position's first line holds its header and its
-  * last the first `end <name>;` from there, a GUMBO subclause's first line its `annex gumbo {**` header and its last
-  * the first `**}` from there (within its classifier), and an ambiguity has several declarations in the source. */
+  * when the source confirms the projection (Codex p5b #7; by the files' tokens, p5d #1, #2): a classifier position's
+  * first line holds its header and its last the first `end <name> ;` after it, a GUMBO subclause's first line its
+  * `annex gumbo` and its last its body's (within its classifier, as many subclauses as the source has), and an
+  * ambiguity has several declarations in the source. */
 class AadlReporterParityTest extends TestSuite {
 
   val testRoot: Os.Path = TestUtil.getRootDirectory(getClass)
@@ -81,87 +82,75 @@ class AadlReporterParityTest extends TestSuite {
     def oneLine(idx: AadlIndex, c: AadlSymbol, oldEnd: Z): Boolean =
       idx.source.lineOf(c.span.offset) == idx.source.lineOf(c.span.offset + c.span.length - Z(1)) &&
         oldEnd > idx.source.lineOf(c.span.offset) && lineNo(idx, oldEnd).toLowerCase.contains(s"end ${c.name.value.toLowerCase}")
-    /** `l` without its `--` comment (outside `"…"` strings), trimmed */
-    def code(l: Predef.String): Predef.String = {
-      var quoted = false
-      var i = 0
-      while (i < l.length) {
-        val ch = l.charAt(i)
-        if (ch == '"') quoted = !quoted
-        else if (!quoted && ch == '-' && i + 1 < l.length && l.charAt(i + 1) == '-') return l.substring(0, i).trim
-        i += 1
-      }
-      l.trim
-    }
-    /** the code of 1-based line `line` (its comment left out) */
-    def codeNo(idx: AadlIndex, line: Z): Predef.String = code(lineNo(idx, line))
-    /** the first 1-based line from `from` of `idx` whose code `re` finds, or 0 */
-    def firstLine(idx: AadlIndex, from: Z, re: java.util.regex.Pattern): Z = {
-      var l = from
-      while (l <= idx.source.lineStarts.size) {
-        if (re.matcher(codeNo(idx, l)).find()) return l
-        l = l + Z(1)
-      }
-      Z(0)
-    }
-    /** the indexes of the file position `p` is in */
-    def fileOf(p: org.sireum.message.Position): Vector[AadlIndex] =
-      files.filter { case (f, idx) => AadlLegacyProjection.linePos(idx, org.sireum.hamr.codegen.common.parsers.Span(0, 0),
-        f, m, m).uriOpt == p.uriOpt }.map(_._2)
-    def headerRe(name: Predef.String): java.util.regex.Pattern = java.util.regex.Pattern.compile(
-      s"(?i)^(?!end\\b)(?:[a-z]+\\s+){1,3}${java.util.regex.Pattern.quote(name)}(?:\\s|;|$$)")
-    def endRe(name: Predef.String): java.util.regex.Pattern =
-      java.util.regex.Pattern.compile(s"(?i)\\bend\\s+${java.util.regex.Pattern.quote(name)}\\s*;")
-    val gumboHeader = java.util.regex.Pattern.compile("(?i)^annex\\s+gumbo\\s*\\{\\*\\*")
-    val annexCloser = java.util.regex.Pattern.compile("\\*\\*\\}")
-    /** the files with a `package <pkg>` line */
-    def packageFiles(pkg: Predef.String): Vector[AadlIndex] = {
-      val re = java.util.regex.Pattern.compile(s"(?i)^package\\s+${java.util.regex.Pattern.quote(pkg)}\\s*$$")
-      files.map(_._2).filter(idx => firstLine(idx, Z(1), re) > Z(0))
-    }
-    /** whether the source confirms `p` as classifier `name`'s position */
-    def classifierAt(p: org.sireum.message.Position, name: Predef.String): Boolean = fileOf(p).exists(idx =>
-      p.beginLine >= Z(1) && p.beginLine <= idx.source.lineStarts.size && headerRe(name).matcher(lineNo(idx, p.beginLine)).find() &&
-        firstLine(idx, p.beginLine, endRe(name)) == p.endLine)
-    /** An annex header from 1-based line `b` (code only: comments left out, however many lines it spans) through its
-      * `{**`: the header's code joined by spaces, and the line of the first `**}` after that `{**` (raw text: an annex
-      * body has no comments), or none */
-    def annexFrom(idx: AadlIndex, b: Z): scala.Option[(Predef.String, Z)] = {
-      val n = idx.source.lineStarts.size
-      val hs = scala.collection.mutable.ArrayBuffer[Predef.String]()
-      var l = b
-      while (l <= n) {
-        val c = codeNo(idx, l)
-        hs += c
-        val o = c.indexOf("{**")
-        if (o >= 0) {
-          // (the code is the trimmed line's prefix: the same index in the trimmed raw line)
-          if (lineNo(idx, l).indexOf("**}", o + 3) >= 0) return scala.Some((hs.mkString(" "), l))
-          var e = l + Z(1)
-          while (e <= n) {
-            if (lineNo(idx, e).contains("**}")) return scala.Some((hs.mkString(" "), e))
-            e = e + Z(1)
-          }
-          return scala.None
+    // The source checks read the files' tokens (`AadlLexer`, which the OSATE oracle ties to OSATE's own model): strings,
+    // comments, and annex bodies are single tokens or trivia, so text inside them is never taken for a header or an
+    // `end` (Codex p5d #1, #2)
+    val lexed: Vector[(AadlIndex, Vector[AadlToken])] = files.map { case (_, idx) =>
+      (idx, AadlLexer.lex(idx.source, Reporter.create).tokens.elements.toVector.filter(_.kind != AadlTokenKind.Eof)) }
+    def lineOfTok(idx: AadlIndex, t: AadlToken): Z = idx.source.lineOf(t.span.offset)
+    def lastLineOfTok(idx: AadlIndex, t: AadlToken): Z = idx.source.lineOf(t.span.offset + t.span.length - Z(1))
+    /** the files (with their tokens) of position `p` */
+    def fileOf(p: org.sireum.message.Position): Vector[(AadlIndex, Vector[AadlToken])] =
+      lexed.filter { case (idx, _) => files.exists { case (f, i2) => (i2 eq idx) && AadlLegacyProjection.linePos(idx,
+        org.sireum.hamr.codegen.common.parsers.Span(0, 0), f, m, m).uriOpt == p.uriOpt } }
+    val catWords = scala.collection.immutable.Set("abstract", "bus", "data", "device", "memory", "process", "processor",
+      "subprogram", "system", "thread", "virtual", "group", "feature", "implementation", "type")
+    /** a name `T`, `T.i`, or `A::B` at token `j`, case-folded, and the index after it */
+    def nameAt(ts: Vector[AadlToken], j: Int): scala.Option[(Predef.String, Int)] =
+      if (j >= ts.size || ts(j).kind != AadlTokenKind.Ident) scala.None
+      else {
+        var n = ts(j).lower.value
+        var k = j + 1
+        while (k + 1 < ts.size && (ts(k).isPunct(String(".")).value || ts(k).isPunct(String("::")).value) &&
+          ts(k + 1).kind == AadlTokenKind.Ident) {
+          n = s"$n${ts(k).text.value}${ts(k + 1).lower.value}"
+          k += 2
         }
-        if (c.nonEmpty && !c.toLowerCase.startsWith("annex") && hs.size == 1) return scala.None
-        l = l + Z(1)
+        scala.Some((n, k))
       }
-      scala.None
+    /** whether token `i` starts a declaration: the file's first, or after `;`, `public`, or `private` */
+    def boundary(ts: Vector[AadlToken], i: Int): Boolean =
+      i == 0 || ts(i - 1).isPunct(String(";")).value || ts(i - 1).isWord(String("public")).value ||
+        ts(i - 1).isWord(String("private")).value
+    /** a classifier header for `name` (any case) at token `i`: its category words, then the name; the index after it */
+    def headerAt(ts: Vector[AadlToken], i: Int, name: Predef.String): scala.Option[Int] = {
+      if (!boundary(ts, i)) return scala.None
+      var j = i
+      while (j < ts.size && ts(j).kind == AadlTokenKind.Ident && catWords.contains(ts(j).lower.value)) j += 1
+      if (j == i) return scala.None
+      nameAt(ts, j) match {
+        case scala.Some((n, k)) if n == name.toLowerCase => scala.Some(k)
+        case _ => scala.None
+      }
     }
-    /** the header's code joined, from line `b` (empty if none) */
-    def headerText(idx: AadlIndex, b: Z): Predef.String = annexFrom(idx, b).map(_._1).getOrElse("")
+    /** whether the source confirms `p` as classifier `name`'s position: a header for it on `p`'s first line, and the
+      * first `end <name> ;` after it on `p`'s last */
+    def classifierAt(p: org.sireum.message.Position, name: Predef.String): Boolean = fileOf(p).exists { case (idx, ts) =>
+      ts.indices.exists(i => lineOfTok(idx, ts(i)) == p.beginLine && (headerAt(ts, i, name) match {
+        case scala.Some(a) =>
+          (a until ts.size).find(k => ts(k).isWord(String("end")).value && nameAt(ts, k + 1).exists(x =>
+            x._1 == name.toLowerCase && x._2 < ts.size && ts(x._2).isPunct(String(";")).value))
+            .exists(k => lineOfTok(idx, ts(nameAt(ts, k + 1).get._2)) == p.endLine)
+        case _ => false
+      }))
+    }
+    /** the GUMBO subclause headers in classifier position `c`: `annex gumbo` (any case) and its body token, each as
+      * (the header's line, the body's last line, the name as written) */
+    def gumboHeaders(c: org.sireum.message.Position): Vector[(Z, Z, Predef.String)] = fileOf(c).flatMap { case (idx, ts) =>
+      (0 until ts.size - 2).filter(i => ts(i).isWord(String("annex")).value && ts(i + 1).isWord(String("gumbo")).value &&
+        ts(i + 2).kind == AadlTokenKind.Annex && c.beginLine <= lineOfTok(idx, ts(i)) && lineOfTok(idx, ts(i)) <= c.endLine)
+        .map(i => (lineOfTok(idx, ts(i)), lastLineOfTok(idx, ts(i + 2)), ts(i + 1).text.value))
+    }
     /** whether the source confirms `g` as a GUMBO subclause's position within classifier position `c` */
-    def gumboAt(g: org.sireum.message.Position, c: org.sireum.message.Position): Boolean = g.uriOpt == c.uriOpt &&
-      c.beginLine <= g.beginLine && g.endLine <= c.endLine && fileOf(g).exists(idx =>
-        g.beginLine >= Z(1) && g.beginLine <= idx.source.lineStarts.size && (annexFrom(idx, g.beginLine) match {
-          case scala.Some((h, e)) => gumboHeader.matcher(h).find() && e == g.endLine
-          case _ => false
-        }))
-    /** the lines in classifier position `c` where a GUMBO subclause's header starts, in the source */
-    def gumboHeaders(c: org.sireum.message.Position): Vector[Z] = fileOf(c).flatMap(idx =>
-      (c.beginLine.toInt to scala.math.min(c.endLine.toInt, idx.source.lineStarts.size.toInt)).map(Z(_)).filter(l =>
-        codeNo(idx, l).toLowerCase.startsWith("annex") && gumboHeader.matcher(headerText(idx, l)).find()))
+    def gumboAt(g: org.sireum.message.Position, c: org.sireum.message.Position): Boolean =
+      g.uriOpt == c.uriOpt && gumboHeaders(c).exists(h => h._1 == g.beginLine && h._2 == g.endLine)
+    /** the files with a `package <pkg>` declaration (any case) */
+    def packageFiles(pkg: Predef.String): Vector[AadlIndex] = lexed.filter { case (_, ts) =>
+      ts.indices.exists(i => ts(i).isWord(String("package")).value && (i == 0 || ts(i - 1).isPunct(String(";")).value) &&
+        nameAt(ts, i + 1).exists(_._1 == pkg.toLowerCase)) }.map(_._1)
+    /** the classifier headers for `name` (any case) in the files of package `pkg` */
+    def headersOf(pkg: Predef.String, name: Predef.String): Int = lexed.filter(x => packageFiles(pkg).exists(_ eq x._1))
+      .map { case (_, ts) => ts.indices.count(i => headerAt(ts, i, name).nonEmpty) }.sum
     /** whether the source confirms the projection of classifier `name` (`nc`) and of its GUMBO subclauses: as many as
       * the source has (one: projected; several: ambiguous, none projected; none: none), each where the source has it */
     def projectedAt(name: Predef.String, nc: ReportUtil.ModelComponentReport): Boolean = {
@@ -205,19 +194,17 @@ class AadlReporterParityTest extends TestSuite {
                       add("~ DA2: the old scanner ended the GUMBO subclause at a later annex's **};", gex)
                     else add("GUMBO subclause differs", gex)
                   case (None(), Some(ng)) =>
-                    if (gumboAt(ng, nc.pos) && gumboHeaders(nc.pos).size == 1 && fileOf(ng).exists(idx => !headerText(idx, ng.beginLine).matches("^annex\\s+GUMBO\\b.*")) &&
+                    if (gumboAt(ng, nc.pos) && gumboHeaders(nc.pos).size == 1 && gumboHeaders(nc.pos).exists(h => h._1 == ng.beginLine && h._3 != "GUMBO") &&
                       syms.exists { case (idx, c) => gumbo(idx, c).exists(a => a.category.value != "GUMBO") })
                       add("~ DA2: a GUMBO subclause named in another case", s"$ms $pn::$cn")
                     else add("GUMBO subclause added", s"$ms $pn::$cn ${lines(ng)}")
                   case (Some(og), None()) =>
-                    if (ops.ISZOps(nc.ambiguousAnnexes).contains(String("GUMBO")) && fileOf(nc.pos).exists(idx =>
-                      gumboHeaders(nc.pos).size > 1)) add("~ ambiguous: several GUMBO subclauses", s"$ms $pn::$cn")
+                    if (ops.ISZOps(nc.ambiguousAnnexes).contains(String("GUMBO")) && gumboHeaders(nc.pos).size > 1) add("~ ambiguous: several GUMBO subclauses", s"$ms $pn::$cn")
                     else add("GUMBO subclause missing", s"$ms $pn::$cn ${lines(og)}")
                 }
               case _ =>
                 if (ops.ISZOps(np.ambiguous).contains(cName) && classifier(pn, cn, anyCase = true).size > 1 &&
-                  packageFiles(pn).map(idx => (1 to idx.source.lineStarts.size.toInt).count(l =>
-                    headerRe(cn).matcher(codeNo(idx, Z(l))).find())).sum > 1)
+                  headersOf(pn, cn) > 1)
                   add("~ ambiguous: a classifier declared twice", s"$ms $pn::$cn")
                 else add("classifier missing", s"$ms $pn::$cn ${lines(oc.pos)}")
             }
@@ -279,8 +266,13 @@ class AadlReporterParityTest extends TestSuite {
     // (an A2 classifier with a GUMBO subclause: a comment holding `end pr;`, and the annex header split over lines with
     // comments between its tokens)
     ("a2_gumbo", Vector("p.aadl" -> aadl("P",
-      "  process pr\n    features -- end pr;\n      p: in data port;\n    annex -- the contract\n      -- (its name next)\n" +
+      "  process pr\n    features -- end pr;\n      p: in data port;\n    properties\n      Source_Text => (\"end pr;\");\n" +
+        "    annex -- the contract\n      -- (its name next)\n" +
         "      GUMBO\n      {**\n      integration\n        guarantee g1: T;\n    **};\n  end pr;\n  thread t\n  end t;\n")),
+      scala.collection.immutable.Set("~ A2: a classifier the old scanner does not read")),
+    // (a subclause on its classifier's header line)
+    ("a2_inline", Vector("p.aadl" -> aadl("P",
+      "  process pr annex GUMBO {** integration guarantee g1: T; **};\n  end pr;\n  thread t\n  end t;\n")),
       scala.collection.immutable.Set("~ A2: a classifier the old scanner does not read")),
     ("one_line", Vector("p.aadl" -> aadl("P",
       "  system s end s;\n  system implementation s.i\n  end s.i;\n  thread t\n  end t;\n")),
@@ -394,6 +386,11 @@ class AadlReporterParityTest extends TestSuite {
       check("a2_gumbo", comps((n, c) => if (n == String("pr")) c(pos = atLines(c.pos, c.pos.beginLine, c.pos.beginLine + Z(1))) else c),
         "~ A2: a classifier the old scanner does not read", "classifier added")
       check("a2_gumbo", gumbos(g => atLines(g, g.beginLine + Z(1), g.endLine)),
+        "~ A2: a classifier the old scanner does not read", "classifier added")
+      // (its end on the line of the string holding `end pr;`; an inline subclause dropped)
+      check("a2_gumbo", comps((n, c) => if (n == String("pr")) c(pos = atLines(c.pos, c.pos.beginLine, c.pos.beginLine + Z(4))) else c),
+        "~ A2: a classifier the old scanner does not read", "classifier added")
+      check("a2_inline", comps((n, c) => if (n == String("pr")) c(annexSubclauses = Map.empty) else c),
         "~ A2: a classifier the old scanner does not read", "classifier added")
       // one-line classifiers: the one after it ending a line late
       check("one_line", comps((n, c) => if (n == String("s.i")) c(pos = atLines(c.pos, c.pos.beginLine, c.pos.endLine + Z(1))) else c),
