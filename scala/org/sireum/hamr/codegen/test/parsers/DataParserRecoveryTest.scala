@@ -30,9 +30,13 @@ class DataParserRecoveryTest extends TestSuite {
   /** An indexed item: what it is (`desc`), its extent (`start`, `end`, code points), the positions it pins (`pos`),
     * what it is attributed to (`attr`: an element's or value's container is not compared, a TOML key's table and an
     * entry's section are, unless the format excuses it), its `group` (a TOML key's header, an entry's section), whether
-    * recovery left it uncertain, and the offsets of its own opener and closer (`delims`, for a container). */
+    * recovery left it uncertain, the offsets of its own opener and closer (`delims`, for a container), and its parent's
+    * extent (`parent`, an XML element's or a JSON value's container; (-1, -1) at the top level or where not tracked),
+    * and the extent of the element or container it belongs to (`extent`: a start tag's element, a JSON opener's
+    * container), whose recovery its uncertainty may report. */
   case class Item(desc: Predef.String, start: Long, end: Long, pos: Vector[Long], attr: Predef.String, group: Long,
-                  uncertain: Boolean, delims: SSet[Long])
+                  uncertain: Boolean, delims: SSet[Long], parent: (Long, Long) = (-1L, -1L),
+                  extent: (Long, Long) = (-1L, -1L))
 
   case class Tok(offset: Long, length: Long, kind: Predef.String) {
     def end: Long = offset + length
@@ -62,6 +66,10 @@ class DataParserRecoveryTest extends TestSuite {
 
     /** whether an edit of `t` may change `it`'s attribution */
     def reattributes(p: Parsed, t: Tok, it: Item): Boolean
+
+    /** whether an edit of `t` may give `it` another parent without the parser flagging it (the format's envelope; its
+      * positions must still match) */
+    def reparents(p: Parsed, t: Tok, it: Item): Boolean = false
   }
 
   def L(z: Z): Long = z.toLong
@@ -108,19 +116,23 @@ class DataParserRecoveryTest extends TestSuite {
       var bad = Vector[Predef.String]()
       for (nd <- idx.nodes.elements) {
         if (!inRange(nd.span, st.size) || L(nd.parent) >= L(nd.id)) bad :+= s"node ${nd.id}"
+        val par: (Long, Long) = if (L(nd.parent) >= 0) (L(idx.nodes(nd.parent).span.offset), L(idx.nodes(nd.parent).span.end)) else (-1L, -1L)
         if (nd.kind == XmlNodeKind.Element) {
           val as = nd.attributes.elements.map(a => idx.attributes(a))
           items += Item(desc = s"tag ${nd.name} ${as.map(a => s"${a.name}=${a.value}").mkString(" ")}",
             start = L(nd.startTagSpan.offset), end = L(nd.startTagSpan.end),
             pos = Vector(L(nd.nameSpan.offset), L(nd.nameSpan.end), L(nd.startTagSpan.end)) ++
               as.flatMap(a => Vector(L(a.nameSpan.offset)) ++ opt(a.rawSpanOpt).map(x => L(x.end))),
-            attr = "", group = -1, uncertain = false, delims = SSet())
+            attr = "", group = -1, uncertain = nd.uncertain.value, delims = SSet(), parent = par,
+            extent = (L(nd.span.offset), L(nd.span.end)))
           items += Item(desc = s"extent ${nd.name}", start = L(nd.span.offset), end = L(nd.span.end),
             pos = Vector(L(nd.span.offset), L(nd.span.end)) ++ opt(nd.endTagSpanOpt).map(x => L(x.offset)),
-            attr = "", group = -1, uncertain = nd.uncertain.value, delims = SSet())
+            attr = "", group = -1, uncertain = nd.uncertain.value, delims = SSet(), parent = par,
+            extent = (L(nd.span.offset), L(nd.span.end)))
         } else if (nd.kind != XmlNodeKind.Text) {
           items += Item(desc = s"${nd.kind} ${nd.name} ${nd.value}", start = L(nd.span.offset), end = L(nd.span.end),
-            pos = Vector(L(nd.span.offset), L(nd.span.end)), attr = "", group = -1, uncertain = false, delims = SSet())
+            pos = Vector(L(nd.span.offset), L(nd.span.end)), attr = "", group = -1, uncertain = nd.uncertain.value,
+            delims = SSet(), parent = par)
         }
       }
       for (a <- idx.attributes.elements if L(a.element) < 0 || L(a.element) >= L(idx.nodes.size)) bad :+= s"attribute ${a.id}"
@@ -131,6 +143,10 @@ class DataParserRecoveryTest extends TestSuite {
     def excused(p: Parsed, t: Tok): SSet[Int] = SSet()
 
     def reattributes(p: Parsed, t: Tok, it: Item): Boolean = false
+
+    /** a start tag destroyed (its `<` or name lost): its element is gone, and what was in it is read in its parent */
+    override def reparents(p: Parsed, t: Tok, it: Item): Boolean =
+      p.items.exists(e => e.desc.startsWith("tag ") && e.start <= t.offset && e.end >= t.end && it.start >= e.extent._1 && it.end <= e.extent._2)
   }
 
   case class JsonF(mode: JsonMode.Type) extends Fmt {
@@ -148,16 +164,18 @@ class DataParserRecoveryTest extends TestSuite {
         val key = ks.map(k => idx.source.text(k).value).mkString
         val keyPos = ks.flatMap(k => Vector(L(k.offset), L(k.end)))
         val start = ks.headOption.map(k => L(k.offset)).getOrElse(L(v.span.offset))
+        val par: (Long, Long) = if (L(v.parent) >= 0) (L(idx.values(v.parent).span.offset), L(idx.values(v.parent).span.end)) else (-1L, -1L)
         if (v.kind == JsonValueKind.Object || v.kind == JsonValueKind.Array) {
           items += Item(desc = s"open ${v.kind} $key", start = start, end = L(v.span.offset) + 1,
-            pos = keyPos :+ L(v.span.offset), attr = "", group = -1, uncertain = false, delims = SSet())
+            pos = keyPos :+ L(v.span.offset), attr = "", group = -1, uncertain = v.uncertain.value, delims = SSet(), parent = par,
+            extent = (L(v.span.offset), L(v.span.end)))
           items += Item(desc = s"extent ${v.kind}", start = L(v.span.offset), end = L(v.span.end),
             pos = Vector(L(v.span.offset), L(v.span.end)), attr = "", group = -1, uncertain = v.uncertain.value,
-            delims = SSet(L(v.span.offset)))
+            delims = SSet(L(v.span.offset)), parent = par, extent = (L(v.span.offset), L(v.span.end)))
         } else {
           items += Item(desc = s"${v.kind} $key ${idx.source.text(v.span)}", start = start, end = L(v.span.end),
             pos = keyPos ++ Vector(L(v.span.offset), L(v.span.end)), attr = "", group = -1, uncertain = v.uncertain.value,
-            delims = SSet())
+            delims = SSet(), parent = par)
         }
       }
       val n = L(idx.values.size)
@@ -169,6 +187,11 @@ class DataParserRecoveryTest extends TestSuite {
     def excused(p: Parsed, t: Tok): SSet[Int] = openedAt(p, t.offset)
 
     def reattributes(p: Parsed, t: Tok, it: Item): Boolean = false
+
+    /** an opener or closer lost or added: the next closer closes another container than the one it closed (a parent
+      * early), so what follows may be read in another container (the AADL grids' rule for a lost `{`, Phase 5) */
+    override def reparents(p: Parsed, t: Tok, it: Item): Boolean =
+      (t.kind == "LBrace" || t.kind == "LBracket" || t.kind == "RBrace" || t.kind == "RBracket") && it.start > t.offset
   }
 
   object TomlF extends Fmt {
@@ -213,18 +236,16 @@ class DataParserRecoveryTest extends TestSuite {
         tiling(idx.tokens.elements.map(_.span) ++ idx.trivia.elements.map(_.span), st.size), bad, r, st, text)
     }
 
-    /** TOML's envelope is a line: damage in a line may lose what starts on it, with the containers it opens there
-      * (an inline table's members, a multi-line array's elements); a newline lost joins the next line to this one
-      * (what starts on it is read as damage); a container's opener lost leaves its elements and members as damage */
+    /** TOML's envelope is a line: damage in a line may lose what starts on it; a newline lost joins the next line to
+      * this one (what starts on it is read as damage). A container's later lines (a multi-line array's elements) are
+      * excused only when the edit destroys its boundary: the edit is before it on its line (its key, its `=`, the newline
+      * before it), or is its opener. Damage inside the container (an element) excuses no other line's elements. */
     def excused(p: Parsed, t: Tok): SSet[Int] = {
       val line = L(p.st.lineOf(Z(t.offset)))
-      def lineAndContainers(l: Long): SSet[Int] = {
-        val on = onLine(p, l)
-        val cs = on.map(p.items(_)).filter(_.delims.nonEmpty)
-        on ++ p.items.indices.filter(k => cs.exists(c => p.items(k).start >= c.start && p.items(k).end <= c.end))
-      }
-      val nl: SSet[Int] = if (t.kind == "Newline") lineAndContainers(line + 1) else SSet()
-      lineAndContainers(line) ++ nl ++ openedAt(p, t.offset)
+      val lines: SSet[Int] = onLine(p, line) ++ (if (t.kind == "Newline") onLine(p, line + 1) else SSet())
+      val broken = lines.map(p.items(_)).filter(c => c.delims.nonEmpty && (t.offset < c.start || c.delims.contains(t.offset)))
+      lines ++ p.items.indices.filter(k => broken.exists(c => p.items(k).start >= c.start && p.items(k).end <= c.end)) ++
+        openedAt(p, t.offset)
     }
 
     /** a header damaged, or joined to the line before it (the newline before it lost): the keys under it may be read
@@ -278,20 +299,32 @@ class DataParserRecoveryTest extends TestSuite {
   }
 
   /** The items of `orig` an edit at `[o, o + l)` (by `repl`) must keep, missing or changed in `edited`: those not
-    * holding the edit nor `excused`, with their positions shifted, the same description, not newly uncertain, and the
-    * same attribution unless the format excuses it. */
+    * holding the edit nor `excused`, with their positions shifted, the same description, and the same attribution
+    * unless the format excuses it; and either the same parent (shifted) and not newly uncertain, or flagged uncertain
+    * with a parent whose extent holds the edit (an element or container recovery closed: which of its children are its
+    * own is not known, and the parser says so). A parent change the parser does not flag is a failure. */
   def compare(f: Fmt, orig: Parsed, edited: Parsed, o: Long, l: Long, repl: Predef.String, excused: SSet[Int],
-              reattr: Item => Boolean): Vector[Predef.String] = {
+              reattr: Item => Boolean, reparent: Item => Boolean = _ => false): Vector[Predef.String] = {
     val shift = cpLen(repl) - l
     def mapped(p: Long): Long = if (p >= o + l && (l > 0 || p > o)) p + shift else p
     val have = edited.items.groupBy(i => (i.desc, i.pos))
+    val editEnd = o + cpLen(repl)
     var r = Vector[Predef.String]()
     for (k <- orig.items.indices if !excused.contains(k) && !holds(orig.items(k), o, l) && !orig.items(k).uncertain) {
       val it = orig.items(k)
+      val parent = if (it.parent._1 < 0) -1L else mapped(it.parent._1)
+      def holdsEdit(x: (Long, Long)): Boolean = x._1 >= 0 && x._1 <= editEnd && x._2 >= o
+      // (uncertain is right where its own element or container, or its parent, holds the edit: recovery closed it)
+      def flagged(c: Item): Boolean = c.uncertain && (holdsEdit(c.parent) || holdsEdit(c.extent))
+      def parentOk(c: Item): Boolean =
+        if (c.parent._1 == parent) !c.uncertain || flagged(c)
+        else reparent(it) || flagged(c)
       have.get((it.desc, it.pos.map(mapped))) match {
         case scala.Some(cands) =>
-          if (!cands.exists(c => !c.uncertain && (c.attr == it.attr || reattr(it))))
-            r :+= s"${it.desc} at ${it.start}: ${if (cands.forall(_.uncertain)) "uncertain" else s"attributed to ${cands.map(_.attr).mkString("|")}, not ${it.attr}"}"
+          if (!cands.exists(c => parentOk(c) && (c.attr == it.attr || reattr(it)))) {
+            val c = cands.head
+            r :+= s"${it.desc} at ${it.start}: " + (if (!parentOk(c)) s"${if (c.uncertain) "uncertain" else "certain"}, parent at ${c.parent._1}, not $parent" else s"attributed to ${c.attr}, not ${it.attr}")
+          }
         case _ => r :+= s"${it.desc} at ${it.start}: lost or moved"
       }
     }
@@ -310,7 +343,8 @@ class DataParserRecoveryTest extends TestSuite {
       n += 1
       val where = s"${f.name}: ${t.kind} '${orig.st.text(sp(t.offset, t.length)).value.replace("\n", "\\n")}' at ${t.offset} ${if (repl == "") "deleted" else "replaced"}"
       if (e.lossless.nonEmpty || e.invariant.nonEmpty) fails :+= s"$where: ${e.lossless} ${e.invariant}"
-      for (m <- compare(f, orig, e, t.offset, t.length, repl, f.excused(orig, t), it => f.reattributes(orig, t, it)))
+      for (m <- compare(f, orig, e, t.offset, t.length, repl, f.excused(orig, t), it => f.reattributes(orig, t, it),
+        it => f.reparents(orig, t, it)))
         fails :+= s"$where: $m"
     }
     (n, fails)
@@ -326,7 +360,9 @@ class DataParserRecoveryTest extends TestSuite {
     if (e.lossless.nonEmpty || e.invariant.nonEmpty) r :+= s"$where: ${e.lossless} ${e.invariant}"
     if (e.errors == 0 && msg != "-") r :+= s"$where: no error"
     else if (msg.nonEmpty && msg != "-" && !e.msgs.exists(_.contains(msg))) r :+= s"$where: no '$msg' among ${e.msgs.take(3).mkString("; ")}"
-    r ++ compare(f, orig, e, at, 0, damage, SSet(), _ => false).map(m => s"$where: $m")
+    // (an opener or closer in JSON damage: what follows may be read in another container, as in the grids)
+    val reparent: Item => Boolean = it => f.isInstanceOf[JsonF] && damage.exists(c => "{}[]".contains(c)) && it.start >= at
+    r ++ compare(f, orig, e, at, 0, damage, SSet(), _ => false, reparent).map(m => s"$where: $m")
   }
 
   def cp(s: Predef.String, sub: Predef.String, from: Int = 0): Long = {
@@ -684,6 +720,35 @@ class DataParserRecoveryTest extends TestSuite {
       scales("toml cargo dependencies", k => "[dependencies]\n" + (0 until k).map(i => s"d$i = { version = \"1\", features = [\"f\"] }\n").mkString,
         s => toml(s).cargoDependencies)
       scales("ros fields", k => (0 until k).map(i => s"# doc\nint32 f$i 0\n").mkString, s => { val i = ros(s); i.fields(0); i.constants })
+      // repeated lookups on a built index (Codex p6b #16): N lookups, timed apart from the parse
+      def lookups[I](label: Predef.String, build: Int => I, run: (I, Int) => Unit): Unit = {
+        val (i1, i8) = (build(2000), build(16000))
+        val t1 = time(() => run(i1, 2000))
+        val t8 = time(() => run(i8, 16000))
+        val r = t8.toDouble / math.max(t1, 1)
+        println(f"[datarecovery] scaling $label: 2000 ${t1 / 1000}us, 16000 ${t8 / 1000}us, ratio $r%.1f")
+        assert(t8 < t1 * 24 + 5000000, s"$label: 8 times the lookups took $r times as long (linear: 8)")
+      }
+      lookups[XmlIndex]("xml elements(name) lookups", k => xml("<r>" + (0 until k).map(i => s"<e$i/>").mkString + "</r>"),
+        (i, k) => for (j <- 0 until k) assert(i.elements(String(s"e$j")).size == 1))
+      lookups[TomlIndex]("toml value(path) lookups", k => toml((0 until k).map(i => s"k$i = $i\n").mkString),
+        (i, k) => for (j <- 0 until k) assert(i.value(String(s"k$j")).size == 1))
+      lookups[JsonIndex]("json member lookups", k => json("{" + (0 until k).map(i => s"\"k$i\": $i").mkString(",") + "}"),
+        (i, k) => for (j <- 0 until k) assert(i.member(i.roots(0), String(s"k$j")).size == 1))
+      // distinct positional markers closed in reverse order (Codex p6b #14: the shared marker scanner)
+      val phrase = " - additions within these tags will be preserved when re-running Codegen"
+      scales("toml positional markers", k => ((0 until k) ++ (0 until k).reverse).map(i => s"# M$i$phrase\n").mkString, s => {
+        val i = toml(s)
+        assert(L(i.markers.size) * 2 == s.count(_ == '\n'))
+      })
+      // the MSD projection (Codex p6b #15): many memory regions, many maps
+      def msd(s: Predef.String): Any = org.sireum.hamr.codegen.microkit.plugins.reporting.MsdLegacyProjection.project(xml(s), Os.cwd, Reporter.create)
+      scales("msd memory regions", k => "<system>" + (0 until k).map(i => s"<memory_region name='m$i' size='0x1000'/>").mkString + "</system>", s => msd(s))
+      scales("msd maps", k => "<system><protection_domain name='a' domain='d'><program_image path='a.elf'/>" +
+        (0 until k).map(i => s"<map mr='m$i' vaddr='0x$i' perms='rw'/>").mkString + "</protection_domain></system>", s => msd(s))
+      // the MSD projection on deep nesting (Codex p6b #1): no recursion
+      val deepMsd = "<system>" + "<protection_domain name='p' domain='d'><program_image path='p.elf'/>" * 100000 + "</protection_domain>" * 100000 + "</system>"
+      msd(deepMsd)
       // deep values parse whole, no stack overflow; TOML's nesting limit is reported
       assert(L(xml("<d>" * 200000 + "</d>" * 200000).nodes.size) == 200000L)
       assert(L(json("[" * 200000 + "]" * 200000).values.size) == 200000L)

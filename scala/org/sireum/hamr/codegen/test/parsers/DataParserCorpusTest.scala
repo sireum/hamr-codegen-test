@@ -40,7 +40,7 @@ class DataParserCorpusTest extends TestSuite {
 
   def formatOf(name: Predef.String, path: Predef.String, text: => Predef.String): scala.Option[(Predef.String, Predef.String)] = {
     if (name.endsWith(".xml") || name.endsWith(".launch")) scala.Some(("xml", ""))
-    else if (name.endsWith(".system")) { if (text.trim.startsWith("<")) scala.Some(("xml", "")) else scala.None }
+    else if (name.endsWith(".system")) { if (text.stripPrefix("\ufeff").trim.startsWith("<")) scala.Some(("xml", "")) else scala.None } // (a BOM may come first)
     else if (name == "colcon.meta") scala.Some(("json", "HashComment"))
     else if (name.endsWith(".jsonc") || (name.endsWith(".json") && path.contains("/.vscode/"))) scala.Some(("json", "Jsonc"))
     else if (name.endsWith(".json")) scala.Some(("json", "Strict"))

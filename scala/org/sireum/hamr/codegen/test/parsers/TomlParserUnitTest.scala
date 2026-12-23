@@ -197,6 +197,11 @@ class TomlParserUnitTest extends TestSuite {
       ok("a=[{x=1},{x=2}]\n")
       check("a={x=1,x.y=2}\n", "is a value", idx => idx.value(String("a.x.y")).size == 1)
       ok("a={x.y=1,x.z=2}\n")
+      // Codex p6b #3: a quoted key ending in a backslash ends on its line
+      check("\"bad\\\nkeep=1\nlast=2\n", "Unterminated quoted key", idx => idx.value(String("keep")).size == 1 && idx.value(String("last")).size == 1)
+      // Codex p6b #5: a quoted key holding U+001F is not the dotted key around it
+      val us = ok("\"a\\u001Fb\"=1\na.b=2\n")
+      assert(us.keys.size == 2 && us.value(String("a.b")).size == 1)
     }
 
     * - {

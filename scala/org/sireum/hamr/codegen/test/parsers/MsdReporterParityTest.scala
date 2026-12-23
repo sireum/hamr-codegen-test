@@ -19,9 +19,11 @@ import org.sireum.test.TestSuite
   *    end line is the same and the robust end column one less;
   *  - the begin: equal (the `<` of the start tag), except where the old reader's line-based search for the last `<`
   *    before a `>` picks another `<`: a `<` in a comment, text, or attribute after the tag on the line where the start
-  *    tag ends (`legacy: another '<'`), or another start tag ending on the same line (`legacy: same-line tag`). Each
-  *    such category is allowed only when the source confirms it: the robust begin is the `<` of the element's own name,
-  *    and the old begin is another `<` on the line where the start tag ends;
+  *    tag ends (`legacy: another '<'`), or another start tag ending on that line (`legacy: same-line tag`). The source
+  *    confirms each case (Codex p6b #9): an independent scan of the text (not the XML parser) finds each element's
+  *    `<`, start-tag end, and end; the robust position must be its own element's (each used once), with the offset,
+  *    length, lines, and columns of that span; and the old begin must be exactly what its rule gives (the last `<`
+  *    before the last `>` on the line where the start tag ends), any other old begin being a difference;
   *  - the robust positions also carry offset and length (the old ones 0).
   * Negative tests (an element dropped, renamed, or reordered, an attribute changed, a begin moved) are differences;
   * damaged inputs the old reader rejects are projected with warnings; the selector picks the reader. */
@@ -80,6 +82,50 @@ class MsdReporterParityTest extends TestSuite {
   def L(z: Z): Long = z.toLong
 
 
+  /** A source element found by an independent scan of `text` (not the XML parser): its name, the code-point offsets of
+    * its `<`, of its start tag's end (just after its `>`), and of its end (just after its end tag's `>`, or its
+    * empty-element tag's). Comments, CDATA sections, PIs, and declarations are skipped; quotes are respected in tags. */
+  case class Src(name: Predef.String, start: Int, tagEnd: Int, end: Int)
+
+  def scan(cps: Array[Int]): Vector[Src] = {
+    val n = cps.length
+    def at(i: Int, s: Predef.String): Boolean = i + s.length <= n && s.indices.forall(k => cps(i + k) == s.charAt(k).toInt)
+    def find(i: Int, s: Predef.String): Int = { var j = i; while (j < n && !at(j, s)) j += 1; math.min(j + s.length, n) }
+    /** just after the `>` that closes the tag starting at `i`, quotes respected */
+    def tagClose(i: Int): Int = {
+      var j = i
+      var q = 0
+      while (j < n && !(q == 0 && cps(j) == '>')) {
+        if (q == 0 && (cps(j) == '"' || cps(j) == '\'')) q = cps(j) else if (q != 0 && cps(j) == q) q = 0
+        j += 1
+      }
+      math.min(j + 1, n)
+    }
+    val r = scala.collection.mutable.ArrayBuffer[Src]()
+    val stack = scala.collection.mutable.Stack[Int]()
+    var i = 0
+    while (i < n) {
+      if (at(i, "<!--")) i = find(i + 4, "-->")
+      else if (at(i, "<![CDATA[")) i = find(i + 9, "]]>")
+      else if (at(i, "<?")) i = find(i + 2, "?>")
+      else if (at(i, "<!")) i = tagClose(i)
+      else if (at(i, "</")) {
+        val e = tagClose(i)
+        if (stack.nonEmpty) { val k = stack.pop(); r(k) = r(k).copy(end = e) }
+        i = e
+      } else if (cps(i) == '<') {
+        var j = i + 1
+        while (j < n && !Character.isWhitespace(cps(j)) && cps(j) != '>' && cps(j) != '/') j += 1
+        val e = tagClose(i)
+        val empty = e >= 2 && cps(e - 2) == '/'
+        r += Src(new Predef.String(cps, i + 1, j - i - 1), i, e, if (empty) e else -1)
+        if (!empty) stack.push(r.size - 1)
+        i = e
+      } else i += 1
+    }
+    r.toVector
+  }
+
   /** the differences between the old reader's `o` and the projection's `n` of `text`: (category, example) */
   def compare(text: Predef.String, o: system, n: system): Vector[(Predef.String, Predef.String)] = {
     val a = flatten(o)
@@ -88,28 +134,43 @@ class MsdReporterParityTest extends TestSuite {
       val k = a.indices.find(i => i >= b.size || a(i).what != b(i).what).getOrElse(a.size)
       return Vector(("content", s"element $k: '${a.lift(k).map(_.what).getOrElse("")}' vs '${b.lift(k).map(_.what).getOrElse("")}'"))
     }
-    val lines = text.split("\n", -1)
-    // (where the robust index has an element begin)
-    val begins = b.map(e => (L(e.pos.beginLine), L(e.pos.beginColumn))).toSet
+    val cps = text.codePoints.toArray
+    val lineStarts = (0 +: cps.indices.filter(k => cps(k) == '\n').map(_ + 1)).toArray
+    def lineCol(off: Int): (Long, Long) = {
+      val l = java.util.Arrays.binarySearch(lineStarts, off) match { case k if k >= 0 => k case k => -k - 2 }
+      ((l + 1).toLong, (off - lineStarts(l) + 1).toLong)
+    }
+    val srcs = scan(cps)
+    val byStart = srcs.map(x => x.start -> x).toMap
+    val used = scala.collection.mutable.HashSet[Int]()
     val r = Vector.newBuilder[(Predef.String, Predef.String)]
-    for ((x, y) <- a.zip(b)) {
-      val (ob, oc, nb, nc) = (L(x.pos.beginLine), L(x.pos.beginColumn), L(y.pos.beginLine), L(y.pos.beginColumn))
-      val name = x.what.split(' ')(0) match { case "domain_schedule" => "xi:include" case "end" if !x.what.startsWith("end of") => "end" case w => w }
-      val nLine = if (nb >= 1 && nb <= lines.length) lines((nb - 1).toInt) else ""
-      // (the robust begin must be the `<` of the element's own name)
-      val ownTag = !x.what.startsWith("end of") && nc >= 1 && nLine.length >= nc && nLine.substring((nc - 1).toInt).startsWith(s"<$name")
-      if (!x.what.startsWith("end of") && !ownTag) r += (("robust begin not at its tag", s"${x.what} at $nb:$nc"))
-      if (ob != nb || oc != nc) {
-        val oLine = if (ob >= 1 && ob <= lines.length) lines((ob - 1).toInt) else ""
-        val otherLt = oc >= 1 && oLine.length >= oc && oLine.charAt((oc - 1).toInt) == '<' && !(ob == nb && oc == nc)
-        val tagStart = begins.contains((ob, oc))
-        if (otherLt && ob >= nb) r += ((if (tagStart) "legacy: same-line tag" else "legacy: another '<'", s"${x.what}: old $ob:$oc, robust $nb:$nc"))
-        else r += (("begin", s"${x.what}: old $ob:$oc, robust $nb:$nc"))
+    for ((x, y) <- a.zip(b) if !x.what.startsWith("end of")) {
+      val name = x.what.split(' ')(0) match { case "domain_schedule" => "xi:include" case w => w }
+      // the robust position: its own element's `<` through its end, with offset, length, lines, and columns that agree
+      val off = L(y.pos.offset).toInt
+      byStart.get(off) match {
+        // (a channel's two children are its ends whatever their names, as the old reader reads them)
+        case scala.Some(src) if (src.name == name || name == "end") && used.add(off) =>
+          if (L(y.pos.length) != (src.end - src.start).toLong) r += (("robust span", s"${x.what}: length ${y.pos.length}, the source ${src.end - src.start}"))
+          if (lineCol(src.start) != ((L(y.pos.beginLine), L(y.pos.beginColumn))) || lineCol(src.end - 1) != ((L(y.pos.endLine), L(y.pos.endColumn))))
+            r += (("robust lines and columns", s"${x.what} at $off"))
+          // the old begin: the last `<` before the last `>` on the line where the start tag ends (its line-based search)
+          val gtLine = lineCol(src.tagEnd - 1)._1.toInt
+          val lineEnd = if (gtLine < lineStarts.length) lineStarts(gtLine) - 1 else cps.length
+          var gt = lineEnd - 1
+          while (gt >= lineStarts(gtLine - 1) && cps(gt) != '>') gt -= 1
+          var lt = gt
+          while (lt >= 0 && cps(lt) != '<') lt -= 1
+          val predicted = lineCol(lt)
+          val old = (L(x.pos.beginLine), L(x.pos.beginColumn))
+          if (old != predicted) r += (("begin", s"${x.what}: old $old, its rule gives $predicted, robust ${lineCol(src.start)}"))
+          else if (lt != src.start) r += ((if (byStart.contains(lt)) "legacy: same-line tag" else "legacy: another '<'", s"${x.what}: old $old, robust ${lineCol(src.start)}"))
+          // the end: the old one just after the `>` (SAX's locator), the robust one the `>` itself (DF1 (b))
+          val (gl, gc) = lineCol(src.end - 1)
+          if ((L(x.pos.endLine), L(x.pos.endColumn)) != ((gl, gc + 1)))
+            r += (("end", s"${x.what}: old ${x.pos.endLine}:${x.pos.endColumn}, robust ${y.pos.endLine}:${y.pos.endColumn}"))
+        case _ => r += (("robust position not its own element's", s"${x.what} at offset $off"))
       }
-      // the end: same line, the robust column one less (DF1 (b)); offset and length set
-      if (L(x.pos.endLine) != L(y.pos.endLine) || L(x.pos.endColumn) != L(y.pos.endColumn) + 1)
-        r += (("end", s"${x.what}: old ${L(x.pos.endLine)}:${L(x.pos.endColumn)}, robust ${L(y.pos.endLine)}:${L(y.pos.endColumn)}"))
-      if (L(y.pos.length) == 0) r += (("no offset and length", x.what))
     }
     r.result()
   }
@@ -257,7 +318,10 @@ class MsdReporterParityTest extends TestSuite {
           val f = fixture(tmp, name, text)
           val o = legacy(f).getOrElse(sys.error(s"$name: the old reader fails"))
           val n = robust(f, text)._1.getOrElse(sys.error(s"$name: no projection"))
-          compare(text, o, n).map(_._1).toSet
+          val d = compare(text, o, n)
+          // (the comparison's details, when a fixture gives a category it should not)
+          for ((c, e) <- d if !allowed.contains(c)) println(s"[msdparity] fixture $name: $c: $e")
+          d.map(_._1).toSet
         }
         assert(cats("plain", msd(pdBody)).isEmpty)
         assert(cats("crlf", msd(pdBody).replace("\n", "\r\n")).isEmpty)
@@ -267,6 +331,17 @@ class MsdReporterParityTest extends TestSuite {
         assert(cats("same-line", msd(pdBody.replace("<irq irq=\"33\" id=\"2\" />", "<irq irq=\"33\" id=\"2\" /><irq irq=\"34\" id=\"3\" />"))) ==
           scala.collection.immutable.Set("legacy: same-line tag"))
         assert(cats("comment-before", msd(pdBody.replace("<irq irq=\"33\" id=\"2\" />", "<!-- c --> <irq irq=\"33\" id=\"2\" />"))).isEmpty)
+        // two channel children not named `end` are read by both (Codex p6b #7), the robust reader warning
+        val chText = msd(pdBody.replace("<end pd=\"a\" id=\"0\" />", "<a pd=\"a\" id=\"0\" />"))
+        assert(cats("channel-names", chText).isEmpty)
+        assert(robust(fixture(tmp, "channel-names-2", chText), chText)._2.messages.elements.exists(_.text.value.contains("not 'end'")))
+        // a DTD-defined entity (Codex p6b #6): SAX expands it, the robust reader (no DTD processing, a later layer) keeps
+        // it as written and warns; the one documented difference in content
+        val dtd = msd(pdBody.replace("name=\"mr_2\"", "name=\"&n;\"")).replace("<system ", "<!DOCTYPE system [<!ENTITY n \"mr_2\">]>\n<system ")
+        val df = fixture(tmp, "dtd-entity", dtd)
+        val (dn, dr) = robust(df, dtd)
+        assert(flatten(legacy(df).get).exists(_.what == "memory_region mr_2 0x2_000") && flatten(dn.get).exists(_.what == "memory_region &n; 0x2_000"))
+        assert(dr.messages.elements.exists(_.text.value.contains("not expanded (no DTD processing)")))
         // negative tests: each tampered projection differs
         val f = fixture(tmp, "negative", msd(pdBody))
         val o = legacy(f).get
@@ -298,7 +373,7 @@ class MsdReporterParityTest extends TestSuite {
         }
         assert(proj("unknown", msd(pdBody + "\n  <extra/>"), "Unexpected element 'extra'").memoryRegions.size == 2)
         assert(proj("missing-attr", msd(pdBody.replace(" size=\"0x2_000\"", "")), "no one attribute 'size'").memoryRegions(1).size == String(""))
-        assert(proj("channel", msd(pdBody.replace("    <end pd=\"pacer\" id=\"1\" />\n", "")), "two 'end' children").channels.isEmpty)
+        assert(proj("channel", msd(pdBody.replace("    <end pd=\"pacer\" id=\"1\" />\n", "")), "two children").channels.isEmpty)
         assert(proj("no-image", msd(pdBody.replace("<program_image path=\"pacer.elf\" />", "")), "no program_image").protectionDomains(1).program_image == String(""))
         assert(proj("no-vcpu", msd(pdBody.replace("<vcpu id=\"0\" />", "")), "without a vcpu").protectionDomains(1).virtual_machines.size == 1)
         assert(proj("no-schedule", msd(pdBody).replace("<xi:include href=\"microkit.schedule.xml\" />", ""), "no static schedule").protectionDomains.size == 2)

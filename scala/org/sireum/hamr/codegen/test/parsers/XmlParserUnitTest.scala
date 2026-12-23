@@ -222,6 +222,9 @@ class XmlParserUnitTest extends TestSuite {
       check("<a:b:c xmlns:a='u'/>", "not a qualified name")
       check("<r :x='1'/>", "not a qualified name")
       ok("<r xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xml:lang=\"en\" xmlns:a=\"u\" a:x=\"1\" x=\"2\"/>")
+      // Codex p6b #4: the children of an element recovery closed are uncertain (they may be its parent's)
+      val (oi, or) = parse("<r><a/><open><b/></r>")
+      assert(or.hasError.value && one(oi, "b").uncertain.value && one(oi, "b").parent == one(oi, "open").id && !one(oi, "a").uncertain.value)
       // markers: the whole line, a leading BOM, nested positional markers
       assert(ok("<r>\n<!-- BEGIN X --><e/>\n<!-- END X -->\n</r>").markers.isEmpty)
       val bom = ok("\ufeff<!-- BEGIN X -->\n<r/>\n<!-- END X -->\n")

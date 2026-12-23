@@ -22,6 +22,8 @@ class JsonParserUnitTest extends TestSuite {
 
   def text(idx: JsonIndex, sp: Span): Predef.String = idx.source.text(sp).value
 
+  def L(z: Z): Long = z.toLong
+
   def tiles(idx: JsonIndex): Predef.String = {
     val spans = (idx.tokens.tokens.elements.map(_.span) ++ idx.tokens.trivia.elements.map(_.span)).filter(_.length > 0)
       .sortBy(_.offset.toLong)
@@ -107,6 +109,14 @@ class JsonParserUnitTest extends TestSuite {
       val (pa, _) = parse("[10,20]")
       assert(text(pa, one(pa.pointer(String("/1"))).span) == "20" && pa.pointer(String("/01")).isEmpty &&
         pa.pointer(String("/-0")).isEmpty && pa.pointer(String("/-")).isEmpty && pa.pointer(String("/+1")).isEmpty)
+      // Codex p6b #2: a missing comma after a string before a literal or number keeps every element
+      for (t <- Seq("[\"x\"true,42]", "[\"x\"42,true]", "[\"x\"null]", "[\"x\"false]", "[\"x\"-1]"))
+        check(t, "Expected ','", idx => idx.values.elements.count(v => L(v.parent) == L(idx.roots(0))) == t.count(_ == ',') + 2 &&
+          idx.string(idx.children(idx.roots(0))(0)) == String("x"))
+      // ... while a word after a quote is still an unescaped inner quote (codegen's templates)
+      check("[\"x\"y\", 1]", "unescaped quote", idx => idx.string(idx.children(idx.roots(0))(0)) == String("x\"y"))
+      // Codex p6b #4: the values of a container recovery closed are uncertain (they may be its parent's)
+      check("{\"a\": [1, 2}", "Not closed", idx => idx.values.elements.filter(v => v.kind == JsonValueKind.Num).forall(_.uncertain.value))
       val (pt, _) = parse("{\"~2\":1,\"~\":2,\"\":3}")
       assert(pt.pointer(String("/~2")).isEmpty && pt.pointer(String("/~")).isEmpty && pt.pointer(String("/")).size == 1)
       // deep nesting: no recursion
