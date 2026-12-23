@@ -466,14 +466,14 @@ class AadlParserRecoveryTest extends TestSuite {
           f(c.nameSpan.offset.toLong), f(c.span.offset.toLong), f(end(c.span)), c.section.value, c.uncertain.value,
           c.exprs.elements.map(e => (f(e.offset.toLong), f(end(e)))).toVector))
       }
-      var cases = 0
-      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
-      for (t <- toks; repl <- Seq("", "!")) {
+      /** the failure of the grid edit replacing token `t` by `repl`, or none; `tamper` changes the edited source's
+        * clauses first (for the negative test) */
+      def compareEdit(t: GumboToken, repl: Predef.String,
+                      tamper: Vector[GumboClause] => Vector[GumboClause] = cs => cs): scala.Option[Predef.String] = {
         val o = t.span.offset.toLong
         val l = t.span.length.toLong
         val edited = cpReplace(src, o.toInt, l.toInt, repl)
         val shift = cpLen(repl) - l
-        cases += 1
         val label = s"'${t.text}' at $o ${if (repl == "") "deleted" else "replaced"}"
         try {
           val (g2, _) = gparse(edited)
@@ -493,15 +493,28 @@ class AadlParserRecoveryTest extends TestSuite {
             o < cls.filter(_.owner == c.id).map(_.span.offset.toLong).min)
           val region = leaves.map(c => (mapped(c.span.offset.toLong), mapped(end(c.span)))) ++
             headed.map(c => (mapped(c.span.offset.toLong), scala.math.max(mapped(end(c.span)), hull))) :+ ((prev, hull))
-          val all2 = g2.clauses.elements.toVector
+          val all2 = tamper(g2.clauses.elements.toVector)
           val got = gdecls(all2.filter(c => !exKeys.contains(c.nameSpan.offset.toLong) && !exKeys.contains(-1L - c.span.offset.toLong) &&
             !region.exists(rg => rg._1 <= c.span.offset.toLong && end(c.span) <= rg._2)), all2, p => p)
-          if (exp != got) failures += s"$label: clauses changed: ${exp.diff(got).take(1)} vs ${got.diff(exp).take(1)}"
+          if (exp != got) scala.Some(s"$label: clauses changed: ${exp.diff(got).take(1)} vs ${got.diff(exp).take(1)}")
+          else scala.None
         } catch {
-          case scala.util.control.NonFatal(e) => failures += s"$label: CRASH $e"
-          case e: StackOverflowError => failures += s"$label: CRASH $e"
+          case scala.util.control.NonFatal(e) => scala.Some(s"$label: CRASH $e")
+          case e: StackOverflowError => scala.Some(s"$label: CRASH $e")
         }
       }
+      var cases = 0
+      val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      for (t <- toks; repl <- Seq("", "!")) {
+        cases += 1
+        failures ++= compareEdit(t, repl)
+      }
+      // an interior edit excuses its own clause, not its siblings (Codex p5b #8): with `T` of `assume ca: T;` deleted,
+      // a parse that also lost the sibling `cg` is a failure
+      val caT = toks.find(x => x.text == String("T") && x.span.offset.toLong > src.indexOf("assume ca:").toLong).get
+      val sibling = cls.find(_.name == String("cg")).get
+      assert(!gumboExcused(cls, toks, caT).contains(sibling.id.toLong))
+      assert(compareEdit(caT, "").isEmpty && compareEdit(caT, "", cs => cs.filter(_.name != String("cg"))).nonEmpty)
       println(s"[aadlrecovery] gumbo grids: cases=$cases failures=${failures.size}")
       for (f <- failures.take(40)) println(s"[aadlrecovery] FAIL $f")
       assert(cases > 400 && failures.isEmpty)
@@ -545,12 +558,18 @@ class AadlParserRecoveryTest extends TestSuite {
   /** The ids of the GUMBO clauses a grid edit of token `t` may change (`GumboSyntax`'s envelope): those whose span holds
     * `t` (an enclosing section, handler, composition, schema, or property: its span and uncertainty); the next clause
     * when `t` ends a clause (its `;`) or is a closer, whose loss joins them; the later clauses of the section or owner
-    * whose keyword, name, or `{` `t` is (they are read in the previous section, or as damage); and what an excused
-    * clause owns. */
+    * whose keyword, name, or `{` `t` is (they are read in the previous section, or as damage); and what those owners own.
+    * An owner that merely holds `t` (an edit inside one of its clauses, or between them) keeps its other clauses: only
+    * its own span and uncertainty are excused (Codex p5b #8), except in a composition: an alias group keyword
+    * (`components`, `ports`, `state`) excuses the aliases after it up to the next group (they are read in the group
+    * before), and a schema's structure (a token of the schema outside its labels and references: braces, `;`, `,`,
+    * `split`, `sequence`) excuses the schema's elements and the composition's clauses after it (a brace lost or added
+    * regroups the elements, reads the later clauses into the schema, or the schema's rest into them). */
   def gumboExcused(cls: Vector[GumboClause], toks: Vector[GumboToken], t: GumboToken): scala.collection.immutable.Set[Long] = {
     val o = t.span.offset.toLong
     val holds = cls.filter(c => c.span.offset.toLong <= o && o < end(c.span))
-    var r = holds.map(_.id.toLong).toSet
+    // (`r`: what the edit may lose, with what it owns; `holds` is added at the end, without what it owns)
+    var r = scala.collection.immutable.Set[Long]()
     def next(after: Long): scala.Option[GumboClause] = cls.filter(c => c.span.offset.toLong >= after).sortBy(_.span.offset.toLong).headOption
     def owns(c: GumboClause): Boolean = cls.exists(_.owner == c.id)
     val leaves = holds.filter(c => !owns(c))
@@ -569,13 +588,30 @@ class AadlParserRecoveryTest extends TestSuite {
     for (c <- cls if c.owner == Z(-1) && c.span.offset.toLong == o) {
       cls.filter(x => x.owner == Z(-1) && end(x.span) <= o).sortBy(_.span.offset.toLong).lastOption.foreach(pr => r += pr.id.toLong)
     }
+    for (comp <- holds if comp.kind == GumboClauseKind.Composition) {
+      val inComp = cls.filter(c => c.owner == comp.id)
+      val inChild = inComp.exists(c => c.span.offset.toLong <= o && o < end(c.span))
+      val groupKw = scala.collection.immutable.Set("components", "ports", "state")
+      if (!inChild && groupKw.contains(t.text.value)) {
+        val nextGroup = toks.filter(x => x.span.offset.toLong > o && x.span.offset.toLong < end(comp.span) &&
+          (groupKw ++ Seq("schema", "property", "abstract")).contains(x.text.value)).map(_.span.offset.toLong)
+          .headOption.getOrElse(end(comp.span))
+        r ++= inComp.filter(c => c.span.offset.toLong > o && c.span.offset.toLong < nextGroup).map(_.id.toLong)
+      }
+      val inSchema = holds.exists(_.kind == GumboClauseKind.Schema)
+      val inElement = holds.exists(c => c.kind == GumboClauseKind.SchemaLabel || c.kind == GumboClauseKind.SchemaRef)
+      if (inSchema && !inElement) {
+        r ++= holds.filter(_.kind == GumboClauseKind.Schema).map(_.id.toLong)
+        r ++= inComp.filter(c => c.span.offset.toLong > o).map(_.id.toLong)
+      }
+    }
     var grew = true
     while (grew) {
       val more = cls.filter(c => !r.contains(c.id.toLong) && r.contains(c.owner.toLong)).map(_.id.toLong)
       grew = more.nonEmpty
       r ++= more
     }
-    r
+    r ++ holds.map(_.id.toLong)
   }
 
   /** The ids of the declarations a grid edit of token `t` may change (`AadlSyntax`'s envelope): those whose span holds

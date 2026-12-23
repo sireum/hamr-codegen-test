@@ -484,6 +484,13 @@ class AadlParserUnitTest extends TestSuite {
       val (il, el) = errs("package P\npublic\n  thread T\n    features\n      p: in data port {Queue_Size => 2;\n      q: out data port;\n  end T;\nend P;\n")
       assert(el.size == 1 && el.head.startsWith("Expected '}'"), el)
       assert(sym(il, AadlSymbolKind.Feature, "p").uncertain.value && !sym(il, AadlSymbolKind.Feature, "q").uncertain.value)
+      // … also when the association lost its `;` (Codex p5b #2: the tail took the next item): `q` is kept, exact
+      val (it, et) = errs("package P\npublic\n  thread T\n    features\n      p: in data port {\n        Queue_Size => 2\n      q: out data port;\n  end T;\nend P;\n")
+      assert(et.size == 2 && et.head.startsWith("Expected ';'") && et(1).startsWith("Expected '}'"), et)
+      val tq = sym(it, AadlSymbolKind.Feature, "q")
+      assert(sym(it, AadlSymbolKind.Feature, "p").uncertain.value && !tq.uncertain.value)
+      assert(it.source.text(tq.span) == String("q: out data port;"))
+      assert(it.symbols.elements.exists(s => s.kind == AadlSymbolKind.PropertyAssociation && s.name == String("Queue_Size") && s.uncertain.value))
       // a schema: `;` between elements, `,` between a split's two or more `sequence { … }` branches; split, sequence,
       // and label are reserved; one error per schema
       for ((schema, msg) <- Seq(("split { sequence { a; b }, sequence b; a }", "Expected '{' after 'sequence'"),

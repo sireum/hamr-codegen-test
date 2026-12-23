@@ -3,7 +3,7 @@ package org.sireum.hamr.codegen.test.parsers
 import org.sireum._
 import org.sireum.hamr.codegen.common.parsers.SourceText
 import org.sireum.hamr.codegen.common.parsers.aadl.{AadlIndex, AadlSymbol, AadlSymbolKind, AadlSyntax}
-import org.sireum.hamr.codegen.microkit.plugins.reporting.{AadlLegacyProjection, Parsers_Ext, ReportUtil}
+import org.sireum.hamr.codegen.microkit.plugins.reporting.{AadlLegacyProjection, Parsers_Ext, ReportLookup, ReportUtil}
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.message.{Level, Reporter}
 import org.sireum.test.TestSuite
@@ -17,7 +17,10 @@ import org.sireum.test.TestSuite
   *  - a subclause named `GUMBO` in another case is read (DA2 (b));
   *  - classifiers the old scanner does not read (A2: other categories, other spellings, a header not first on its line);
   *  - a package declared in several files, or a classifier declared twice, is ambiguous (the old scanner keeps the last).
-  * Library annexes are listed, not compared (A5); iteration order is not compared (A6). */
+  * Library annexes are listed, not compared (A5); iteration order is not compared (A6). Each category is allowed only
+  * when the source confirms the projection (Codex p5b #7): a classifier position's first line holds its header and its
+  * last the first `end <name>;` from there, a GUMBO subclause's first line its `annex gumbo {**` header and its last
+  * the first `**}` from there (within its classifier), and an ambiguity has several declarations in the source. */
 class AadlReporterParityTest extends TestSuite {
 
   val testRoot: Os.Path = TestUtil.getRootDirectory(getClass)
@@ -78,6 +81,54 @@ class AadlReporterParityTest extends TestSuite {
     def oneLine(idx: AadlIndex, c: AadlSymbol, oldEnd: Z): Boolean =
       idx.source.lineOf(c.span.offset) == idx.source.lineOf(c.span.offset + c.span.length - Z(1)) &&
         oldEnd > idx.source.lineOf(c.span.offset) && lineNo(idx, oldEnd).toLowerCase.contains(s"end ${c.name.value.toLowerCase}")
+    /** the first 1-based line from `from` of `idx` whose trimmed text `re` finds, or 0 */
+    def firstLine(idx: AadlIndex, from: Z, re: java.util.regex.Pattern): Z = {
+      var l = from
+      while (l <= idx.source.lineStarts.size) {
+        if (re.matcher(lineNo(idx, l)).find()) return l
+        l = l + Z(1)
+      }
+      Z(0)
+    }
+    /** the indexes of the file position `p` is in */
+    def fileOf(p: org.sireum.message.Position): Vector[AadlIndex] =
+      files.filter { case (f, idx) => AadlLegacyProjection.linePos(idx, org.sireum.hamr.codegen.common.parsers.Span(0, 0),
+        f, m, m).uriOpt == p.uriOpt }.map(_._2)
+    def headerRe(name: Predef.String): java.util.regex.Pattern = java.util.regex.Pattern.compile(
+      s"(?i)^(?!end\\b)(?:[a-z]+\\s+){1,3}${java.util.regex.Pattern.quote(name)}(?:\\s|;|$$)")
+    def endRe(name: Predef.String): java.util.regex.Pattern =
+      java.util.regex.Pattern.compile(s"(?i)\\bend\\s+${java.util.regex.Pattern.quote(name)}\\s*;")
+    val gumboHeader = java.util.regex.Pattern.compile("(?i)^annex\\s+gumbo\\s*\\{\\*\\*")
+    val annexCloser = java.util.regex.Pattern.compile("\\*\\*\\}")
+    /** the files with a `package <pkg>` line */
+    def packageFiles(pkg: Predef.String): Vector[AadlIndex] = {
+      val re = java.util.regex.Pattern.compile(s"(?i)^package\\s+${java.util.regex.Pattern.quote(pkg)}\\s*$$")
+      files.map(_._2).filter(idx => firstLine(idx, Z(1), re) > Z(0))
+    }
+    /** whether the source confirms `p` as classifier `name`'s position */
+    def classifierAt(p: org.sireum.message.Position, name: Predef.String): Boolean = fileOf(p).exists(idx =>
+      p.beginLine >= Z(1) && p.beginLine <= idx.source.lineStarts.size && headerRe(name).matcher(lineNo(idx, p.beginLine)).find() &&
+        firstLine(idx, p.beginLine, endRe(name)) == p.endLine)
+    /** the trimmed lines from 1-based line `b` through the first with `{**` (at most 4), joined by spaces: an annex
+      * header may span lines (`annex` / `gumbo {**`) */
+    def headerText(idx: AadlIndex, b: Z): Predef.String = {
+      val n = idx.source.lineStarts.size
+      val ls = scala.collection.mutable.ArrayBuffer[Predef.String]()
+      var l = b
+      while (l <= n && l < b + Z(4) && (ls.isEmpty || !ls.last.contains("{**"))) {
+        ls += lineNo(idx, l)
+        l = l + Z(1)
+      }
+      ls.mkString(" ")
+    }
+    /** whether the source confirms `g` as a GUMBO subclause's position within classifier position `c` */
+    def gumboAt(g: org.sireum.message.Position, c: org.sireum.message.Position): Boolean = g.uriOpt == c.uriOpt &&
+      c.beginLine <= g.beginLine && g.endLine <= c.endLine && fileOf(g).exists(idx =>
+        g.beginLine >= Z(1) && g.beginLine <= idx.source.lineStarts.size && gumboHeader.matcher(headerText(idx, g.beginLine)).find() &&
+          firstLine(idx, g.beginLine, annexCloser) == g.endLine)
+    /** whether the source confirms the projection of classifier `name` (`nc`) and of its GUMBO subclauses */
+    def projectedAt(name: Predef.String, nc: ReportUtil.ModelComponentReport): Boolean =
+      classifierAt(nc.pos, name) && nc.annexSubclauses.entries.elements.forall(e => gumboAt(e._2, nc.pos))
     for ((pkgName, op) <- o.entries.elements) {
       val pn = pkgName.value
       n.packages.get(pkgName) match {
@@ -88,10 +139,12 @@ class AadlReporterParityTest extends TestSuite {
               case Some(nc) =>
                 val ex = s"$ms $pn::$cn old ${lines(oc.pos)} new ${lines(nc.pos)}"
                 if (oc.pos.uriOpt != nc.pos.uriOpt) add("classifier file differs", ex)
-                else if (nc.pos.beginLine == oc.pos.beginLine + Z(1) && nc.pos.endLine == oc.pos.endLine)
+                else if (nc.pos.beginLine == oc.pos.beginLine + Z(1) && nc.pos.endLine == oc.pos.endLine &&
+                  classifierAt(nc.pos, cn))
                   add("= classifier: on its header's line (DA1), same end", "")
-                else if (nc.pos.beginLine == oc.pos.beginLine + Z(1) && classifier(pn, cn).exists { case (idx, c) =>
-                  idx.source.lineOf(c.span.offset) == nc.pos.beginLine && oneLine(idx, c, oc.pos.endLine) })
+                else if (nc.pos.beginLine == oc.pos.beginLine + Z(1) && classifierAt(nc.pos, cn) &&
+                  classifier(pn, cn).exists { case (idx, c) =>
+                    idx.source.lineOf(c.span.offset) == nc.pos.beginLine && oneLine(idx, c, oc.pos.endLine) })
                   add("~ old: a one-line classifier read on to a later `end <name>` line", ex)
                 else add("classifier position differs", ex)
                 val syms = classifier(pn, cn)
@@ -102,6 +155,7 @@ class AadlReporterParityTest extends TestSuite {
                     if (og.uriOpt == ng.uriOpt && og.beginLine == ng.beginLine && og.endLine == ng.endLine)
                       add("= GUMBO subclause equal", "")
                     else if (og.uriOpt == ng.uriOpt && og.beginLine == ng.beginLine && ng.endLine < og.endLine &&
+                      gumboAt(ng, nc.pos) &&
                       // (the old end is a later annex's: another annex of the classifier ends on that line)
                       syms.exists { case (idx, c) =>
                         idx.owned(c.id, (k: AadlSymbolKind.Type) => k == AadlSymbolKind.AnnexSubclause).elements.exists(a =>
@@ -109,20 +163,24 @@ class AadlReporterParityTest extends TestSuite {
                       add("~ DA2: the old scanner ended the GUMBO subclause at a later annex's **};", gex)
                     else add("GUMBO subclause differs", gex)
                   case (None(), Some(ng)) =>
-                    if (syms.exists { case (idx, c) => gumbo(idx, c).exists(a => a.category.value != "GUMBO") })
+                    if (gumboAt(ng, nc.pos) && fileOf(ng).exists(idx => !headerText(idx, ng.beginLine).matches("^annex\\s+GUMBO\\b.*")) &&
+                      syms.exists { case (idx, c) => gumbo(idx, c).exists(a => a.category.value != "GUMBO") })
                       add("~ DA2: a GUMBO subclause named in another case", s"$ms $pn::$cn")
                     else add("GUMBO subclause added", s"$ms $pn::$cn ${lines(ng)}")
                   case (Some(og), None()) =>
-                    if (ops.ISZOps(nc.ambiguousAnnexes).contains(String("GUMBO"))) add("~ ambiguous: several GUMBO subclauses", s"$ms $pn::$cn")
+                    if (ops.ISZOps(nc.ambiguousAnnexes).contains(String("GUMBO")) && fileOf(nc.pos).exists(idx =>
+                      (nc.pos.beginLine.toInt to nc.pos.endLine.toInt).count(l => gumboHeader.matcher(headerText(idx, Z(l))).find()) > 1)) add("~ ambiguous: several GUMBO subclauses", s"$ms $pn::$cn")
                     else add("GUMBO subclause missing", s"$ms $pn::$cn ${lines(og)}")
                 }
               case _ =>
-                if (ops.ISZOps(np.ambiguous).contains(cName) && classifier(pn, cn, anyCase = true).size > 1)
+                if (ops.ISZOps(np.ambiguous).contains(cName) && classifier(pn, cn, anyCase = true).size > 1 &&
+                  packageFiles(pn).map(idx => (1 to idx.source.lineStarts.size.toInt).count(l =>
+                    headerRe(cn).matcher(lineNo(idx, Z(l))).find())).sum > 1)
                   add("~ ambiguous: a classifier declared twice", s"$ms $pn::$cn")
                 else add("classifier missing", s"$ms $pn::$cn ${lines(oc.pos)}")
             }
           }
-          for ((cName, _) <- np.components.entries.elements if op.components.get(cName).isEmpty) {
+          for ((cName, nc) <- np.components.entries.elements if op.components.get(cName).isEmpty) {
             val syms = classifier(pn, cName.value)
             /** `c`'s header is inside the extent the old scanner gave a one-line classifier before it */
             def swallowed(idx: AadlIndex, c: AadlSymbol): Boolean = {
@@ -132,15 +190,16 @@ class AadlReporterParityTest extends TestSuite {
                   (idx2 eq idx) && oneLine(idx2, c2, oc.pos.endLine) }
               }
             }
-            if (syms.nonEmpty && syms.forall { case (idx, c) => !oldReads(idx, c) })
+            if (syms.nonEmpty && syms.forall { case (idx, c) => !oldReads(idx, c) } && projectedAt(cName.value, nc))
               add("~ A2: a classifier the old scanner does not read", "")
-            else if (syms.nonEmpty && syms.forall { case (idx, c) => swallowed(idx, c) })
+            else if (syms.nonEmpty && syms.forall { case (idx, c) => swallowed(idx, c) } && projectedAt(cName.value, nc))
               add("~ old: a classifier inside the extent of a one-line classifier before it", s"$ms $pn::${cName.value}")
             else add("classifier added", s"$ms $pn::${cName.value}")
           }
         case _ =>
           if (ops.ISZOps(n.ambiguous).contains(pkgName) &&
-            files.map { case (_, idx) => idx.symbols.elements.count(p => p.kind == AadlSymbolKind.Package && p.name.value == pn) }.sum > 1)
+            files.map { case (_, idx) => idx.symbols.elements.count(p => p.kind == AadlSymbolKind.Package && p.name.value == pn) }.sum > 1 &&
+            packageFiles(pn).size > 1)
             add("~ ambiguous: a package declared in several files", s"$ms $pn")
           else add("package missing", s"$ms $pn")
       }
@@ -234,6 +293,85 @@ class AadlReporterParityTest extends TestSuite {
       // a GUMBO end moved earlier with no later annex in the classifier is not the DA2 category
       assert(run(onComponent(c => scala.Some(c(annexSubclauses = Map.empty[String, org.sireum.message.Position] ++
         ISZ(c.annexSubclauses.entries.elements.map(e => (e._1, moved(e._2, -1))): _*))))).contains("GUMBO subclause differs"))
+      root.removeAll()
+    }
+
+    * - {
+      // each allowed category needs the source to confirm the projection (Codex p5b #7): a tampered projection on the
+      // category's own fixture is a difference
+      val root = Os.tempDir()
+      def run(fixture: Predef.String, t: ReportUtil.ModelReport => ReportUtil.ModelReport): scala.collection.mutable.TreeSet[Predef.String] = {
+        val m = root / fixture
+        if (!m.exists) writeModel(m, fixtures.find(_._1 == fixture).get._2)
+        val got = scala.collection.mutable.TreeSet[Predef.String]()
+        assert(compare(m, (k, _) => got += k, t))
+        got
+      }
+      type Pos = org.sireum.message.Position
+      def atLines(p: Pos, b: Z, e: Z): Pos =
+        org.sireum.message.FlatPos(uriOpt = p.uriOpt, beginLine32 = conversions.Z.toU32(b),
+          beginColumn32 = conversions.Z.toU32(0), endLine32 = conversions.Z.toU32(e),
+          endColumn32 = conversions.Z.toU32(0), offset32 = conversions.Z.toU32(0), length32 = conversions.Z.toU32(0))
+      def pkgs(r: ReportUtil.ModelReport, f: ReportUtil.ModelPackageReport => ReportUtil.ModelPackageReport): ReportUtil.ModelReport =
+        r(packages = Map.empty[String, ReportUtil.ModelPackageReport] ++ ISZ(r.packages.entries.elements.map(e => (e._1, f(e._2))): _*))
+      def comps(f: (String, ReportUtil.ModelComponentReport) => ReportUtil.ModelComponentReport): ReportUtil.ModelReport => ReportUtil.ModelReport =
+        r => pkgs(r, p => p(components = Map.empty[String, ReportUtil.ModelComponentReport] ++
+          ISZ(p.components.entries.elements.map(c => (c._1, f(c._1, c._2))): _*)))
+      def gumbos(f: Pos => Pos): ReportUtil.ModelReport => ReportUtil.ModelReport = comps((_, c) =>
+        c(annexSubclauses = Map.empty[String, Pos] ++ ISZ(c.annexSubclauses.entries.elements.map(e => (e._1, f(e._2))): _*)))
+      def check(fixture: Predef.String, t: ReportUtil.ModelReport => ReportUtil.ModelReport, category: Predef.String,
+                difference: Predef.String): Unit = {
+        val clean = run(fixture, r => r)
+        assert(clean.contains(category), (fixture, clean))
+        val got = run(fixture, t)
+        assert(!got.contains(category) && got.contains(difference), (fixture, got))
+      }
+      // DA2, a later annex: the GUMBO end moved to its begin line (still earlier than the old scanner's end)
+      check("later_annex", gumbos(g => atLines(g, g.beginLine, g.beginLine)),
+        "~ DA2: the old scanner ended the GUMBO subclause at a later annex's **};", "GUMBO subclause differs")
+      // DA2, another case: the subclause moved to its classifier's header line, or its file changed
+      check("gumbo_case", gumbos(g => atLines(g, g.beginLine - Z(1), g.endLine)),
+        "~ DA2: a GUMBO subclause named in another case", "GUMBO subclause added")
+      check("gumbo_case", gumbos(g => org.sireum.message.FlatPos(uriOpt = Some(String("elsewhere.aadl")),
+        beginLine32 = conversions.Z.toU32(g.beginLine), beginColumn32 = conversions.Z.toU32(0),
+        endLine32 = conversions.Z.toU32(g.endLine), endColumn32 = conversions.Z.toU32(0),
+        offset32 = conversions.Z.toU32(0), length32 = conversions.Z.toU32(0))),
+        "~ DA2: a GUMBO subclause named in another case", "GUMBO subclause added")
+      // A2: an added classifier's position one line off
+      check("categories", comps((_, c) => c(pos = atLines(c.pos, c.pos.beginLine + Z(1), c.pos.endLine))),
+        "~ A2: a classifier the old scanner does not read", "classifier added")
+      // one-line classifiers: the one after it ending a line late
+      check("one_line", comps((n, c) => if (n == String("s.i")) c(pos = atLines(c.pos, c.pos.beginLine, c.pos.endLine + Z(1))) else c),
+        "~ old: a classifier inside the extent of a one-line classifier before it", "classifier added")
+      check("one_line", comps((n, c) => if (n == String("s")) c(pos = atLines(c.pos, c.pos.beginLine, c.pos.endLine + Z(1))) else c),
+        "~ old: a one-line classifier read on to a later `end <name>` line", "classifier position differs")
+      // false ambiguity: a package, a classifier, a GUMBO subclause declared once, dropped and called ambiguous
+      def falsely(r: ReportUtil.ModelReport): ReportUtil.ModelReport = r(packages = Map.empty, ambiguous = r.packages.keys)
+      assert(run("plain", falsely).contains("package missing"))
+      assert(run("plain", r => pkgs(r, p => p(components = Map.empty, ambiguous = p.components.keys))).contains("classifier missing"))
+      assert(run("plain", comps((_, c) => if (c.annexSubclauses.isEmpty) c else
+        c(annexSubclauses = Map.empty, ambiguousAnnexes = c.annexSubclauses.keys))).contains("GUMBO subclause missing"))
+      root.removeAll()
+    }
+
+    * - {
+      // a qualified package name (Codex p5b #1): the README's classifier path `P::Q::T.i` is package `P::Q` and
+      // classifier `T.i`, and the robust reader's projection has both
+      assert(ReportUtil.splitClassifier(ISZ(String("P"), String("Q"), String("T.i"))) == ((String("P::Q"), String("T.i"))))
+      assert(ReportUtil.splitClassifier(ISZ(String("T"))) == ((String(""), String("T"))))
+      assert(ReportUtil.splitClassifier(ISZ[String]()) == ((String(""), String(""))))
+      val root = Os.tempDir()
+      val m = root / "qualified"
+      writeModel(m, Vector("pq.aadl" -> aadl("P::Q", thread)))
+      val (_, n) = robust(m)
+      val r = Reporter.create
+      val (pn, cn) = ReportUtil.splitClassifier(ISZ(String("P"), String("Q"), String("producer.i")))
+      val pkg = ReportLookup.aadlPackage(n, pn, r)
+      assert(pkg.nonEmpty, r.messages)
+      assert(ReportLookup.aadlClassifier(pkg.get, pn, cn, r).nonEmpty, r.messages)
+      val t = ReportLookup.aadlClassifier(pkg.get, pn, String("producer"), r)
+      assert(t.nonEmpty && ReportLookup.aadlSubclause(t.get, String("GUMBO"), "P::Q::producer", r).nonEmpty, r.messages)
+      assert(r.messages.isEmpty, r.messages)
       root.removeAll()
     }
 
