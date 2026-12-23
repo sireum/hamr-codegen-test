@@ -4,6 +4,11 @@
 #include "rcl_interfaces/msg/log.hpp"
 #include <queue>
 #include <sstream>
+#include <mutex>
+#include <utility>
+#include <functional>
+#include <string>
+#include <vector>
 #include "turtle_control_logging_cpp_pkg/base_headers/enum_converter.hpp"
 #include "turtle_control_logging_cpp_pkg/base_headers/example_types.hpp"
 
@@ -47,4 +52,32 @@ private:
     rclcpp::Subscription<rcl_interfaces::msg::Log>::SharedPtr proc_logger_rosout_subscription_;
 
 
+    //=================================================
+    //  T e s t   m o d e
+    //=================================================
+    // Latched from the hamr::ConstructionGuard when the node is constructed.  In test mode the outputs are
+    // captured instead of published.  The test API drives the node: turtle_control_logging_cpp_pkg/test/proc_logger_test_api.hpp
+    const bool testMode_;
+    // Guards the captures and the failures; a leaf lock (nothing else is taken while it is held, apart from
+    // the dispatch hooks' own lock in a hook build)
+    std::mutex test_mutex_;
+    // The component failures recorded in test mode (the test API's: a lax node's own code records none)
+    std::vector<std::string> testFailures_;
+    // The test API's observation points, called with false before an entry point and true after it, and
+    // the entry point (an event port's name, or timeTriggered)
+    std::function<void(bool, const char *)> testObserver_;
+
+    void testFailure(const std::string& what) {
+        if (testMode_) {
+            std::lock_guard<std::mutex> lock(test_mutex_);
+            testFailures_.push_back(what);
+            HAMR_HOOK("FAIL", what.c_str());
+        }
+    }
+
+    void testObserve(bool post, const char *entry) {
+        if (testObserver_) {
+            testObserver_(post, entry);
+        }
+    }
 };

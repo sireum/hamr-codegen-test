@@ -10,6 +10,10 @@
 #include <queue>
 #include <sstream>
 #include <mutex>
+#include <utility>
+#include <functional>
+#include <string>
+#include <vector>
 #include "turtle_control_naming_cpp_pkg/base_headers/enum_converter.hpp"
 #include "turtle_control_naming_cpp_pkg/base_headers/example_types.hpp"
 #include "turtle_control_naming_cpp_pkg/base_headers/message_to_string.hpp"
@@ -60,10 +64,6 @@ private:
 
     turtlesim::msg::Pose::SharedPtr pose_msg_holder;
 
-    // Guards the holders above: a subscription handler stores one while get_<port> may
-    // read it on another executor thread (the callback group is Reentrant).
-    std::mutex holder_mutex_;
-
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================
@@ -75,4 +75,35 @@ private:
     rclcpp::Publisher<turtle_control_naming_cpp_pkg_interfaces::msg::OperatingMode>::SharedPtr proc_pilot_mode_publisher_;
     rclcpp::Publisher<turtle_control_naming_cpp_pkg_interfaces::msg::TrimCommand>::SharedPtr proc_pilot_trim_publisher_;
 
+    //=================================================
+    //  T e s t   m o d e
+    //=================================================
+    // Latched from the hamr::ConstructionGuard when the node is constructed.  In test mode the outputs are
+    // captured instead of published.  The test API drives the node: turtle_control_naming_cpp_pkg/test/proc_pilot_test_api.hpp
+    const bool testMode_;
+    // Guards the captures and the failures; a leaf lock (nothing else is taken while it is held, apart from
+    // the dispatch hooks' own lock in a hook build)
+    std::mutex test_mutex_;
+    // The component failures recorded in test mode (the test API's: a lax node's own code records none)
+    std::vector<std::string> testFailures_;
+    // The test API's observation points, called with false before an entry point and true after it, and
+    // the entry point (an event port's name, or timeTriggered)
+    std::function<void(bool, const char *)> testObserver_;
+    std::vector<geometry_msgs::msg::Twist> captured_cmdVel;
+    std::vector<turtle_control_naming_cpp_pkg_interfaces::msg::OperatingMode> captured_mode;
+    std::vector<turtle_control_naming_cpp_pkg_interfaces::msg::TrimCommand> captured_trim;
+
+    void testFailure(const std::string& what) {
+        if (testMode_) {
+            std::lock_guard<std::mutex> lock(test_mutex_);
+            testFailures_.push_back(what);
+            HAMR_HOOK("FAIL", what.c_str());
+        }
+    }
+
+    void testObserve(bool post, const char *entry) {
+        if (testObserver_) {
+            testObserver_(post, entry);
+        }
+    }
 };

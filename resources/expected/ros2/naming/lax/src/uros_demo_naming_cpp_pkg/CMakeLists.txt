@@ -43,4 +43,24 @@ install(TARGETS
     DESTINATION lib/${PROJECT_NAME}
 )
 
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    find_package(ament_cmake_ros REQUIRED)
+    # A node's test, test/<node>_test.cpp, is built when the file exists (adding or deleting one
+    # reconfigures): a gtest run in an isolated ROS domain (an inherited ROS_DOMAIN_ID turns the isolation
+    # off) that links the node's library and includes its test API,
+    # uros_demo_naming_cpp_pkg/test/<node>_test_api.hpp.  Define no <node>_test target yourself.
+    # <node>_TEST_LIBRARIES, set in the preserved block above, adds libraries (another node's, for a test of
+    # two node types).
+    file(GLOB HAMR_NODE_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*_test.cpp")
+    if("${CMAKE_CURRENT_SOURCE_DIR}/test/proc_logger_test.cpp" IN_LIST HAMR_NODE_TESTS)
+        ament_add_ros_isolated_gtest(proc_logger_test test/proc_logger_test.cpp)
+        target_link_libraries(proc_logger_test proc_logger_lib)
+        ament_target_dependencies(proc_logger_test rclcpp uros_demo_naming_cpp_pkg_interfaces rcl_interfaces)
+        if(DEFINED proc_logger_TEST_LIBRARIES)
+            target_link_libraries(proc_logger_test ${proc_logger_TEST_LIBRARIES})
+        endif()
+    endif()
+endif()
+
 ament_package()

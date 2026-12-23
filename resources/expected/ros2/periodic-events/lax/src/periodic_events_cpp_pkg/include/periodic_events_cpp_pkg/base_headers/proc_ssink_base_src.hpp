@@ -6,6 +6,10 @@
 #include <queue>
 #include <sstream>
 #include <mutex>
+#include <utility>
+#include <functional>
+#include <string>
+#include <vector>
 
 #include "periodic_events_cpp_pkg/base_headers/example_types.hpp"
 #include "periodic_events_cpp_pkg/base_headers/message_to_string.hpp"
@@ -31,7 +35,7 @@ protected:
     #define LOG_ERROR(...) RCLCPP_ERROR(this->get_logger(), __VA_ARGS__)
 
     void put_result(periodic_events_cpp_pkg_interfaces::msg::Integer32 msg);
-    void put_finished();
+    void put_done();
 
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr get_level();
 
@@ -55,10 +59,6 @@ private:
 
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr level_msg_holder;
 
-    // Guards the holders above: a subscription handler stores one while get_<port> may
-    // read it on another executor thread (the callback group is Reentrant).
-    std::mutex holder_mutex_;
-
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================
@@ -67,6 +67,36 @@ private:
     rclcpp::Subscription<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_level_subscription_;
 
     rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_result_publisher_;
-    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_finished_publisher_;
+    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_done_publisher_;
 
+    //=================================================
+    //  T e s t   m o d e
+    //=================================================
+    // Latched from the hamr::ConstructionGuard when the node is constructed.  In test mode the outputs are
+    // captured instead of published.  The test API drives the node: periodic_events_cpp_pkg/test/proc_ssink_test_api.hpp
+    const bool testMode_;
+    // Guards the captures and the failures; a leaf lock (nothing else is taken while it is held, apart from
+    // the dispatch hooks' own lock in a hook build)
+    std::mutex test_mutex_;
+    // The component failures recorded in test mode (the test API's: a lax node's own code records none)
+    std::vector<std::string> testFailures_;
+    // The test API's observation points, called with false before an entry point and true after it, and
+    // the entry point (an event port's name, or timeTriggered)
+    std::function<void(bool, const char *)> testObserver_;
+    std::vector<periodic_events_cpp_pkg_interfaces::msg::Integer32> captured_result;
+    std::vector<periodic_events_cpp_pkg_interfaces::msg::Empty> captured_done;
+
+    void testFailure(const std::string& what) {
+        if (testMode_) {
+            std::lock_guard<std::mutex> lock(test_mutex_);
+            testFailures_.push_back(what);
+            HAMR_HOOK("FAIL", what.c_str());
+        }
+    }
+
+    void testObserve(bool post, const char *entry) {
+        if (testObserver_) {
+            testObserver_(post, entry);
+        }
+    }
 };

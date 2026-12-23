@@ -59,4 +59,32 @@ install(TARGETS
     DESTINATION lib/${PROJECT_NAME}
 )
 
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    find_package(ament_cmake_ros REQUIRED)
+    # A node's test, test/<node>_test.cpp, is built when the file exists (adding or deleting one
+    # reconfigures): a gtest run in an isolated ROS domain (an inherited ROS_DOMAIN_ID turns the isolation
+    # off) that links the node's library and includes its test API,
+    # native_names_cpp_pkg/test/<node>_test_api.hpp.  Define no <node>_test target yourself.
+    # <node>_TEST_LIBRARIES, set in the preserved block above, adds libraries (another node's, for a test of
+    # two node types).
+    file(GLOB HAMR_NODE_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*_test.cpp")
+    if("${CMAKE_CURRENT_SOURCE_DIR}/test/proc_producer_test.cpp" IN_LIST HAMR_NODE_TESTS)
+        ament_add_ros_isolated_gtest(proc_producer_test test/proc_producer_test.cpp)
+        target_link_libraries(proc_producer_test proc_producer_lib)
+        ament_target_dependencies(proc_producer_test rclcpp native_names_cpp_pkg_interfaces turtlesim geometry_msgs)
+        if(DEFINED proc_producer_TEST_LIBRARIES)
+            target_link_libraries(proc_producer_test ${proc_producer_TEST_LIBRARIES})
+        endif()
+    endif()
+    if("${CMAKE_CURRENT_SOURCE_DIR}/test/proc_consumer_test.cpp" IN_LIST HAMR_NODE_TESTS)
+        ament_add_ros_isolated_gtest(proc_consumer_test test/proc_consumer_test.cpp)
+        target_link_libraries(proc_consumer_test proc_consumer_lib)
+        ament_target_dependencies(proc_consumer_test rclcpp native_names_cpp_pkg_interfaces turtlesim geometry_msgs)
+        if(DEFINED proc_consumer_TEST_LIBRARIES)
+            target_link_libraries(proc_consumer_test ${proc_consumer_TEST_LIBRARIES})
+        endif()
+    endif()
+endif()
+
 ament_package()

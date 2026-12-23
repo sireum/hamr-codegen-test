@@ -29,6 +29,8 @@
 #include <cstdint>
 #include <chrono>
 #include <thread>
+#include <functional>
+#include <string>
 #include "datatypes_system_cpp_pkg/base_headers/enum_converter.hpp"
 #include "datatypes_system_cpp_pkg/base_headers/example_types.hpp"
 #include "datatypes_system_cpp_pkg/base_headers/message_to_string.hpp"
@@ -179,28 +181,29 @@ private:
     // production dispatch (accept_<port> runs it on a thread of its own per arrival; the other event
     // ports' waiting events are frozen with the trigger's and consumed by it), and ART's sporadic
     // dispatch (every waiting event frozen at once, the triggers' entry points in pendingTriggers order,
-    // one release of the outputs; its name cannot clash with a port's dispatch_<port>)
-    void dispatch_myBoolean();
-    void dispatch_myInteger();
-    void dispatch_myFloat();
-    void dispatch_myCharacter();
-    void dispatch_myString();
-    void dispatch_myInt8();
-    void dispatch_myInt16();
-    void dispatch_myInt32();
-    void dispatch_myInt64();
-    void dispatch_myUInt8();
-    void dispatch_myUInt16();
-    void dispatch_myUInt32();
-    void dispatch_myUInt64();
-    void dispatch_myFloat32();
-    void dispatch_myFloat64();
-    void dispatch_myEnum();
-    void dispatch_myStruct();
-    void dispatch_myArray1();
-    void dispatch_myArray2();
-    void dispatch_myArray3();
-    void dispatchArt();
+    // one release of the outputs; its name cannot clash with a port's dispatch_<port>).  Each returns
+    // whether an entry point ran (false: the early exit, no event was waiting).
+    bool dispatch_myBoolean();
+    bool dispatch_myInteger();
+    bool dispatch_myFloat();
+    bool dispatch_myCharacter();
+    bool dispatch_myString();
+    bool dispatch_myInt8();
+    bool dispatch_myInt16();
+    bool dispatch_myInt32();
+    bool dispatch_myInt64();
+    bool dispatch_myUInt8();
+    bool dispatch_myUInt16();
+    bool dispatch_myUInt32();
+    bool dispatch_myUInt64();
+    bool dispatch_myFloat32();
+    bool dispatch_myFloat64();
+    bool dispatch_myEnum();
+    bool dispatch_myStruct();
+    bool dispatch_myArray1();
+    bool dispatch_myArray2();
+    bool dispatch_myArray3();
+    bool dispatchArt();
 
     // Arrival numbers (stage_<event port>), for pendingTriggers
     std::uint64_t arrivalSeq_ = 0;
@@ -408,4 +411,34 @@ private:
         return s;
     }
 #endif
+
+    //=================================================
+    //  T e s t   m o d e
+    //=================================================
+    // Latched from the hamr::ConstructionGuard when the node is constructed.  In test mode the outputs are
+    // captured instead of published, a dispatch request does nothing, and component failures are
+    // recorded.  The test API drives the node: datatypes_system_cpp_pkg/test/consumer_consumer_test_api.hpp
+    const bool testMode_;
+    // Guards the captures and the failures; a leaf lock (nothing else is taken while it is held, apart from
+    // the dispatch hooks' own lock in a hook build)
+    std::mutex test_mutex_;
+    // The component failures recorded in test mode (absent get_, invoke_ with no event, and the test API's)
+    std::vector<std::string> testFailures_;
+    // The test API's observation points, called with false before an entry point and true after it, and
+    // the entry point (an event port's name, or timeTriggered)
+    std::function<void(bool, const char *)> testObserver_;
+
+    void testFailure(const std::string& what) {
+        if (testMode_) {
+            std::lock_guard<std::mutex> lock(test_mutex_);
+            testFailures_.push_back(what);
+            HAMR_HOOK("FAIL", what.c_str());
+        }
+    }
+
+    void testObserve(bool post, const char *entry) {
+        if (testObserver_) {
+            testObserver_(post, entry);
+        }
+    }
 };

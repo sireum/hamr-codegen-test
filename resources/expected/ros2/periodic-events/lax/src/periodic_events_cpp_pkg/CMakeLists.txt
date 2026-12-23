@@ -72,4 +72,40 @@ install(TARGETS
     DESTINATION lib/${PROJECT_NAME}
 )
 
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    find_package(ament_cmake_ros REQUIRED)
+    # A node's test, test/<node>_test.cpp, is built when the file exists (adding or deleting one
+    # reconfigures): a gtest run in an isolated ROS domain (an inherited ROS_DOMAIN_ID turns the isolation
+    # off) that links the node's library and includes its test API,
+    # periodic_events_cpp_pkg/test/<node>_test_api.hpp.  Define no <node>_test target yourself.
+    # <node>_TEST_LIBRARIES, set in the preserved block above, adds libraries (another node's, for a test of
+    # two node types).
+    file(GLOB HAMR_NODE_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*_test.cpp")
+    if("${CMAKE_CURRENT_SOURCE_DIR}/test/proc_source_test.cpp" IN_LIST HAMR_NODE_TESTS)
+        ament_add_ros_isolated_gtest(proc_source_test test/proc_source_test.cpp)
+        target_link_libraries(proc_source_test proc_source_lib)
+        ament_target_dependencies(proc_source_test rclcpp periodic_events_cpp_pkg_interfaces)
+        if(DEFINED proc_source_TEST_LIBRARIES)
+            target_link_libraries(proc_source_test ${proc_source_TEST_LIBRARIES})
+        endif()
+    endif()
+    if("${CMAKE_CURRENT_SOURCE_DIR}/test/proc_psink_test.cpp" IN_LIST HAMR_NODE_TESTS)
+        ament_add_ros_isolated_gtest(proc_psink_test test/proc_psink_test.cpp)
+        target_link_libraries(proc_psink_test proc_psink_lib)
+        ament_target_dependencies(proc_psink_test rclcpp periodic_events_cpp_pkg_interfaces)
+        if(DEFINED proc_psink_TEST_LIBRARIES)
+            target_link_libraries(proc_psink_test ${proc_psink_TEST_LIBRARIES})
+        endif()
+    endif()
+    if("${CMAKE_CURRENT_SOURCE_DIR}/test/proc_ssink_test.cpp" IN_LIST HAMR_NODE_TESTS)
+        ament_add_ros_isolated_gtest(proc_ssink_test test/proc_ssink_test.cpp)
+        target_link_libraries(proc_ssink_test proc_ssink_lib)
+        ament_target_dependencies(proc_ssink_test rclcpp periodic_events_cpp_pkg_interfaces)
+        if(DEFINED proc_ssink_TEST_LIBRARIES)
+            target_link_libraries(proc_ssink_test ${proc_ssink_TEST_LIBRARIES})
+        endif()
+    endif()
+endif()
+
 ament_package()

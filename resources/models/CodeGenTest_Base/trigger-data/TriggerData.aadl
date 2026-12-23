@@ -1,0 +1,55 @@
+package TriggerData
+public
+	with Base_Types;
+
+	-- A Dispatch_Trigger thread with a data port and a non-trigger event data port (milestone 2 of the ROS 2
+	-- testing design: the strict C++ trigger semantics on event data and data)
+	system Sys
+	end Sys;
+
+	system implementation Sys.impl
+		subcomponents
+			p: process Proc.impl;
+	end Sys.impl;
+
+	process Proc
+	end Proc;
+
+	process implementation Proc.impl
+		subcomponents
+			producer: thread Producer.impl;
+			consumer: thread Consumer.impl {
+				Dispatch_Trigger => (reference (trig));
+			};
+		connections
+			c0: port producer.t -> consumer.trig;
+			c1: port producer.x -> consumer.extra;
+			c2: port producer.l -> consumer.level;
+	end Proc.impl;
+
+	thread Producer
+		features
+			t: out event data port Base_Types::Integer_32;
+			x: out event data port Base_Types::Integer_32;
+			l: out data port Base_Types::Integer_32;
+		properties
+			Dispatch_Protocol => Periodic;
+			Period => 5 sec;
+	end Producer;
+
+	thread implementation Producer.impl
+	end Producer.impl;
+
+	thread Consumer
+		features
+			trig: in event data port Base_Types::Integer_32;
+			extra: in event data port Base_Types::Integer_32;
+			level: in data port Base_Types::Integer_32;
+			res: out data port Base_Types::Integer_32;
+		properties
+			Dispatch_Protocol => Sporadic;
+	end Consumer;
+
+	thread implementation Consumer.impl
+	end Consumer.impl;
+end TriggerData;

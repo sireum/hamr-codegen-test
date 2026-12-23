@@ -530,6 +530,33 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
       "names none of its in event or event data ports", verbose)
   }
 
+  // A Dispatch_Trigger thread with a data port (level) and a non-trigger event data port (extra), beside its
+  // trigger (trig): the strict C++ trigger semantics on event data and data (milestone 2)
+  "trigger-data_strict" in {
+    val testName = "trigger-data"
+    val root = codegen_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), T, verbose)
+  }
+
+  // The C++ test API's put_concrete_inputs (RosLinter.checkTestApiNames): the trigger-data model with its in port
+  // extra renamed to concrete_inputs is refused
+  "test-api-name-rejected" in {
+    val airFile = getAir(codegen_base / "trigger-data")
+    val text = airFile.read.value
+    assert(text.contains("\"extra\""), "the trigger-data AIR has no port extra")
+    val dir = getResultsDir("test-api-name-rejected", "air")
+    dir.removeAll()
+    dir.mkdirAll()
+    val rewritten = dir / airFile.name
+    rewritten.writeOver(String(text.replace("extra", "concrete_inputs")))
+    testRosRejected("test-api-name-rejected", rewritten, airFile.up,
+      baseOptions.apply(strictAadlMode = true, invertTopicBinding = false),
+      "clashes with the test API's put_concrete_inputs", verbose)
+  }
+
   // Lax (and Python) nodes dispatch on every in event port: a model with Dispatch_Trigger gets a warning
   "dispatch-trigger-lax-warned" in {
     val airFile = getAir(codegen_base / "urgency")

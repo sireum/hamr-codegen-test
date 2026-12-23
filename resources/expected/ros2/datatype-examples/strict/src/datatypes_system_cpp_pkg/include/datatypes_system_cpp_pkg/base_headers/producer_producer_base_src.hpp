@@ -29,6 +29,8 @@
 #include <cstdint>
 #include <chrono>
 #include <thread>
+#include <functional>
+#include <string>
 #include "datatypes_system_cpp_pkg/base_headers/enum_converter.hpp"
 #include "datatypes_system_cpp_pkg/base_headers/example_types.hpp"
 #include "datatypes_system_cpp_pkg/base_headers/message_to_string.hpp"
@@ -254,4 +256,54 @@ private:
         return s;
     }
 #endif
+
+    //=================================================
+    //  T e s t   m o d e
+    //=================================================
+    // Latched from the hamr::ConstructionGuard when the node is constructed.  In test mode the outputs are
+    // captured instead of published, a dispatch request does nothing, and component failures are
+    // recorded.  The test API drives the node: datatypes_system_cpp_pkg/test/producer_producer_test_api.hpp
+    const bool testMode_;
+    // Guards the captures and the failures; a leaf lock (nothing else is taken while it is held, apart from
+    // the dispatch hooks' own lock in a hook build)
+    std::mutex test_mutex_;
+    // The component failures recorded in test mode (absent get_, invoke_ with no event, and the test API's)
+    std::vector<std::string> testFailures_;
+    // The test API's observation points, called with false before an entry point and true after it, and
+    // the entry point (an event port's name, or timeTriggered)
+    std::function<void(bool, const char *)> testObserver_;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Boolean> captured_myBoolean;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Integer64> captured_myInteger;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Float64> captured_myFloat;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Character> captured_myCharacter;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::String> captured_myString;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Integer8> captured_myInt8;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Integer16> captured_myInt16;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Integer32> captured_myInt32;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Integer64> captured_myInt64;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Unsigned8> captured_myUInt8;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Unsigned16> captured_myUInt16;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Unsigned32> captured_myUInt32;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Unsigned64> captured_myUInt64;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Float32> captured_myFloat32;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::Float64> captured_myFloat64;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::MyEnum> captured_myEnum;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::MyStructi> captured_myStruct;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim> captured_myArray1;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded> captured_myArray2;
+    std::vector<datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim> captured_myArray3;
+
+    void testFailure(const std::string& what) {
+        if (testMode_) {
+            std::lock_guard<std::mutex> lock(test_mutex_);
+            testFailures_.push_back(what);
+            HAMR_HOOK("FAIL", what.c_str());
+        }
+    }
+
+    void testObserve(bool post, const char *entry) {
+        if (testObserver_) {
+            testObserver_(post, entry);
+        }
+    }
 };

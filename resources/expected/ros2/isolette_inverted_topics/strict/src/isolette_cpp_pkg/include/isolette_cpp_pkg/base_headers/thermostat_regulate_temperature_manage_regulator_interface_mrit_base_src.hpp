@@ -16,6 +16,8 @@
 #include <cstdint>
 #include <chrono>
 #include <thread>
+#include <functional>
+#include <string>
 #include "isolette_cpp_pkg/base_headers/enum_converter.hpp"
 #include "isolette_cpp_pkg/base_headers/example_types.hpp"
 #include "isolette_cpp_pkg/base_headers/message_to_string.hpp"
@@ -208,4 +210,39 @@ private:
         return s;
     }
 #endif
+
+    //=================================================
+    //  T e s t   m o d e
+    //=================================================
+    // Latched from the hamr::ConstructionGuard when the node is constructed.  In test mode the outputs are
+    // captured instead of published, a dispatch request does nothing, and component failures are
+    // recorded.  The test API drives the node: isolette_cpp_pkg/test/thermostat_regulate_temperature_manage_regulator_interface_mrit_test_api.hpp
+    const bool testMode_;
+    // Guards the captures and the failures; a leaf lock (nothing else is taken while it is held, apart from
+    // the dispatch hooks' own lock in a hook build)
+    std::mutex test_mutex_;
+    // The component failures recorded in test mode (absent get_, invoke_ with no event, and the test API's)
+    std::vector<std::string> testFailures_;
+    // The test API's observation points, called with false before an entry point and true after it, and
+    // the entry point (an event port's name, or timeTriggered)
+    std::function<void(bool, const char *)> testObserver_;
+    std::vector<isolette_cpp_pkg_interfaces::msg::Tempimpl> captured_upper_desired_temp;
+    std::vector<isolette_cpp_pkg_interfaces::msg::Tempimpl> captured_lower_desired_temp;
+    std::vector<isolette_cpp_pkg_interfaces::msg::Tempimpl> captured_displayed_temp;
+    std::vector<isolette_cpp_pkg_interfaces::msg::Status> captured_regulator_status;
+    std::vector<isolette_cpp_pkg_interfaces::msg::FailureFlagimpl> captured_interface_failure;
+
+    void testFailure(const std::string& what) {
+        if (testMode_) {
+            std::lock_guard<std::mutex> lock(test_mutex_);
+            testFailures_.push_back(what);
+            HAMR_HOOK("FAIL", what.c_str());
+        }
+    }
+
+    void testObserve(bool post, const char *entry) {
+        if (testObserver_) {
+            testObserver_(post, entry);
+        }
+    }
 };
