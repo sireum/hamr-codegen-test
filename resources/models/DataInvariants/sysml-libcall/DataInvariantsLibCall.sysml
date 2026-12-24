@@ -1,6 +1,9 @@
-// Regression model for the data-invariant predicates (see DataInvariantTests): a data invariant
-// that calls a GUMBO library function, which codegen rejects for Verus until the library specs
-// move into the data_inv crate (plan step 8 of hamr/codegen/doc/GumboVerusInvariants-design.md).
+// Regression model for the data-invariant predicates and checkers (see DataInvariantTests): data
+// invariants that call GUMBO library functions (plan step 8 of
+// hamr/codegen/doc/GumboVerusInvariants-design.md).  The checkers inline a library function's body
+// (also one that calls another), keep the invariant's guard in force over an inlined division, and
+// call the developer's checker realization of a spec method (8c).  LevelLib's own crate doesn't
+// verify: per divides by a parameter nothing keeps nonzero (8b checks it as written).
 
 package DataInvariantsLibCall {
 
@@ -8,11 +11,24 @@ package DataInvariantsLibCall {
 
     part def Level :> Struct {
         part amount: Base_Types::Integer_32;
+        part count: Base_Types::Unsigned_32;
 
         language "GUMBO" /*{
             invariants
                 inv NonNegative:
                     LevelLib::GUMBO__Library::nonNegative(amount);
+                // the library function guards its own division
+                inv PerOk:
+                    LevelLib::GUMBO__Library::perOk(count);
+                // the invariant's guard keeps the inlined division's divisor nonzero
+                inv PerGuarded:
+                    count == 0 [u32] or LevelLib::GUMBO__Library::per(count) <= 100 [u32];
+                // a spec method: the checker calls the developer's realization
+                inv Acceptable:
+                    LevelLib::GUMBO__Library::acceptable(amount);
+                // an argument with a product, evaluated once at the call (its bound's proof stays exec)
+                inv Square:
+                    LevelLib::GUMBO__Library::squareOk((count % 256 [u32]) * (count % 256 [u32]));
         }*/
     }
 
@@ -74,7 +90,22 @@ package LevelLib {
         library
 
         functions
+            // calls another library function, which the checker inlines too
             def nonNegative(x: Base_Types::Integer_32): Base_Types::Boolean :=
-                x >= 0 [i32];
+                atLeast(x, 0 [i32]);
+
+            def atLeast(x: Base_Types::Integer_32, lo: Base_Types::Integer_32): Base_Types::Boolean :=
+                x >= lo;
+
+            def perOk(x: Base_Types::Unsigned_32): Base_Types::Boolean :=
+                x == 0 [u32] or 100 [u32] / x <= 100 [u32];
+
+            def per(x: Base_Types::Unsigned_32): Base_Types::Unsigned_32 :=
+                100 [u32] / x;
+
+            @spec def acceptable(x: Base_Types::Integer_32): Base_Types::Boolean;
+
+            def squareOk(x: Base_Types::Unsigned_32): Base_Types::Boolean :=
+                x * x >= 0 [u32];
     }*/
 }

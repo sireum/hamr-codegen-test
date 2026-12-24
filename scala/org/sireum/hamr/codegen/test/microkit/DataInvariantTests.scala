@@ -5,8 +5,9 @@ package org.sireum.hamr.codegen.test.microkit
 //
 // models/DataInvariants/sysml has no GUMBO library, a struct with an invariant (Temp), an array
 // of it (Temps, also used directly as a port), and a struct holding that array with an invariant
-// of its own (Reading).  models/DataInvariants/sysml-libcall has an invariant that calls a GUMBO
-// library function: data_inv takes it since plan step 8a, data_inv_exec's checker not until 8c.
+// of its own (Reading).  models/DataInvariants/sysml-libcall has invariants that call GUMBO library
+// functions (data_inv takes them since plan step 8a, data_inv_exec's checkers inline them since 8c),
+// and sysml-libcall-bad calls that a checker can't inline.
 // sysml-names and sysml-clash cover names (Codex's review of step 1): an enum path of a package
 // that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
 // GUMBO library named data_inv.  sysml-witness and sysml-witness-infeasible cover the witness
@@ -191,72 +192,114 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(check.ok, s"make check failed:\n${check.out}\n${check.err}")
   }
 
-  // plan step 8a: data_inv takes an invariant that calls a GUMBO library function (the library's
-  // specs live in data_inv), but its executable checker can't call one until 8c
-  "an invariant that calls a GUMBO library function: data_inv takes it, its checker is a positioned error" in {
-    val r = runCodegen(libCallDir, "dil", scratch / "libcall")
-    assert(!r.errors.elements.exists(m => m.text.value.contains("calls GUMBO library function")),
-      s"data_inv still rejects the library call: ${r.errors}")
-    val errs = r.errors.elements.filter(m => m.text.value.contains("can't be checked at run time yet: a call"))
-    assert(errs.size == 1, s"expected one checker error, got: ${r.errors}")
-    val e = errs(0)
-    assert(e.text.value.contains("Data invariant NonNegative of DataInvariantsLibCall::Level"), e.text.value)
-    assert(e.posOpt.nonEmpty, "the error has no position")
-    assert(r.errors.size == 1, s"expected no other error, got: ${r.errors}")
+  // plan steps 8a and 8c: data_inv takes invariants that call GUMBO library functions (the
+  // library's specs live in data_inv), and their checkers inline the functions' bodies
+  lazy val libCallRun: (Reporter, Os.Path) = {
+    val out = scratch / "libcall"
+    val r = runCodegen(libCallDir, "dil", out)
+    r.printMessages()
+    (r, out / "microkit" / "crates")
   }
 
-  // Codex implementation review of 8a, P2: the clause calls data_inv's own module for the library.
-  // Codegen writes nothing after an error, and until plan step 8c the model's checker is one: the
-  // reporter below turns that one expected error into a warning, so that the crates are written.
-  class CheckerCallErrorAsWarning(inner: Reporter) extends Reporter {
-    var downgraded: ISZ[org.sireum.message.Message] = ISZ()
-    def messages: ISZ[org.sireum.message.Message] = inner.messages
-    def ignore: B = inner.ignore
-    def setIgnore(newIgnore: B): Unit = inner.setIgnore(newIgnore)
-    def setMessages(newMessages: ISZ[org.sireum.message.Message]): Unit = inner.setMessages(newMessages)
-    def timing(desc: String, timeInMs: Z): Unit = inner.timing(desc, timeInMs)
-    override def error(posOpt: Option[org.sireum.message.Position], kind: String, message: String): Unit = {
-      if (message.value.contains("can't be checked at run time yet: a call")) {
-        downgraded = downgraded :+ org.sireum.message.Message(org.sireum.message.Level.Error, posOpt, kind, message)
-        inner.warn(posOpt, kind, message)
-      } else {
-        inner.error(posOpt, kind, message)
-      }
-    }
-    def $clonable: Boolean = false
-    def $clonable_=(b: Boolean): org.sireum.$internal.MutableMarker = this
-    def $owned: Boolean = false
-    def $owned_=(b: Boolean): org.sireum.$internal.MutableMarker = this
-    def $clone: org.sireum.$internal.MutableMarker = this
-    def string: String = "CheckerCallErrorAsWarning"
-  }
-
-  "an invariant that calls a GUMBO library function: data_inv's predicate calls its library module, and verifies" in {
-    val out = scratch / "libcall-crates"
-    out.removeAll()
-    val opts = MicrokitTests.baseOptions(
-      workspaceRootDir = Some(libCallDir.canon.value),
-      packageName = Some("dil"),
-      outputDir = Some(out.canon.value),
-      slangOutputDir = Some((out / "slang").value),
-      slangOutputCDir = Some((out / "c").value),
-      sel4OutputDir = Some((out / "microkit").value))
-    val reporter = new CheckerCallErrorAsWarning(Reporter.create)
-    val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT,
-      CodegenReporting.emptyToolReport, Map.empty)
-    CodeGen.codeGen(loadModel(libCallDir, "dil"), T, opts,
-      ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
-      store, reporter, (_, _) => 0, _ => 0, (_, _) => 0, (_, _) => 0)
-    assert(reporter.downgraded.size == 1, s"expected the one checker error, got: ${reporter.downgraded}")
-    assert(!reporter.hasError, s"other errors: ${reporter.errors}")
-    val crates = out / "microkit" / "crates"
+  "an invariant that calls a GUMBO library function: data_inv's predicate calls its library module" in {
+    val (r, crates) = libCallRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
     val pred = squash(crates / "data_inv" / "src" / "DataInvariantsLibCall.rs")
     assert(pred.contains("crate::libraries::LevelLib::nonNegative_spec(value.amount)"), pred)
     assert(squash(crates / "data_inv" / "src" / "libraries" / "LevelLib.rs").contains("pub open spec fn nonNegative_spec(x: i32) -> bool"))
-    if (proc"which cargo-verus".run().ok) {
-      val (ok, text) = make(crates / "data_inv", "verus")
-      assert(ok, s"make verus failed in data_inv:\n$text")
+  }
+
+  "a checker inlines a library function's body, transitively, under the invariant's guards (plan step 8c)" in {
+    val (r, crates) = libCallRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val chk = squash(crates / "data_inv_exec" / "src" / "DataInvariantsLibCall.rs")
+    // nonNegative calls atLeast(x, 0): both inlined, the parameters bound to the arguments
+    assert(chk.contains("ensures r == data_inv::DataInvariantsLibCall::Level_NonNegative_spec(value), { ((value.amount as i128) >= 0i128) }"), chk)
+    // the library function's own guard, and the invariant's, keep the divisor nonzero
+    assert(chk.contains("ensures r == data_inv::DataInvariantsLibCall::Level_PerOk_spec(value), { (((value.count as i128) == 0i128) || ((100i128 / (value.count as i128)) <= 100i128)) }"), chk)
+    assert(chk.contains("ensures r == data_inv::DataInvariantsLibCall::Level_PerGuarded_spec(value), { (((value.count as i128) == 0i128) || ((100i128 / (value.count as i128)) <= 100i128)) }"), chk)
+    // an argument that computes is evaluated once into a local, so the bound proof of its product
+    // stays exec code (implementation review); the inlined body's product is over the local
+    assert(chk.contains("({ let arg__0: i128 = ({ proof { assert("), chk)
+    assert(chk.contains("(arg__0 * arg__0)"), chk)
+    // D_Inv_Failure names a library-calling clause like any other
+    assert(chk.contains("if !crate::DataInvariantsLibCall::Level_PerGuarded(value) { return Some(crate::DInvFailure { clause: \"DataInvariantsLibCall::Level::PerGuarded\""), chk)
+  }
+
+  "the developer's checker realization is preserved when codegen is rerun" in {
+    val out = scratch / "libcall-preserve"
+    val r = runCodegen(libCallDir, "dil", out)
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val stub = out / "microkit" / "crates" / "data_inv_exec" / "src" / "libraries" / "LevelLib" / "acceptable.developer_checker.rs"
+    val edited = stub.read.value.replace("    true\n", "    x >= 0i32\n")
+    assert(edited != stub.read.value, "the stub's default body was not found")
+    stub.writeOver(String(edited))
+    val r2 = runCodegen(libCallDir, "dil", out, clean = false)
+    assert(!r2.hasError, s"codegen reported errors: ${r2.errors}")
+    assert(stub.read.value == edited, "rerunning codegen overwrote the developer's checker realization")
+  }
+
+  "a checker calls the developer's checker realization of a library spec method (plan step 8c)" in {
+    val (r, crates) = libCallRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val chk = squash(crates / "data_inv_exec" / "src" / "DataInvariantsLibCall.rs")
+    assert(chk.contains("{ crate::libraries::LevelLib::acceptable__developer_checker((((value.amount as i128)) as i32)) }"), chk)
+    val stub = squash(crates / "data_inv_exec" / "src" / "libraries" / "LevelLib" / "acceptable.developer_checker.rs")
+    assert(stub.contains("// This file will not be overwritten if HAMR codegen is rerun"), stub)
+    assert(stub.contains("pub fn acceptable__developer_checker(x: i32) -> (res: bool) ensures res == data_inv::libraries::LevelLib::acceptable_spec(x), {"), stub)
+    assert(squash(crates / "data_inv_exec" / "src" / "libraries" / "LevelLib.rs").contains("""include!("LevelLib/acceptable.developer_checker.rs");"""))
+    assert(squash(crates / "data_inv_exec" / "src" / "libraries.rs").contains("pub mod LevelLib;"))
+    assert(squash(crates / "data_inv_exec" / "src" / "lib.rs").contains("pub mod libraries;"))
+  }
+
+  "Verus: the library-calling invariants' predicates and checkers verify, and an unguarded inlined division doesn't" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val (r, generated) = libCallRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val crates = scratch / "libcall-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    generated.copyOverTo(crates)
+    try {
+      for (c <- Seq("data_inv", "data_inv_exec")) {
+        val (ok, text) = make(crates / c, "verus")
+        assert(ok, s"make verus failed in $c:\n$text")
+      }
+      // the harness's D-Inv checks run the checkers on generated values
+      val (tok, ttext) = make(crates / "consumer_consumer", "test")
+      assert(tok, s"make test failed in consumer_consumer:\n$ttext")
+      // a developer spec the checker realization doesn't match fails Verus until it does
+      // (implementation review): nothing about the realization is trusted
+      val devVerus = crates / "data_inv" / "src" / "libraries" / "LevelLib" / "acceptable.developer_verus.rs"
+      val devChecker = crates / "data_inv_exec" / "src" / "libraries" / "LevelLib" / "acceptable.developer_checker.rs"
+      edit(devVerus, "    true\n", "    x >= 0i32\n")
+      val (mismatchOk, mismatchText) = make(crates / "data_inv_exec", "verus")
+      assert(!mismatchOk && mismatchText.contains("postcondition not satisfied"), s"a checker realization that doesn't match its spec verified:\n$mismatchText")
+      edit(devChecker, "    true\n", "    x >= 0i32\n")
+      val (matchOk, matchText) = make(crates / "data_inv_exec", "verus")
+      assert(matchOk, s"the matching checker realization does not verify:\n$matchText")
+      // without the invariant's guard, the inlined divisor may be zero
+      edit(crates / "data_inv_exec" / "src" / "DataInvariantsLibCall.rs",
+        "(((value.count as i128) == 0i128) || ((100i128", "(((value.count as i128) == 0i128) | ((100i128")
+      val (badOk, badText) = make(crates / "data_inv_exec", "verus")
+      assert(!badOk && badText.contains("division by zero"), s"an unguarded inlined division verified:\n$badText")
+      // LevelLib's own per divides by a parameter nothing keeps nonzero: its crate doesn't verify (8b)
+      val (libOk, libText) = make(crates / "LevelLib", "verus")
+      assert(!libOk && libText.contains("division by zero"), s"LevelLib's unguarded division verified:\n$libText")
+    } finally {
+      crates.up.removeAll()
     }
+  }
+
+  // models/DataInvariants/sysml-libcall-bad (plan step 8c): library calls a checker can't inline
+  "a library call whose argument may not fit its parameter, and a recursive library function, are positioned checker errors" in {
+    val r = runCodegen(modelDir / "sysml-libcall-bad", "dilb", scratch / "libcall-bad")
+    val msgs = r.errors.elements.map(m => (m.text.value, m.posOpt.nonEmpty))
+    assert(msgs.exists(m => m._2 && m._1.contains("Data invariant Fits of DataInvariantsLibCallBad::Level can't be checked at run time yet: " +
+      "the argument x of BadLib::nonNegative may not fit its type Base_Types::Integer_32")), msgs)
+    assert(msgs.exists(m => m._2 && m._1.contains("Data invariant Recursive of DataInvariantsLibCallBad::Level can't be checked at run time yet: " +
+      "a call of the recursive library function BadLib::spin")), msgs)
+    assert(r.errors.size == 2, s"expected exactly those two errors, got: $msgs")
   }
 
   // models/DataInvariants/sysml-names (Codex step 1 review): an enum path of a package that also
