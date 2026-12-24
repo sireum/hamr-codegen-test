@@ -7,6 +7,9 @@
 #include "isolette_cpp_pkg/test/temp_sensor_temp_sensor_test_api.hpp"
 #include "fixture_control.hpp"
 
+// 3d: the generated ROS adapters of the C GUMBOX (header-only)
+#include "isolette_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
+
 using OnOff = isolette_cpp_pkg_interfaces::msg::OnOff;
 using Temp = isolette_cpp_pkg_interfaces::msg::Temp;
 using SetPoints = isolette_cpp_pkg_interfaces::msg::SetPoints;
@@ -137,4 +140,36 @@ TEST_F(IsoletteFixture, TheSensorAndItsFault) {
     ASSERT_TRUE(s.call_timeTriggered().ok());
     ASSERT_EQ(s.captured_current_temp().size(), 1u);
     EXPECT_EQ(s.captured_current_temp()[0].degrees.data, 104);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3d: the ROS adapters against independently written expected values (both directions) and the enum rejection
+
+namespace ra = hamr::gumbox::ros;
+
+TEST(Adapters, SetPointsBothWays) {
+    SetPoints m;
+    m.lower.degrees.data = 97; m.upper.degrees.data = 100;
+    hamr_Isolette_Data_Model_Set_Points p;
+    ra::AdapterError e;
+    ASSERT_TRUE(ra::from_ros(m, &p, &e));
+    EXPECT_EQ(p.lower.degrees, 97); EXPECT_EQ(p.upper.degrees, 100);
+    hamr_Isolette_Data_Model_Set_Points q = {{-5}, {2147483647}};
+    SetPoints n;
+    ASSERT_TRUE(ra::to_ros(q, &n, &e));
+    EXPECT_EQ(n.lower.degrees.data, -5); EXPECT_EQ(n.upper.degrees.data, 2147483647);
+}
+
+TEST(Adapters, OnOffBothWaysAndOutOfRange) {
+    OnOff m;
+    m.on_off = OnOff::ON_OFF_OFF;
+    hamr_Isolette_Data_Model_On_Off v = 0;
+    ra::AdapterError e;
+    ASSERT_TRUE(ra::from_ros(m, &v, &e));
+    EXPECT_EQ(v, static_cast<hamr_Isolette_Data_Model_On_Off>(hamr_Isolette_Data_Model_On_Off_Off));
+    ASSERT_TRUE(ra::to_ros(static_cast<hamr_Isolette_Data_Model_On_Off>(hamr_Isolette_Data_Model_On_Off_Onn), &m, &e));
+    EXPECT_EQ(m.on_off, OnOff::ON_OFF_ONN);
+    m.on_off = 2;
+    EXPECT_FALSE(ra::from_ros(m, &v, &e));
+    EXPECT_EQ(e.reason, "the value 2 is outside the 2 literals of Isolette_Data_Model::On_Off");
 }

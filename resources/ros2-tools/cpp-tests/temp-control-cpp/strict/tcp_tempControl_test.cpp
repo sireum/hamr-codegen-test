@@ -9,6 +9,9 @@
 #include "temp_control_cpp_pkg/test/tcp_opInterface_test_api.hpp"
 #include "fixture_control.hpp"
 
+// 3d: the generated ROS adapters of the C GUMBOX (header-only)
+#include "temp_control_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
+
 using FanCmd = temp_control_cpp_pkg_interfaces::msg::FanCmd;
 using FanAck = temp_control_cpp_pkg_interfaces::msg::FanAck;
 using Temperature = temp_control_cpp_pkg_interfaces::msg::Temperature;
@@ -191,4 +194,49 @@ TEST_F(TempControlFixture, TheOperatorInterface) {
     ASSERT_TRUE(o.call_timeTriggered().ok());
     ASSERT_EQ(o.captured_setPoint().size(), 1u);
     EXPECT_EQ(o.captured_setPoint()[0].low.degrees.data, 40.0f);  // below the invariant's 50
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3d: the ROS adapters against independently written expected values (both directions) and the enum rejections
+
+namespace ra = hamr::gumbox::ros;
+
+TEST(Adapters, SetPointBothWays) {
+    SetPoint m;
+    m.low.degrees.data = 55.5f; m.low.unit.temp_unit = 2;      // Kelvin
+    m.high.degrees.data = 80.25f; m.high.unit.temp_unit = 1;   // Celsius
+    hamr_TempControl_SetPoint p;
+    ra::AdapterError e;
+    ASSERT_TRUE(ra::from_ros(m, &p, &e)) << e.path << ": " << e.reason;
+    EXPECT_EQ(p.low.degrees, 55.5f); EXPECT_EQ(p.low.unit, static_cast<hamr_TempControl_TempUnit>(hamr_TempControl_TempUnit_Kelvin));
+    EXPECT_EQ(p.high.degrees, 80.25f); EXPECT_EQ(p.high.unit, static_cast<hamr_TempControl_TempUnit>(hamr_TempControl_TempUnit_Celsius));
+
+    hamr_TempControl_SetPoint q = {{-40.0f, hamr_TempControl_TempUnit_Fahrenheit}, {100.0f, hamr_TempControl_TempUnit_Celsius}};
+    SetPoint n;
+    ASSERT_TRUE(ra::to_ros(q, &n, &e));
+    EXPECT_EQ(n.low.degrees.data, -40.0f); EXPECT_EQ(n.low.unit.temp_unit, temp_control_cpp_pkg_interfaces::msg::TempUnit::TEMP_UNIT_FAHRENHEIT);
+    EXPECT_EQ(n.high.degrees.data, 100.0f); EXPECT_EQ(n.high.unit.temp_unit, temp_control_cpp_pkg_interfaces::msg::TempUnit::TEMP_UNIT_CELSIUS);
+}
+
+TEST(Adapters, EnumsBothWaysAndOutOfRange) {
+    FanCmd c;
+    c.fan_cmd = FanCmd::FAN_CMD_OFF;
+    hamr_TempControl_FanCmd v = 7;
+    ra::AdapterError e;
+    ASSERT_TRUE(ra::from_ros(c, &v, &e));
+    EXPECT_EQ(v, static_cast<hamr_TempControl_FanCmd>(hamr_TempControl_FanCmd_Off));
+    FanAck a;
+    ASSERT_TRUE(ra::to_ros(static_cast<hamr_TempControl_FanAck>(hamr_TempControl_FanAck_Error), &a, &e));
+    EXPECT_EQ(a.fan_ack, FanAck::FAN_ACK_ERROR);
+
+    SetPoint m;
+    m.high.unit.temp_unit = 3;
+    hamr_TempControl_SetPoint p;
+    EXPECT_FALSE(ra::from_ros(m, &p, &e));
+    EXPECT_EQ(e.path, ".high.unit");
+    EXPECT_EQ(e.reason, "the value 3 is outside the 3 literals of TempControl::TempUnit");
+    ra::AdapterError e2;
+    EXPECT_FALSE(ra::to_ros(hamr_TempControl_FanCmd(2), &c, &e2));
+    EXPECT_EQ(e2.path, "");
+    EXPECT_EQ(e2.reason, "the value 2 is outside the 2 literals of TempControl::FanCmd");
 }
