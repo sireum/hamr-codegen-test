@@ -4,8 +4,8 @@
 // invariant of its own, and the array type used directly as a port.  There is no GUMBO library,
 // so data_inv must be generated on its own.  See DataInvariantTests.
 //
-// Not covered: an invariant that indexes an array field (`temps#(i)`); the sireum.jar this
-// model's AIR was generated with rejects the index's type in a data invariant.
+// Indexed invariants (`temps#(i)`), which the resolver takes since plan step 9d, are covered by
+// sysml-indexed.
 
 package DataInvariants {
 

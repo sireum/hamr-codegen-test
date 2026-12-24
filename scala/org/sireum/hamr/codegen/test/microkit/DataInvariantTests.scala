@@ -7,7 +7,10 @@ package org.sireum.hamr.codegen.test.microkit
 // of it (Temps, also used directly as a port), and a struct holding that array with an invariant
 // of its own (Reading).  models/DataInvariants/sysml-libcall has invariants that call GUMBO library
 // functions (data_inv takes them since plan step 8a, data_inv_exec's checkers inline them since 8c),
-// and sysml-libcall-bad calls that a checker can't inline.
+// and sysml-libcall-bad calls that a checker can't inline.  sysml-floats covers the float lint and
+// sysml-firewall firewall-simple's enum-only invariant, sysml-indexed indexed invariants,
+// sysml-indexed-bad indexed invariants a checker can't take, and sysml-array-inv an invariant on an
+// array type (plan step 9).
 // sysml-names and sysml-clash cover names (Codex's review of step 1): an enum path of a package
 // that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
 // GUMBO library named data_inv.  sysml-witness and sysml-witness-infeasible cover the witness
@@ -56,11 +59,12 @@ class DataInvariantTests extends TestSuite with TestScratch {
   def loadModel(dir: Os.Path, packageName: String): Aadl =
     TestUtil.getModel(Some(dir / ".slang" / "Top_impl_Instance.json"), None(), dir, ISZ(), packageName, F)
 
-  // userLand: UserLand scheduling, which a model with a GUMBO composition needs for its system proof
+  // userLand: UserLand scheduling, which a model with a GUMBO composition needs for its system proof;
+  // editModel: a change to the loaded model, for what the SysML frontend can't express
   def runCodegen(dir: Os.Path, packageName: String, out: Os.Path, clean: Boolean = true,
                  plugins: ISZ[org.sireum.hamr.codegen.common.plugin.Plugin] =
                    ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
-                 userLand: Boolean = false): Reporter = {
+                 userLand: Boolean = false, editModel: Aadl => Aadl = m => m): Reporter = {
     if (clean) {
       out.removeAll()
     }
@@ -75,7 +79,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val reporter = Reporter.create
     val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT,
       CodegenReporting.emptyToolReport, Map.empty)
-    CodeGen.codeGen(loadModel(dir, packageName), T, opts,
+    CodeGen.codeGen(editModel(loadModel(dir, packageName)), T, opts,
       plugins,
       store, reporter, (_, _) => 0, _ => 0, (_, _) => 0, (_, _) => 0)
     return reporter
@@ -300,6 +304,209 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(msgs.exists(m => m._2 && m._1.contains("Data invariant Recursive of DataInvariantsLibCallBad::Level can't be checked at run time yet: " +
       "a call of the recursive library function BadLib::spin")), msgs)
     assert(r.errors.size == 2, s"expected exactly those two errors, got: $msgs")
+  }
+
+  // ---- plan step 9 ----
+
+  // models/DataInvariants/sysml-floats: Verus has no floats, so a model whose data invariant is
+  // over a float field of a type some port carries gets the Microkit float lint error
+  "a data invariant over a float field: the float lint error, and nothing else" in {
+    val r = runCodegen(modelDir / "sysml-floats", "dif", scratch / "floats")
+    val msgs = r.errors.elements.map(m => (m.text.value, m.posOpt.nonEmpty))
+    assert(msgs.size == 1 && msgs(0)._2 &&
+      msgs(0)._1.contains("Model contains contract and uses floats/reals that are not supported by Verus"), msgs)
+  }
+
+  // models/DataInvariants/sysml-firewall: firewall-simple's enum-only invariant, end to end
+  lazy val firewallRun: (Reporter, Os.Path) = {
+    val out = scratch / "firewall"
+    val r = runCodegen(modelDir / "sysml-firewall", "dif", out)
+    r.printMessages()
+    (r, out / "microkit" / "crates")
+  }
+
+  "an enum-only invariant (firewall-simple's): its predicate, checker and witness" in {
+    val (r, crates) = firewallRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val pred = squash(crates / "data_inv" / "src" / "Firewall.rs")
+    assert(pred.contains("pub open spec fn StructuredEthernetMessage_relateFrameProtocolToArpType_spec(value: data::Firewall::StructuredEthernetMessage) -> bool"), pred)
+    val chk = squash(crates / "data_inv_exec" / "src" / "Firewall.rs")
+    assert(chk.contains("pub fn StructuredEthernetMessage_relateFrameProtocolToArpType(value: data::Firewall::StructuredEthernetMessage) -> (r: bool)"), chk)
+    assert(chk.contains("(value.frameProtocol == data::Firewall::FrameProtocol::TCP)"), chk)
+    assert(chk.contains("(value.arpType == data::Firewall::ARP_Type::REPLY)"), chk)
+  }
+
+  "Verus: the enum-only invariant's predicate, checker and witness verify, and a component's tests pass" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val (r, generated) = firewallRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val crates = scratch / "firewall-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    generated.copyOverTo(crates)
+    try {
+      for (c <- Seq("data", "data_inv", "data_inv_exec", "producer_producer", "consumer_consumer")) {
+        val (ok, text) = make(crates / c, "verus")
+        assert(ok, s"make verus failed in $c:\n$text")
+      }
+      val (tok, ttext) = make(crates / "consumer_consumer", "test")
+      assert(tok, s"make test failed in consumer_consumer:\n$ttext")
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  // ---- plan step 9d: indexed invariants ----
+
+  // models/DataInvariants/sysml-indexed (see Indexed.sysml)
+  lazy val indexedRun: (Reporter, Os.Path) = {
+    val out = scratch / "indexed"
+    val r = runCodegen(modelDir / "sysml-indexed", "dix", out)
+    r.printMessages()
+    (r, out / "microkit" / "crates")
+  }
+
+  "indexed invariants resolve, and data_inv states them" in {
+    val (r, crates) = indexedRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val pred = squash(crates / "data_inv" / "src" / "Indexed.rs")
+    assert(pred.contains("pub open spec fn Reading_FirstNonNeg_spec(value: data::Indexed::Reading) -> bool { value.temps[0].degrees >= 0i32 }"), pred)
+    assert(pred.contains("forall|i:int| 0 <= i <= value.temps.len() - 2 ==> #[trigger] value.temps[i].degrees <= value.temps[i + 1].degrees"), pred)
+    assert(pred.contains("pub open spec fn Grid_Corner_spec(value: data::Indexed::Grid) -> bool { value.rows[1].temps[2].degrees >= -128i32 }"), pred)
+    // an array's witness lemma hides its element's D-Inv, whose quantifiers would exhaust Z3's resources
+    assert(pred.contains("pub proof fn lemma_Rows_witness_inv() ensures D_Inv_Rows_spec(data::Indexed::Rows_WITNESS), { hide(crate::Indexed::D_Inv_Reading_spec); crate::Indexed::lemma_Reading_witness_inv(); }"), pred)
+    // the indexed clauses get a witness candidate (step 2's fallback), with a warning
+    assert(r.warnings.elements.exists(m => m.text.value.contains("The witness default of Indexed::Reading was not derived from all of its invariants")), r.warnings)
+  }
+
+  "checkers of indexed invariants: indices, size, and a helper per quantifier with the facts that dominate it" in {
+    val (r, crates) = indexedRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val chk = squash(crates / "data_inv_exec" / "src" / "Indexed.rs")
+    assert(chk.contains("{ ((value.temps[(0i128) as usize].degrees as i128) >= 0i128) }"), chk)
+    // size is the array's dimension
+    assert(chk.contains("fn Reading_Sorted__q0(value: data::Indexed::Reading) -> (r: bool) ensures r == (forall|i:int| 0 <= i <= value.temps.len() - 2 ==> #[trigger] value.temps[i].degrees <= value.temps[i + 1].degrees), { let q__lo: i128 = 0i128; let q__hi: i128 = (3i128 - 2i128);"), chk)
+    // the guard inside the body keeps the index in bounds
+    assert(chk.contains("if !(!(q__i < 3i128) || ((value.temps[(q__i) as usize].degrees as i128) <= 134i128)) { return false; }"), chk)
+    // the nested quantifier's helper takes i and requires the guard and range that dominate it
+    assert(chk.contains("fn Reading_Nested__q1(value: data::Indexed::Reading, i: i128) -> (r: bool) requires value.temps[(i as int)].degrees >= -128i32, 0 <= i && i <= 2, ensures r == (exists|j:int| 0 <= j <= (i as int) && "), chk)
+    assert(chk.contains("let q__hi: i128 = i;"), chk)
+    // sibling quantifiers reusing a name get one helper each
+    assert(chk.contains("{ (Reading_Siblings__q0(value) && Reading_Siblings__q1(value)) }"), chk)
+    // an index into an array inside an array's element
+    assert(chk.contains("{ ((value.rows[(1i128) as usize].temps[(2i128) as usize].degrees as i128) >= -128i128) }"), chk)
+    // the negated left operand of an or guards the right one, and a nested helper requires it
+    assert(chk.contains("if !((q__i >= 3i128) || (((value.temps[(q__i) as usize].degrees as i128) <= 134i128) && Reading_GuardedOr__q1(value, q__i))) { return false; }"), chk)
+    assert(chk.contains("fn Reading_GuardedOr__q1(value: data::Indexed::Reading, i: i128) -> (r: bool) requires !((i as int) >= 3), value.temps[(i as int)].degrees <= 134i32, 0 <= i && i <= 5,"), chk)
+    // an if's condition guards its then branch, the negation its else branch
+    assert(chk.contains("fn Reading_GuardedIf__q1(value: data::Indexed::Reading, i: i128) -> (r: bool) requires (i as int) < 3, value.temps[(i as int)].degrees <= 134i32, 0 <= i && i <= 5,"), chk)
+    assert(chk.contains("fn Reading_GuardedIf__q2(value: data::Indexed::Reading, i: i128) -> (r: bool) requires if ((i as int) < 3) {"), chk)
+    assert(chk.contains("} else { true }, !((i as int) >= 3), value.temps[(i as int)].degrees >= -128i32, 0 <= i && i <= 5,"), chk)
+    // an indexed field in an inlined library function
+    assert(chk.contains("pub fn Reading_LibIndexed(value: data::Indexed::Reading) -> (r: bool) ensures r == data_inv::Indexed::Reading_LibIndexed_spec(value), { ((value.temps[(0i128) as usize].degrees as i128) >= 0i128) }"), chk)
+    // a quantifier helper takes a name no clause checker has
+    assert(chk.contains("pub fn Reading_SomeNonNeg__q0(value: data::Indexed::Reading) -> (r: bool) ensures r == data_inv::Indexed::Reading_SomeNonNeg__q0_spec(value),"), chk)
+    assert(chk.contains("fn Reading_SomeNonNeg__q0_(value: data::Indexed::Reading) -> (r: bool)"), chk)
+    assert(chk.contains("{ Reading_SomeNonNeg__q0_(value) }"), chk)
+    // D_Inv_Failure names an indexed clause like any other
+    assert(chk.contains("if !crate::Indexed::Reading_Sorted(value) { return Some(crate::DInvFailure { clause: \"Indexed::Reading::Sorted\""), chk)
+    // an array's checker hides its elements' D-Inv, whose quantifiers would send Z3 into a matching loop
+    assert(chk.contains("pub fn D_Inv_Rows(value: data::Indexed::Rows) -> (r: bool) ensures r == data_inv::Indexed::D_Inv_Rows_spec(value), { hide(data_inv::Indexed::D_Inv_Reading_spec);"), chk)
+  }
+
+  "Verus: indexed invariants' predicates and checkers verify, a component's tests pass, and an unguarded index doesn't" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val (r, generated) = indexedRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val crates = scratch / "indexed-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    generated.copyOverTo(crates)
+    try {
+      for (c <- Seq("data", "data_inv", "data_inv_exec", "consumer_consumer")) {
+        val (ok, text) = make(crates / c, "verus")
+        assert(ok, s"make verus failed in $c:\n$text")
+      }
+      val (tok, ttext) = make(crates / "consumer_consumer", "test")
+      assert(tok, s"make test failed in consumer_consumer:\n$ttext")
+      // without the guard, the index may be outside the array
+      edit(crates / "data_inv_exec" / "src" / "Indexed.rs",
+        "if !(!(q__i < 3i128) || ((value.temps[(q__i) as usize].degrees as i128) <= 134i128)) {",
+        "if !(((value.temps[(q__i) as usize].degrees as i128) <= 134i128)) {")
+      val (badOk, badText) = make(crates / "data_inv_exec", "verus")
+      assert(!badOk && badText.contains("precondition not met: index in bounds for this access"), s"an unguarded index verified:\n$badText")
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  // codegen for the JVM platform (Slang)
+  def runJvmCodegen(dir: Os.Path, packageName: Predef.String, out: Os.Path): Reporter = {
+    out.removeAll()
+    val opts = MicrokitTests.baseOptions(
+      workspaceRootDir = Some(dir.canon.value), packageName = Some(packageName), outputDir = Some(out.canon.value),
+      slangOutputDir = Some((out / "slang").value), slangOutputCDir = Some((out / "c").value),
+      sel4OutputDir = Some((out / "microkit").value))(platform = HamrCli.CodegenHamrPlatform.JVM)
+    val reporter = Reporter.create
+    val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT, CodegenReporting.emptyToolReport, Map.empty)
+    CodeGen.codeGen(loadModel(dir, packageName), T, opts, ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
+      store, reporter, (_, _) => 0, _ => 0, (_, _) => 0, (_, _) => 0)
+    return reporter
+  }
+
+  "indexed invariants on the JVM platform: codegen takes them" in {
+    val out = scratch / "indexed-jvm"
+    val reporter = runJvmCodegen(modelDir / "sysml-indexed", "dix", out)
+    assert(!reporter.hasError, s"codegen reported errors: ${reporter.errors}")
+    val reading = squash(out / "slang" / "src" / "main" / "data" / "dix" / "Indexed" / "Reading.scala")
+    assert(reading.contains("@strictpure def FirstNonNeg_Invariant(value: Indexed.Reading): B = value.temps.value(I4F0E7E(0)).degrees >= s32\"0\""), reading)
+  }
+
+  "indexed invariants a checker can't take: the JVM platform takes them, nonEmpty and isEmpty too" in {
+    val out = scratch / "indexed-bad-jvm"
+    val reporter = runJvmCodegen(modelDir / "sysml-indexed-bad", "dixb", out)
+    assert(!reporter.hasError, s"codegen reported errors: ${reporter.errors}")
+    val reading = squash(out / "slang" / "src" / "main" / "data" / "dixb" / "IndexedBad" / "Reading.scala")
+    assert(reading.contains("@strictpure def NonEmpty_Invariant(value: IndexedBad.Reading): B = value.temps.value.nonEmpty"), reading)
+  }
+
+  // models/DataInvariants/sysml-indexed-bad: indexed invariants a checker can't take
+  "indexed invariants a checker can't take are positioned errors" in {
+    val r = runCodegen(modelDir / "sysml-indexed-bad", "dixb", scratch / "indexed-bad")
+    val msgs = r.errors.elements.filter(m => m.text.value.contains("can't be checked at run time yet")).map(m => (m.text.value, m.posOpt.nonEmpty))
+    def has(clause: Predef.String, why: Predef.String): Boolean =
+      msgs.exists(m => m._2 && m._1.contains(s"Data invariant $clause of IndexedBad::Reading can't be checked at run time yet: $why"))
+    assert(has("Shadowed", "a quantified variable i that has the name of an enclosing one"), msgs)
+    assert(has("NoTrigger", "a quantifier whose variable i is not an index nor a library call's argument outside the quantifiers nested in it"), msgs)
+    assert(has("OutOfBounds", "the index 3, outside the array's 0 .. 2"), msgs)
+    assert(has("NamedValue", "a quantified variable named value"), msgs)
+    assert(has("LibraryQuantifier", "a quantifier in a GUMBO library function an invariant calls"), msgs)
+    assert(has("MachineRange", "a quantifier whose range is not over Z"), msgs)
+    assert(has("NonEmpty", "the expression temps.nonEmpty"), msgs)
+    assert(has("IsEmpty", "the expression temps.isEmpty"), msgs)
+    assert(msgs.map(_._1).distinct.size == 8, msgs)
+    // data_inv can't state the array operations other than size either
+    val ops = r.errors.elements.filter(m => m.text.value.contains("The array operation")).map(m => (m.text.value, m.posOpt.nonEmpty))
+    assert(ops.size == 2 && ops.forall(_._2), ops)
+    assert(ops.exists(_._1.contains("The array operation nonEmpty is not supported for Microkit (only size is)")), ops)
+    assert(ops.exists(_._1.contains("The array operation isEmpty is not supported for Microkit (only size is)")), ops)
+    assert(r.errors.size == 10, r.errors)
+  }
+
+  // models/DataInvariants/sysml-array-inv: a data invariant on an array type
+  "a data invariant on an array type is a positioned error" in {
+    def isType(c: org.sireum.hamr.ir.Component, n: Predef.String): Boolean =
+      c.classifier.nonEmpty && c.classifier.get.name == String(n)
+    val r = runCodegen(dir = modelDir / "sysml-array-inv", packageName = "dia", out = scratch / "array-inv",
+      editModel = m => {
+        // the SysML frontend drops a GUMBO block on an Array part def: Temp's annex goes to Temps here
+        val temp = m.dataComponents.filter(c => isType(c, "ArrayInv::Temp"))(0)
+        m(dataComponents = m.dataComponents.map(c => if (isType(c, "ArrayInv::Temps")) c(annexes = temp.annexes) else c))
+      })
+    val errs = r.errors.elements.map(m => (m.text.value, m.posOpt))
+    assert(errs.size == 1, errs)
+    assert(errs(0)._1.contains("A data invariant on the array type ArrayInv::Temps is not supported; put it on a record that holds the array"), errs)
+    assert(errs(0)._2.nonEmpty && errs(0)._2.get.beginLine == Z(24), errs)
   }
 
   // models/DataInvariants/sysml-names (Codex step 1 review): an enum path of a package that also

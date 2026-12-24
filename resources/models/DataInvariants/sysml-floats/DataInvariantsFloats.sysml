@@ -1,0 +1,68 @@
+// Regression model for the Microkit float lint (see DataInvariantTests; plan step 9 of
+// hamr/codegen/doc/GumboVerusInvariants-design.md): a data invariant over a float field of a type
+// a Rust thread's port carries.  Verus has no floats, so codegen reports the lint error.
+
+package DataInvariantsFloats {
+
+    private import HAMR::*;
+
+    part def Level :> Struct {
+        part temperature: Base_Types::Float_32;
+
+        language "GUMBO" /*{
+            invariants
+                inv AboveAbsoluteZero:
+                    temperature >= -459.67 [f32];
+        }*/
+    }
+
+    part def Producer :> Thread {
+        attribute :>> Period = 1000[ms];
+        attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Periodic;
+        attribute :>> Implementation_Language = Implementation_Languages::Rust;
+        attribute :>> Compute_Execution_Time = 10[ms] .. 10[ms] as Compute_Execution_Time;
+        attribute :>> Stack_Size = 1048576[byte] as Size;
+
+        port level: DataPort { out :>> type : Level; }
+    }
+
+    part def Consumer :> Thread {
+        attribute :>> Period = 1000[ms];
+        attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Periodic;
+        attribute :>> Implementation_Language = Implementation_Languages::Rust;
+        attribute :>> Compute_Execution_Time = 10[ms] .. 10[ms] as Compute_Execution_Time;
+        attribute :>> Stack_Size = 1048576[byte] as Size;
+
+        port level: DataPort { in :>> type : Level; }
+    }
+
+    part def Producer_p :> Process {
+        port level: DataPort { out :>> type : Level; }
+        part producer: Producer;
+        connection c1: PortConnection connect producer.level to level;
+        attribute :>> Domain = 2;
+    }
+
+    part def Consumer_p :> Process {
+        port level: DataPort { in :>> type : Level; }
+        part consumer: Consumer;
+        connection c1: PortConnection connect level to consumer.level;
+        attribute :>> Domain = 3;
+    }
+
+    part def Proc :> Processor {
+        attribute :>> Frame_Period = 1000[ms];
+        attribute :>> Clock_Period = 2[ms];
+    }
+
+    part def Top_impl :> System {
+        part proc: Proc;
+        part producer: Producer_p;
+        part consumer: Consumer_p;
+
+        connection c1: PortConnection connect producer.level to consumer.level;
+
+        allocation pb0: Deployment_Properties::Actual_Processor_Binding allocate producer to proc;
+        allocation pb1: Deployment_Properties::Actual_Processor_Binding allocate consumer to proc;
+    }
+}
