@@ -184,7 +184,7 @@ class DataParserCorpusTest extends TestSuite {
       // criterion 9 (the §4 protocol): medians and tails of timed rounds after warm-up, one thread, excluding I/O; input
       // bytes and tokens; the corpus per format, its largest file, a generated 10,000-line file against the one-second
       // target, the largest AIR model against its own target (one second per 10 MB, DF5), lookup latency on a built
-      // index, the old MSD reader (SAX) against the robust one with its projection, and the deepest nesting
+      // index, the MSD reader (the robust parse with its projection, files read included), and the deepest nesting
       val ins = inputs
       def nanos(f: () => Unit, rounds: Int = 7, warm: Int = 3): Vector[Long] = {
         for (_ <- 0 until warm) f()
@@ -271,15 +271,13 @@ class DataParserCorpusTest extends TestSuite {
         val fns = rx.entries.elements.filter(!_.isConstant.value).map(_.name).distinct.toVector
         lat(s"ros field(name) (${ri.label}, ${rx.entries.size} entries)", k => rx.field(fns(k % fns.size)))
       }
-      // the old MSD reader against the robust one, on the corpus descriptions the old one reads
+      // the MSD reader, as the reporter calls it (the file read included), on the corpus descriptions on disk; the old
+      // SAX reader is deleted (Phase 9): its last comparison, 290 ms against the robust reader's 131 ms on the 124 it
+      // read, is in the Phase 6 plan
       val msds = ins.filter(i => i.fmt == "xml" && i.corpus != "bundles" && i.text.contains("<system")).map(i => testRoot / i.label)
-      def oldMsd(f: Os.Path): Unit = try { org.sireum.hamr.codegen.microkit.plugins.reporting.MSDParser.parse(f, f.up, Reporter.create) } catch { case _: Throwable => }
-      val readable = msds.filter { f => try { org.sireum.hamr.codegen.microkit.plugins.reporting.MSDParser.parse(f, f.up, Reporter.create).nonEmpty.value } catch { case _: Throwable => false } }
-      // (both with their file reads, as the reporter calls them, Codex p6c #11)
-      val tOld = nanos(() => for (f <- readable) oldMsd(f), rounds = 5, warm = 2)
-      val tNew = nanos(() => for (f <- readable) org.sireum.hamr.codegen.microkit.plugins.reporting.MsdLegacyProjection.project(
+      val tMsd = nanos(() => for (f <- msds) org.sireum.hamr.codegen.microkit.plugins.reporting.MsdLegacyProjection.project(
         XmlSyntax.parse(SourceText.create(Some(f.name), f.read), Reporter.create), f.up, Reporter.create), rounds = 5, warm = 2)
-      println(s"[dataspeed] MSD (${readable.size} descriptions, each read from its file): old SAX reader median ${ms(med(tOld))}, robust parse and projection median ${ms(med(tNew))}")
+      println(s"[dataspeed] MSD (${msds.size} descriptions, each read from its file): robust parse and projection median ${ms(med(tMsd))}")
       // the deepest nesting in the corpus (for the nesting limit, §4)
       def depthXml(i: Input): Int = {
         val idx = XmlSyntax.parse(SourceText.create(None(), String(i.text)), Reporter.create)

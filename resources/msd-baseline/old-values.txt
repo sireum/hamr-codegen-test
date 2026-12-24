@@ -1,0 +1,2149 @@
+# 03f9c3ec8fae487a-c1ad5954	microkit.system	read
+E	2	1	156	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	41	23	protection_domain srcp_src_MON Monitor domain_2 - srcp_src_MON.elf
+E	12	5	37	25	protection_domain srcp_src Thread domain_2 1 srcp_src.elf
+E	14	7	18	9	map top_impl_Instance_srcp_src_val_1_Memory_Region 0x10_000_000 rw val_queue_1
+E	19	7	23	9	map top_impl_Instance_srcp_src_ping_1_Memory_Region 0x10_002_000 rw ping_queue_1
+E	24	7	28	9	map top_impl_Instance_srcp_src_mode_1_Memory_Region 0x10_004_000 r mode_queue_1
+E	29	7	33	9	map top_impl_Instance_d1p_dst_ack_1_Memory_Region 0x10_006_000 r ack_queue_1
+E	12	5	37	25	end of protection_domain srcp_src
+E	10	3	41	23	end of protection_domain srcp_src_MON
+E	43	3	74	23	protection_domain d1p_dst_MON Monitor domain_3 - d1p_dst_MON.elf
+E	45	5	70	25	protection_domain d1p_dst Thread domain_3 1 d1p_dst.elf
+E	47	7	51	9	map top_impl_Instance_srcp_src_val_1_Memory_Region 0x10_000_000 r val_queue_1
+E	52	7	56	9	map top_impl_Instance_srcp_src_ping_1_Memory_Region 0x10_002_000 r ping_queue_1
+E	57	7	61	9	map top_impl_Instance_d1p_dst_ack_1_Memory_Region 0x10_004_000 rw ack_queue_1
+E	62	7	66	9	map top_impl_Instance_d1p_dst_cmd_1_Memory_Region 0x10_006_000 r cmd_queue_1
+E	45	5	70	25	end of protection_domain d1p_dst
+E	43	3	74	23	end of protection_domain d1p_dst_MON
+E	76	3	97	23	protection_domain d2p_dst_MON Monitor domain_4 - d2p_dst_MON.elf
+E	78	5	93	25	protection_domain d2p_dst Thread domain_4 1 d2p_dst.elf
+E	80	7	84	9	map top_impl_Instance_srcp_src_val_1_Memory_Region 0x10_000_000 r val_queue_1
+E	85	7	89	9	map top_impl_Instance_d2p_dst_fwd_1_Memory_Region 0x10_002_000 rw fwd_queue_1
+E	78	5	93	25	end of protection_domain d2p_dst
+E	76	3	97	23	end of protection_domain d2p_dst_MON
+E	99	3	104	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	99	3	104	23	end of protection_domain pacer
+E	106	3	107	35	memory_region top_impl_Instance_srcp_src_val_1_Memory_Region 0x1_000
+E	109	3	110	35	memory_region top_impl_Instance_srcp_src_ping_1_Memory_Region 0x1_000
+E	112	3	113	35	memory_region top_impl_Instance_srcp_src_mode_1_Memory_Region 0x1_000
+E	115	3	116	35	memory_region top_impl_Instance_d1p_dst_ack_1_Memory_Region 0x1_000
+E	118	3	119	35	memory_region top_impl_Instance_d1p_dst_cmd_1_Memory_Region 0x1_000
+E	121	3	122	35	memory_region top_impl_Instance_d2p_dst_fwd_1_Memory_Region 0x1_000
+E	124	3	127	13	channel
+E	125	5	125	31	end pacer 61
+E	126	5	126	38	end srcp_src_MON 61
+E	129	3	132	13	channel
+E	130	5	130	38	end srcp_src_MON 60
+E	131	5	131	34	end srcp_src 60
+E	134	3	137	13	channel
+E	135	5	135	31	end pacer 59
+E	136	5	136	37	end d1p_dst_MON 59
+E	139	3	142	13	channel
+E	140	5	140	37	end d1p_dst_MON 58
+E	141	5	141	33	end d1p_dst 58
+E	144	3	147	13	channel
+E	145	5	145	31	end pacer 57
+E	146	5	146	37	end d2p_dst_MON 57
+E	149	3	152	13	channel
+E	150	5	150	37	end d2p_dst_MON 56
+E	151	5	151	33	end d2p_dst 56
+# 0839781b565721a4-ef5f57c8	monitor.microkit.system	read
+E	2	1	183	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	31	23	protection_domain seL4_ArduPilot_ArduPilot_MON Monitor domain_4 - seL4_ArduPilot_ArduPilot_MON.elf
+E	12	5	27	25	protection_domain seL4_ArduPilot_ArduPilot Thread domain_4 1 seL4_ArduPilot_ArduPilot.elf
+E	14	7	18	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 rw EthernetFramesTx_queue_1
+E	19	7	23	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 r EthernetFramesRx_queue_1
+E	12	5	27	25	end of protection_domain seL4_ArduPilot_ArduPilot
+E	10	3	31	23	end of protection_domain seL4_ArduPilot_ArduPilot_MON
+E	33	3	64	23	protection_domain seL4_Firewall_Firewall_MON Monitor domain_3 - seL4_Firewall_Firewall_MON.elf
+E	35	5	60	25	protection_domain seL4_Firewall_Firewall Thread domain_3 1 seL4_Firewall_Firewall.elf
+E	37	7	41	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 r EthernetFramesTxIn_queue_1
+E	42	7	46	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 rw EthernetFramesRxOut_queue_1
+E	47	7	51	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_004_000 rw EthernetFramesTxOut_queue_1
+E	52	7	56	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_006_000 r EthernetFramesRxIn_queue_1
+E	35	5	60	25	end of protection_domain seL4_Firewall_Firewall
+E	33	3	64	23	end of protection_domain seL4_Firewall_Firewall_MON
+E	66	3	87	23	protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON Monitor domain_2 - seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON.elf
+E	68	5	83	25	protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver Thread domain_2 1 seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.elf
+E	70	7	74	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_000_000 r EthernetFramesTx_queue_1
+E	75	7	79	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_002_000 rw EthernetFramesRx_queue_1
+E	68	5	83	25	end of protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver
+E	66	3	87	23	end of protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON
+E	89	3	120	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_5 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	91	5	116	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_5 1 domain_monitor_process_domain_monitor_thread.elf
+E	93	7	97	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 r seL4_ArduPilot_ArduPilot_EthernetFramesTx_queue_1
+E	98	7	102	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 r seL4_Firewall_Firewall_EthernetFramesRxOut_queue_1
+E	103	7	107	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_004_000 r seL4_Firewall_Firewall_EthernetFramesTxOut_queue_1
+E	108	7	112	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_006_000 r seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_queue_1
+E	91	5	116	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	89	3	120	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	122	3	127	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	122	3	127	23	end of protection_domain pacer
+E	129	3	130	35	memory_region ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x1_000
+E	132	3	133	35	memory_region ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x1_000
+E	135	3	136	35	memory_region ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x1_000
+E	138	3	139	35	memory_region ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x1_000
+E	141	3	144	13	channel
+E	142	5	142	31	end pacer 61
+E	143	5	143	54	end seL4_ArduPilot_ArduPilot_MON 61
+E	146	3	149	13	channel
+E	147	5	147	54	end seL4_ArduPilot_ArduPilot_MON 60
+E	148	5	148	50	end seL4_ArduPilot_ArduPilot 60
+E	151	3	154	13	channel
+E	152	5	152	31	end pacer 59
+E	153	5	153	52	end seL4_Firewall_Firewall_MON 59
+E	156	3	159	13	channel
+E	157	5	157	52	end seL4_Firewall_Firewall_MON 58
+E	158	5	158	48	end seL4_Firewall_Firewall 58
+E	161	3	164	13	channel
+E	162	5	162	31	end pacer 57
+E	163	5	163	80	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON 57
+E	166	3	169	13	channel
+E	167	5	167	80	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON 56
+E	168	5	168	76	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver 56
+E	171	3	174	13	channel
+E	172	5	172	31	end pacer 55
+E	173	5	173	74	end domain_monitor_process_domain_monitor_thread_MON 55
+E	176	3	179	13	channel
+E	177	5	177	74	end domain_monitor_process_domain_monitor_thread_MON 54
+E	178	5	178	70	end domain_monitor_process_domain_monitor_thread 54
+# 09bf268c2244ccf2-df67d7a2	monitor.microkit.system	read
+E	2	1	183	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	31	23	protection_domain ArduPilot_ArduPilot_MON Monitor domain_4 - ArduPilot_ArduPilot_MON.elf
+E	12	5	27	25	protection_domain ArduPilot_ArduPilot Thread domain_4 1 ArduPilot_ArduPilot.elf
+E	14	7	18	9	map seL4_Impl_Instance_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 rw EthernetFramesTx_queue_1
+E	19	7	23	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 r EthernetFramesRx_queue_1
+E	12	5	27	25	end of protection_domain ArduPilot_ArduPilot
+E	10	3	31	23	end of protection_domain ArduPilot_ArduPilot_MON
+E	33	3	64	23	protection_domain Firewall_Firewall_MON Monitor domain_3 - Firewall_Firewall_MON.elf
+E	35	5	60	25	protection_domain Firewall_Firewall Thread domain_3 1 Firewall_Firewall.elf
+E	37	7	41	9	map seL4_Impl_Instance_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 r EthernetFramesTxIn_queue_1
+E	42	7	46	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 rw EthernetFramesRxOut_queue_1
+E	47	7	51	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_004_000 rw EthernetFramesTxOut_queue_1
+E	52	7	56	9	map seL4_Impl_Instance_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_006_000 r EthernetFramesRxIn_queue_1
+E	35	5	60	25	end of protection_domain Firewall_Firewall
+E	33	3	64	23	end of protection_domain Firewall_Firewall_MON
+E	66	3	87	23	protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver_MON Monitor domain_2 - LowLevelEthernetDriver_LowLevelEthernetDriver_MON.elf
+E	68	5	83	25	protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver Thread domain_2 1 LowLevelEthernetDriver_LowLevelEthernetDriver.elf
+E	70	7	74	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_000_000 r EthernetFramesTx_queue_1
+E	75	7	79	9	map seL4_Impl_Instance_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_002_000 rw EthernetFramesRx_queue_1
+E	68	5	83	25	end of protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver
+E	66	3	87	23	end of protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver_MON
+E	89	3	120	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_5 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	91	5	116	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_5 1 domain_monitor_process_domain_monitor_thread.elf
+E	93	7	97	9	map seL4_Impl_Instance_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 r ArduPilot_ArduPilot_EthernetFramesTx_queue_1
+E	98	7	102	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 r Firewall_Firewall_EthernetFramesRxOut_queue_1
+E	103	7	107	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_004_000 r Firewall_Firewall_EthernetFramesTxOut_queue_1
+E	108	7	112	9	map seL4_Impl_Instance_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_006_000 r LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_queue_1
+E	91	5	116	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	89	3	120	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	122	3	127	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	122	3	127	23	end of protection_domain pacer
+E	129	3	130	35	memory_region seL4_Impl_Instance_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x1_000
+E	132	3	133	35	memory_region seL4_Impl_Instance_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x1_000
+E	135	3	136	35	memory_region seL4_Impl_Instance_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x1_000
+E	138	3	139	35	memory_region seL4_Impl_Instance_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x1_000
+E	141	3	144	13	channel
+E	142	5	142	31	end pacer 61
+E	143	5	143	49	end ArduPilot_ArduPilot_MON 61
+E	146	3	149	13	channel
+E	147	5	147	49	end ArduPilot_ArduPilot_MON 60
+E	148	5	148	45	end ArduPilot_ArduPilot 60
+E	151	3	154	13	channel
+E	152	5	152	31	end pacer 59
+E	153	5	153	47	end Firewall_Firewall_MON 59
+E	156	3	159	13	channel
+E	157	5	157	47	end Firewall_Firewall_MON 58
+E	158	5	158	43	end Firewall_Firewall 58
+E	161	3	164	13	channel
+E	162	5	162	31	end pacer 57
+E	163	5	163	75	end LowLevelEthernetDriver_LowLevelEthernetDriver_MON 57
+E	166	3	169	13	channel
+E	167	5	167	75	end LowLevelEthernetDriver_LowLevelEthernetDriver_MON 56
+E	168	5	168	71	end LowLevelEthernetDriver_LowLevelEthernetDriver 56
+E	171	3	174	13	channel
+E	172	5	172	31	end pacer 55
+E	173	5	173	74	end domain_monitor_process_domain_monitor_thread_MON 55
+E	176	3	179	13	channel
+E	177	5	177	74	end domain_monitor_process_domain_monitor_thread_MON 54
+E	178	5	178	70	end domain_monitor_process_domain_monitor_thread 54
+# 19e6b307d095ff5f-a9806d11	microkit.system	read
+E	2	1	30	10	system
+E	3	3	3	46	domain_schedule microkit.schedule.xml
+E	4	3	16	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	6	5	15	25	protection_domain a Thread domain_1 1 a.elf
+E	8	7	8	81	map mr_1 0x10_000_000 rw p_queue_1
+E	9	7	12	9	map mr_2 0x10_002_000 r -
+E	13	7	13	30	irq 33 2
+E	6	5	15	25	end of protection_domain a
+E	4	3	16	23	end of protection_domain a_MON
+E	17	3	23	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	19	5	22	23	virtual_machine vm
+E	20	7	20	22	vcpu 0
+E	21	7	21	49	map guest 0x0 rwx -
+E	17	3	23	23	end of protection_domain pacer
+E	24	3	24	47	memory_region mr_1 0x1_000
+E	25	3	25	47	memory_region mr_2 0x2_000
+E	26	3	29	13	channel
+E	27	5	27	24	end a 0
+E	28	5	28	30	end pacer 1
+# 2fe8b856a9a71515-6a7b0182	microkit.system	read
+E	2	1	150	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	36	23	protection_domain producer_p_p_producer_MON Monitor domain_2 - producer_p_p_producer_MON.elf
+E	12	5	32	25	protection_domain producer_p_p_producer Thread domain_2 1 producer_p_p_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	19	7	23	9	map top_impl_Instance_producer_p_p_producer_write_port_2_Memory_Region 0x10_002_000 rw write_port_queue_2
+E	24	7	28	9	map top_impl_Instance_producer_p_p_producer_write_port_5_Memory_Region 0x10_004_000 rw write_port_queue_5
+E	12	5	32	25	end of protection_domain producer_p_p_producer
+E	10	3	36	23	end of protection_domain producer_p_p_producer_MON
+E	38	3	54	23	protection_domain consumer_p_s1_consumer_MON Monitor domain_3 - consumer_p_s1_consumer_MON.elf
+E	40	5	50	25	protection_domain consumer_p_s1_consumer Thread domain_3 1 consumer_p_s1_consumer.elf
+E	42	7	46	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	40	5	50	25	end of protection_domain consumer_p_s1_consumer
+E	38	3	54	23	end of protection_domain consumer_p_s1_consumer_MON
+E	56	3	72	23	protection_domain consumer_p_s2_consumer_MON Monitor domain_4 - consumer_p_s2_consumer_MON.elf
+E	58	5	68	25	protection_domain consumer_p_s2_consumer Thread domain_4 1 consumer_p_s2_consumer.elf
+E	60	7	64	9	map top_impl_Instance_producer_p_p_producer_write_port_2_Memory_Region 0x10_000_000 r read_port_queue_2
+E	58	5	68	25	end of protection_domain consumer_p_s2_consumer
+E	56	3	72	23	end of protection_domain consumer_p_s2_consumer_MON
+E	74	3	90	23	protection_domain consumer_p_s5_consumer_MON Monitor domain_5 - consumer_p_s5_consumer_MON.elf
+E	76	5	86	25	protection_domain consumer_p_s5_consumer Thread domain_5 1 consumer_p_s5_consumer.elf
+E	78	7	82	9	map top_impl_Instance_producer_p_p_producer_write_port_5_Memory_Region 0x10_000_000 r read_port_queue_5
+E	76	5	86	25	end of protection_domain consumer_p_s5_consumer
+E	74	3	90	23	end of protection_domain consumer_p_s5_consumer_MON
+E	92	3	97	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	92	3	97	23	end of protection_domain pacer
+E	99	3	100	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x1_000
+E	102	3	103	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_2_Memory_Region 0x1_000
+E	105	3	106	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_5_Memory_Region 0x1_000
+E	108	3	111	13	channel
+E	109	5	109	31	end pacer 61
+E	110	5	110	51	end producer_p_p_producer_MON 61
+E	113	3	116	13	channel
+E	114	5	114	51	end producer_p_p_producer_MON 60
+E	115	5	115	47	end producer_p_p_producer 60
+E	118	3	121	13	channel
+E	119	5	119	31	end pacer 59
+E	120	5	120	52	end consumer_p_s1_consumer_MON 59
+E	123	3	126	13	channel
+E	124	5	124	52	end consumer_p_s1_consumer_MON 58
+E	125	5	125	48	end consumer_p_s1_consumer 58
+E	128	3	131	13	channel
+E	129	5	129	31	end pacer 57
+E	130	5	130	52	end consumer_p_s2_consumer_MON 57
+E	133	3	136	13	channel
+E	134	5	134	52	end consumer_p_s2_consumer_MON 56
+E	135	5	135	48	end consumer_p_s2_consumer 56
+E	138	3	141	13	channel
+E	139	5	139	31	end pacer 55
+E	140	5	140	52	end consumer_p_s5_consumer_MON 55
+E	143	3	146	13	channel
+E	144	5	144	52	end consumer_p_s5_consumer_MON 54
+E	145	5	145	48	end consumer_p_s5_consumer 54
+# 33b1c39515dc1a3a-5361eee2	microkit.system	read
+E	2	1	58	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	31	23	protection_domain a_worker_MON Monitor domain_2 - a_worker_MON.elf
+E	12	5	27	25	protection_domain a_worker Thread domain_2 1 a_worker.elf
+E	14	7	18	9	map top_i_Instance_a_worker_inp_1_Memory_Region 0x10_000_000 r inp_queue_1
+E	19	7	23	9	map top_i_Instance_a_worker_outp_1_Memory_Region 0x10_002_000 rw outp_queue_1
+E	12	5	27	25	end of protection_domain a_worker
+E	10	3	31	23	end of protection_domain a_worker_MON
+E	33	3	38	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	33	3	38	23	end of protection_domain pacer
+E	40	3	41	35	memory_region top_i_Instance_a_worker_inp_1_Memory_Region 0x1_000
+E	43	3	44	35	memory_region top_i_Instance_a_worker_outp_1_Memory_Region 0x1_000
+E	46	3	49	13	channel
+E	47	5	47	31	end pacer 61
+E	48	5	48	38	end a_worker_MON 61
+E	51	3	54	13	channel
+E	52	5	52	38	end a_worker_MON 60
+E	53	5	53	34	end a_worker 60
+# 33b1c39515dc1a3a-cd0c4625	microkit.system	read
+E	2	1	58	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	31	23	protection_domain a_worker_MON Monitor domain_2 - a_worker_MON.elf
+E	12	5	27	25	protection_domain a_worker Thread domain_2 1 a_worker.elf
+E	14	7	18	9	map top_i_Instance_a_worker_inp_1_Memory_Region 0x10_000_000 r inp_queue_1
+E	19	7	23	9	map top_i_Instance_a_worker_outp_1_Memory_Region 0x10_002_000 rw outp_queue_1
+E	12	5	27	25	end of protection_domain a_worker
+E	10	3	31	23	end of protection_domain a_worker_MON
+E	33	3	38	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	33	3	38	23	end of protection_domain pacer
+E	40	3	41	35	memory_region top_i_Instance_a_worker_inp_1_Memory_Region 0x1_000
+E	43	3	44	35	memory_region top_i_Instance_a_worker_outp_1_Memory_Region 0x1_000
+E	46	3	49	13	channel
+E	47	5	47	31	end pacer 61
+E	48	5	48	38	end a_worker_MON 61
+E	51	3	54	13	channel
+E	52	5	52	38	end a_worker_MON 60
+E	53	5	53	34	end a_worker 60
+# 3405920add9ee249-35607f8e	microkit.system	read
+E	2	1	99	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	31	23	protection_domain producer_producer_MON Monitor domain_2 - producer_producer_MON.elf
+E	12	5	27	25	protection_domain producer_producer Thread domain_2 1 producer_producer.elf
+E	14	7	18	9	map Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x10_000_000 rw myStructArray_queue_1
+E	19	7	23	9	map Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x10_002_000 rw MyArrayStruct_queue_1
+E	12	5	27	25	end of protection_domain producer_producer
+E	10	3	31	23	end of protection_domain producer_producer_MON
+E	33	3	59	23	protection_domain consumer_consumer_MON Monitor domain_3 - consumer_consumer_MON.elf
+E	35	5	55	25	protection_domain consumer_consumer Thread domain_3 1 consumer_consumer.elf
+E	37	7	41	9	map Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x10_000_000 r myStructArray_queue_1
+E	42	7	46	9	map Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x10_002_000 r MyArrayStruct_queue_1
+E	47	7	51	9	map Sys_i_Instance_consumer_consumer_MyArrayInt32_1_Memory_Region 0x10_004_000 r MyArrayInt32_queue_1
+E	35	5	55	25	end of protection_domain consumer_consumer
+E	33	3	59	23	end of protection_domain consumer_consumer_MON
+E	61	3	66	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	61	3	66	23	end of protection_domain pacer
+E	68	3	69	35	memory_region Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x1_000
+E	71	3	72	35	memory_region Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x1_000
+E	74	3	75	35	memory_region Sys_i_Instance_consumer_consumer_MyArrayInt32_1_Memory_Region 0x1_000
+E	77	3	80	13	channel
+E	78	5	78	31	end pacer 61
+E	79	5	79	47	end producer_producer_MON 61
+E	82	3	85	13	channel
+E	83	5	83	47	end producer_producer_MON 60
+E	84	5	84	43	end producer_producer 60
+E	87	3	90	13	channel
+E	88	5	88	31	end pacer 59
+E	89	5	89	47	end consumer_consumer_MON 59
+E	92	3	95	13	channel
+E	93	5	93	47	end consumer_consumer_MON 58
+E	94	5	94	43	end consumer_consumer 58
+# 39c47e7b5dfbacbf-0d052dee	monitor.microkit.system	read
+E	2	1	180	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	26	23	protection_domain producer_p_p1_producer_MON Monitor domain_2 - producer_p_p1_producer_MON.elf
+E	12	5	22	25	protection_domain producer_p_p1_producer Thread domain_2 1 producer_p_p1_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain producer_p_p1_producer
+E	10	3	26	23	end of protection_domain producer_p_p1_producer_MON
+E	28	3	44	23	protection_domain producer_p_p2_producer_MON Monitor domain_3 - producer_p_p2_producer_MON.elf
+E	30	5	40	25	protection_domain producer_p_p2_producer Thread domain_3 1 producer_p_p2_producer.elf
+E	32	7	36	9	map top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	30	5	40	25	end of protection_domain producer_p_p2_producer
+E	28	3	44	23	end of protection_domain producer_p_p2_producer_MON
+E	46	3	67	23	protection_domain consumer_p_p_consumer_MON Monitor domain_4 - consumer_p_p_consumer_MON.elf
+E	48	5	63	25	protection_domain consumer_p_p_consumer Thread domain_4 1 consumer_p_p_consumer.elf
+E	50	7	54	9	map top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x10_000_000 r read_port1_queue_1
+E	55	7	59	9	map top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x10_002_000 r read_port2_queue_1
+E	48	5	63	25	end of protection_domain consumer_p_p_consumer
+E	46	3	67	23	end of protection_domain consumer_p_p_consumer_MON
+E	69	3	90	23	protection_domain consumer_p_s_consumer_MON Monitor domain_5 - consumer_p_s_consumer_MON.elf
+E	71	5	86	25	protection_domain consumer_p_s_consumer Thread domain_5 1 consumer_p_s_consumer.elf
+E	73	7	77	9	map top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x10_000_000 r read_port1_queue_1
+E	78	7	82	9	map top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x10_002_000 r read_port2_queue_1
+E	71	5	86	25	end of protection_domain consumer_p_s_consumer
+E	69	3	90	23	end of protection_domain consumer_p_s_consumer_MON
+E	92	3	113	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_6 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	94	5	109	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_6 1 domain_monitor_process_domain_monitor_thread.elf
+E	96	7	100	9	map top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x10_000_000 r producer_p_p1_producer_write_port_queue_1
+E	101	7	105	9	map top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x10_002_000 r producer_p_p2_producer_write_port_queue_1
+E	94	5	109	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	92	3	113	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	115	3	120	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	115	3	120	23	end of protection_domain pacer
+E	122	3	123	35	memory_region top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x1_000
+E	125	3	126	35	memory_region top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x1_000
+E	128	3	131	13	channel
+E	129	5	129	31	end pacer 61
+E	130	5	130	52	end producer_p_p1_producer_MON 61
+E	133	3	136	13	channel
+E	134	5	134	52	end producer_p_p1_producer_MON 60
+E	135	5	135	48	end producer_p_p1_producer 60
+E	138	3	141	13	channel
+E	139	5	139	31	end pacer 59
+E	140	5	140	52	end producer_p_p2_producer_MON 59
+E	143	3	146	13	channel
+E	144	5	144	52	end producer_p_p2_producer_MON 58
+E	145	5	145	48	end producer_p_p2_producer 58
+E	148	3	151	13	channel
+E	149	5	149	31	end pacer 57
+E	150	5	150	51	end consumer_p_p_consumer_MON 57
+E	153	3	156	13	channel
+E	154	5	154	51	end consumer_p_p_consumer_MON 56
+E	155	5	155	47	end consumer_p_p_consumer 56
+E	158	3	161	13	channel
+E	159	5	159	31	end pacer 55
+E	160	5	160	51	end consumer_p_s_consumer_MON 55
+E	163	3	166	13	channel
+E	164	5	164	51	end consumer_p_s_consumer_MON 54
+E	165	5	165	47	end consumer_p_s_consumer 54
+E	168	3	171	13	channel
+E	169	5	169	31	end pacer 53
+E	170	5	170	74	end domain_monitor_process_domain_monitor_thread_MON 53
+E	173	3	176	13	channel
+E	174	5	174	74	end domain_monitor_process_domain_monitor_thread_MON 52
+E	175	5	175	70	end domain_monitor_process_domain_monitor_thread 52
+# 3de2443e3e940cc4-none	microkit.system	rejected
+X	RuntimeException: Unexpected: domain_schedule
+# 4766e4748eb407dd-c36f564e	microkit.system	read
+E	2	1	117	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	26	23	protection_domain producer_p_p_producer_MON Monitor domain_2 - producer_p_p_producer_MON.elf
+E	12	5	22	25	protection_domain producer_p_p_producer Thread domain_2 1 producer_p_p_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain producer_p_p_producer
+E	10	3	26	23	end of protection_domain producer_p_p_producer_MON
+E	28	3	70	23	protection_domain consumer_p_p_consumer_MON Monitor domain_3 - consumer_p_p_consumer_MON.elf
+E	30	5	66	25	protection_domain consumer_p_p_consumer Thread domain_3 1 consumer_p_p_consumer.elf
+E	32	7	36	9	map top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM 0x40_000_000 rw top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM_vaddr
+E	37	7	41	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x20_000_000 r read_port_queue_1
+E	42	7	42	30	irq 33 1
+E	43	7	62	25	virtual_machine consumer_p_p_consumer_VM
+E	44	9	44	24	vcpu 0
+E	45	9	48	11	map top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM 0x40_000_000 rwx -
+E	49	9	53	11	map top_impl_Instance_consumer_p_p_consumer_VM_GIC 0x8_010_000 rw -
+E	54	9	58	11	map top_impl_Instance_consumer_p_p_consumer_VM_Serial 0x9_000_000 rw -
+E	30	5	66	25	end of protection_domain consumer_p_p_consumer
+E	28	3	70	23	end of protection_domain consumer_p_p_consumer_MON
+E	72	3	77	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	72	3	77	23	end of protection_domain pacer
+E	79	3	82	45	memory_region top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM 0x10_000_000
+E	84	3	86	44	memory_region top_impl_Instance_consumer_p_p_consumer_VM_GIC 0x1_000
+E	88	3	90	44	memory_region top_impl_Instance_consumer_p_p_consumer_VM_Serial 0x1_000
+E	92	3	93	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x1_000
+E	95	3	98	13	channel
+E	96	5	96	31	end pacer 61
+E	97	5	97	51	end producer_p_p_producer_MON 61
+E	100	3	103	13	channel
+E	101	5	101	51	end producer_p_p_producer_MON 60
+E	102	5	102	47	end producer_p_p_producer 60
+E	105	3	108	13	channel
+E	106	5	106	31	end pacer 59
+E	107	5	107	51	end consumer_p_p_consumer_MON 59
+E	110	3	113	13	channel
+E	111	5	111	51	end consumer_p_p_consumer_MON 58
+E	112	5	112	47	end consumer_p_p_consumer 58
+# 4766e4748eb407dd-cbee2519	microkit.system	read
+E	2	1	117	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	26	23	protection_domain producer_p_p_producer_MON Monitor domain_2 - producer_p_p_producer_MON.elf
+E	12	5	22	25	protection_domain producer_p_p_producer Thread domain_2 1 producer_p_p_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain producer_p_p_producer
+E	10	3	26	23	end of protection_domain producer_p_p_producer_MON
+E	28	3	70	23	protection_domain consumer_p_p_consumer_MON Monitor domain_3 - consumer_p_p_consumer_MON.elf
+E	30	5	66	25	protection_domain consumer_p_p_consumer Thread domain_3 1 consumer_p_p_consumer.elf
+E	32	7	36	9	map top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM 0x40_000_000 rw top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM_vaddr
+E	37	7	41	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x20_000_000 r read_port_queue_1
+E	42	7	42	30	irq 33 1
+E	43	7	62	25	virtual_machine consumer_p_p_consumer_VM
+E	44	9	44	24	vcpu 0
+E	45	9	48	11	map top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM 0x40_000_000 rwx -
+E	49	9	53	11	map top_impl_Instance_consumer_p_p_consumer_VM_GIC 0x8_010_000 rw -
+E	54	9	58	11	map top_impl_Instance_consumer_p_p_consumer_VM_Serial 0x9_000_000 rw -
+E	30	5	66	25	end of protection_domain consumer_p_p_consumer
+E	28	3	70	23	end of protection_domain consumer_p_p_consumer_MON
+E	72	3	77	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	72	3	77	23	end of protection_domain pacer
+E	79	3	82	45	memory_region top_impl_Instance_consumer_p_p_consumer_VM_Guest_RAM 0x10_000_000
+E	84	3	86	44	memory_region top_impl_Instance_consumer_p_p_consumer_VM_GIC 0x1_000
+E	88	3	90	44	memory_region top_impl_Instance_consumer_p_p_consumer_VM_Serial 0x1_000
+E	92	3	93	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x1_000
+E	95	3	98	13	channel
+E	96	5	96	31	end pacer 61
+E	97	5	97	51	end producer_p_p_producer_MON 61
+E	100	3	103	13	channel
+E	101	5	101	51	end producer_p_p_producer_MON 60
+E	102	5	102	47	end producer_p_p_producer 60
+E	105	3	108	13	channel
+E	106	5	106	31	end pacer 59
+E	107	5	107	51	end consumer_p_p_consumer_MON 59
+E	110	3	113	13	channel
+E	111	5	111	51	end consumer_p_p_consumer_MON 58
+E	112	5	112	47	end consumer_p_p_consumer 58
+# 6252870ef2004c43-none	microkit.system	rejected
+X	RuntimeException: Unexpected: domain_schedule
+# 630c09e5b1d23e7e-none	microkit.system	rejected
+X	Error: Invalid 'None' operation 'get'.
+# 6aa759a505ddedcb-c9d8e64e	monitor.microkit.system	read
+E	2	1	91	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	31	23	protection_domain a_worker_MON Monitor domain_2 - a_worker_MON.elf
+E	12	5	27	25	protection_domain a_worker Thread domain_2 1 a_worker.elf
+E	14	7	18	9	map top_i_Instance_a_worker_inp_1_Memory_Region 0x10_000_000 r inp_queue_1
+E	19	7	23	9	map top_i_Instance_a_worker_outp_1_Memory_Region 0x10_002_000 rw outp_queue_1
+E	12	5	27	25	end of protection_domain a_worker
+E	10	3	31	23	end of protection_domain a_worker_MON
+E	33	3	54	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_3 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	35	5	50	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_3 1 domain_monitor_process_domain_monitor_thread.elf
+E	37	7	41	9	map top_i_Instance_a_worker_inp_1_Memory_Region 0x10_000_000 r a_worker_inp_queue_1
+E	42	7	46	9	map top_i_Instance_a_worker_outp_1_Memory_Region 0x10_002_000 r a_worker_outp_queue_1
+E	35	5	50	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	33	3	54	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	56	3	61	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	56	3	61	23	end of protection_domain pacer
+E	63	3	64	35	memory_region top_i_Instance_a_worker_inp_1_Memory_Region 0x1_000
+E	66	3	67	35	memory_region top_i_Instance_a_worker_outp_1_Memory_Region 0x1_000
+E	69	3	72	13	channel
+E	70	5	70	31	end pacer 61
+E	71	5	71	38	end a_worker_MON 61
+E	74	3	77	13	channel
+E	75	5	75	38	end a_worker_MON 60
+E	76	5	76	34	end a_worker 60
+E	79	3	82	13	channel
+E	80	5	80	31	end pacer 59
+E	81	5	81	74	end domain_monitor_process_domain_monitor_thread_MON 59
+E	84	3	87	13	channel
+E	85	5	85	74	end domain_monitor_process_domain_monitor_thread_MON 58
+E	86	5	86	70	end domain_monitor_process_domain_monitor_thread 58
+# 70e972cb57988d3e-f1d62fc1	microkit.system	read
+E	2	1	583	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	66	23	protection_domain thermostat_rt_mri_mri_MON Monitor domain_9 - thermostat_rt_mri_mri_MON.elf
+E	12	5	62	25	protection_domain thermostat_rt_mri_mri Thread domain_9 1 thermostat_rt_mri_mri.elf
+E	14	7	18	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_upper_desired_temp_1_Memory_Region 0x10_000_000 rw upper_desired_temp_queue_1
+E	19	7	23	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_lower_desired_temp_1_Memory_Region 0x10_002_000 rw lower_desired_temp_queue_1
+E	24	7	28	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_displayed_temp_1_Memory_Region 0x10_004_000 rw displayed_temp_queue_1
+E	29	7	33	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_regulator_status_1_Memory_Region 0x10_006_000 rw regulator_status_queue_1
+E	34	7	38	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_interface_failure_1_Memory_Region 0x10_008_000 rw interface_failure_queue_1
+E	39	7	43	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x10_00A_000 r regulator_mode_queue_1
+E	44	7	48	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_desired_tempWstatus_1_Memory_Region 0x10_00C_000 r lower_desired_tempWstatus_queue_1
+E	49	7	53	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_desired_tempWstatus_1_Memory_Region 0x10_00E_000 r upper_desired_tempWstatus_queue_1
+E	54	7	58	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_010_000 r current_tempWstatus_queue_1
+E	12	5	62	25	end of protection_domain thermostat_rt_mri_mri
+E	10	3	66	23	end of protection_domain thermostat_rt_mri_mri_MON
+E	68	3	104	23	protection_domain thermostat_rt_mhs_mhs_MON Monitor domain_11 - thermostat_rt_mhs_mhs_MON.elf
+E	70	5	100	25	protection_domain thermostat_rt_mhs_mhs Thread domain_11 1 thermostat_rt_mhs_mhs.elf
+E	72	7	76	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_upper_desired_temp_1_Memory_Region 0x10_000_000 r upper_desired_temp_queue_1
+E	77	7	81	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_lower_desired_temp_1_Memory_Region 0x10_002_000 r lower_desired_temp_queue_1
+E	82	7	86	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mhs_mhs_heat_control_1_Memory_Region 0x10_004_000 rw heat_control_queue_1
+E	87	7	91	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x10_006_000 r regulator_mode_queue_1
+E	92	7	96	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_008_000 r current_tempWstatus_queue_1
+E	70	5	100	25	end of protection_domain thermostat_rt_mhs_mhs
+E	68	3	104	23	end of protection_domain thermostat_rt_mhs_mhs_MON
+E	106	3	137	23	protection_domain thermostat_rt_mrm_mrm_MON Monitor domain_10 - thermostat_rt_mrm_mrm_MON.elf
+E	108	5	133	25	protection_domain thermostat_rt_mrm_mrm Thread domain_10 1 thermostat_rt_mrm_mrm.elf
+E	110	7	114	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_interface_failure_1_Memory_Region 0x10_000_000 r interface_failure_queue_1
+E	115	7	119	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x10_002_000 rw regulator_mode_queue_1
+E	120	7	124	9	map Isolette_Single_Sensor_Instance_thermostat_rt_drf_drf_internal_failure_1_Memory_Region 0x10_004_000 r internal_failure_queue_1
+E	125	7	129	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_006_000 r current_tempWstatus_queue_1
+E	108	5	133	25	end of protection_domain thermostat_rt_mrm_mrm
+E	106	3	137	23	end of protection_domain thermostat_rt_mrm_mrm_MON
+E	139	3	155	23	protection_domain thermostat_rt_drf_drf_MON Monitor domain_8 - thermostat_rt_drf_drf_MON.elf
+E	141	5	151	25	protection_domain thermostat_rt_drf_drf Thread domain_8 1 thermostat_rt_drf_drf.elf
+E	143	7	147	9	map Isolette_Single_Sensor_Instance_thermostat_rt_drf_drf_internal_failure_1_Memory_Region 0x10_000_000 rw internal_failure_queue_1
+E	141	5	151	25	end of protection_domain thermostat_rt_drf_drf
+E	139	3	155	23	end of protection_domain thermostat_rt_drf_drf_MON
+E	157	3	208	23	protection_domain thermostat_mt_mmi_mmi_MON Monitor domain_5 - thermostat_mt_mmi_mmi_MON.elf
+E	159	5	204	25	protection_domain thermostat_mt_mmi_mmi Thread domain_5 1 thermostat_mt_mmi_mmi.elf
+E	161	7	165	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_upper_alarm_temp_1_Memory_Region 0x10_000_000 rw upper_alarm_temp_queue_1
+E	166	7	170	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_lower_alarm_temp_1_Memory_Region 0x10_002_000 rw lower_alarm_temp_queue_1
+E	171	7	175	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_monitor_status_1_Memory_Region 0x10_004_000 rw monitor_status_queue_1
+E	176	7	180	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_interface_failure_1_Memory_Region 0x10_006_000 rw interface_failure_queue_1
+E	181	7	185	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x10_008_000 r monitor_mode_queue_1
+E	186	7	190	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_alarm_tempWstatus_1_Memory_Region 0x10_00A_000 r lower_alarm_tempWstatus_queue_1
+E	191	7	195	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_alarm_tempWstatus_1_Memory_Region 0x10_00C_000 r upper_alarm_tempWstatus_queue_1
+E	196	7	200	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_00E_000 r current_tempWstatus_queue_1
+E	159	5	204	25	end of protection_domain thermostat_mt_mmi_mmi
+E	157	3	208	23	end of protection_domain thermostat_mt_mmi_mmi_MON
+E	210	3	246	23	protection_domain thermostat_mt_ma_ma_MON Monitor domain_7 - thermostat_mt_ma_ma_MON.elf
+E	212	5	242	25	protection_domain thermostat_mt_ma_ma Thread domain_7 1 thermostat_mt_ma_ma.elf
+E	214	7	218	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_upper_alarm_temp_1_Memory_Region 0x10_000_000 r upper_alarm_temp_queue_1
+E	219	7	223	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_lower_alarm_temp_1_Memory_Region 0x10_002_000 r lower_alarm_temp_queue_1
+E	224	7	228	9	map Isolette_Single_Sensor_Instance_thermostat_mt_ma_ma_alarm_control_1_Memory_Region 0x10_004_000 rw alarm_control_queue_1
+E	229	7	233	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x10_006_000 r monitor_mode_queue_1
+E	234	7	238	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_008_000 r current_tempWstatus_queue_1
+E	212	5	242	25	end of protection_domain thermostat_mt_ma_ma
+E	210	3	246	23	end of protection_domain thermostat_mt_ma_ma_MON
+E	248	3	279	23	protection_domain thermostat_mt_mmm_mmm_MON Monitor domain_6 - thermostat_mt_mmm_mmm_MON.elf
+E	250	5	275	25	protection_domain thermostat_mt_mmm_mmm Thread domain_6 1 thermostat_mt_mmm_mmm.elf
+E	252	7	256	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_interface_failure_1_Memory_Region 0x10_000_000 r interface_failure_queue_1
+E	257	7	261	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x10_002_000 rw monitor_mode_queue_1
+E	262	7	266	9	map Isolette_Single_Sensor_Instance_thermostat_mt_dmf_dmf_internal_failure_1_Memory_Region 0x10_004_000 r internal_failure_queue_1
+E	267	7	271	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_006_000 r current_tempWstatus_queue_1
+E	250	5	275	25	end of protection_domain thermostat_mt_mmm_mmm
+E	248	3	279	23	end of protection_domain thermostat_mt_mmm_mmm_MON
+E	281	3	297	23	protection_domain thermostat_mt_dmf_dmf_MON Monitor domain_4 - thermostat_mt_dmf_dmf_MON.elf
+E	283	5	293	25	protection_domain thermostat_mt_dmf_dmf Thread domain_4 1 thermostat_mt_dmf_dmf.elf
+E	285	7	289	9	map Isolette_Single_Sensor_Instance_thermostat_mt_dmf_dmf_internal_failure_1_Memory_Region 0x10_000_000 rw internal_failure_queue_1
+E	283	5	293	25	end of protection_domain thermostat_mt_dmf_dmf
+E	281	3	297	23	end of protection_domain thermostat_mt_dmf_dmf_MON
+E	299	3	350	23	protection_domain operator_interface_oip_oit_MON Monitor domain_2 - operator_interface_oip_oit_MON.elf
+E	301	5	346	25	protection_domain operator_interface_oip_oit Thread domain_2 1 operator_interface_oip_oit.elf
+E	303	7	307	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_displayed_temp_1_Memory_Region 0x10_000_000 r display_temperature_queue_1
+E	308	7	312	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_regulator_status_1_Memory_Region 0x10_002_000 r regulator_status_queue_1
+E	313	7	317	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_monitor_status_1_Memory_Region 0x10_004_000 r monitor_status_queue_1
+E	318	7	322	9	map Isolette_Single_Sensor_Instance_thermostat_mt_ma_ma_alarm_control_1_Memory_Region 0x10_006_000 r alarm_control_queue_1
+E	323	7	327	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_desired_tempWstatus_1_Memory_Region 0x10_008_000 rw lower_desired_tempWstatus_queue_1
+E	328	7	332	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_desired_tempWstatus_1_Memory_Region 0x10_00A_000 rw upper_desired_tempWstatus_queue_1
+E	333	7	337	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_alarm_tempWstatus_1_Memory_Region 0x10_00C_000 rw lower_alarm_tempWstatus_queue_1
+E	338	7	342	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_alarm_tempWstatus_1_Memory_Region 0x10_00E_000 rw upper_alarm_tempWstatus_queue_1
+E	301	5	346	25	end of protection_domain operator_interface_oip_oit
+E	299	3	350	23	end of protection_domain operator_interface_oip_oit_MON
+E	352	3	373	23	protection_domain temperature_sensor_cpi_thermostat_MON Monitor domain_3 - temperature_sensor_cpi_thermostat_MON.elf
+E	354	5	369	25	protection_domain temperature_sensor_cpi_thermostat Thread domain_3 1 temperature_sensor_cpi_thermostat.elf
+E	356	7	360	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_000_000 rw current_tempWstatus_queue_1
+E	361	7	365	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_air_1_Memory_Region 0x10_002_000 r air_queue_1
+E	354	5	369	25	end of protection_domain temperature_sensor_cpi_thermostat
+E	352	3	373	23	end of protection_domain temperature_sensor_cpi_thermostat_MON
+E	375	3	396	23	protection_domain heat_source_cpi_heat_controller_MON Monitor domain_12 - heat_source_cpi_heat_controller_MON.elf
+E	377	5	392	25	protection_domain heat_source_cpi_heat_controller Thread domain_12 1 heat_source_cpi_heat_controller.elf
+E	379	7	383	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mhs_mhs_heat_control_1_Memory_Region 0x10_000_000 r heat_control_queue_1
+E	384	7	388	9	map Isolette_Single_Sensor_Instance_heat_source_cpi_heat_controller_heat_out_1_Memory_Region 0x10_002_000 rw heat_out_queue_1
+E	377	5	392	25	end of protection_domain heat_source_cpi_heat_controller
+E	375	3	396	23	end of protection_domain heat_source_cpi_heat_controller_MON
+E	398	3	403	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	398	3	403	23	end of protection_domain pacer
+E	405	3	406	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_upper_desired_temp_1_Memory_Region 0x1_000
+E	408	3	409	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_lower_desired_temp_1_Memory_Region 0x1_000
+E	411	3	412	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_displayed_temp_1_Memory_Region 0x1_000
+E	414	3	415	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_regulator_status_1_Memory_Region 0x1_000
+E	417	3	418	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_interface_failure_1_Memory_Region 0x1_000
+E	420	3	421	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mhs_mhs_heat_control_1_Memory_Region 0x1_000
+E	423	3	424	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x1_000
+E	426	3	427	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_drf_drf_internal_failure_1_Memory_Region 0x1_000
+E	429	3	430	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_upper_alarm_temp_1_Memory_Region 0x1_000
+E	432	3	433	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_lower_alarm_temp_1_Memory_Region 0x1_000
+E	435	3	436	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_monitor_status_1_Memory_Region 0x1_000
+E	438	3	439	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_interface_failure_1_Memory_Region 0x1_000
+E	441	3	442	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_ma_ma_alarm_control_1_Memory_Region 0x1_000
+E	444	3	445	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x1_000
+E	447	3	448	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_dmf_dmf_internal_failure_1_Memory_Region 0x1_000
+E	450	3	451	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_desired_tempWstatus_1_Memory_Region 0x1_000
+E	453	3	454	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_desired_tempWstatus_1_Memory_Region 0x1_000
+E	456	3	457	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_alarm_tempWstatus_1_Memory_Region 0x1_000
+E	459	3	460	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_alarm_tempWstatus_1_Memory_Region 0x1_000
+E	462	3	463	35	memory_region Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x1_000
+E	465	3	466	35	memory_region Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_air_1_Memory_Region 0x1_000
+E	468	3	469	35	memory_region Isolette_Single_Sensor_Instance_heat_source_cpi_heat_controller_heat_out_1_Memory_Region 0x1_000
+E	471	3	474	13	channel
+E	472	5	472	31	end pacer 61
+E	473	5	473	51	end thermostat_rt_mri_mri_MON 61
+E	476	3	479	13	channel
+E	477	5	477	51	end thermostat_rt_mri_mri_MON 60
+E	478	5	478	47	end thermostat_rt_mri_mri 60
+E	481	3	484	13	channel
+E	482	5	482	31	end pacer 59
+E	483	5	483	51	end thermostat_rt_mhs_mhs_MON 59
+E	486	3	489	13	channel
+E	487	5	487	51	end thermostat_rt_mhs_mhs_MON 58
+E	488	5	488	47	end thermostat_rt_mhs_mhs 58
+E	491	3	494	13	channel
+E	492	5	492	31	end pacer 57
+E	493	5	493	51	end thermostat_rt_mrm_mrm_MON 57
+E	496	3	499	13	channel
+E	497	5	497	51	end thermostat_rt_mrm_mrm_MON 56
+E	498	5	498	47	end thermostat_rt_mrm_mrm 56
+E	501	3	504	13	channel
+E	502	5	502	31	end pacer 55
+E	503	5	503	51	end thermostat_rt_drf_drf_MON 55
+E	506	3	509	13	channel
+E	507	5	507	51	end thermostat_rt_drf_drf_MON 54
+E	508	5	508	47	end thermostat_rt_drf_drf 54
+E	511	3	514	13	channel
+E	512	5	512	31	end pacer 53
+E	513	5	513	51	end thermostat_mt_mmi_mmi_MON 53
+E	516	3	519	13	channel
+E	517	5	517	51	end thermostat_mt_mmi_mmi_MON 52
+E	518	5	518	47	end thermostat_mt_mmi_mmi 52
+E	521	3	524	13	channel
+E	522	5	522	31	end pacer 51
+E	523	5	523	49	end thermostat_mt_ma_ma_MON 51
+E	526	3	529	13	channel
+E	527	5	527	49	end thermostat_mt_ma_ma_MON 50
+E	528	5	528	45	end thermostat_mt_ma_ma 50
+E	531	3	534	13	channel
+E	532	5	532	31	end pacer 49
+E	533	5	533	51	end thermostat_mt_mmm_mmm_MON 49
+E	536	3	539	13	channel
+E	537	5	537	51	end thermostat_mt_mmm_mmm_MON 48
+E	538	5	538	47	end thermostat_mt_mmm_mmm 48
+E	541	3	544	13	channel
+E	542	5	542	31	end pacer 47
+E	543	5	543	51	end thermostat_mt_dmf_dmf_MON 47
+E	546	3	549	13	channel
+E	547	5	547	51	end thermostat_mt_dmf_dmf_MON 46
+E	548	5	548	47	end thermostat_mt_dmf_dmf 46
+E	551	3	554	13	channel
+E	552	5	552	31	end pacer 45
+E	553	5	553	56	end operator_interface_oip_oit_MON 45
+E	556	3	559	13	channel
+E	557	5	557	56	end operator_interface_oip_oit_MON 44
+E	558	5	558	52	end operator_interface_oip_oit 44
+E	561	3	564	13	channel
+E	562	5	562	31	end pacer 43
+E	563	5	563	63	end temperature_sensor_cpi_thermostat_MON 43
+E	566	3	569	13	channel
+E	567	5	567	63	end temperature_sensor_cpi_thermostat_MON 42
+E	568	5	568	59	end temperature_sensor_cpi_thermostat 42
+E	571	3	574	13	channel
+E	572	5	572	31	end pacer 41
+E	573	5	573	61	end heat_source_cpi_heat_controller_MON 41
+E	576	3	579	13	channel
+E	577	5	577	61	end heat_source_cpi_heat_controller_MON 40
+E	578	5	578	57	end heat_source_cpi_heat_controller 40
+# 776d8cee58fe8a20-b26eb014	microkit.system	read
+E	2	1	140	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	31	23	protection_domain ArduPilot_ArduPilot_MON Monitor domain_4 - ArduPilot_ArduPilot_MON.elf
+E	12	5	27	25	protection_domain ArduPilot_ArduPilot Thread domain_4 1 ArduPilot_ArduPilot.elf
+E	14	7	18	9	map seL4_Impl_Instance_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 rw EthernetFramesTx_queue_1
+E	19	7	23	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 r EthernetFramesRx_queue_1
+E	12	5	27	25	end of protection_domain ArduPilot_ArduPilot
+E	10	3	31	23	end of protection_domain ArduPilot_ArduPilot_MON
+E	33	3	64	23	protection_domain Firewall_Firewall_MON Monitor domain_3 - Firewall_Firewall_MON.elf
+E	35	5	60	25	protection_domain Firewall_Firewall Thread domain_3 1 Firewall_Firewall.elf
+E	37	7	41	9	map seL4_Impl_Instance_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 r EthernetFramesTxIn_queue_1
+E	42	7	46	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 rw EthernetFramesRxOut_queue_1
+E	47	7	51	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_004_000 rw EthernetFramesTxOut_queue_1
+E	52	7	56	9	map seL4_Impl_Instance_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_006_000 r EthernetFramesRxIn_queue_1
+E	35	5	60	25	end of protection_domain Firewall_Firewall
+E	33	3	64	23	end of protection_domain Firewall_Firewall_MON
+E	66	3	87	23	protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver_MON Monitor domain_2 - LowLevelEthernetDriver_LowLevelEthernetDriver_MON.elf
+E	68	5	83	25	protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver Thread domain_2 1 LowLevelEthernetDriver_LowLevelEthernetDriver.elf
+E	70	7	74	9	map seL4_Impl_Instance_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_000_000 r EthernetFramesTx_queue_1
+E	75	7	79	9	map seL4_Impl_Instance_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_002_000 rw EthernetFramesRx_queue_1
+E	68	5	83	25	end of protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver
+E	66	3	87	23	end of protection_domain LowLevelEthernetDriver_LowLevelEthernetDriver_MON
+E	89	3	94	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	89	3	94	23	end of protection_domain pacer
+E	96	3	97	35	memory_region seL4_Impl_Instance_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x1_000
+E	99	3	100	35	memory_region seL4_Impl_Instance_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x1_000
+E	102	3	103	35	memory_region seL4_Impl_Instance_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x1_000
+E	105	3	106	35	memory_region seL4_Impl_Instance_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x1_000
+E	108	3	111	13	channel
+E	109	5	109	31	end pacer 61
+E	110	5	110	49	end ArduPilot_ArduPilot_MON 61
+E	113	3	116	13	channel
+E	114	5	114	49	end ArduPilot_ArduPilot_MON 60
+E	115	5	115	45	end ArduPilot_ArduPilot 60
+E	118	3	121	13	channel
+E	119	5	119	31	end pacer 59
+E	120	5	120	47	end Firewall_Firewall_MON 59
+E	123	3	126	13	channel
+E	124	5	124	47	end Firewall_Firewall_MON 58
+E	125	5	125	43	end Firewall_Firewall 58
+E	128	3	131	13	channel
+E	129	5	129	31	end pacer 57
+E	130	5	130	75	end LowLevelEthernetDriver_LowLevelEthernetDriver_MON 57
+E	133	3	136	13	channel
+E	134	5	134	75	end LowLevelEthernetDriver_LowLevelEthernetDriver_MON 56
+E	135	5	135	71	end LowLevelEthernetDriver_LowLevelEthernetDriver 56
+# 80af2e39ed91de63-38217205	monitor.microkit.system	read
+E	2	1	196	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	51	23	protection_domain producer_producer_MON Monitor domain_2 - producer_producer_MON.elf
+E	12	5	47	25	protection_domain producer_producer Thread domain_2 1 producer_producer.elf
+E	14	7	18	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_DataPort_1_Memory_Region 0x10_000_000 rw p_myArrayInt32_DataPort_queue_1
+E	19	7	23	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_DataPort_1_Memory_Region 0x10_002_000 rw p_myArrayStruct_DataPort_queue_1
+E	24	7	28	9	map Sys_i_Instance_producer_producer_p_myStructArray_DataPort_1_Memory_Region 0x10_004_000 rw p_myStructArray_DataPort_queue_1
+E	29	7	33	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_EventDataPort_1_Memory_Region 0x10_006_000 rw p_myArrayInt32_EventDataPort_queue_1
+E	34	7	38	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_EventDataPort_1_Memory_Region 0x10_008_000 rw p_myArrayStruct_EventDataPort_queue_1
+E	39	7	43	9	map Sys_i_Instance_producer_producer_p_myStructArray_EventDataPort_1_Memory_Region 0x10_00A_000 rw p_myStructArray_EventDataPort_queue_1
+E	12	5	47	25	end of protection_domain producer_producer
+E	10	3	51	23	end of protection_domain producer_producer_MON
+E	53	3	94	23	protection_domain consumer_consumer_MON Monitor domain_3 - consumer_consumer_MON.elf
+E	55	5	90	25	protection_domain consumer_consumer Thread domain_3 1 consumer_consumer.elf
+E	57	7	61	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_DataPort_1_Memory_Region 0x10_000_000 r c_myArrayInt32_DataPort_queue_1
+E	62	7	66	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_DataPort_1_Memory_Region 0x10_002_000 r c_myArrayStruct_DataPort_queue_1
+E	67	7	71	9	map Sys_i_Instance_producer_producer_p_myStructArray_DataPort_1_Memory_Region 0x10_004_000 r c_myStructArray_DataPort_queue_1
+E	72	7	76	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_EventDataPort_1_Memory_Region 0x10_006_000 r c_myArrayInt32_EventDataPort_queue_1
+E	77	7	81	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_EventDataPort_1_Memory_Region 0x10_008_000 r c_myArrayStruct_EventDataPort_queue_1
+E	82	7	86	9	map Sys_i_Instance_producer_producer_p_myStructArray_EventDataPort_1_Memory_Region 0x10_00A_000 r c_myStructArray_EventDataPort_queue_1
+E	55	5	90	25	end of protection_domain consumer_consumer
+E	53	3	94	23	end of protection_domain consumer_consumer_MON
+E	96	3	137	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_4 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	98	5	133	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_4 1 domain_monitor_process_domain_monitor_thread.elf
+E	100	7	104	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_DataPort_1_Memory_Region 0x10_000_000 r producer_producer_p_myArrayInt32_DataPort_queue_1
+E	105	7	109	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_DataPort_1_Memory_Region 0x10_002_000 r producer_producer_p_myArrayStruct_DataPort_queue_1
+E	110	7	114	9	map Sys_i_Instance_producer_producer_p_myStructArray_DataPort_1_Memory_Region 0x10_004_000 r producer_producer_p_myStructArray_DataPort_queue_1
+E	115	7	119	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_EventDataPort_1_Memory_Region 0x10_006_000 r producer_producer_p_myArrayInt32_EventDataPort_queue_1
+E	120	7	124	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_EventDataPort_1_Memory_Region 0x10_008_000 r producer_producer_p_myArrayStruct_EventDataPort_queue_1
+E	125	7	129	9	map Sys_i_Instance_producer_producer_p_myStructArray_EventDataPort_1_Memory_Region 0x10_00A_000 r producer_producer_p_myStructArray_EventDataPort_queue_1
+E	98	5	133	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	96	3	137	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	139	3	144	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	139	3	144	23	end of protection_domain pacer
+E	146	3	147	35	memory_region Sys_i_Instance_producer_producer_p_myArrayInt32_DataPort_1_Memory_Region 0x1_000
+E	149	3	150	35	memory_region Sys_i_Instance_producer_producer_p_myArrayStruct_DataPort_1_Memory_Region 0x1_000
+E	152	3	153	35	memory_region Sys_i_Instance_producer_producer_p_myStructArray_DataPort_1_Memory_Region 0x1_000
+E	155	3	156	35	memory_region Sys_i_Instance_producer_producer_p_myArrayInt32_EventDataPort_1_Memory_Region 0x1_000
+E	158	3	159	35	memory_region Sys_i_Instance_producer_producer_p_myArrayStruct_EventDataPort_1_Memory_Region 0x1_000
+E	161	3	162	35	memory_region Sys_i_Instance_producer_producer_p_myStructArray_EventDataPort_1_Memory_Region 0x1_000
+E	164	3	167	13	channel
+E	165	5	165	31	end pacer 61
+E	166	5	166	47	end producer_producer_MON 61
+E	169	3	172	13	channel
+E	170	5	170	47	end producer_producer_MON 60
+E	171	5	171	43	end producer_producer 60
+E	174	3	177	13	channel
+E	175	5	175	31	end pacer 59
+E	176	5	176	47	end consumer_consumer_MON 59
+E	179	3	182	13	channel
+E	180	5	180	47	end consumer_consumer_MON 58
+E	181	5	181	43	end consumer_consumer 58
+E	184	3	187	13	channel
+E	185	5	185	31	end pacer 57
+E	186	5	186	74	end domain_monitor_process_domain_monitor_thread_MON 57
+E	189	3	192	13	channel
+E	190	5	190	74	end domain_monitor_process_domain_monitor_thread_MON 56
+E	191	5	191	70	end domain_monitor_process_domain_monitor_thread 56
+# 80ff7531c9184544-none	domains.system	rejected
+X	RuntimeException: Unexpected: domain_schedule
+# 82b962f71717ab4f-3ba341a9	microkit.system	read
+E	2	1	106	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	26	23	protection_domain producer_p_p_producer_MON Monitor domain_2 - producer_p_p_producer_MON.elf
+E	12	5	22	25	protection_domain producer_p_p_producer Thread domain_2 1 producer_p_p_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain producer_p_p_producer
+E	10	3	26	23	end of protection_domain producer_p_p_producer_MON
+E	28	3	44	23	protection_domain consumer_p_p_consumer_MON Monitor domain_3 - consumer_p_p_consumer_MON.elf
+E	30	5	40	25	protection_domain consumer_p_p_consumer Thread domain_3 1 consumer_p_p_consumer.elf
+E	32	7	36	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	30	5	40	25	end of protection_domain consumer_p_p_consumer
+E	28	3	44	23	end of protection_domain consumer_p_p_consumer_MON
+E	46	3	62	23	protection_domain consumer_p_s_consumer_MON Monitor domain_4 - consumer_p_s_consumer_MON.elf
+E	48	5	58	25	protection_domain consumer_p_s_consumer Thread domain_4 1 consumer_p_s_consumer.elf
+E	50	7	54	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	48	5	58	25	end of protection_domain consumer_p_s_consumer
+E	46	3	62	23	end of protection_domain consumer_p_s_consumer_MON
+E	64	3	69	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	64	3	69	23	end of protection_domain pacer
+E	71	3	72	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x1_000
+E	74	3	77	13	channel
+E	75	5	75	31	end pacer 61
+E	76	5	76	51	end producer_p_p_producer_MON 61
+E	79	3	82	13	channel
+E	80	5	80	51	end producer_p_p_producer_MON 60
+E	81	5	81	47	end producer_p_p_producer 60
+E	84	3	87	13	channel
+E	85	5	85	31	end pacer 59
+E	86	5	86	51	end consumer_p_p_consumer_MON 59
+E	89	3	92	13	channel
+E	90	5	90	51	end consumer_p_p_consumer_MON 58
+E	91	5	91	47	end consumer_p_p_consumer 58
+E	94	3	97	13	channel
+E	95	5	95	31	end pacer 57
+E	96	5	96	51	end consumer_p_s_consumer_MON 57
+E	99	3	102	13	channel
+E	100	5	100	51	end consumer_p_s_consumer_MON 56
+E	101	5	101	47	end consumer_p_s_consumer 56
+# 831390227f7d562d-c37f7b40	microkit.system	read
+E	2	1	78	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	26	23	protection_domain p_producer_MON Monitor domain_2 - p_producer_MON.elf
+E	12	5	22	25	protection_domain p_producer Thread domain_2 1 p_producer.elf
+E	14	7	18	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 rw value_queue_1
+E	12	5	22	25	end of protection_domain p_producer
+E	10	3	26	23	end of protection_domain p_producer_MON
+E	28	3	44	23	protection_domain c_consumer_MON Monitor domain_3 - c_consumer_MON.elf
+E	30	5	40	25	protection_domain c_consumer Thread domain_3 1 c_consumer.elf
+E	32	7	36	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 r value_queue_1
+E	30	5	40	25	end of protection_domain c_consumer
+E	28	3	44	23	end of protection_domain c_consumer_MON
+E	46	3	51	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	46	3	51	23	end of protection_domain pacer
+E	53	3	54	35	memory_region Top_i_Instance_p_producer_value_1_Memory_Region 0x1_000
+E	56	3	59	13	channel
+E	57	5	57	31	end pacer 61
+E	58	5	58	40	end p_producer_MON 61
+E	61	3	64	13	channel
+E	62	5	62	40	end p_producer_MON 60
+E	63	5	63	36	end p_producer 60
+E	66	3	69	13	channel
+E	67	5	67	31	end pacer 59
+E	68	5	68	40	end c_consumer_MON 59
+E	71	3	74	13	channel
+E	72	5	72	40	end c_consumer_MON 58
+E	73	5	73	36	end c_consumer 58
+# 87f532f3bbd6554a-a9806d11	microkit.system	read
+E	2	1	30	10	system
+E	3	3	3	46	domain_schedule microkit.schedule.xml
+E	4	3	16	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	6	5	15	25	protection_domain a Thread domain_1 1 a.elf
+E	8	7	8	81	map mr_1 0x10_000_000 rw p_queue_1
+E	9	7	12	9	map mr_2 0x10_002_000 r -
+E	13	30	13	30	irq 33 2
+E	13	30	13	53	irq 34 3
+E	6	5	15	25	end of protection_domain a
+E	4	3	16	23	end of protection_domain a_MON
+E	17	3	23	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	19	5	22	23	virtual_machine vm
+E	20	7	20	22	vcpu 0
+E	21	7	21	49	map guest 0x0 rwx -
+E	17	3	23	23	end of protection_domain pacer
+E	24	3	24	47	memory_region mr_1 0x1_000
+E	25	3	25	47	memory_region mr_2 0x2_000
+E	26	3	29	13	channel
+E	27	5	27	26	end a 0
+E	28	5	28	30	end pacer 1
+A	legacy: same-line tag	1
+# 889b38c7747b2a31-none	dataport.system	rejected
+X	NoSuchElementException: key not found: domain
+# 8db61f8eb9aa35fc-a9806d11	microkit.system	rejected
+X	RuntimeException: Unexpected: extra
+# 9004241b33272e0b-35607f8e	microkit.system	read
+E	2	1	100	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	31	23	protection_domain producer_producer_MON Monitor domain_2 - producer_producer_MON.elf
+E	12	5	27	25	protection_domain producer_producer Thread domain_2 1 producer_producer.elf
+E	14	7	18	9	map Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x10_000_000 rw myStructArray_queue_1
+E	19	7	23	9	map Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x10_002_000 rw MyArrayStruct_queue_1
+E	12	5	27	25	end of protection_domain producer_producer
+E	10	3	31	23	end of protection_domain producer_producer_MON
+E	33	3	59	23	protection_domain consumer_consumer_MON Monitor domain_3 - consumer_consumer_MON.elf
+E	35	5	55	25	protection_domain consumer_consumer Thread domain_3 1 consumer_consumer.elf
+E	37	7	41	9	map Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x10_000_000 r myStructArray_queue_1
+E	42	7	46	9	map Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x10_002_000 r MyArrayStruct_queue_1
+E	47	7	51	9	map Sys_i_Instance_consumer_consumer_MyArrayInt32_1_Memory_Region 0x10_004_000 r MyArrayInt32_queue_1
+E	35	5	55	25	end of protection_domain consumer_consumer
+E	33	3	59	23	end of protection_domain consumer_consumer_MON
+E	61	3	66	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	61	3	66	23	end of protection_domain pacer
+E	68	3	69	35	memory_region Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x1_000
+E	71	3	72	35	memory_region Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x1_000
+E	74	3	75	35	memory_region Sys_i_Instance_consumer_consumer_MyArrayInt32_1_Memory_Region 0x1_000
+E	77	3	80	13	channel
+E	78	5	78	31	end pacer 61
+E	79	5	79	47	end producer_producer_MON 61
+E	82	3	85	13	channel
+E	83	5	83	47	end producer_producer_MON 60
+E	84	5	84	43	end producer_producer 60
+E	87	3	90	13	channel
+E	88	5	88	31	end pacer 59
+E	89	5	89	47	end consumer_consumer_MON 59
+E	92	3	95	13	channel
+E	93	5	93	47	end consumer_consumer_MON 58
+E	94	5	94	43	end consumer_consumer 58
+# 93620a17a81c1a8c-35607f8e	microkit.system	read
+E	2	1	273	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	101	23	protection_domain producer_producer_MON Monitor domain_2 - producer_producer_MON.elf
+E	12	5	97	25	protection_domain producer_producer Thread domain_2 1 producer_producer.elf
+E	14	7	18	9	map Sys_i_Instance_producer_producer_myBoolean_1_Memory_Region 0x10_000_000 rw myBoolean_queue_1
+E	19	7	23	9	map Sys_i_Instance_producer_producer_myCharacter_1_Memory_Region 0x10_002_000 rw myCharacter_queue_1
+E	24	7	28	9	map Sys_i_Instance_producer_producer_myString_1_Memory_Region 0x10_004_000 rw myString_queue_1
+E	29	7	33	9	map Sys_i_Instance_producer_producer_myInt8_1_Memory_Region 0x10_006_000 rw myInt8_queue_1
+E	34	7	38	9	map Sys_i_Instance_producer_producer_myInt16_1_Memory_Region 0x10_008_000 rw myInt16_queue_1
+E	39	7	43	9	map Sys_i_Instance_producer_producer_myInt32_1_Memory_Region 0x10_00A_000 rw myInt32_queue_1
+E	44	7	48	9	map Sys_i_Instance_producer_producer_myInt64_1_Memory_Region 0x10_00C_000 rw myInt64_queue_1
+E	49	7	53	9	map Sys_i_Instance_producer_producer_myUInt8_1_Memory_Region 0x10_00E_000 rw myUInt8_queue_1
+E	54	7	58	9	map Sys_i_Instance_producer_producer_myUInt16_1_Memory_Region 0x10_010_000 rw myUInt16_queue_1
+E	59	7	63	9	map Sys_i_Instance_producer_producer_myUInt32_1_Memory_Region 0x10_012_000 rw myUInt32_queue_1
+E	64	7	68	9	map Sys_i_Instance_producer_producer_myUInt64_1_Memory_Region 0x10_014_000 rw myUInt64_queue_1
+E	69	7	73	9	map Sys_i_Instance_producer_producer_myFloat32_1_Memory_Region 0x10_016_000 rw myFloat32_queue_1
+E	74	7	78	9	map Sys_i_Instance_producer_producer_myFloat64_1_Memory_Region 0x10_018_000 rw myFloat64_queue_1
+E	79	7	83	9	map Sys_i_Instance_producer_producer_myEnum_1_Memory_Region 0x10_01A_000 rw myEnum_queue_1
+E	84	7	88	9	map Sys_i_Instance_producer_producer_myStruct_1_Memory_Region 0x10_01C_000 rw myStruct_queue_1
+E	89	7	93	9	map Sys_i_Instance_producer_producer_myArray1_1_Memory_Region 0x10_01E_000 rw myArray1_queue_1
+E	12	5	97	25	end of protection_domain producer_producer
+E	10	3	101	23	end of protection_domain producer_producer_MON
+E	103	3	194	23	protection_domain consumer_consumer_MON Monitor domain_3 - consumer_consumer_MON.elf
+E	105	5	190	25	protection_domain consumer_consumer Thread domain_3 1 consumer_consumer.elf
+E	107	7	111	9	map Sys_i_Instance_producer_producer_myBoolean_1_Memory_Region 0x10_000_000 r myBoolean_queue_1
+E	112	7	116	9	map Sys_i_Instance_producer_producer_myCharacter_1_Memory_Region 0x10_002_000 r myCharacter_queue_1
+E	117	7	121	9	map Sys_i_Instance_producer_producer_myString_1_Memory_Region 0x10_004_000 r myString_queue_1
+E	122	7	126	9	map Sys_i_Instance_producer_producer_myInt8_1_Memory_Region 0x10_006_000 r myInt8_queue_1
+E	127	7	131	9	map Sys_i_Instance_producer_producer_myInt16_1_Memory_Region 0x10_008_000 r myInt16_queue_1
+E	132	7	136	9	map Sys_i_Instance_producer_producer_myInt32_1_Memory_Region 0x10_00A_000 r myInt32_queue_1
+E	137	7	141	9	map Sys_i_Instance_producer_producer_myInt64_1_Memory_Region 0x10_00C_000 r myInt64_queue_1
+E	142	7	146	9	map Sys_i_Instance_producer_producer_myUInt8_1_Memory_Region 0x10_00E_000 r myUInt8_queue_1
+E	147	7	151	9	map Sys_i_Instance_producer_producer_myUInt16_1_Memory_Region 0x10_010_000 r myUInt16_queue_1
+E	152	7	156	9	map Sys_i_Instance_producer_producer_myUInt32_1_Memory_Region 0x10_012_000 r myUInt32_queue_1
+E	157	7	161	9	map Sys_i_Instance_producer_producer_myUInt64_1_Memory_Region 0x10_014_000 r myUInt64_queue_1
+E	162	7	166	9	map Sys_i_Instance_producer_producer_myFloat32_1_Memory_Region 0x10_016_000 r myFloat32_queue_1
+E	167	7	171	9	map Sys_i_Instance_producer_producer_myFloat64_1_Memory_Region 0x10_018_000 r myFloat64_queue_1
+E	172	7	176	9	map Sys_i_Instance_producer_producer_myEnum_1_Memory_Region 0x10_01A_000 r myEnum_queue_1
+E	177	7	181	9	map Sys_i_Instance_producer_producer_myStruct_1_Memory_Region 0x10_01C_000 r myStruct_queue_1
+E	182	7	186	9	map Sys_i_Instance_producer_producer_myArray1_1_Memory_Region 0x10_01E_000 r myArray1_queue_1
+E	105	5	190	25	end of protection_domain consumer_consumer
+E	103	3	194	23	end of protection_domain consumer_consumer_MON
+E	196	3	201	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	196	3	201	23	end of protection_domain pacer
+E	203	3	204	35	memory_region Sys_i_Instance_producer_producer_myBoolean_1_Memory_Region 0x1_000
+E	206	3	207	35	memory_region Sys_i_Instance_producer_producer_myCharacter_1_Memory_Region 0x1_000
+E	209	3	210	35	memory_region Sys_i_Instance_producer_producer_myString_1_Memory_Region 0x1_000
+E	212	3	213	35	memory_region Sys_i_Instance_producer_producer_myInt8_1_Memory_Region 0x1_000
+E	215	3	216	35	memory_region Sys_i_Instance_producer_producer_myInt16_1_Memory_Region 0x1_000
+E	218	3	219	35	memory_region Sys_i_Instance_producer_producer_myInt32_1_Memory_Region 0x1_000
+E	221	3	222	35	memory_region Sys_i_Instance_producer_producer_myInt64_1_Memory_Region 0x1_000
+E	224	3	225	35	memory_region Sys_i_Instance_producer_producer_myUInt8_1_Memory_Region 0x1_000
+E	227	3	228	35	memory_region Sys_i_Instance_producer_producer_myUInt16_1_Memory_Region 0x1_000
+E	230	3	231	35	memory_region Sys_i_Instance_producer_producer_myUInt32_1_Memory_Region 0x1_000
+E	233	3	234	35	memory_region Sys_i_Instance_producer_producer_myUInt64_1_Memory_Region 0x1_000
+E	236	3	237	35	memory_region Sys_i_Instance_producer_producer_myFloat32_1_Memory_Region 0x1_000
+E	239	3	240	35	memory_region Sys_i_Instance_producer_producer_myFloat64_1_Memory_Region 0x1_000
+E	242	3	243	35	memory_region Sys_i_Instance_producer_producer_myEnum_1_Memory_Region 0x1_000
+E	245	3	246	35	memory_region Sys_i_Instance_producer_producer_myStruct_1_Memory_Region 0x1_000
+E	248	3	249	35	memory_region Sys_i_Instance_producer_producer_myArray1_1_Memory_Region 0x1_000
+E	251	3	254	13	channel
+E	252	5	252	31	end pacer 61
+E	253	5	253	47	end producer_producer_MON 61
+E	256	3	259	13	channel
+E	257	5	257	47	end producer_producer_MON 60
+E	258	5	258	43	end producer_producer 60
+E	261	3	264	13	channel
+E	262	5	262	31	end pacer 59
+E	263	5	263	47	end consumer_consumer_MON 59
+E	266	3	269	13	channel
+E	267	5	267	47	end consumer_consumer_MON 58
+E	268	5	268	43	end consumer_consumer 58
+# 9bf249961c6b585d-35607f8e	microkit.system	read
+E	2	1	143	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	51	23	protection_domain producer_producer_MON Monitor domain_2 - producer_producer_MON.elf
+E	12	5	47	25	protection_domain producer_producer Thread domain_2 1 producer_producer.elf
+E	14	7	18	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_DataPort_1_Memory_Region 0x10_000_000 rw p_myArrayInt32_DataPort_queue_1
+E	19	7	23	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_DataPort_1_Memory_Region 0x10_002_000 rw p_myArrayStruct_DataPort_queue_1
+E	24	7	28	9	map Sys_i_Instance_producer_producer_p_myStructArray_DataPort_1_Memory_Region 0x10_004_000 rw p_myStructArray_DataPort_queue_1
+E	29	7	33	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_EventDataPort_1_Memory_Region 0x10_006_000 rw p_myArrayInt32_EventDataPort_queue_1
+E	34	7	38	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_EventDataPort_1_Memory_Region 0x10_008_000 rw p_myArrayStruct_EventDataPort_queue_1
+E	39	7	43	9	map Sys_i_Instance_producer_producer_p_myStructArray_EventDataPort_1_Memory_Region 0x10_00A_000 rw p_myStructArray_EventDataPort_queue_1
+E	12	5	47	25	end of protection_domain producer_producer
+E	10	3	51	23	end of protection_domain producer_producer_MON
+E	53	3	94	23	protection_domain consumer_consumer_MON Monitor domain_3 - consumer_consumer_MON.elf
+E	55	5	90	25	protection_domain consumer_consumer Thread domain_3 1 consumer_consumer.elf
+E	57	7	61	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_DataPort_1_Memory_Region 0x10_000_000 r c_myArrayInt32_DataPort_queue_1
+E	62	7	66	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_DataPort_1_Memory_Region 0x10_002_000 r c_myArrayStruct_DataPort_queue_1
+E	67	7	71	9	map Sys_i_Instance_producer_producer_p_myStructArray_DataPort_1_Memory_Region 0x10_004_000 r c_myStructArray_DataPort_queue_1
+E	72	7	76	9	map Sys_i_Instance_producer_producer_p_myArrayInt32_EventDataPort_1_Memory_Region 0x10_006_000 r c_myArrayInt32_EventDataPort_queue_1
+E	77	7	81	9	map Sys_i_Instance_producer_producer_p_myArrayStruct_EventDataPort_1_Memory_Region 0x10_008_000 r c_myArrayStruct_EventDataPort_queue_1
+E	82	7	86	9	map Sys_i_Instance_producer_producer_p_myStructArray_EventDataPort_1_Memory_Region 0x10_00A_000 r c_myStructArray_EventDataPort_queue_1
+E	55	5	90	25	end of protection_domain consumer_consumer
+E	53	3	94	23	end of protection_domain consumer_consumer_MON
+E	96	3	101	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	96	3	101	23	end of protection_domain pacer
+E	103	3	104	35	memory_region Sys_i_Instance_producer_producer_p_myArrayInt32_DataPort_1_Memory_Region 0x1_000
+E	106	3	107	35	memory_region Sys_i_Instance_producer_producer_p_myArrayStruct_DataPort_1_Memory_Region 0x1_000
+E	109	3	110	35	memory_region Sys_i_Instance_producer_producer_p_myStructArray_DataPort_1_Memory_Region 0x1_000
+E	112	3	113	35	memory_region Sys_i_Instance_producer_producer_p_myArrayInt32_EventDataPort_1_Memory_Region 0x1_000
+E	115	3	116	35	memory_region Sys_i_Instance_producer_producer_p_myArrayStruct_EventDataPort_1_Memory_Region 0x1_000
+E	118	3	119	35	memory_region Sys_i_Instance_producer_producer_p_myStructArray_EventDataPort_1_Memory_Region 0x1_000
+E	121	3	124	13	channel
+E	122	5	122	31	end pacer 61
+E	123	5	123	47	end producer_producer_MON 61
+E	126	3	129	13	channel
+E	127	5	127	47	end producer_producer_MON 60
+E	128	5	128	43	end producer_producer 60
+E	131	3	134	13	channel
+E	132	5	132	31	end pacer 59
+E	133	5	133	47	end consumer_consumer_MON 59
+E	136	3	139	13	channel
+E	137	5	137	47	end consumer_consumer_MON 58
+E	138	5	138	43	end consumer_consumer 58
+# a12134ce95146259-20a4d5f5	monitor.microkit.system	read
+E	2	1	716	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	66	23	protection_domain thermostat_rt_mri_mri_MON Monitor domain_9 - thermostat_rt_mri_mri_MON.elf
+E	12	5	62	25	protection_domain thermostat_rt_mri_mri Thread domain_9 1 thermostat_rt_mri_mri.elf
+E	14	7	18	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_upper_desired_temp_1_Memory_Region 0x10_000_000 rw upper_desired_temp_queue_1
+E	19	7	23	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_lower_desired_temp_1_Memory_Region 0x10_002_000 rw lower_desired_temp_queue_1
+E	24	7	28	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_displayed_temp_1_Memory_Region 0x10_004_000 rw displayed_temp_queue_1
+E	29	7	33	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_regulator_status_1_Memory_Region 0x10_006_000 rw regulator_status_queue_1
+E	34	7	38	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_interface_failure_1_Memory_Region 0x10_008_000 rw interface_failure_queue_1
+E	39	7	43	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x10_00A_000 r regulator_mode_queue_1
+E	44	7	48	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_desired_tempWstatus_1_Memory_Region 0x10_00C_000 r lower_desired_tempWstatus_queue_1
+E	49	7	53	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_desired_tempWstatus_1_Memory_Region 0x10_00E_000 r upper_desired_tempWstatus_queue_1
+E	54	7	58	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_010_000 r current_tempWstatus_queue_1
+E	12	5	62	25	end of protection_domain thermostat_rt_mri_mri
+E	10	3	66	23	end of protection_domain thermostat_rt_mri_mri_MON
+E	68	3	104	23	protection_domain thermostat_rt_mhs_mhs_MON Monitor domain_11 - thermostat_rt_mhs_mhs_MON.elf
+E	70	5	100	25	protection_domain thermostat_rt_mhs_mhs Thread domain_11 1 thermostat_rt_mhs_mhs.elf
+E	72	7	76	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_upper_desired_temp_1_Memory_Region 0x10_000_000 r upper_desired_temp_queue_1
+E	77	7	81	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_lower_desired_temp_1_Memory_Region 0x10_002_000 r lower_desired_temp_queue_1
+E	82	7	86	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mhs_mhs_heat_control_1_Memory_Region 0x10_004_000 rw heat_control_queue_1
+E	87	7	91	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x10_006_000 r regulator_mode_queue_1
+E	92	7	96	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_008_000 r current_tempWstatus_queue_1
+E	70	5	100	25	end of protection_domain thermostat_rt_mhs_mhs
+E	68	3	104	23	end of protection_domain thermostat_rt_mhs_mhs_MON
+E	106	3	137	23	protection_domain thermostat_rt_mrm_mrm_MON Monitor domain_10 - thermostat_rt_mrm_mrm_MON.elf
+E	108	5	133	25	protection_domain thermostat_rt_mrm_mrm Thread domain_10 1 thermostat_rt_mrm_mrm.elf
+E	110	7	114	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_interface_failure_1_Memory_Region 0x10_000_000 r interface_failure_queue_1
+E	115	7	119	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x10_002_000 rw regulator_mode_queue_1
+E	120	7	124	9	map Isolette_Single_Sensor_Instance_thermostat_rt_drf_drf_internal_failure_1_Memory_Region 0x10_004_000 r internal_failure_queue_1
+E	125	7	129	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_006_000 r current_tempWstatus_queue_1
+E	108	5	133	25	end of protection_domain thermostat_rt_mrm_mrm
+E	106	3	137	23	end of protection_domain thermostat_rt_mrm_mrm_MON
+E	139	3	155	23	protection_domain thermostat_rt_drf_drf_MON Monitor domain_8 - thermostat_rt_drf_drf_MON.elf
+E	141	5	151	25	protection_domain thermostat_rt_drf_drf Thread domain_8 1 thermostat_rt_drf_drf.elf
+E	143	7	147	9	map Isolette_Single_Sensor_Instance_thermostat_rt_drf_drf_internal_failure_1_Memory_Region 0x10_000_000 rw internal_failure_queue_1
+E	141	5	151	25	end of protection_domain thermostat_rt_drf_drf
+E	139	3	155	23	end of protection_domain thermostat_rt_drf_drf_MON
+E	157	3	208	23	protection_domain thermostat_mt_mmi_mmi_MON Monitor domain_5 - thermostat_mt_mmi_mmi_MON.elf
+E	159	5	204	25	protection_domain thermostat_mt_mmi_mmi Thread domain_5 1 thermostat_mt_mmi_mmi.elf
+E	161	7	165	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_upper_alarm_temp_1_Memory_Region 0x10_000_000 rw upper_alarm_temp_queue_1
+E	166	7	170	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_lower_alarm_temp_1_Memory_Region 0x10_002_000 rw lower_alarm_temp_queue_1
+E	171	7	175	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_monitor_status_1_Memory_Region 0x10_004_000 rw monitor_status_queue_1
+E	176	7	180	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_interface_failure_1_Memory_Region 0x10_006_000 rw interface_failure_queue_1
+E	181	7	185	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x10_008_000 r monitor_mode_queue_1
+E	186	7	190	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_alarm_tempWstatus_1_Memory_Region 0x10_00A_000 r lower_alarm_tempWstatus_queue_1
+E	191	7	195	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_alarm_tempWstatus_1_Memory_Region 0x10_00C_000 r upper_alarm_tempWstatus_queue_1
+E	196	7	200	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_00E_000 r current_tempWstatus_queue_1
+E	159	5	204	25	end of protection_domain thermostat_mt_mmi_mmi
+E	157	3	208	23	end of protection_domain thermostat_mt_mmi_mmi_MON
+E	210	3	246	23	protection_domain thermostat_mt_ma_ma_MON Monitor domain_7 - thermostat_mt_ma_ma_MON.elf
+E	212	5	242	25	protection_domain thermostat_mt_ma_ma Thread domain_7 1 thermostat_mt_ma_ma.elf
+E	214	7	218	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_upper_alarm_temp_1_Memory_Region 0x10_000_000 r upper_alarm_temp_queue_1
+E	219	7	223	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_lower_alarm_temp_1_Memory_Region 0x10_002_000 r lower_alarm_temp_queue_1
+E	224	7	228	9	map Isolette_Single_Sensor_Instance_thermostat_mt_ma_ma_alarm_control_1_Memory_Region 0x10_004_000 rw alarm_control_queue_1
+E	229	7	233	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x10_006_000 r monitor_mode_queue_1
+E	234	7	238	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_008_000 r current_tempWstatus_queue_1
+E	212	5	242	25	end of protection_domain thermostat_mt_ma_ma
+E	210	3	246	23	end of protection_domain thermostat_mt_ma_ma_MON
+E	248	3	279	23	protection_domain thermostat_mt_mmm_mmm_MON Monitor domain_6 - thermostat_mt_mmm_mmm_MON.elf
+E	250	5	275	25	protection_domain thermostat_mt_mmm_mmm Thread domain_6 1 thermostat_mt_mmm_mmm.elf
+E	252	7	256	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_interface_failure_1_Memory_Region 0x10_000_000 r interface_failure_queue_1
+E	257	7	261	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x10_002_000 rw monitor_mode_queue_1
+E	262	7	266	9	map Isolette_Single_Sensor_Instance_thermostat_mt_dmf_dmf_internal_failure_1_Memory_Region 0x10_004_000 r internal_failure_queue_1
+E	267	7	271	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_006_000 r current_tempWstatus_queue_1
+E	250	5	275	25	end of protection_domain thermostat_mt_mmm_mmm
+E	248	3	279	23	end of protection_domain thermostat_mt_mmm_mmm_MON
+E	281	3	297	23	protection_domain thermostat_mt_dmf_dmf_MON Monitor domain_4 - thermostat_mt_dmf_dmf_MON.elf
+E	283	5	293	25	protection_domain thermostat_mt_dmf_dmf Thread domain_4 1 thermostat_mt_dmf_dmf.elf
+E	285	7	289	9	map Isolette_Single_Sensor_Instance_thermostat_mt_dmf_dmf_internal_failure_1_Memory_Region 0x10_000_000 rw internal_failure_queue_1
+E	283	5	293	25	end of protection_domain thermostat_mt_dmf_dmf
+E	281	3	297	23	end of protection_domain thermostat_mt_dmf_dmf_MON
+E	299	3	350	23	protection_domain operator_interface_oip_oit_MON Monitor domain_2 - operator_interface_oip_oit_MON.elf
+E	301	5	346	25	protection_domain operator_interface_oip_oit Thread domain_2 1 operator_interface_oip_oit.elf
+E	303	7	307	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_displayed_temp_1_Memory_Region 0x10_000_000 r display_temperature_queue_1
+E	308	7	312	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_regulator_status_1_Memory_Region 0x10_002_000 r regulator_status_queue_1
+E	313	7	317	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_monitor_status_1_Memory_Region 0x10_004_000 r monitor_status_queue_1
+E	318	7	322	9	map Isolette_Single_Sensor_Instance_thermostat_mt_ma_ma_alarm_control_1_Memory_Region 0x10_006_000 r alarm_control_queue_1
+E	323	7	327	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_desired_tempWstatus_1_Memory_Region 0x10_008_000 rw lower_desired_tempWstatus_queue_1
+E	328	7	332	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_desired_tempWstatus_1_Memory_Region 0x10_00A_000 rw upper_desired_tempWstatus_queue_1
+E	333	7	337	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_alarm_tempWstatus_1_Memory_Region 0x10_00C_000 rw lower_alarm_tempWstatus_queue_1
+E	338	7	342	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_alarm_tempWstatus_1_Memory_Region 0x10_00E_000 rw upper_alarm_tempWstatus_queue_1
+E	301	5	346	25	end of protection_domain operator_interface_oip_oit
+E	299	3	350	23	end of protection_domain operator_interface_oip_oit_MON
+E	352	3	373	23	protection_domain temperature_sensor_cpi_thermostat_MON Monitor domain_3 - temperature_sensor_cpi_thermostat_MON.elf
+E	354	5	369	25	protection_domain temperature_sensor_cpi_thermostat Thread domain_3 1 temperature_sensor_cpi_thermostat.elf
+E	356	7	360	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_000_000 rw current_tempWstatus_queue_1
+E	361	7	365	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_air_1_Memory_Region 0x10_002_000 r air_queue_1
+E	354	5	369	25	end of protection_domain temperature_sensor_cpi_thermostat
+E	352	3	373	23	end of protection_domain temperature_sensor_cpi_thermostat_MON
+E	375	3	396	23	protection_domain heat_source_cpi_heat_controller_MON Monitor domain_12 - heat_source_cpi_heat_controller_MON.elf
+E	377	5	392	25	protection_domain heat_source_cpi_heat_controller Thread domain_12 1 heat_source_cpi_heat_controller.elf
+E	379	7	383	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mhs_mhs_heat_control_1_Memory_Region 0x10_000_000 r heat_control_queue_1
+E	384	7	388	9	map Isolette_Single_Sensor_Instance_heat_source_cpi_heat_controller_heat_out_1_Memory_Region 0x10_002_000 rw heat_out_queue_1
+E	377	5	392	25	end of protection_domain heat_source_cpi_heat_controller
+E	375	3	396	23	end of protection_domain heat_source_cpi_heat_controller_MON
+E	398	3	519	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_13 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	400	5	515	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_13 1 domain_monitor_process_domain_monitor_thread.elf
+E	402	7	406	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_upper_desired_temp_1_Memory_Region 0x10_000_000 r thermostat_rt_mri_mri_upper_desired_temp_queue_1
+E	407	7	411	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_lower_desired_temp_1_Memory_Region 0x10_002_000 r thermostat_rt_mri_mri_lower_desired_temp_queue_1
+E	412	7	416	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_displayed_temp_1_Memory_Region 0x10_004_000 r thermostat_rt_mri_mri_displayed_temp_queue_1
+E	417	7	421	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_regulator_status_1_Memory_Region 0x10_006_000 r thermostat_rt_mri_mri_regulator_status_queue_1
+E	422	7	426	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_interface_failure_1_Memory_Region 0x10_008_000 r thermostat_rt_mri_mri_interface_failure_queue_1
+E	427	7	431	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mhs_mhs_heat_control_1_Memory_Region 0x10_00A_000 r thermostat_rt_mhs_mhs_heat_control_queue_1
+E	432	7	436	9	map Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x10_00C_000 r thermostat_rt_mrm_mrm_regulator_mode_queue_1
+E	437	7	441	9	map Isolette_Single_Sensor_Instance_thermostat_rt_drf_drf_internal_failure_1_Memory_Region 0x10_00E_000 r thermostat_rt_drf_drf_internal_failure_queue_1
+E	442	7	446	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_upper_alarm_temp_1_Memory_Region 0x10_010_000 r thermostat_mt_mmi_mmi_upper_alarm_temp_queue_1
+E	447	7	451	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_lower_alarm_temp_1_Memory_Region 0x10_012_000 r thermostat_mt_mmi_mmi_lower_alarm_temp_queue_1
+E	452	7	456	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_monitor_status_1_Memory_Region 0x10_014_000 r thermostat_mt_mmi_mmi_monitor_status_queue_1
+E	457	7	461	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_interface_failure_1_Memory_Region 0x10_016_000 r thermostat_mt_mmi_mmi_interface_failure_queue_1
+E	462	7	466	9	map Isolette_Single_Sensor_Instance_thermostat_mt_ma_ma_alarm_control_1_Memory_Region 0x10_018_000 r thermostat_mt_ma_ma_alarm_control_queue_1
+E	467	7	471	9	map Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x10_01A_000 r thermostat_mt_mmm_mmm_monitor_mode_queue_1
+E	472	7	476	9	map Isolette_Single_Sensor_Instance_thermostat_mt_dmf_dmf_internal_failure_1_Memory_Region 0x10_01C_000 r thermostat_mt_dmf_dmf_internal_failure_queue_1
+E	477	7	481	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_desired_tempWstatus_1_Memory_Region 0x10_01E_000 r operator_interface_oip_oit_lower_desired_tempWstatus_queue_1
+E	482	7	486	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_desired_tempWstatus_1_Memory_Region 0x10_020_000 r operator_interface_oip_oit_upper_desired_tempWstatus_queue_1
+E	487	7	491	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_alarm_tempWstatus_1_Memory_Region 0x10_022_000 r operator_interface_oip_oit_lower_alarm_tempWstatus_queue_1
+E	492	7	496	9	map Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_alarm_tempWstatus_1_Memory_Region 0x10_024_000 r operator_interface_oip_oit_upper_alarm_tempWstatus_queue_1
+E	497	7	501	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x10_026_000 r temperature_sensor_cpi_thermostat_current_tempWstatus_queue_1
+E	502	7	506	9	map Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_air_1_Memory_Region 0x10_028_000 r temperature_sensor_cpi_thermostat_air_queue_1
+E	507	7	511	9	map Isolette_Single_Sensor_Instance_heat_source_cpi_heat_controller_heat_out_1_Memory_Region 0x10_02A_000 r heat_source_cpi_heat_controller_heat_out_queue_1
+E	400	5	515	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	398	3	519	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	521	3	526	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	521	3	526	23	end of protection_domain pacer
+E	528	3	529	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_upper_desired_temp_1_Memory_Region 0x1_000
+E	531	3	532	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_lower_desired_temp_1_Memory_Region 0x1_000
+E	534	3	535	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_displayed_temp_1_Memory_Region 0x1_000
+E	537	3	538	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_regulator_status_1_Memory_Region 0x1_000
+E	540	3	541	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mri_mri_interface_failure_1_Memory_Region 0x1_000
+E	543	3	544	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mhs_mhs_heat_control_1_Memory_Region 0x1_000
+E	546	3	547	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_mrm_mrm_regulator_mode_1_Memory_Region 0x1_000
+E	549	3	550	35	memory_region Isolette_Single_Sensor_Instance_thermostat_rt_drf_drf_internal_failure_1_Memory_Region 0x1_000
+E	552	3	553	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_upper_alarm_temp_1_Memory_Region 0x1_000
+E	555	3	556	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_lower_alarm_temp_1_Memory_Region 0x1_000
+E	558	3	559	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_monitor_status_1_Memory_Region 0x1_000
+E	561	3	562	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmi_mmi_interface_failure_1_Memory_Region 0x1_000
+E	564	3	565	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_ma_ma_alarm_control_1_Memory_Region 0x1_000
+E	567	3	568	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_mmm_mmm_monitor_mode_1_Memory_Region 0x1_000
+E	570	3	571	35	memory_region Isolette_Single_Sensor_Instance_thermostat_mt_dmf_dmf_internal_failure_1_Memory_Region 0x1_000
+E	573	3	574	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_desired_tempWstatus_1_Memory_Region 0x1_000
+E	576	3	577	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_desired_tempWstatus_1_Memory_Region 0x1_000
+E	579	3	580	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_lower_alarm_tempWstatus_1_Memory_Region 0x1_000
+E	582	3	583	35	memory_region Isolette_Single_Sensor_Instance_operator_interface_oip_oit_upper_alarm_tempWstatus_1_Memory_Region 0x1_000
+E	585	3	586	35	memory_region Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_current_tempWstatus_1_Memory_Region 0x1_000
+E	588	3	589	35	memory_region Isolette_Single_Sensor_Instance_temperature_sensor_cpi_thermostat_air_1_Memory_Region 0x1_000
+E	591	3	592	35	memory_region Isolette_Single_Sensor_Instance_heat_source_cpi_heat_controller_heat_out_1_Memory_Region 0x1_000
+E	594	3	597	13	channel
+E	595	5	595	31	end pacer 61
+E	596	5	596	51	end thermostat_rt_mri_mri_MON 61
+E	599	3	602	13	channel
+E	600	5	600	51	end thermostat_rt_mri_mri_MON 60
+E	601	5	601	47	end thermostat_rt_mri_mri 60
+E	604	3	607	13	channel
+E	605	5	605	31	end pacer 59
+E	606	5	606	51	end thermostat_rt_mhs_mhs_MON 59
+E	609	3	612	13	channel
+E	610	5	610	51	end thermostat_rt_mhs_mhs_MON 58
+E	611	5	611	47	end thermostat_rt_mhs_mhs 58
+E	614	3	617	13	channel
+E	615	5	615	31	end pacer 57
+E	616	5	616	51	end thermostat_rt_mrm_mrm_MON 57
+E	619	3	622	13	channel
+E	620	5	620	51	end thermostat_rt_mrm_mrm_MON 56
+E	621	5	621	47	end thermostat_rt_mrm_mrm 56
+E	624	3	627	13	channel
+E	625	5	625	31	end pacer 55
+E	626	5	626	51	end thermostat_rt_drf_drf_MON 55
+E	629	3	632	13	channel
+E	630	5	630	51	end thermostat_rt_drf_drf_MON 54
+E	631	5	631	47	end thermostat_rt_drf_drf 54
+E	634	3	637	13	channel
+E	635	5	635	31	end pacer 53
+E	636	5	636	51	end thermostat_mt_mmi_mmi_MON 53
+E	639	3	642	13	channel
+E	640	5	640	51	end thermostat_mt_mmi_mmi_MON 52
+E	641	5	641	47	end thermostat_mt_mmi_mmi 52
+E	644	3	647	13	channel
+E	645	5	645	31	end pacer 51
+E	646	5	646	49	end thermostat_mt_ma_ma_MON 51
+E	649	3	652	13	channel
+E	650	5	650	49	end thermostat_mt_ma_ma_MON 50
+E	651	5	651	45	end thermostat_mt_ma_ma 50
+E	654	3	657	13	channel
+E	655	5	655	31	end pacer 49
+E	656	5	656	51	end thermostat_mt_mmm_mmm_MON 49
+E	659	3	662	13	channel
+E	660	5	660	51	end thermostat_mt_mmm_mmm_MON 48
+E	661	5	661	47	end thermostat_mt_mmm_mmm 48
+E	664	3	667	13	channel
+E	665	5	665	31	end pacer 47
+E	666	5	666	51	end thermostat_mt_dmf_dmf_MON 47
+E	669	3	672	13	channel
+E	670	5	670	51	end thermostat_mt_dmf_dmf_MON 46
+E	671	5	671	47	end thermostat_mt_dmf_dmf 46
+E	674	3	677	13	channel
+E	675	5	675	31	end pacer 45
+E	676	5	676	56	end operator_interface_oip_oit_MON 45
+E	679	3	682	13	channel
+E	680	5	680	56	end operator_interface_oip_oit_MON 44
+E	681	5	681	52	end operator_interface_oip_oit 44
+E	684	3	687	13	channel
+E	685	5	685	31	end pacer 43
+E	686	5	686	63	end temperature_sensor_cpi_thermostat_MON 43
+E	689	3	692	13	channel
+E	690	5	690	63	end temperature_sensor_cpi_thermostat_MON 42
+E	691	5	691	59	end temperature_sensor_cpi_thermostat 42
+E	694	3	697	13	channel
+E	695	5	695	31	end pacer 41
+E	696	5	696	61	end heat_source_cpi_heat_controller_MON 41
+E	699	3	702	13	channel
+E	700	5	700	61	end heat_source_cpi_heat_controller_MON 40
+E	701	5	701	57	end heat_source_cpi_heat_controller 40
+E	704	3	707	13	channel
+E	705	5	705	31	end pacer 39
+E	706	5	706	74	end domain_monitor_process_domain_monitor_thread_MON 39
+E	709	3	712	13	channel
+E	710	5	710	74	end domain_monitor_process_domain_monitor_thread_MON 38
+E	711	5	711	70	end domain_monitor_process_domain_monitor_thread 38
+# a54d5a66339cfe47-none	simple.system	rejected
+X	NoSuchElementException: key not found: domain
+# a91bc104f1a2d647-a9806d11	microkit.system	rejected
+X	Expected 2 children but found 1
+# b0b9e72769502576-73f1bdb1	microkit.system	read
+E	2	1	75	10	system
+E	5	3	5	46	domain_schedule microkit.schedule.xml
+E	7	3	23	23	protection_domain p_producer_MON Monitor domain_2 - p_producer_MON.elf
+E	9	5	19	25	protection_domain p_producer Thread domain_2 1 p_producer.elf
+E	11	7	15	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 rw value_queue_1
+E	9	5	19	25	end of protection_domain p_producer
+E	7	3	23	23	end of protection_domain p_producer_MON
+E	25	3	41	23	protection_domain c_consumer_MON Monitor domain_3 - c_consumer_MON.elf
+E	27	5	37	25	protection_domain c_consumer Thread domain_3 1 c_consumer.elf
+E	29	7	33	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 r value_queue_1
+E	27	5	37	25	end of protection_domain c_consumer
+E	25	3	41	23	end of protection_domain c_consumer_MON
+E	43	3	48	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	43	3	48	23	end of protection_domain pacer
+E	50	3	51	35	memory_region Top_i_Instance_p_producer_value_1_Memory_Region 0x1_000
+E	53	3	56	13	channel
+E	54	5	54	31	end pacer 61
+E	55	5	55	40	end p_producer_MON 61
+E	58	3	61	13	channel
+E	59	5	59	40	end p_producer_MON 60
+E	60	5	60	36	end p_producer 60
+E	63	3	66	13	channel
+E	64	5	64	31	end pacer 59
+E	65	5	65	40	end c_consumer_MON 59
+E	68	3	71	13	channel
+E	69	5	69	40	end c_consumer_MON 58
+E	70	5	70	36	end c_consumer 58
+# b139477b27e2e9a9-a9806d11	microkit.system	read
+E	2	1	30	10	system
+E	3	3	3	46	domain_schedule microkit.schedule.xml
+E	4	3	16	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	6	5	15	25	protection_domain a Thread domain_1 1 a.elf
+E	8	7	8	81	map mr_1 0x10_000_000 rw p_queue_1
+E	9	7	12	9	map mr_2 0x10_002_000 r -
+E	13	36	13	30	irq 33 2
+E	6	5	15	25	end of protection_domain a
+E	4	3	16	23	end of protection_domain a_MON
+E	17	3	23	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	19	5	22	23	virtual_machine vm
+E	20	7	20	22	vcpu 0
+E	21	7	21	49	map guest 0x0 rwx -
+E	17	3	23	23	end of protection_domain pacer
+E	24	3	24	47	memory_region mr_1 0x1_000
+E	25	3	25	47	memory_region mr_2 0x2_000
+E	26	3	29	13	channel
+E	27	5	27	26	end a 0
+E	28	5	28	30	end pacer 1
+A	legacy: another '<'	1
+# b22ce291bb782bf2-dae64609	monitor.microkit.system	read
+E	2	1	103	10	system
+E	5	3	5	54	domain_schedule monitor.microkit.schedule.xml
+E	7	3	23	23	protection_domain p_producer_MON Monitor domain_2 - p_producer_MON.elf
+E	9	5	19	25	protection_domain p_producer Thread domain_2 1 p_producer.elf
+E	11	7	15	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 rw value_queue_1
+E	9	5	19	25	end of protection_domain p_producer
+E	7	3	23	23	end of protection_domain p_producer_MON
+E	25	3	41	23	protection_domain c_consumer_MON Monitor domain_3 - c_consumer_MON.elf
+E	27	5	37	25	protection_domain c_consumer Thread domain_3 1 c_consumer.elf
+E	29	7	33	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 r value_queue_1
+E	27	5	37	25	end of protection_domain c_consumer
+E	25	3	41	23	end of protection_domain c_consumer_MON
+E	43	3	59	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_4 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	45	5	55	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_4 1 domain_monitor_process_domain_monitor_thread.elf
+E	47	7	51	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 r p_producer_value_queue_1
+E	45	5	55	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	43	3	59	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	61	3	66	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	61	3	66	23	end of protection_domain pacer
+E	68	3	69	35	memory_region Top_i_Instance_p_producer_value_1_Memory_Region 0x1_000
+E	71	3	74	13	channel
+E	72	5	72	31	end pacer 61
+E	73	5	73	40	end p_producer_MON 61
+E	76	3	79	13	channel
+E	77	5	77	40	end p_producer_MON 60
+E	78	5	78	36	end p_producer 60
+E	81	3	84	13	channel
+E	82	5	82	31	end pacer 59
+E	83	5	83	40	end c_consumer_MON 59
+E	86	3	89	13	channel
+E	87	5	87	40	end c_consumer_MON 58
+E	88	5	88	36	end c_consumer 58
+E	91	3	94	13	channel
+E	92	5	92	31	end pacer 57
+E	93	5	93	74	end domain_monitor_process_domain_monitor_thread_MON 57
+E	96	3	99	13	channel
+E	97	5	97	74	end domain_monitor_process_domain_monitor_thread_MON 56
+E	98	5	98	70	end domain_monitor_process_domain_monitor_thread 56
+# b61161efe1c2d2d7-a9806d11	microkit.system	rejected
+X	NoSuchElementException: key not found: size
+# b9373945935b8012-a9806d11	microkit.system	rejected
+X	Error: Invalid 'None' operation 'get'.
+# bd679ea54fbb2311-fff30e97	monitor.microkit.system	read
+E	2	1	106	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	26	23	protection_domain p_producer_MON Monitor domain_2 - p_producer_MON.elf
+E	12	5	22	25	protection_domain p_producer Thread domain_2 1 p_producer.elf
+E	14	7	18	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 rw value_queue_1
+E	12	5	22	25	end of protection_domain p_producer
+E	10	3	26	23	end of protection_domain p_producer_MON
+E	28	3	44	23	protection_domain c_consumer_MON Monitor domain_3 - c_consumer_MON.elf
+E	30	5	40	25	protection_domain c_consumer Thread domain_3 1 c_consumer.elf
+E	32	7	36	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 r value_queue_1
+E	30	5	40	25	end of protection_domain c_consumer
+E	28	3	44	23	end of protection_domain c_consumer_MON
+E	46	3	62	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_4 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	48	5	58	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_4 1 domain_monitor_process_domain_monitor_thread.elf
+E	50	7	54	9	map Top_i_Instance_p_producer_value_1_Memory_Region 0x10_000_000 r p_producer_value_queue_1
+E	48	5	58	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	46	3	62	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	64	3	69	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	64	3	69	23	end of protection_domain pacer
+E	71	3	72	35	memory_region Top_i_Instance_p_producer_value_1_Memory_Region 0x1_000
+E	74	3	77	13	channel
+E	75	5	75	31	end pacer 61
+E	76	5	76	40	end p_producer_MON 61
+E	79	3	82	13	channel
+E	80	5	80	40	end p_producer_MON 60
+E	81	5	81	36	end p_producer 60
+E	84	3	87	13	channel
+E	85	5	85	31	end pacer 59
+E	86	5	86	40	end c_consumer_MON 59
+E	89	3	92	13	channel
+E	90	5	90	40	end c_consumer_MON 58
+E	91	5	91	36	end c_consumer 58
+E	94	3	97	13	channel
+E	95	5	95	31	end pacer 57
+E	96	5	96	74	end domain_monitor_process_domain_monitor_thread_MON 57
+E	99	3	102	13	channel
+E	100	5	100	74	end domain_monitor_process_domain_monitor_thread_MON 56
+E	101	5	101	70	end domain_monitor_process_domain_monitor_thread 56
+# be09844bc792c101-5de55b53	monitor.microkit.system	read
+E	2	1	147	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	26	23	protection_domain p1_t1_MON Monitor domain_2 - p1_t1_MON.elf
+E	12	5	22	25	protection_domain p1_t1 Thread domain_2 1 p1_t1.elf
+E	14	7	18	9	map top_impl_Instance_p1_t1_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain p1_t1
+E	10	3	26	23	end of protection_domain p1_t1_MON
+E	28	3	49	23	protection_domain p2_t2_MON Monitor domain_3 - p2_t2_MON.elf
+E	30	5	45	25	protection_domain p2_t2 Thread domain_3 1 p2_t2.elf
+E	32	7	36	9	map top_impl_Instance_p1_t1_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	37	7	41	9	map top_impl_Instance_p2_t2_write_port_1_Memory_Region 0x10_002_000 rw write_port_queue_1
+E	30	5	45	25	end of protection_domain p2_t2
+E	28	3	49	23	end of protection_domain p2_t2_MON
+E	51	3	67	23	protection_domain p3_t3_MON Monitor domain_4 - p3_t3_MON.elf
+E	53	5	63	25	protection_domain p3_t3 Thread domain_4 1 p3_t3.elf
+E	55	7	59	9	map top_impl_Instance_p2_t2_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	53	5	63	25	end of protection_domain p3_t3
+E	51	3	67	23	end of protection_domain p3_t3_MON
+E	69	3	90	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_5 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	71	5	86	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_5 1 domain_monitor_process_domain_monitor_thread.elf
+E	73	7	77	9	map top_impl_Instance_p1_t1_write_port_1_Memory_Region 0x10_000_000 r p1_t1_write_port_queue_1
+E	78	7	82	9	map top_impl_Instance_p2_t2_write_port_1_Memory_Region 0x10_002_000 r p2_t2_write_port_queue_1
+E	71	5	86	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	69	3	90	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	92	3	97	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	92	3	97	23	end of protection_domain pacer
+E	99	3	100	35	memory_region top_impl_Instance_p1_t1_write_port_1_Memory_Region 0x1_000
+E	102	3	103	35	memory_region top_impl_Instance_p2_t2_write_port_1_Memory_Region 0x1_000
+E	105	3	108	13	channel
+E	106	5	106	31	end pacer 61
+E	107	5	107	35	end p1_t1_MON 61
+E	110	3	113	13	channel
+E	111	5	111	35	end p1_t1_MON 60
+E	112	5	112	31	end p1_t1 60
+E	115	3	118	13	channel
+E	116	5	116	31	end pacer 59
+E	117	5	117	35	end p2_t2_MON 59
+E	120	3	123	13	channel
+E	121	5	121	35	end p2_t2_MON 58
+E	122	5	122	31	end p2_t2 58
+E	125	3	128	13	channel
+E	126	5	126	31	end pacer 57
+E	127	5	127	35	end p3_t3_MON 57
+E	130	3	133	13	channel
+E	131	5	131	35	end p3_t3_MON 56
+E	132	5	132	31	end p3_t3 56
+E	135	3	138	13	channel
+E	136	5	136	31	end pacer 55
+E	137	5	137	74	end domain_monitor_process_domain_monitor_thread_MON 55
+E	140	3	143	13	channel
+E	141	5	141	74	end domain_monitor_process_domain_monitor_thread_MON 54
+E	142	5	142	70	end domain_monitor_process_domain_monitor_thread 54
+# c49bd1dd92801de5-38217205	monitor.microkit.system	read
+E	2	1	137	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	31	23	protection_domain producer_producer_MON Monitor domain_2 - producer_producer_MON.elf
+E	12	5	27	25	protection_domain producer_producer Thread domain_2 1 producer_producer.elf
+E	14	7	18	9	map Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x10_000_000 rw myStructArray_queue_1
+E	19	7	23	9	map Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x10_002_000 rw MyArrayStruct_queue_1
+E	12	5	27	25	end of protection_domain producer_producer
+E	10	3	31	23	end of protection_domain producer_producer_MON
+E	33	3	59	23	protection_domain consumer_consumer_MON Monitor domain_3 - consumer_consumer_MON.elf
+E	35	5	55	25	protection_domain consumer_consumer Thread domain_3 1 consumer_consumer.elf
+E	37	7	41	9	map Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x10_000_000 r myStructArray_queue_1
+E	42	7	46	9	map Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x10_002_000 r MyArrayStruct_queue_1
+E	47	7	51	9	map Sys_i_Instance_consumer_consumer_MyArrayInt32_1_Memory_Region 0x10_004_000 r MyArrayInt32_queue_1
+E	35	5	55	25	end of protection_domain consumer_consumer
+E	33	3	59	23	end of protection_domain consumer_consumer_MON
+E	61	3	87	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_4 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	63	5	83	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_4 1 domain_monitor_process_domain_monitor_thread.elf
+E	65	7	69	9	map Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x10_000_000 r producer_producer_myStructArray_queue_1
+E	70	7	74	9	map Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x10_002_000 r producer_producer_MyArrayStruct_queue_1
+E	75	7	79	9	map Sys_i_Instance_consumer_consumer_MyArrayInt32_1_Memory_Region 0x10_004_000 r consumer_consumer_MyArrayInt32_queue_1
+E	63	5	83	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	61	3	87	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	89	3	94	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	89	3	94	23	end of protection_domain pacer
+E	96	3	97	35	memory_region Sys_i_Instance_producer_producer_myStructArray_1_Memory_Region 0x1_000
+E	99	3	100	35	memory_region Sys_i_Instance_producer_producer_MyArrayStruct_1_Memory_Region 0x1_000
+E	102	3	103	35	memory_region Sys_i_Instance_consumer_consumer_MyArrayInt32_1_Memory_Region 0x1_000
+E	105	3	108	13	channel
+E	106	5	106	31	end pacer 61
+E	107	5	107	47	end producer_producer_MON 61
+E	110	3	113	13	channel
+E	111	5	111	47	end producer_producer_MON 60
+E	112	5	112	43	end producer_producer 60
+E	115	3	118	13	channel
+E	116	5	116	31	end pacer 59
+E	117	5	117	47	end consumer_consumer_MON 59
+E	120	3	123	13	channel
+E	121	5	121	47	end consumer_consumer_MON 58
+E	122	5	122	43	end consumer_consumer 58
+E	125	3	128	13	channel
+E	126	5	126	31	end pacer 57
+E	127	5	127	74	end domain_monitor_process_domain_monitor_thread_MON 57
+E	130	3	133	13	channel
+E	131	5	131	74	end domain_monitor_process_domain_monitor_thread_MON 56
+E	132	5	132	70	end domain_monitor_process_domain_monitor_thread 56
+# c7af4d41497abf30-802c1be8	microkit.system	read
+E	2	1	466	10	system
+E	5	3	5	46	domain_schedule microkit.schedule.xml
+E	7	3	90	23	protection_domain seL4_ArduPilot_ArduPilot_MON Monitor domain_2 - seL4_ArduPilot_ArduPilot_MON.elf
+E	9	5	86	25	protection_domain seL4_ArduPilot_ArduPilot Thread domain_2 1 seL4_ArduPilot_ArduPilot.elf
+E	11	7	15	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx0_1_Memory_Region 0x10_000_000 rw EthernetFramesTx0_queue_1
+E	16	7	20	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx1_1_Memory_Region 0x10_001_000 rw EthernetFramesTx1_queue_1
+E	21	7	25	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx2_1_Memory_Region 0x10_002_000 rw EthernetFramesTx2_queue_1
+E	26	7	30	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx3_1_Memory_Region 0x10_003_000 rw EthernetFramesTx3_queue_1
+E	31	7	35	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region 0x10_004_000 r MavlinkRx0_queue_1
+E	36	7	40	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region 0x10_005_000 r MavlinkRx1_queue_1
+E	41	7	45	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out2_1_Memory_Region 0x10_006_000 r MavlinkRx2_queue_1
+E	46	7	50	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out3_1_Memory_Region 0x10_007_000 r MavlinkRx3_queue_1
+E	51	7	55	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut0_1_Memory_Region 0x10_008_000 r FirewallRx0_queue_1
+E	56	7	60	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut1_1_Memory_Region 0x10_009_000 r FirewallRx1_queue_1
+E	61	7	65	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut2_1_Memory_Region 0x10_00A_000 r FirewallRx2_queue_1
+E	66	7	70	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut3_1_Memory_Region 0x10_00B_000 r FirewallRx3_queue_1
+E	73	7	73	93	map guest_ram 0x8_0000_0000 rw guest_ram_vaddr
+E	82	9	82	32	irq 53 1
+E	84	9	84	32	irq 81 2
+E	74	9	80	27	virtual_machine linux
+E	75	13	75	28	vcpu 0
+E	76	13	76	69	map guest_ram 0x8_0000_0000 rwx -
+E	77	13	77	77	map serial 0xff000000 rw -
+E	78	13	78	74	map mmc 0xff170000 rw -
+E	79	13	79	79	map gic_vcpu 0xf9020000 rw -
+E	9	5	86	25	end of protection_domain seL4_ArduPilot_ArduPilot
+E	7	3	90	23	end of protection_domain seL4_ArduPilot_ArduPilot_MON
+E	92	3	143	23	protection_domain seL4_MavlinkFirewall_MavlinkFirewall_MON Monitor domain_6 - seL4_MavlinkFirewall_MavlinkFirewall_MON.elf
+E	94	5	139	25	protection_domain seL4_MavlinkFirewall_MavlinkFirewall Thread domain_6 1 seL4_MavlinkFirewall_MavlinkFirewall.elf
+E	96	7	100	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region 0x10_000_000 rw Out0_queue_1
+E	101	7	105	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region 0x10_001_000 rw Out1_queue_1
+E	106	7	110	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out2_1_Memory_Region 0x10_002_000 rw Out2_queue_1
+E	111	7	115	9	map ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out3_1_Memory_Region 0x10_003_000 rw Out3_queue_1
+E	116	7	120	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut0_1_Memory_Region 0x10_004_000 r In0_queue_1
+E	121	7	125	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut1_1_Memory_Region 0x10_005_000 r In1_queue_1
+E	126	7	130	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut2_1_Memory_Region 0x10_006_000 r In2_queue_1
+E	131	7	135	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut3_1_Memory_Region 0x10_007_000 r In3_queue_1
+E	94	5	139	25	end of protection_domain seL4_MavlinkFirewall_MavlinkFirewall
+E	92	3	143	23	end of protection_domain seL4_MavlinkFirewall_MavlinkFirewall_MON
+E	145	3	216	23	protection_domain seL4_RxFirewall_RxFirewall_MON Monitor domain_5 - seL4_RxFirewall_RxFirewall_MON.elf
+E	147	5	212	25	protection_domain seL4_RxFirewall_RxFirewall Thread domain_5 1 seL4_RxFirewall_RxFirewall.elf
+E	149	7	153	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut0_1_Memory_Region 0x10_000_000 rw VmmOut0_queue_1
+E	154	7	158	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut1_1_Memory_Region 0x10_001_000 rw VmmOut1_queue_1
+E	159	7	163	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut2_1_Memory_Region 0x10_002_000 rw VmmOut2_queue_1
+E	164	7	168	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut3_1_Memory_Region 0x10_003_000 rw VmmOut3_queue_1
+E	169	7	173	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut0_1_Memory_Region 0x10_004_000 rw MavlinkOut0_queue_1
+E	174	7	178	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut1_1_Memory_Region 0x10_005_000 rw MavlinkOut1_queue_1
+E	179	7	183	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut2_1_Memory_Region 0x10_006_000 rw MavlinkOut2_queue_1
+E	184	7	188	9	map ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut3_1_Memory_Region 0x10_007_000 rw MavlinkOut3_queue_1
+E	189	7	193	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx0_1_Memory_Region 0x10_008_000 r EthernetFramesRxIn0_queue_1
+E	194	7	198	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx1_1_Memory_Region 0x10_009_000 r EthernetFramesRxIn1_queue_1
+E	199	7	203	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx2_1_Memory_Region 0x10_00A_000 r EthernetFramesRxIn2_queue_1
+E	204	7	208	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx3_1_Memory_Region 0x10_00B_000 r EthernetFramesRxIn3_queue_1
+E	147	5	212	25	end of protection_domain seL4_RxFirewall_RxFirewall
+E	145	3	216	23	end of protection_domain seL4_RxFirewall_RxFirewall_MON
+E	218	3	269	23	protection_domain seL4_TxFirewall_TxFirewall_MON Monitor domain_3 - seL4_TxFirewall_TxFirewall_MON.elf
+E	220	5	265	25	protection_domain seL4_TxFirewall_TxFirewall Thread domain_3 1 seL4_TxFirewall_TxFirewall.elf
+E	222	7	226	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx0_1_Memory_Region 0x10_000_000 r EthernetFramesTxIn0_queue_1
+E	227	7	231	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx1_1_Memory_Region 0x10_001_000 r EthernetFramesTxIn1_queue_1
+E	232	7	236	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx2_1_Memory_Region 0x10_002_000 r EthernetFramesTxIn2_queue_1
+E	237	7	241	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx3_1_Memory_Region 0x10_003_000 r EthernetFramesTxIn3_queue_1
+E	242	7	246	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut0_1_Memory_Region 0x10_004_000 rw EthernetFramesTxOut0_queue_1
+E	247	7	251	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut1_1_Memory_Region 0x10_005_000 rw EthernetFramesTxOut1_queue_1
+E	252	7	256	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut2_1_Memory_Region 0x10_006_000 rw EthernetFramesTxOut2_queue_1
+E	257	7	261	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut3_1_Memory_Region 0x10_007_000 rw EthernetFramesTxOut3_queue_1
+E	220	5	265	25	end of protection_domain seL4_TxFirewall_TxFirewall
+E	218	3	269	23	end of protection_domain seL4_TxFirewall_TxFirewall_MON
+E	271	3	326	23	protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON Monitor domain_4 - seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON.elf
+E	273	5	322	25	protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver Thread domain_4 1 seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.elf
+E	275	7	279	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut0_1_Memory_Region 0x10_000_000 r EthernetFramesTx0_queue_1
+E	280	7	284	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut1_1_Memory_Region 0x10_001_000 r EthernetFramesTx1_queue_1
+E	285	7	289	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut2_1_Memory_Region 0x10_002_000 r EthernetFramesTx2_queue_1
+E	290	7	294	9	map ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut3_1_Memory_Region 0x10_003_000 r EthernetFramesTx3_queue_1
+E	295	7	299	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx0_1_Memory_Region 0x10_004_000 rw EthernetFramesRx0_queue_1
+E	300	7	304	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx1_1_Memory_Region 0x10_005_000 rw EthernetFramesRx1_queue_1
+E	305	7	309	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx2_1_Memory_Region 0x10_006_000 rw EthernetFramesRx2_queue_1
+E	310	7	314	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx3_1_Memory_Region 0x10_007_000 rw EthernetFramesRx3_queue_1
+E	317	8	317	109	map gem_mmio 0xFF0E_0000 rw gem_register_block
+E	319	8	319	117	map net_driver_dma 0x8000_0000 rw net_driver_dma_vaddr
+E	273	5	322	25	end of protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver
+E	271	3	326	23	end of protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON
+E	328	3	333	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	328	3	333	23	end of protection_domain pacer
+E	335	3	336	35	memory_region ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx0_1_Memory_Region 0x1_000
+E	338	3	339	35	memory_region ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx1_1_Memory_Region 0x1_000
+E	341	3	342	35	memory_region ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx2_1_Memory_Region 0x1_000
+E	344	3	345	35	memory_region ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx3_1_Memory_Region 0x1_000
+E	347	3	348	35	memory_region ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region 0x1_000
+E	350	3	351	35	memory_region ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region 0x1_000
+E	353	3	354	35	memory_region ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out2_1_Memory_Region 0x1_000
+E	356	3	357	35	memory_region ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out3_1_Memory_Region 0x1_000
+E	359	3	360	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut0_1_Memory_Region 0x1_000
+E	362	3	363	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut1_1_Memory_Region 0x1_000
+E	365	3	366	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut2_1_Memory_Region 0x1_000
+E	368	3	369	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut3_1_Memory_Region 0x1_000
+E	371	3	372	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut0_1_Memory_Region 0x1_000
+E	374	3	375	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut1_1_Memory_Region 0x1_000
+E	377	3	378	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut2_1_Memory_Region 0x1_000
+E	380	3	381	35	memory_region ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut3_1_Memory_Region 0x1_000
+E	383	3	384	35	memory_region ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut0_1_Memory_Region 0x1_000
+E	386	3	387	35	memory_region ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut1_1_Memory_Region 0x1_000
+E	389	3	390	35	memory_region ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut2_1_Memory_Region 0x1_000
+E	392	3	393	35	memory_region ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut3_1_Memory_Region 0x1_000
+E	395	3	396	35	memory_region ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx0_1_Memory_Region 0x1_000
+E	398	3	399	35	memory_region ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx1_1_Memory_Region 0x1_000
+E	401	3	402	35	memory_region ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx2_1_Memory_Region 0x1_000
+E	404	3	405	35	memory_region ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx3_1_Memory_Region 0x1_000
+E	458	3	458	75	memory_region gem_mmio 0x1000
+E	459	3	459	81	memory_region net_driver_dma 0x20_0000
+E	461	3	461	102	memory_region guest_ram 0x40000000
+E	462	3	462	72	memory_region serial 0x1_000
+E	463	3	463	69	memory_region mmc 0x1_000
+E	464	3	464	74	memory_region gic_vcpu 0x1_000
+E	407	3	410	13	channel
+E	408	5	408	31	end pacer 61
+E	409	5	409	54	end seL4_ArduPilot_ArduPilot_MON 61
+E	412	3	415	13	channel
+E	413	5	413	54	end seL4_ArduPilot_ArduPilot_MON 60
+E	414	5	414	50	end seL4_ArduPilot_ArduPilot 60
+E	417	3	420	13	channel
+E	418	5	418	31	end pacer 59
+E	419	5	419	66	end seL4_MavlinkFirewall_MavlinkFirewall_MON 59
+E	422	3	425	13	channel
+E	423	5	423	66	end seL4_MavlinkFirewall_MavlinkFirewall_MON 58
+E	424	5	424	62	end seL4_MavlinkFirewall_MavlinkFirewall 58
+E	427	3	430	13	channel
+E	428	5	428	31	end pacer 57
+E	429	5	429	56	end seL4_RxFirewall_RxFirewall_MON 57
+E	432	3	435	13	channel
+E	433	5	433	56	end seL4_RxFirewall_RxFirewall_MON 56
+E	434	5	434	52	end seL4_RxFirewall_RxFirewall 56
+E	437	3	440	13	channel
+E	438	5	438	31	end pacer 55
+E	439	5	439	56	end seL4_TxFirewall_TxFirewall_MON 55
+E	442	3	445	13	channel
+E	443	5	443	56	end seL4_TxFirewall_TxFirewall_MON 54
+E	444	5	444	52	end seL4_TxFirewall_TxFirewall 54
+E	447	3	450	13	channel
+E	448	5	448	31	end pacer 53
+E	449	5	449	80	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON 53
+E	452	3	455	13	channel
+E	453	5	453	80	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON 52
+E	454	5	454	76	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver 52
+# c7daa62fc4b47ce3-8c8e1b9c	microkit.system	read
+E	2	1	140	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	31	23	protection_domain seL4_ArduPilot_ArduPilot_MON Monitor domain_4 - seL4_ArduPilot_ArduPilot_MON.elf
+E	12	5	27	25	protection_domain seL4_ArduPilot_ArduPilot Thread domain_4 1 seL4_ArduPilot_ArduPilot.elf
+E	14	7	18	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 rw EthernetFramesTx_queue_1
+E	19	7	23	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 r EthernetFramesRx_queue_1
+E	12	5	27	25	end of protection_domain seL4_ArduPilot_ArduPilot
+E	10	3	31	23	end of protection_domain seL4_ArduPilot_ArduPilot_MON
+E	33	3	64	23	protection_domain seL4_Firewall_Firewall_MON Monitor domain_3 - seL4_Firewall_Firewall_MON.elf
+E	35	5	60	25	protection_domain seL4_Firewall_Firewall Thread domain_3 1 seL4_Firewall_Firewall.elf
+E	37	7	41	9	map ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x10_000_000 r EthernetFramesTxIn_queue_1
+E	42	7	46	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x10_002_000 rw EthernetFramesRxOut_queue_1
+E	47	7	51	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_004_000 rw EthernetFramesTxOut_queue_1
+E	52	7	56	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_006_000 r EthernetFramesRxIn_queue_1
+E	35	5	60	25	end of protection_domain seL4_Firewall_Firewall
+E	33	3	64	23	end of protection_domain seL4_Firewall_Firewall_MON
+E	66	3	87	23	protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON Monitor domain_2 - seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON.elf
+E	68	5	83	25	protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver Thread domain_2 1 seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.elf
+E	70	7	74	9	map ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x10_000_000 r EthernetFramesTx_queue_1
+E	75	7	79	9	map ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x10_002_000 rw EthernetFramesRx_queue_1
+E	68	5	83	25	end of protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver
+E	66	3	87	23	end of protection_domain seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON
+E	89	3	94	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	89	3	94	23	end of protection_domain pacer
+E	96	3	97	35	memory_region ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx_1_Memory_Region 0x1_000
+E	99	3	100	35	memory_region ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesRxOut_1_Memory_Region 0x1_000
+E	102	3	103	35	memory_region ZCU102_Impl_Instance_seL4_Firewall_Firewall_EthernetFramesTxOut_1_Memory_Region 0x1_000
+E	105	3	106	35	memory_region ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx_1_Memory_Region 0x1_000
+E	108	3	111	13	channel
+E	109	5	109	31	end pacer 61
+E	110	5	110	54	end seL4_ArduPilot_ArduPilot_MON 61
+E	113	3	116	13	channel
+E	114	5	114	54	end seL4_ArduPilot_ArduPilot_MON 60
+E	115	5	115	50	end seL4_ArduPilot_ArduPilot 60
+E	118	3	121	13	channel
+E	119	5	119	31	end pacer 59
+E	120	5	120	52	end seL4_Firewall_Firewall_MON 59
+E	123	3	126	13	channel
+E	124	5	124	52	end seL4_Firewall_Firewall_MON 58
+E	125	5	125	48	end seL4_Firewall_Firewall 58
+E	128	3	131	13	channel
+E	129	5	129	31	end pacer 57
+E	130	5	130	80	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON 57
+E	133	3	136	13	channel
+E	134	5	134	80	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON 56
+E	135	5	135	76	end seL4_LowLevelEthernetDriver_LowLevelEthernetDriver 56
+# c90d33059cba2142-a9806d11	microkit.system	rejected
+X	NoSuchElementException: None.get
+# cb5ee4ac20487f14-a9806d11	microkit.system	read
+E	3	1	31	10	system
+E	4	3	4	46	domain_schedule microkit.schedule.xml
+E	5	3	17	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	7	5	16	25	protection_domain a Thread domain_1 1 a.elf
+E	9	7	9	81	map mr_1 0x10_000_000 rw p_queue_1
+E	10	7	13	9	map mr_2 0x10_002_000 r -
+E	14	7	14	30	irq 33 2
+E	7	5	16	25	end of protection_domain a
+E	5	3	17	23	end of protection_domain a_MON
+E	18	3	24	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	20	5	23	23	virtual_machine vm
+E	21	7	21	22	vcpu 0
+E	22	7	22	49	map guest 0x0 rwx -
+E	18	3	24	23	end of protection_domain pacer
+E	25	3	25	47	memory_region mr_1 0x1_000
+E	26	3	26	46	memory_region mr_2 0x2_000
+E	27	3	30	13	channel
+E	28	5	28	26	end a 0
+E	29	5	29	30	end pacer 1
+A	content	1
+# d1022ac7f955193f-49dc24f4	microkit.system	read
+E	2	1	75	10	system
+E	5	3	5	46	domain_schedule microkit.schedule.xml
+E	7	3	23	23	protection_domain producer_p_p_producer_MON Monitor domain_2 - producer_p_p_producer_MON.elf
+E	9	5	19	25	protection_domain producer_p_p_producer Thread domain_2 1 producer_p_p_producer.elf
+E	11	7	15	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	9	5	19	25	end of protection_domain producer_p_p_producer
+E	7	3	23	23	end of protection_domain producer_p_p_producer_MON
+E	25	3	41	23	protection_domain consumer_p_p_consumer_MON Monitor domain_3 - consumer_p_p_consumer_MON.elf
+E	27	5	37	25	protection_domain consumer_p_p_consumer Thread domain_3 1 consumer_p_p_consumer.elf
+E	29	7	33	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	27	5	37	25	end of protection_domain consumer_p_p_consumer
+E	25	3	41	23	end of protection_domain consumer_p_p_consumer_MON
+E	43	3	48	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	43	3	48	23	end of protection_domain pacer
+E	50	3	51	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x1_000
+E	53	3	56	13	channel
+E	54	5	54	31	end pacer 61
+E	55	5	55	51	end producer_p_p_producer_MON 61
+E	58	3	61	13	channel
+E	59	5	59	51	end producer_p_p_producer_MON 60
+E	60	5	60	47	end producer_p_p_producer 60
+E	63	3	66	13	channel
+E	64	5	64	31	end pacer 59
+E	65	5	65	51	end consumer_p_p_consumer_MON 59
+E	68	3	71	13	channel
+E	69	5	69	51	end consumer_p_p_consumer_MON 58
+E	70	5	70	47	end consumer_p_p_consumer 58
+# d11bafafdceee2da-27d9c862	microkit.system	read
+E	2	1	114	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	26	23	protection_domain p1_t1_MON Monitor domain_2 - p1_t1_MON.elf
+E	12	5	22	25	protection_domain p1_t1 Thread domain_2 1 p1_t1.elf
+E	14	7	18	9	map top_impl_Instance_p1_t1_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain p1_t1
+E	10	3	26	23	end of protection_domain p1_t1_MON
+E	28	3	49	23	protection_domain p2_t2_MON Monitor domain_3 - p2_t2_MON.elf
+E	30	5	45	25	protection_domain p2_t2 Thread domain_3 1 p2_t2.elf
+E	32	7	36	9	map top_impl_Instance_p1_t1_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	37	7	41	9	map top_impl_Instance_p2_t2_write_port_1_Memory_Region 0x10_002_000 rw write_port_queue_1
+E	30	5	45	25	end of protection_domain p2_t2
+E	28	3	49	23	end of protection_domain p2_t2_MON
+E	51	3	67	23	protection_domain p3_t3_MON Monitor domain_4 - p3_t3_MON.elf
+E	53	5	63	25	protection_domain p3_t3 Thread domain_4 1 p3_t3.elf
+E	55	7	59	9	map top_impl_Instance_p2_t2_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	53	5	63	25	end of protection_domain p3_t3
+E	51	3	67	23	end of protection_domain p3_t3_MON
+E	69	3	74	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	69	3	74	23	end of protection_domain pacer
+E	76	3	77	35	memory_region top_impl_Instance_p1_t1_write_port_1_Memory_Region 0x1_000
+E	79	3	80	35	memory_region top_impl_Instance_p2_t2_write_port_1_Memory_Region 0x1_000
+E	82	3	85	13	channel
+E	83	5	83	31	end pacer 61
+E	84	5	84	35	end p1_t1_MON 61
+E	87	3	90	13	channel
+E	88	5	88	35	end p1_t1_MON 60
+E	89	5	89	31	end p1_t1 60
+E	92	3	95	13	channel
+E	93	5	93	31	end pacer 59
+E	94	5	94	35	end p2_t2_MON 59
+E	97	3	100	13	channel
+E	98	5	98	35	end p2_t2_MON 58
+E	99	5	99	31	end p2_t2 58
+E	102	3	105	13	channel
+E	103	5	103	31	end pacer 57
+E	104	5	104	35	end p3_t3_MON 57
+E	107	3	110	13	channel
+E	108	5	108	35	end p3_t3_MON 56
+E	109	5	109	31	end p3_t3 56
+# d1939502c49cf35e-a9806d11	microkit.system	read
+E	2	1	30	10	system
+E	3	3	3	46	domain_schedule microkit.schedule.xml
+E	4	3	16	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	6	5	15	25	protection_domain a Thread domain_1 1 a.elf
+E	8	7	8	81	map mr_1 0x10_000_000 rw p_queue_1
+E	9	7	12	9	map mr_2 0x10_002_000 r -
+E	13	18	13	41	irq 33 2
+E	6	5	15	25	end of protection_domain a
+E	4	3	16	23	end of protection_domain a_MON
+E	17	3	23	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	19	5	22	23	virtual_machine vm
+E	20	7	20	22	vcpu 0
+E	21	7	21	49	map guest 0x0 rwx -
+E	17	3	23	23	end of protection_domain pacer
+E	24	3	24	47	memory_region mr_1 0x1_000
+E	25	3	25	47	memory_region mr_2 0x2_000
+E	26	3	29	13	channel
+E	27	5	27	26	end a 0
+E	28	5	28	30	end pacer 1
+# d625195377f2077c-a9806d11	microkit.system	read
+E	2	1	30	10	system
+E	3	3	3	46	domain_schedule microkit.schedule.xml
+E	4	3	16	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	6	5	15	25	protection_domain a Thread domain_1 1 a.elf
+E	8	7	8	81	map mr_1 0x10_000_000 rw p_queue_1
+E	9	7	12	9	map mr_2 0x10_002_000 r -
+E	13	7	13	30	irq 33 2
+E	6	5	15	25	end of protection_domain a
+E	4	3	16	23	end of protection_domain a_MON
+E	17	3	23	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	19	5	22	23	virtual_machine vm
+E	20	7	20	22	vcpu 0
+E	21	7	21	49	map guest 0x0 rwx -
+E	17	3	23	23	end of protection_domain pacer
+E	24	3	24	47	memory_region mr_1 0x1_000
+E	25	3	25	47	memory_region mr_2 0x2_000
+E	26	3	29	13	channel
+E	27	5	27	26	end a 0
+E	28	5	28	30	end pacer 1
+# d8e8701530ebb1d1-38217205	monitor.microkit.system	read
+E	2	1	376	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	101	23	protection_domain producer_producer_MON Monitor domain_2 - producer_producer_MON.elf
+E	12	5	97	25	protection_domain producer_producer Thread domain_2 1 producer_producer.elf
+E	14	7	18	9	map Sys_i_Instance_producer_producer_myBoolean_1_Memory_Region 0x10_000_000 rw myBoolean_queue_1
+E	19	7	23	9	map Sys_i_Instance_producer_producer_myCharacter_1_Memory_Region 0x10_002_000 rw myCharacter_queue_1
+E	24	7	28	9	map Sys_i_Instance_producer_producer_myString_1_Memory_Region 0x10_004_000 rw myString_queue_1
+E	29	7	33	9	map Sys_i_Instance_producer_producer_myInt8_1_Memory_Region 0x10_006_000 rw myInt8_queue_1
+E	34	7	38	9	map Sys_i_Instance_producer_producer_myInt16_1_Memory_Region 0x10_008_000 rw myInt16_queue_1
+E	39	7	43	9	map Sys_i_Instance_producer_producer_myInt32_1_Memory_Region 0x10_00A_000 rw myInt32_queue_1
+E	44	7	48	9	map Sys_i_Instance_producer_producer_myInt64_1_Memory_Region 0x10_00C_000 rw myInt64_queue_1
+E	49	7	53	9	map Sys_i_Instance_producer_producer_myUInt8_1_Memory_Region 0x10_00E_000 rw myUInt8_queue_1
+E	54	7	58	9	map Sys_i_Instance_producer_producer_myUInt16_1_Memory_Region 0x10_010_000 rw myUInt16_queue_1
+E	59	7	63	9	map Sys_i_Instance_producer_producer_myUInt32_1_Memory_Region 0x10_012_000 rw myUInt32_queue_1
+E	64	7	68	9	map Sys_i_Instance_producer_producer_myUInt64_1_Memory_Region 0x10_014_000 rw myUInt64_queue_1
+E	69	7	73	9	map Sys_i_Instance_producer_producer_myFloat32_1_Memory_Region 0x10_016_000 rw myFloat32_queue_1
+E	74	7	78	9	map Sys_i_Instance_producer_producer_myFloat64_1_Memory_Region 0x10_018_000 rw myFloat64_queue_1
+E	79	7	83	9	map Sys_i_Instance_producer_producer_myEnum_1_Memory_Region 0x10_01A_000 rw myEnum_queue_1
+E	84	7	88	9	map Sys_i_Instance_producer_producer_myStruct_1_Memory_Region 0x10_01C_000 rw myStruct_queue_1
+E	89	7	93	9	map Sys_i_Instance_producer_producer_myArray1_1_Memory_Region 0x10_01E_000 rw myArray1_queue_1
+E	12	5	97	25	end of protection_domain producer_producer
+E	10	3	101	23	end of protection_domain producer_producer_MON
+E	103	3	194	23	protection_domain consumer_consumer_MON Monitor domain_3 - consumer_consumer_MON.elf
+E	105	5	190	25	protection_domain consumer_consumer Thread domain_3 1 consumer_consumer.elf
+E	107	7	111	9	map Sys_i_Instance_producer_producer_myBoolean_1_Memory_Region 0x10_000_000 r myBoolean_queue_1
+E	112	7	116	9	map Sys_i_Instance_producer_producer_myCharacter_1_Memory_Region 0x10_002_000 r myCharacter_queue_1
+E	117	7	121	9	map Sys_i_Instance_producer_producer_myString_1_Memory_Region 0x10_004_000 r myString_queue_1
+E	122	7	126	9	map Sys_i_Instance_producer_producer_myInt8_1_Memory_Region 0x10_006_000 r myInt8_queue_1
+E	127	7	131	9	map Sys_i_Instance_producer_producer_myInt16_1_Memory_Region 0x10_008_000 r myInt16_queue_1
+E	132	7	136	9	map Sys_i_Instance_producer_producer_myInt32_1_Memory_Region 0x10_00A_000 r myInt32_queue_1
+E	137	7	141	9	map Sys_i_Instance_producer_producer_myInt64_1_Memory_Region 0x10_00C_000 r myInt64_queue_1
+E	142	7	146	9	map Sys_i_Instance_producer_producer_myUInt8_1_Memory_Region 0x10_00E_000 r myUInt8_queue_1
+E	147	7	151	9	map Sys_i_Instance_producer_producer_myUInt16_1_Memory_Region 0x10_010_000 r myUInt16_queue_1
+E	152	7	156	9	map Sys_i_Instance_producer_producer_myUInt32_1_Memory_Region 0x10_012_000 r myUInt32_queue_1
+E	157	7	161	9	map Sys_i_Instance_producer_producer_myUInt64_1_Memory_Region 0x10_014_000 r myUInt64_queue_1
+E	162	7	166	9	map Sys_i_Instance_producer_producer_myFloat32_1_Memory_Region 0x10_016_000 r myFloat32_queue_1
+E	167	7	171	9	map Sys_i_Instance_producer_producer_myFloat64_1_Memory_Region 0x10_018_000 r myFloat64_queue_1
+E	172	7	176	9	map Sys_i_Instance_producer_producer_myEnum_1_Memory_Region 0x10_01A_000 r myEnum_queue_1
+E	177	7	181	9	map Sys_i_Instance_producer_producer_myStruct_1_Memory_Region 0x10_01C_000 r myStruct_queue_1
+E	182	7	186	9	map Sys_i_Instance_producer_producer_myArray1_1_Memory_Region 0x10_01E_000 r myArray1_queue_1
+E	105	5	190	25	end of protection_domain consumer_consumer
+E	103	3	194	23	end of protection_domain consumer_consumer_MON
+E	196	3	287	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_4 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	198	5	283	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_4 1 domain_monitor_process_domain_monitor_thread.elf
+E	200	7	204	9	map Sys_i_Instance_producer_producer_myBoolean_1_Memory_Region 0x10_000_000 r producer_producer_myBoolean_queue_1
+E	205	7	209	9	map Sys_i_Instance_producer_producer_myCharacter_1_Memory_Region 0x10_002_000 r producer_producer_myCharacter_queue_1
+E	210	7	214	9	map Sys_i_Instance_producer_producer_myString_1_Memory_Region 0x10_004_000 r producer_producer_myString_queue_1
+E	215	7	219	9	map Sys_i_Instance_producer_producer_myInt8_1_Memory_Region 0x10_006_000 r producer_producer_myInt8_queue_1
+E	220	7	224	9	map Sys_i_Instance_producer_producer_myInt16_1_Memory_Region 0x10_008_000 r producer_producer_myInt16_queue_1
+E	225	7	229	9	map Sys_i_Instance_producer_producer_myInt32_1_Memory_Region 0x10_00A_000 r producer_producer_myInt32_queue_1
+E	230	7	234	9	map Sys_i_Instance_producer_producer_myInt64_1_Memory_Region 0x10_00C_000 r producer_producer_myInt64_queue_1
+E	235	7	239	9	map Sys_i_Instance_producer_producer_myUInt8_1_Memory_Region 0x10_00E_000 r producer_producer_myUInt8_queue_1
+E	240	7	244	9	map Sys_i_Instance_producer_producer_myUInt16_1_Memory_Region 0x10_010_000 r producer_producer_myUInt16_queue_1
+E	245	7	249	9	map Sys_i_Instance_producer_producer_myUInt32_1_Memory_Region 0x10_012_000 r producer_producer_myUInt32_queue_1
+E	250	7	254	9	map Sys_i_Instance_producer_producer_myUInt64_1_Memory_Region 0x10_014_000 r producer_producer_myUInt64_queue_1
+E	255	7	259	9	map Sys_i_Instance_producer_producer_myFloat32_1_Memory_Region 0x10_016_000 r producer_producer_myFloat32_queue_1
+E	260	7	264	9	map Sys_i_Instance_producer_producer_myFloat64_1_Memory_Region 0x10_018_000 r producer_producer_myFloat64_queue_1
+E	265	7	269	9	map Sys_i_Instance_producer_producer_myEnum_1_Memory_Region 0x10_01A_000 r producer_producer_myEnum_queue_1
+E	270	7	274	9	map Sys_i_Instance_producer_producer_myStruct_1_Memory_Region 0x10_01C_000 r producer_producer_myStruct_queue_1
+E	275	7	279	9	map Sys_i_Instance_producer_producer_myArray1_1_Memory_Region 0x10_01E_000 r producer_producer_myArray1_queue_1
+E	198	5	283	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	196	3	287	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	289	3	294	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	289	3	294	23	end of protection_domain pacer
+E	296	3	297	35	memory_region Sys_i_Instance_producer_producer_myBoolean_1_Memory_Region 0x1_000
+E	299	3	300	35	memory_region Sys_i_Instance_producer_producer_myCharacter_1_Memory_Region 0x1_000
+E	302	3	303	35	memory_region Sys_i_Instance_producer_producer_myString_1_Memory_Region 0x1_000
+E	305	3	306	35	memory_region Sys_i_Instance_producer_producer_myInt8_1_Memory_Region 0x1_000
+E	308	3	309	35	memory_region Sys_i_Instance_producer_producer_myInt16_1_Memory_Region 0x1_000
+E	311	3	312	35	memory_region Sys_i_Instance_producer_producer_myInt32_1_Memory_Region 0x1_000
+E	314	3	315	35	memory_region Sys_i_Instance_producer_producer_myInt64_1_Memory_Region 0x1_000
+E	317	3	318	35	memory_region Sys_i_Instance_producer_producer_myUInt8_1_Memory_Region 0x1_000
+E	320	3	321	35	memory_region Sys_i_Instance_producer_producer_myUInt16_1_Memory_Region 0x1_000
+E	323	3	324	35	memory_region Sys_i_Instance_producer_producer_myUInt32_1_Memory_Region 0x1_000
+E	326	3	327	35	memory_region Sys_i_Instance_producer_producer_myUInt64_1_Memory_Region 0x1_000
+E	329	3	330	35	memory_region Sys_i_Instance_producer_producer_myFloat32_1_Memory_Region 0x1_000
+E	332	3	333	35	memory_region Sys_i_Instance_producer_producer_myFloat64_1_Memory_Region 0x1_000
+E	335	3	336	35	memory_region Sys_i_Instance_producer_producer_myEnum_1_Memory_Region 0x1_000
+E	338	3	339	35	memory_region Sys_i_Instance_producer_producer_myStruct_1_Memory_Region 0x1_000
+E	341	3	342	35	memory_region Sys_i_Instance_producer_producer_myArray1_1_Memory_Region 0x1_000
+E	344	3	347	13	channel
+E	345	5	345	31	end pacer 61
+E	346	5	346	47	end producer_producer_MON 61
+E	349	3	352	13	channel
+E	350	5	350	47	end producer_producer_MON 60
+E	351	5	351	43	end producer_producer 60
+E	354	3	357	13	channel
+E	355	5	355	31	end pacer 59
+E	356	5	356	47	end consumer_consumer_MON 59
+E	359	3	362	13	channel
+E	360	5	360	47	end consumer_consumer_MON 58
+E	361	5	361	43	end consumer_consumer 58
+E	364	3	367	13	channel
+E	365	5	365	31	end pacer 57
+E	366	5	366	74	end domain_monitor_process_domain_monitor_thread_MON 57
+E	369	3	372	13	channel
+E	370	5	370	74	end domain_monitor_process_domain_monitor_thread_MON 56
+E	371	5	371	70	end domain_monitor_process_domain_monitor_thread 56
+# d91efa3d6392f887-a9806d11	microkit.system	read
+E	2	1	30	10	system
+E	3	3	3	46	domain_schedule microkit.schedule.xml
+E	4	3	16	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	6	5	15	25	protection_domain a Thread domain_1 1 a.elf
+E	8	7	8	92	map mr_1 0x10_000_000 r&w! p_queue_1
+E	9	7	12	9	map mr_2 0x10_002_000 r -
+E	13	7	13	30	irq 33 2
+E	6	5	15	25	end of protection_domain a
+E	4	3	16	23	end of protection_domain a_MON
+E	17	3	23	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	19	5	22	23	virtual_machine vm
+E	20	7	20	22	vcpu 0
+E	21	7	21	49	map guest 0x0 rwx -
+E	17	3	23	23	end of protection_domain pacer
+E	24	3	24	47	memory_region mr_1 0x1_000
+E	25	3	25	47	memory_region mr_2 0x2_000
+E	26	3	29	13	channel
+E	27	5	27	26	end a 0
+E	28	5	28	30	end pacer 1
+# e1d69fd71fa1dd14-b13e2289	microkit.system	read
+E	2	1	147	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	26	23	protection_domain producer_p_p1_producer_MON Monitor domain_2 - producer_p_p1_producer_MON.elf
+E	12	5	22	25	protection_domain producer_p_p1_producer Thread domain_2 1 producer_p_p1_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain producer_p_p1_producer
+E	10	3	26	23	end of protection_domain producer_p_p1_producer_MON
+E	28	3	44	23	protection_domain producer_p_p2_producer_MON Monitor domain_3 - producer_p_p2_producer_MON.elf
+E	30	5	40	25	protection_domain producer_p_p2_producer Thread domain_3 1 producer_p_p2_producer.elf
+E	32	7	36	9	map top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	30	5	40	25	end of protection_domain producer_p_p2_producer
+E	28	3	44	23	end of protection_domain producer_p_p2_producer_MON
+E	46	3	67	23	protection_domain consumer_p_p_consumer_MON Monitor domain_4 - consumer_p_p_consumer_MON.elf
+E	48	5	63	25	protection_domain consumer_p_p_consumer Thread domain_4 1 consumer_p_p_consumer.elf
+E	50	7	54	9	map top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x10_000_000 r read_port1_queue_1
+E	55	7	59	9	map top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x10_002_000 r read_port2_queue_1
+E	48	5	63	25	end of protection_domain consumer_p_p_consumer
+E	46	3	67	23	end of protection_domain consumer_p_p_consumer_MON
+E	69	3	90	23	protection_domain consumer_p_s_consumer_MON Monitor domain_5 - consumer_p_s_consumer_MON.elf
+E	71	5	86	25	protection_domain consumer_p_s_consumer Thread domain_5 1 consumer_p_s_consumer.elf
+E	73	7	77	9	map top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x10_000_000 r read_port1_queue_1
+E	78	7	82	9	map top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x10_002_000 r read_port2_queue_1
+E	71	5	86	25	end of protection_domain consumer_p_s_consumer
+E	69	3	90	23	end of protection_domain consumer_p_s_consumer_MON
+E	92	3	97	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	92	3	97	23	end of protection_domain pacer
+E	99	3	100	35	memory_region top_impl_Instance_producer_p_p1_producer_write_port_1_Memory_Region 0x1_000
+E	102	3	103	35	memory_region top_impl_Instance_producer_p_p2_producer_write_port_1_Memory_Region 0x1_000
+E	105	3	108	13	channel
+E	106	5	106	31	end pacer 61
+E	107	5	107	52	end producer_p_p1_producer_MON 61
+E	110	3	113	13	channel
+E	111	5	111	52	end producer_p_p1_producer_MON 60
+E	112	5	112	48	end producer_p_p1_producer 60
+E	115	3	118	13	channel
+E	116	5	116	31	end pacer 59
+E	117	5	117	52	end producer_p_p2_producer_MON 59
+E	120	3	123	13	channel
+E	121	5	121	52	end producer_p_p2_producer_MON 58
+E	122	5	122	48	end producer_p_p2_producer 58
+E	125	3	128	13	channel
+E	126	5	126	31	end pacer 57
+E	127	5	127	51	end consumer_p_p_consumer_MON 57
+E	130	3	133	13	channel
+E	131	5	131	51	end consumer_p_p_consumer_MON 56
+E	132	5	132	47	end consumer_p_p_consumer 56
+E	135	3	138	13	channel
+E	136	5	136	31	end pacer 55
+E	137	5	137	51	end consumer_p_s_consumer_MON 55
+E	140	3	143	13	channel
+E	141	5	141	51	end consumer_p_s_consumer_MON 54
+E	142	5	142	47	end consumer_p_s_consumer 54
+# ec87919636013a4d-a9806d11	microkit.system	read
+E	2	1	30	10	system
+E	3	3	3	46	domain_schedule microkit.schedule.xml
+E	4	3	16	23	protection_domain a_MON Monitor domain_1 - a_MON.elf
+E	6	5	15	25	protection_domain a Thread domain_1 1 a.elf
+E	8	7	8	81	map mr_1 0x10_000_000 rw p_queue_1
+E	9	7	12	9	map mr_2 0x10_002_000 r -
+E	13	7	13	30	irq 33 2
+E	6	5	15	25	end of protection_domain a
+E	4	3	16	23	end of protection_domain a_MON
+E	17	3	23	23	protection_domain pacer Pacer domain_0 3 pacer.elf
+E	19	5	22	23	virtual_machine vm
+E	20	7	20	22	vcpu 0
+E	21	7	21	49	map guest 0x0 rwx -
+E	17	3	23	23	end of protection_domain pacer
+E	24	3	24	47	memory_region mr_1 0x1_000
+E	25	3	25	47	memory_region mr_2 0x2_000
+E	26	3	29	13	channel
+E	27	5	27	26	end a 0
+E	28	5	28	30	end pacer 1
+# ef36a5a1b43b561d-c037cf41	microkit.system	read
+E	2	1	91	10	system
+E	8	3	8	46	domain_schedule microkit.schedule.xml
+E	10	3	31	23	protection_domain a_worker_MON Monitor domain_2 - a_worker_MON.elf
+E	12	5	27	25	protection_domain a_worker Thread domain_2 1 a_worker.elf
+E	14	7	18	9	map top_i_Instance_a_worker_outp_1_Memory_Region 0x10_000_000 rw outp_queue_1
+E	19	7	23	9	map top_i_Instance_b_worker_outp_1_Memory_Region 0x10_002_000 r inp_queue_1
+E	12	5	27	25	end of protection_domain a_worker
+E	10	3	31	23	end of protection_domain a_worker_MON
+E	33	3	54	23	protection_domain b_worker_MON Monitor domain_3 - b_worker_MON.elf
+E	35	5	50	25	protection_domain b_worker Thread domain_3 1 b_worker.elf
+E	37	7	41	9	map top_i_Instance_a_worker_outp_1_Memory_Region 0x10_000_000 r inp_queue_1
+E	42	7	46	9	map top_i_Instance_b_worker_outp_1_Memory_Region 0x10_002_000 rw outp_queue_1
+E	35	5	50	25	end of protection_domain b_worker
+E	33	3	54	23	end of protection_domain b_worker_MON
+E	56	3	61	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	56	3	61	23	end of protection_domain pacer
+E	63	3	64	35	memory_region top_i_Instance_a_worker_outp_1_Memory_Region 0x1_000
+E	66	3	67	35	memory_region top_i_Instance_b_worker_outp_1_Memory_Region 0x1_000
+E	69	3	72	13	channel
+E	70	5	70	31	end pacer 61
+E	71	5	71	38	end a_worker_MON 61
+E	74	3	77	13	channel
+E	75	5	75	38	end a_worker_MON 60
+E	76	5	76	34	end a_worker 60
+E	79	3	82	13	channel
+E	80	5	80	31	end pacer 59
+E	81	5	81	38	end b_worker_MON 59
+E	84	3	87	13	channel
+E	85	5	85	38	end b_worker_MON 58
+E	86	5	86	34	end b_worker 58
+# f27f5078ccd0bf41-babc23bd	monitor.microkit.system	read
+E	2	1	178	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	36	23	protection_domain producer_p_p_producer_MON Monitor domain_2 - producer_p_p_producer_MON.elf
+E	12	5	32	25	protection_domain producer_p_p_producer Thread domain_2 1 producer_p_p_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	19	7	23	9	map top_impl_Instance_producer_p_p_producer_write_port_2_Memory_Region 0x10_002_000 rw write_port_queue_2
+E	24	7	28	9	map top_impl_Instance_producer_p_p_producer_write_port_5_Memory_Region 0x10_004_000 rw write_port_queue_5
+E	12	5	32	25	end of protection_domain producer_p_p_producer
+E	10	3	36	23	end of protection_domain producer_p_p_producer_MON
+E	38	3	54	23	protection_domain consumer_p_s1_consumer_MON Monitor domain_3 - consumer_p_s1_consumer_MON.elf
+E	40	5	50	25	protection_domain consumer_p_s1_consumer Thread domain_3 1 consumer_p_s1_consumer.elf
+E	42	7	46	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	40	5	50	25	end of protection_domain consumer_p_s1_consumer
+E	38	3	54	23	end of protection_domain consumer_p_s1_consumer_MON
+E	56	3	72	23	protection_domain consumer_p_s2_consumer_MON Monitor domain_4 - consumer_p_s2_consumer_MON.elf
+E	58	5	68	25	protection_domain consumer_p_s2_consumer Thread domain_4 1 consumer_p_s2_consumer.elf
+E	60	7	64	9	map top_impl_Instance_producer_p_p_producer_write_port_2_Memory_Region 0x10_000_000 r read_port_queue_2
+E	58	5	68	25	end of protection_domain consumer_p_s2_consumer
+E	56	3	72	23	end of protection_domain consumer_p_s2_consumer_MON
+E	74	3	90	23	protection_domain consumer_p_s5_consumer_MON Monitor domain_5 - consumer_p_s5_consumer_MON.elf
+E	76	5	86	25	protection_domain consumer_p_s5_consumer Thread domain_5 1 consumer_p_s5_consumer.elf
+E	78	7	82	9	map top_impl_Instance_producer_p_p_producer_write_port_5_Memory_Region 0x10_000_000 r read_port_queue_5
+E	76	5	86	25	end of protection_domain consumer_p_s5_consumer
+E	74	3	90	23	end of protection_domain consumer_p_s5_consumer_MON
+E	92	3	108	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_6 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	94	5	104	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_6 1 domain_monitor_process_domain_monitor_thread.elf
+E	96	7	100	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r producer_p_p_producer_write_port_queue_1
+E	94	5	104	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	92	3	108	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	110	3	115	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	110	3	115	23	end of protection_domain pacer
+E	117	3	118	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x1_000
+E	120	3	121	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_2_Memory_Region 0x1_000
+E	123	3	124	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_5_Memory_Region 0x1_000
+E	126	3	129	13	channel
+E	127	5	127	31	end pacer 61
+E	128	5	128	51	end producer_p_p_producer_MON 61
+E	131	3	134	13	channel
+E	132	5	132	51	end producer_p_p_producer_MON 60
+E	133	5	133	47	end producer_p_p_producer 60
+E	136	3	139	13	channel
+E	137	5	137	31	end pacer 59
+E	138	5	138	52	end consumer_p_s1_consumer_MON 59
+E	141	3	144	13	channel
+E	142	5	142	52	end consumer_p_s1_consumer_MON 58
+E	143	5	143	48	end consumer_p_s1_consumer 58
+E	146	3	149	13	channel
+E	147	5	147	31	end pacer 57
+E	148	5	148	52	end consumer_p_s2_consumer_MON 57
+E	151	3	154	13	channel
+E	152	5	152	52	end consumer_p_s2_consumer_MON 56
+E	153	5	153	48	end consumer_p_s2_consumer 56
+E	156	3	159	13	channel
+E	157	5	157	31	end pacer 55
+E	158	5	158	52	end consumer_p_s5_consumer_MON 55
+E	161	3	164	13	channel
+E	162	5	162	52	end consumer_p_s5_consumer_MON 54
+E	163	5	163	48	end consumer_p_s5_consumer 54
+E	166	3	169	13	channel
+E	167	5	167	31	end pacer 53
+E	168	5	168	74	end domain_monitor_process_domain_monitor_thread_MON 53
+E	171	3	174	13	channel
+E	172	5	172	74	end domain_monitor_process_domain_monitor_thread_MON 52
+E	173	5	173	70	end domain_monitor_process_domain_monitor_thread 52
+# f51c517061a26bc0-5e1fbbbb	monitor.microkit.system	read
+E	2	1	134	10	system
+E	8	3	8	54	domain_schedule monitor.microkit.schedule.xml
+E	10	3	26	23	protection_domain producer_p_p_producer_MON Monitor domain_2 - producer_p_p_producer_MON.elf
+E	12	5	22	25	protection_domain producer_p_p_producer Thread domain_2 1 producer_p_p_producer.elf
+E	14	7	18	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 rw write_port_queue_1
+E	12	5	22	25	end of protection_domain producer_p_p_producer
+E	10	3	26	23	end of protection_domain producer_p_p_producer_MON
+E	28	3	44	23	protection_domain consumer_p_p_consumer_MON Monitor domain_3 - consumer_p_p_consumer_MON.elf
+E	30	5	40	25	protection_domain consumer_p_p_consumer Thread domain_3 1 consumer_p_p_consumer.elf
+E	32	7	36	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	30	5	40	25	end of protection_domain consumer_p_p_consumer
+E	28	3	44	23	end of protection_domain consumer_p_p_consumer_MON
+E	46	3	62	23	protection_domain consumer_p_s_consumer_MON Monitor domain_4 - consumer_p_s_consumer_MON.elf
+E	48	5	58	25	protection_domain consumer_p_s_consumer Thread domain_4 1 consumer_p_s_consumer.elf
+E	50	7	54	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r read_port_queue_1
+E	48	5	58	25	end of protection_domain consumer_p_s_consumer
+E	46	3	62	23	end of protection_domain consumer_p_s_consumer_MON
+E	64	3	80	23	protection_domain domain_monitor_process_domain_monitor_thread_MON Monitor domain_5 - domain_monitor_process_domain_monitor_thread_MON.elf
+E	66	5	76	25	protection_domain domain_monitor_process_domain_monitor_thread Thread domain_5 1 domain_monitor_process_domain_monitor_thread.elf
+E	68	7	72	9	map top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x10_000_000 r producer_p_p_producer_write_port_queue_1
+E	66	5	76	25	end of protection_domain domain_monitor_process_domain_monitor_thread
+E	64	3	80	23	end of protection_domain domain_monitor_process_domain_monitor_thread_MON
+E	82	3	87	23	protection_domain pacer Pacer domain_1 - pacer.elf
+E	82	3	87	23	end of protection_domain pacer
+E	89	3	90	35	memory_region top_impl_Instance_producer_p_p_producer_write_port_1_Memory_Region 0x1_000
+E	92	3	95	13	channel
+E	93	5	93	31	end pacer 61
+E	94	5	94	51	end producer_p_p_producer_MON 61
+E	97	3	100	13	channel
+E	98	5	98	51	end producer_p_p_producer_MON 60
+E	99	5	99	47	end producer_p_p_producer 60
+E	102	3	105	13	channel
+E	103	5	103	31	end pacer 59
+E	104	5	104	51	end consumer_p_p_consumer_MON 59
+E	107	3	110	13	channel
+E	108	5	108	51	end consumer_p_p_consumer_MON 58
+E	109	5	109	47	end consumer_p_p_consumer 58
+E	112	3	115	13	channel
+E	113	5	113	31	end pacer 57
+E	114	5	114	51	end consumer_p_s_consumer_MON 57
+E	117	3	120	13	channel
+E	118	5	118	51	end consumer_p_s_consumer_MON 56
+E	119	5	119	47	end consumer_p_s_consumer 56
+E	122	3	125	13	channel
+E	123	5	123	31	end pacer 55
+E	124	5	124	74	end domain_monitor_process_domain_monitor_thread_MON 55
+E	127	3	130	13	channel
+E	128	5	128	74	end domain_monitor_process_domain_monitor_thread_MON 54
+E	129	5	129	70	end domain_monitor_process_domain_monitor_thread 54
+# fd8be5d8108ce332-a9806d11	microkit.system	rejected
+X	SAXParseException: The element type "irq" must be terminated by the matching end-tag "</irq>".
+# fe14607ae13f1705-none	microkit.system	rejected
+X	Expected root label to be 'system'

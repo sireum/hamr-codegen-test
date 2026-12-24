@@ -1,0 +1,12 @@
+<!-- This file will not be overwritten if HAMR codegen is rerun -->
+
+<domains>
+  <domain name="domain_1" id="1" />
+  <domain name="domain_2" id="2" />
+
+  <domain_schedule>
+    <schedule_entry domain="domain_1" duration="30000 us" /> <!-- pacer -->
+    <schedule_entry domain="domain_2" duration="20000 us" /> <!-- a_worker_MON -->
+    <schedule_end_marker />
+  </domain_schedule>
+</domains>

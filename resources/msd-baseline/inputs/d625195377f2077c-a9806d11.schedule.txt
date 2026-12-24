@@ -1,0 +1,3 @@
+<domain_schedule>
+  <domain name="d" length="10" />
+</domain_schedule>

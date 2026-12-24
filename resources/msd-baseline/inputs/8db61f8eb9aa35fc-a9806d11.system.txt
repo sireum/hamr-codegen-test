@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<system xmlns:xi="http://www.w3.org/2001/XInclude">
+  <xi:include href="microkit.schedule.xml" />
+  <protection_domain name="a_MON" domain="domain_1">
+    <program_image path="a_MON.elf" />
+    <protection_domain name="a" domain="domain_1" id="1">
+      <program_image path="a.elf" />
+      <map mr="mr_1" vaddr="0x10_000_000" perms="rw" setvar_vaddr="p_queue_1" />
+      <map mr="mr_2"
+           vaddr="0x10_002_000"
+           perms='r'
+      />
+      <irq irq="33" id="2" />
+      <setvar symbol="s" region_paddr="mr_1" />
+    </protection_domain>
+  </protection_domain>
+  <protection_domain name="pacer" domain="domain_0" id="3">
+    <program_image path="pacer.elf" />
+    <virtual_machine name="vm">
+      <vcpu id="0" />
+      <map mr="guest" vaddr="0x0" perms="rwx" />
+    </virtual_machine>
+  </protection_domain>
+  <memory_region name="mr_1" size="0x1_000" />
+  <memory_region name="mr_2" size="0x2_000" />
+  <channel>
+    <end pd="a" id="0" />
+    <end pd="pacer" id="1" />
+  </channel>
+  <extra/>
+</system>

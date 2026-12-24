@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<system xmlns:xi="http://www.w3.org/2001/XInclude">
+  <!-- Content between markers will be preserved if codegen is rerun -->
+
+  <!-- the included <domains> element must precede every <protection_domain>: the
+       microkit tool resolves each PD's 'domain' attribute against the domains it
+       has seen so far in a single pass over the merged document -->
+  <xi:include href="monitor.microkit.schedule.xml" />
+
+  <protection_domain name="a_worker_MON" domain="domain_2">
+    <program_image path="a_worker_MON.elf" />
+    <protection_domain name="a_worker" domain="domain_2" id="1">
+      <program_image path="a_worker.elf" />
+      <map mr="top_i_Instance_a_worker_inp_1_Memory_Region"
+           vaddr="0x10_000_000"
+           perms="r"
+           setvar_vaddr="inp_queue_1"
+      />
+      <map mr="top_i_Instance_a_worker_outp_1_Memory_Region"
+           vaddr="0x10_002_000"
+           perms="rw"
+           setvar_vaddr="outp_queue_1"
+      />
+
+      <!-- BEGIN CONTENT MARKER a_worker -->
+      <!-- END CONTENT MARKER a_worker -->
+    </protection_domain>
+
+    <!-- BEGIN CONTENT MARKER a_worker_MON -->
+    <!-- END CONTENT MARKER a_worker_MON -->
+  </protection_domain>
+
+  <protection_domain name="domain_monitor_process_domain_monitor_thread_MON" domain="domain_3">
+    <program_image path="domain_monitor_process_domain_monitor_thread_MON.elf" />
+    <protection_domain name="domain_monitor_process_domain_monitor_thread" domain="domain_3" id="1" stack_size="0x10_000">
+      <program_image path="domain_monitor_process_domain_monitor_thread.elf" />
+      <map mr="top_i_Instance_a_worker_inp_1_Memory_Region"
+           vaddr="0x10_000_000"
+           perms="r"
+           setvar_vaddr="a_worker_inp_queue_1"
+      />
+      <map mr="top_i_Instance_a_worker_outp_1_Memory_Region"
+           vaddr="0x10_002_000"
+           perms="r"
+           setvar_vaddr="a_worker_outp_queue_1"
+      />
+
+      <!-- BEGIN CONTENT MARKER domain_monitor_process_domain_monitor_thread -->
+      <!-- END CONTENT MARKER domain_monitor_process_domain_monitor_thread -->
+    </protection_domain>
+
+    <!-- BEGIN CONTENT MARKER domain_monitor_process_domain_monitor_thread_MON -->
+    <!-- END CONTENT MARKER domain_monitor_process_domain_monitor_thread_MON -->
+  </protection_domain>
+
+  <protection_domain name="pacer" domain="domain_1">
+    <program_image path="pacer.elf" />
+
+    <!-- BEGIN CONTENT MARKER pacer -->
+    <!-- END CONTENT MARKER pacer -->
+  </protection_domain>
+
+  <memory_region name="top_i_Instance_a_worker_inp_1_Memory_Region"
+                 size="0x1_000" />
+
+  <memory_region name="top_i_Instance_a_worker_outp_1_Memory_Region"
+                 size="0x1_000" />
+
+  <channel>
+    <end pd="pacer" id="61" />
+    <end pd="a_worker_MON" id="61" />
+  </channel>
+
+  <channel>
+    <end pd="a_worker_MON" id="60" />
+    <end pd="a_worker" id="60" />
+  </channel>
+
+  <channel>
+    <end pd="pacer" id="59" />
+    <end pd="domain_monitor_process_domain_monitor_thread_MON" id="59" />
+  </channel>
+
+  <channel>
+    <end pd="domain_monitor_process_domain_monitor_thread_MON" id="58" />
+    <end pd="domain_monitor_process_domain_monitor_thread" id="58" />
+  </channel>
+
+  <!-- BEGIN MSD CONTENT MARKER -->
+  <!-- END MSD CONTENT MARKER -->
+</system>
