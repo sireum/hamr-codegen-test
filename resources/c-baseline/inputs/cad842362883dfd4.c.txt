@@ -1,0 +1,21 @@
+#include <all.h>
+
+Unit a_Arrays_Consumer_proc_consumer_initialise(STACK_FRAME a_Arrays_Consumer_Initialization_Api api) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "initialise", 0);
+}
+
+Unit a_Arrays_Consumer_proc_consumer_handle_coordinates(STACK_FRAME a_Arrays_Consumer_Operational_Api api, a_Arrays_Array_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "handle_coordinates", 0);
+}
+
+Unit a_Arrays_Consumer_proc_consumer_handle_vector_of_coordinates(STACK_FRAME a_Arrays_Consumer_Operational_Api api, a_Arrays_Vector_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "handle_vector_of_coordinates", 0);
+}
+
+Unit a_Arrays_Consumer_proc_consumer_handle_integers(STACK_FRAME a_Arrays_Consumer_Operational_Api api, a_Arrays_Array_of_Integers value) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "handle_integers", 0);
+}
+
+Unit a_Arrays_Consumer_proc_consumer_finalise(STACK_FRAME a_Arrays_Consumer_Operational_Api api) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "finalise", 0);
+}

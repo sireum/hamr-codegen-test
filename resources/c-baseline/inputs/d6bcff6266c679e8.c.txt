@@ -1,0 +1,363 @@
+#include <all.h>
+
+B a_Schedulers_initialized_ = F;
+
+struct Map_EB5A91 _a_Schedulers_threadNickNames;
+struct a_ThreadTimingProperties _a_Schedulers_PC_Sys_Impl_Instance_proc_producer_timingProperties;
+struct a_ThreadTimingProperties _a_Schedulers_PC_Sys_Impl_Instance_proc_consumer_timingProperties;
+struct IS_FDDCB6 _a_Schedulers_roundRobinSchedule;
+S64 _a_Schedulers_framePeriod;
+Z _a_Schedulers_numComponents;
+Z _a_Schedulers_maxExecutionTime;
+struct art_scheduling_static_Schedule_DScheduleSpec _a_Schedulers_defaultStaticSchedule;
+struct IS_FDDCB6 _a_Schedulers_defaultDomainToBridgeIdMap;
+
+void a_Schedulers_init(STACK_FRAME_ONLY) {
+  if (a_Schedulers_initialized_) return;
+  a_Schedulers_initialized_ = T;
+  DeclNewStackFrame(caller, "Schedulers.scala", "a.Schedulers", "<init>", 0);
+  a_Schedulers_init_threadNickNames(SF_LAST);
+  a_Schedulers_init_PC_Sys_Impl_Instance_proc_producer_timingProperties(SF_LAST);
+  a_Schedulers_init_PC_Sys_Impl_Instance_proc_consumer_timingProperties(SF_LAST);
+  a_Schedulers_init_roundRobinSchedule(SF_LAST);
+  a_Schedulers_init_framePeriod(SF_LAST);
+  a_Schedulers_init_numComponents(SF_LAST);
+  a_Schedulers_init_maxExecutionTime(SF_LAST);
+  a_Schedulers_init_defaultStaticSchedule(SF_LAST);
+  a_Schedulers_init_defaultDomainToBridgeIdMap(SF_LAST);
+}
+
+Map_EB5A91 a_Schedulers_threadNickNames(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return (Map_EB5A91) &_a_Schedulers_threadNickNames;
+}
+
+a_ThreadTimingProperties a_Schedulers_PC_Sys_Impl_Instance_proc_producer_timingProperties(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return (a_ThreadTimingProperties) &_a_Schedulers_PC_Sys_Impl_Instance_proc_producer_timingProperties;
+}
+
+a_ThreadTimingProperties a_Schedulers_PC_Sys_Impl_Instance_proc_consumer_timingProperties(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return (a_ThreadTimingProperties) &_a_Schedulers_PC_Sys_Impl_Instance_proc_consumer_timingProperties;
+}
+
+IS_FDDCB6 a_Schedulers_roundRobinSchedule(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return (IS_FDDCB6) &_a_Schedulers_roundRobinSchedule;
+}
+
+S64 a_Schedulers_framePeriod(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return _a_Schedulers_framePeriod;
+}
+
+Z a_Schedulers_numComponents(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return _a_Schedulers_numComponents;
+}
+
+Z a_Schedulers_maxExecutionTime(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return _a_Schedulers_maxExecutionTime;
+}
+
+art_scheduling_static_Schedule_DScheduleSpec a_Schedulers_defaultStaticSchedule(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return (art_scheduling_static_Schedule_DScheduleSpec) &_a_Schedulers_defaultStaticSchedule;
+}
+
+IS_FDDCB6 a_Schedulers_defaultDomainToBridgeIdMap(STACK_FRAME_ONLY) {
+  a_Schedulers_init(CALLER_LAST);
+  return (IS_FDDCB6) &_a_Schedulers_defaultDomainToBridgeIdMap;
+}
+
+inline B a_Schedulers_getRoundRobinScheduler_extract_61_12_FEE1DB(STACK_FRAME_SF Option_FEE1DB t_2, IS_FDDCB6 *_s_61_17) {
+  if (!Some_C4F557__is(SF t_2)) return F;
+  *_s_61_17 = (IS_FDDCB6) Some_C4F557_value_(Some_C4F557__as(SF t_2));
+  return T;
+}
+
+inline B a_Schedulers_getRoundRobinScheduler_extract_62_12_FEE1DB(STACK_FRAME_SF Option_FEE1DB t_2) {
+  return T;
+}
+
+void a_Schedulers_getRoundRobinScheduler(STACK_FRAME art_scheduling_roundrobin_RoundRobin result, Option_FEE1DB schedule) {
+  DeclNewStackFrame(caller, "Schedulers.scala", "a.Schedulers", "getRoundRobinScheduler", 0);
+
+  sfUpdateLoc(59);
+  B t_0;
+  {
+    B t_1 = IS_FDDCB6_isEmpty(SF a_Schedulers_roundRobinSchedule(SF_LAST));
+    t_0 = t_1;
+  }
+  if (t_0) {
+  }
+
+  sfUpdateLoc(60);
+  Option_FEE1DB t_2 = schedule;
+  B match_60_5 = F;
+  if (!match_60_5) {
+    IS_FDDCB6 s_61_17;
+    match_60_5 = a_Schedulers_getRoundRobinScheduler_extract_61_12_FEE1DB(SF t_2, &s_61_17);
+    if (match_60_5) {
+      DeclNewart_scheduling_roundrobin_RoundRobin(t_3);
+      art_scheduling_roundrobin_RoundRobin_apply(SF &t_3, (IS_FDDCB6) s_61_17);
+      Type_assign(result, (&t_3), sizeof(struct art_scheduling_roundrobin_RoundRobin));
+      return;
+    }
+  }
+  if (!match_60_5) {
+    match_60_5 = a_Schedulers_getRoundRobinScheduler_extract_62_12_FEE1DB(SF t_2);
+    if (match_60_5) {
+      DeclNewIS_FDDCB6(t_5);
+      a_ScheduleProviderI_getRoundRobinOrder(SF (IS_FDDCB6) &t_5);
+      DeclNewart_scheduling_roundrobin_RoundRobin(t_4);
+      art_scheduling_roundrobin_RoundRobin_apply(SF &t_4, (IS_FDDCB6) ((IS_FDDCB6) &t_5));
+      Type_assign(result, (&t_4), sizeof(struct art_scheduling_roundrobin_RoundRobin));
+      return;
+    }
+  }
+  sfAssert(match_60_5, "Error when pattern matching.");
+  exit(-1);
+}
+
+inline B a_Schedulers_getStaticSchedulerH_extract_89_12_AEC260(STACK_FRAME_SF MOption_AEC260 t_6, art_scheduling_static_Schedule_DScheduleSpec *_schedule__89_19, IS_FDDCB6 *_domainToBridgeIdMap__89_30, Map_EB5A91 *_threadNickNames__89_52, art_scheduling_static_CommandProvider *_commandProvider_89_70) {
+  if (!MSome_30C95B__is(SF t_6)) return F;
+  Type_assign(*_schedule__89_19, Tuple4_FA9F23_1(MSome_30C95B_value_(MSome_30C95B__as(SF t_6))), sizeof(struct art_scheduling_static_Schedule_DScheduleSpec));
+  Type_assign(*_domainToBridgeIdMap__89_30, Tuple4_FA9F23_2(MSome_30C95B_value_(MSome_30C95B__as(SF t_6))), sizeof(struct IS_FDDCB6));
+  Type_assign(*_threadNickNames__89_52, Tuple4_FA9F23_3(MSome_30C95B_value_(MSome_30C95B__as(SF t_6))), sizeof(struct Map_EB5A91));
+  Type_assign(*_commandProvider_89_70, Tuple4_FA9F23_4(MSome_30C95B_value_(MSome_30C95B__as(SF t_6))), sizeof(union art_scheduling_static_CommandProvider));
+  return T;
+}
+
+inline B a_Schedulers_getStaticSchedulerH_extract_91_12_AEC260(STACK_FRAME_SF MOption_AEC260 t_6) {
+  return T;
+}
+
+void a_Schedulers_getStaticSchedulerH(STACK_FRAME art_scheduling_static_StaticScheduler result, MOption_AEC260 userProvided) {
+  DeclNewStackFrame(caller, "Schedulers.scala", "a.Schedulers", "getStaticSchedulerH", 0);
+
+  sfUpdateLoc(87);
+  B t_0;
+  {
+    B t_1 = F;
+    B t_2 = F;
+    B t_3 = IS_5AA467_isEmpty(SF art_scheduling_static_Schedule_DSchedule_slots_(art_scheduling_static_Schedule_DScheduleSpec_schedule_(a_Schedulers_defaultStaticSchedule(SF_LAST))));
+    if (t_3) {
+      B t_4 = IS_FDDCB6_isEmpty(SF a_Schedulers_defaultDomainToBridgeIdMap(SF_LAST));
+      t_2 = t_4;
+    }
+    if (t_2) {
+      B t_5 = Map_EB5A91_isEmpty_(SF a_Schedulers_threadNickNames(SF_LAST));
+      t_1 = t_5;
+    }
+    t_0 = t_1;
+  }
+  if (t_0) {
+  }
+
+  sfUpdateLoc(88);
+  MOption_AEC260 t_6 = userProvided;
+  B match_88_5 = F;
+  if (!match_88_5) {
+    DeclNewart_scheduling_static_Schedule_DScheduleSpec(_schedule__89_19);
+    art_scheduling_static_Schedule_DScheduleSpec schedule__89_19 = &_schedule__89_19;
+    DeclNewIS_FDDCB6(_domainToBridgeIdMap__89_30);
+    IS_FDDCB6 domainToBridgeIdMap__89_30 = &_domainToBridgeIdMap__89_30;
+    DeclNewMap_EB5A91(_threadNickNames__89_52);
+    Map_EB5A91 threadNickNames__89_52 = &_threadNickNames__89_52;
+    DeclNewart_scheduling_static_CommandProvider(_commandProvider_89_70);
+    art_scheduling_static_CommandProvider commandProvider_89_70 = &_commandProvider_89_70;
+    match_88_5 = a_Schedulers_getStaticSchedulerH_extract_89_12_AEC260(SF t_6, &schedule__89_19, &domainToBridgeIdMap__89_30, &threadNickNames__89_52, &commandProvider_89_70);
+    if (match_88_5) {
+      DeclNewart_scheduling_static_StaticScheduler(t_7);
+      a_Schedulers_getStaticScheduler(SF (art_scheduling_static_StaticScheduler) &t_7, (art_scheduling_static_Schedule_DScheduleSpec) schedule__89_19, (IS_FDDCB6) domainToBridgeIdMap__89_30, (Map_EB5A91) threadNickNames__89_52, (art_scheduling_static_CommandProvider) commandProvider_89_70);
+      Type_assign(result, ((art_scheduling_static_StaticScheduler) &t_7), sizeof(struct art_scheduling_static_StaticScheduler));
+      return;
+    }
+  }
+  if (!match_88_5) {
+    match_88_5 = a_Schedulers_getStaticSchedulerH_extract_91_12_AEC260(SF t_6);
+    if (match_88_5) {
+      DeclNewart_scheduling_static_Schedule_DScheduleSpec(t_8);
+      a_ScheduleProviderI_getStaticSchedule(SF (art_scheduling_static_Schedule_DScheduleSpec) &t_8);
+      DeclNewart_scheduling_static_DefaultCommandProvider(t_9);
+      art_scheduling_static_DefaultCommandProvider_apply(SF &t_9);
+      DeclNewart_scheduling_static_StaticScheduler(t_10);
+      a_Schedulers_getStaticScheduler(SF (art_scheduling_static_StaticScheduler) &t_10, (art_scheduling_static_Schedule_DScheduleSpec) ((art_scheduling_static_Schedule_DScheduleSpec) &t_8), (IS_FDDCB6) a_Schedulers_defaultDomainToBridgeIdMap(SF_LAST), (Map_EB5A91) a_Schedulers_threadNickNames(SF_LAST), (art_scheduling_static_CommandProvider) (&t_9));
+      Type_assign(result, ((art_scheduling_static_StaticScheduler) &t_10), sizeof(struct art_scheduling_static_StaticScheduler));
+      return;
+    }
+  }
+  sfAssert(match_88_5, "Error when pattern matching.");
+  exit(-1);
+}
+
+void a_Schedulers_getLegacyScheduler(STACK_FRAME art_scheduling_legacy_Legacy result) {
+  DeclNewStackFrame(caller, "Schedulers.scala", "a.Schedulers", "getLegacyScheduler", 0);
+  DeclNewart_scheduling_legacy_Legacy(t_0);
+  art_scheduling_legacy_Legacy_apply(SF &t_0, (IS_058E6F) art_ArchitectureDescription_components_(a_Arch_ad(SF_LAST)));
+  Type_assign(result, (&t_0), sizeof(struct art_scheduling_legacy_Legacy));
+  return;
+}
+
+void a_Schedulers_getStaticScheduler(STACK_FRAME art_scheduling_static_StaticScheduler result, art_scheduling_static_Schedule_DScheduleSpec schedule, IS_FDDCB6 domainToBridgeIdMap, Map_EB5A91 threadNickNames, art_scheduling_static_CommandProvider commandProvider) {
+  DeclNewStackFrame(caller, "Schedulers.scala", "a.Schedulers", "getStaticScheduler", 0);
+  DeclNewart_scheduling_static_CommandProvider(t_1);
+  if (art_scheduling_static_InfoCommandProvider__is(SF commandProvider)) {
+    Z t_2 = IS_5AA467_size(SF art_scheduling_static_Schedule_DSchedule_slots_(art_scheduling_static_Schedule_DScheduleSpec_schedule_(schedule)));
+    DeclNewart_scheduling_static_CommandProvider(t_3);
+    art_scheduling_static_InfoCommandProvider_init_(SF (art_scheduling_static_CommandProvider) &t_3, art_scheduling_static_InfoCommandProvider__as(SF commandProvider), (Map_EB5A91) threadNickNames, t_2, (IS_FDDCB6) domainToBridgeIdMap);
+    Type_assign(&t_1, ((art_scheduling_static_CommandProvider) &t_3), sizeof(union art_scheduling_static_CommandProvider));
+  } else {
+    Type_assign(&t_1, commandProvider, sizeof(union art_scheduling_static_CommandProvider));
+  }
+  DeclNewart_scheduling_static_StaticScheduler(t_0);
+  art_scheduling_static_StaticScheduler_apply(SF &t_0, (art_scheduling_static_Schedule_DScheduleSpec) schedule, (IS_058E6F) art_ArchitectureDescription_components_(a_Arch_ad(SF_LAST)), (IS_FDDCB6) domainToBridgeIdMap, (Map_EB5A91) threadNickNames, (art_scheduling_static_CommandProvider) &t_1);
+  Type_assign(result, (&t_0), sizeof(struct art_scheduling_static_StaticScheduler));
+  return;
+}
+
+void a_Schedulers_init_threadNickNames(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(25);
+  STATIC_ASSERT(2 <= MaxIS_588B23, "Insufficient maximum for IS[Z, (String, art.Art.BridgeId)] elements.");
+  DeclNewIS_588B23(t_1);
+  t_1.size = (int8_t) 2;
+  DeclNewTuple2_E0098E(t_2);
+  Tuple2_E0098E_apply(SF &t_2, a_Arrays_Producer_proc_producer_Bridge_name_(a_Arch_PC_Sys_Impl_Instance_proc_producer(SF_LAST)), a_Arrays_Producer_proc_producer_Bridge_id_(a_Arch_PC_Sys_Impl_Instance_proc_producer(SF_LAST)));
+  IS_588B23_up(&t_1, 0, (Tuple2_E0098E) (&t_2));
+  DeclNewTuple2_E0098E(t_3);
+  Tuple2_E0098E_apply(SF &t_3, a_Arrays_Consumer_proc_consumer_Bridge_name_(a_Arch_PC_Sys_Impl_Instance_proc_consumer(SF_LAST)), a_Arrays_Consumer_proc_consumer_Bridge_id_(a_Arch_PC_Sys_Impl_Instance_proc_consumer(SF_LAST)));
+  IS_588B23_up(&t_1, 1, (Tuple2_E0098E) (&t_3));
+  DeclNewMap_EB5A91(t_0);
+  Map_EB5A91_apply(SF &t_0, (IS_588B23) (&t_1));
+  Type_assign(&_a_Schedulers_threadNickNames, (&t_0), sizeof(struct Map_EB5A91));
+};
+
+void a_Schedulers_init_PC_Sys_Impl_Instance_proc_producer_timingProperties(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(34);
+  DeclNewNone_76463B(t_5);
+  None_76463B_apply(SF &t_5);
+  DeclNewNone_CF6F9F(t_6);
+  None_CF6F9F_apply(SF &t_6);
+  DeclNewa_ThreadTimingProperties(t_4);
+  a_ThreadTimingProperties_apply(SF &t_4, (Option_882048) (&t_5), (Option_A93443) (&t_6));
+  Type_assign(&_a_Schedulers_PC_Sys_Impl_Instance_proc_producer_timingProperties, (&t_4), sizeof(struct a_ThreadTimingProperties));
+};
+
+void a_Schedulers_init_PC_Sys_Impl_Instance_proc_consumer_timingProperties(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(38);
+  DeclNewNone_76463B(t_8);
+  None_76463B_apply(SF &t_8);
+  DeclNewNone_CF6F9F(t_9);
+  None_CF6F9F_apply(SF &t_9);
+  DeclNewa_ThreadTimingProperties(t_7);
+  a_ThreadTimingProperties_apply(SF &t_7, (Option_882048) (&t_8), (Option_A93443) (&t_9));
+  Type_assign(&_a_Schedulers_PC_Sys_Impl_Instance_proc_consumer_timingProperties, (&t_7), sizeof(struct a_ThreadTimingProperties));
+};
+
+void a_Schedulers_init_roundRobinSchedule(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(48);
+  {
+
+    sfUpdateLoc(51);
+    DeclNewIS_FDDCB6(_ret);
+    IS_FDDCB6 ret = (IS_FDDCB6) &_ret;
+    {
+      STATIC_ASSERT(0 <= MaxIS_FDDCB6, "Insufficient maximum for IS[Z, art.Art.BridgeId] elements.");
+      DeclNewIS_FDDCB6(t_10);
+      t_10.size = (int8_t) 0;
+      Type_assign(ret, (&t_10), sizeof(struct IS_FDDCB6));
+    }
+
+    sfUpdateLoc(52);
+    {
+      IS_058E6F t_13 = art_ArchitectureDescription_components_(a_Arch_ad(SF_LAST));
+      int8_t t_14 = (art_ArchitectureDescription_components_(a_Arch_ad(SF_LAST)))->size;
+      for (int8_t t_15 = 0; t_15 < t_14; t_15++) {
+        art_Bridge e = (art_Bridge) &(t_13->value[t_15]);
+
+        sfUpdateLoc(53);
+        {
+          art_Art_BridgeId t_11 = art_Bridge_id_(SF e);
+          DeclNewIS_FDDCB6(t_12);
+          IS_FDDCB6__append(SF (IS_FDDCB6) &t_12, ret, t_11);
+          Type_assign(ret, ((IS_FDDCB6) &t_12), sizeof(struct IS_FDDCB6));
+        }
+      }
+    }
+    Type_assign(&_a_Schedulers_roundRobinSchedule, ret, sizeof(struct IS_FDDCB6));
+  }
+};
+
+void a_Schedulers_init_framePeriod(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(70);
+  _a_Schedulers_framePeriod = S64_C(1000000000);
+};
+
+void a_Schedulers_init_numComponents(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(71);
+  Z t_16 = IS_058E6F_size(SF art_ArchitectureDescription_components_(a_Arch_ad(SF_LAST)));
+  _a_Schedulers_numComponents = t_16;
+};
+
+void a_Schedulers_init_maxExecutionTime(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(73);
+  _a_Schedulers_maxExecutionTime = conversions_S64_toZ(SF S64__div(S64__mul(conversions_Z_toS64(SF a_Schedulers_numComponents(SF_LAST)), S64_C(1000000)), a_Schedulers_framePeriod(SF_LAST)));
+};
+
+void a_Schedulers_init_defaultStaticSchedule(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(76);
+  STATIC_ASSERT(2 <= MaxIS_5AA467, "Insufficient maximum for IS[Z, art.scheduling.static.Schedule.Slot] elements.");
+  DeclNewIS_5AA467(t_19);
+  t_19.size = (int8_t) 2;
+  DeclNewart_scheduling_static_Schedule_Slot(t_20);
+  art_scheduling_static_Schedule_Slot_apply(SF &t_20, Z_C(0), a_Schedulers_maxExecutionTime(SF_LAST));
+  IS_5AA467_up(&t_19, 0, (art_scheduling_static_Schedule_Slot) (&t_20));
+  DeclNewart_scheduling_static_Schedule_Slot(t_21);
+  art_scheduling_static_Schedule_Slot_apply(SF &t_21, Z_C(1), a_Schedulers_maxExecutionTime(SF_LAST));
+  IS_5AA467_up(&t_19, 1, (art_scheduling_static_Schedule_Slot) (&t_21));
+  DeclNewart_scheduling_static_Schedule_DSchedule(t_18);
+  art_scheduling_static_Schedule_DSchedule_apply(SF &t_18, (IS_5AA467) (&t_19));
+  DeclNewart_scheduling_static_Schedule_DScheduleSpec(t_17);
+  art_scheduling_static_Schedule_DScheduleSpec_apply(SF &t_17, Z_C(0), Z_C(0), (art_scheduling_static_Schedule_DSchedule) (&t_18));
+  Type_assign(&_a_Schedulers_defaultStaticSchedule, (&t_17), sizeof(struct art_scheduling_static_Schedule_DScheduleSpec));
+};
+
+void a_Schedulers_init_defaultDomainToBridgeIdMap(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(81);
+  STATIC_ASSERT(2 <= MaxIS_FDDCB6, "Insufficient maximum for IS[Z, art.Art.BridgeId] elements.");
+  DeclNewIS_FDDCB6(t_22);
+  t_22.size = (int8_t) 2;
+  IS_FDDCB6_up(&t_22, 0, (art_Art_BridgeId) a_Arrays_Producer_proc_producer_Bridge_id_(a_Arch_PC_Sys_Impl_Instance_proc_producer(SF_LAST)));
+  IS_FDDCB6_up(&t_22, 1, (art_Art_BridgeId) a_Arrays_Consumer_proc_consumer_Bridge_id_(a_Arch_PC_Sys_Impl_Instance_proc_consumer(SF_LAST)));
+  Type_assign(&_a_Schedulers_defaultDomainToBridgeIdMap, (&t_22), sizeof(struct IS_FDDCB6));
+};

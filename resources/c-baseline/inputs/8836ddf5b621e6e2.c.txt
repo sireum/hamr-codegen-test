@@ -1,0 +1,11 @@
+#include <all.h>
+
+S32 a_Base_Types_Integer_32_example(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "Base_Types.scala", "a.Base_Types", "Integer_32_example", 0);
+  return S32_C(0);
+}
+
+Z a_Base_Types_Integer_example(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "Base_Types.scala", "a.Base_Types", "Integer_example", 0);
+  return Z_C(0);
+}

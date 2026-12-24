@@ -1,0 +1,8 @@
+#include <stdbool.h>
+volatile int *p;
+bool q ;
+volatile int *p2;
+bool q2 = 0;
+bool r;
+#define X 0
+bool s = 1;

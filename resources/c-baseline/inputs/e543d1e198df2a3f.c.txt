@@ -1,0 +1,67 @@
+#include <all.h>
+
+// a.Arrays.Coordinate_Impl
+
+B a_Arrays_Coordinate_Impl__eq(a_Arrays_Coordinate_Impl this, a_Arrays_Coordinate_Impl other) {
+  if (S32__ne(this->latitude, other->latitude)) return F;
+  if (S32__ne(this->longitude, other->longitude)) return F;
+  if (S32__ne(this->altitude, other->altitude)) return F;
+  return T;
+}
+
+B a_Arrays_Coordinate_Impl__equiv(a_Arrays_Coordinate_Impl this, a_Arrays_Coordinate_Impl other) {
+  if (S32__inequiv(this->latitude, other->latitude)) return F;
+  if (S32__inequiv(this->longitude, other->longitude)) return F;
+  if (S32__inequiv(this->altitude, other->altitude)) return F;
+  return T;
+}
+
+B a_Arrays_Coordinate_Impl__ne(a_Arrays_Coordinate_Impl this, a_Arrays_Coordinate_Impl other);
+B a_Arrays_Coordinate_Impl__inequiv(a_Arrays_Coordinate_Impl this, a_Arrays_Coordinate_Impl other);
+
+void a_Arrays_Coordinate_Impl_string_(STACK_FRAME String result, a_Arrays_Coordinate_Impl this) {
+  DeclNewStackFrame(caller, "Coordinate_Impl.scala", "a.Arrays.Coordinate_Impl", "string", 0);
+  String_string_(SF result, string("Coordinate_Impl("));
+  String sep = string(", ");
+  S32_string_(SF result, this->latitude);
+  String_string_(SF result, sep);
+  S32_string_(SF result, this->longitude);
+  String_string_(SF result, sep);
+  S32_string_(SF result, this->altitude);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Coordinate_Impl_cprint(a_Arrays_Coordinate_Impl this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Coordinate_Impl("), isOut);
+  String sep = string(", ");
+  S32_cprint(this->latitude, isOut);
+  String_cprint(sep, isOut);
+  S32_cprint(this->longitude, isOut);
+  String_cprint(sep, isOut);
+  S32_cprint(this->altitude, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Coordinate_Impl__is(STACK_FRAME void* this);
+a_Arrays_Coordinate_Impl a_Arrays_Coordinate_Impl__as(STACK_FRAME void *this);
+
+void a_Arrays_Coordinate_Impl_apply(STACK_FRAME a_Arrays_Coordinate_Impl this, S32 latitude, S32 longitude, S32 altitude) {
+  DeclNewStackFrame(caller, "Coordinate_Impl.scala", "a.Arrays.Coordinate_Impl", "apply", 0);
+  this->latitude = latitude;
+  this->longitude = longitude;
+  this->altitude = altitude;
+}
+
+void a_Arrays_Coordinate_Impl_example(STACK_FRAME a_Arrays_Coordinate_Impl result) {
+  DeclNewStackFrame(caller, "Coordinate_Impl.scala", "a.Arrays.Coordinate_Impl", "example", 0);
+  S32 t_1 = a_Base_Types_Integer_32_example(SF_LAST);
+  S32 t_2 = a_Base_Types_Integer_32_example(SF_LAST);
+  S32 t_3 = a_Base_Types_Integer_32_example(SF_LAST);
+  DeclNewa_Arrays_Coordinate_Impl(t_0);
+  a_Arrays_Coordinate_Impl_apply(SF &t_0, t_1, t_2, t_3);
+  Type_assign(result, (&t_0), sizeof(struct a_Arrays_Coordinate_Impl));
+  return;
+}

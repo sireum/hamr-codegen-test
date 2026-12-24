@@ -1,0 +1,5 @@
+#define X 0
+#define ATTR(x)
+ATTR(void) void f(void) {}
+void g(void) {
+}

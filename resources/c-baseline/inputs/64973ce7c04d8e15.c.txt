@@ -1,0 +1,24 @@
+#include <all.h>
+
+// Option[a.Cli.RunTopOption]
+
+B Option_2948E4__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_E9C567: return T;
+    case TSome_72B135: return T;
+    default: return F;
+  }
+}
+
+Option_2948E4 Option_2948E4__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_E9C567: break;
+    case TSome_72B135: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to Option[a.Cli.RunTopOption].", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (Option_2948E4) this;
+}
+
+void Option_2948E4_string_(STACK_FRAME String result, Option_2948E4 this);

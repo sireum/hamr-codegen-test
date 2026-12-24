@@ -1,0 +1,78 @@
+#include <all.h>
+
+// a.Arrays.Consumer_Api
+
+B a_Arrays_Consumer_Api__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Arrays_Consumer_Initialization_Api: return T;
+    case Ta_Arrays_Consumer_Operational_Api: return T;
+    default: return F;
+  }
+}
+
+a_Arrays_Consumer_Api a_Arrays_Consumer_Api__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Arrays_Consumer_Initialization_Api: break;
+    case Ta_Arrays_Consumer_Operational_Api: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to a.Arrays.Consumer_Api.", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (a_Arrays_Consumer_Api) this;
+}
+
+void a_Arrays_Consumer_Api_string_(STACK_FRAME String result, a_Arrays_Consumer_Api this);
+
+Unit a_Arrays_Consumer_Initialization_Api_logInfo_(STACK_FRAME a_Arrays_Consumer_Initialization_Api this, String msg) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Api", "logInfo", 0);
+
+  sfUpdateLoc(19);
+  {
+    art_Art_logInfo(SF a_Arrays_Consumer_Initialization_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Consumer_Initialization_Api_logDebug_(STACK_FRAME a_Arrays_Consumer_Initialization_Api this, String msg) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Api", "logDebug", 0);
+
+  sfUpdateLoc(23);
+  {
+    art_Art_logDebug(SF a_Arrays_Consumer_Initialization_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Consumer_Initialization_Api_logError_(STACK_FRAME a_Arrays_Consumer_Initialization_Api this, String msg) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Api", "logError", 0);
+
+  sfUpdateLoc(27);
+  {
+    art_Art_logError(SF a_Arrays_Consumer_Initialization_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Consumer_Operational_Api_logInfo_(STACK_FRAME a_Arrays_Consumer_Operational_Api this, String msg) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Api", "logInfo", 0);
+
+  sfUpdateLoc(19);
+  {
+    art_Art_logInfo(SF a_Arrays_Consumer_Operational_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Consumer_Operational_Api_logDebug_(STACK_FRAME a_Arrays_Consumer_Operational_Api this, String msg) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Api", "logDebug", 0);
+
+  sfUpdateLoc(23);
+  {
+    art_Art_logDebug(SF a_Arrays_Consumer_Operational_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Consumer_Operational_Api_logError_(STACK_FRAME a_Arrays_Consumer_Operational_Api this, String msg) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Api", "logError", 0);
+
+  sfUpdateLoc(27);
+  {
+    art_Art_logError(SF a_Arrays_Consumer_Operational_Api_id_(this), (String) msg);
+  }
+}

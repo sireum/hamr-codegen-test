@@ -1,0 +1,40 @@
+#include <all.h>
+
+// Some[a.Arrays.Consumer_Operational_Api]
+
+B Some_4DD8B7__eq(Some_4DD8B7 this, Some_4DD8B7 other) {
+  if (a_Arrays_Consumer_Operational_Api__ne((a_Arrays_Consumer_Operational_Api) &this->value, (a_Arrays_Consumer_Operational_Api) &other->value)) return F;
+  return T;
+}
+
+B Some_4DD8B7__equiv(Some_4DD8B7 this, Some_4DD8B7 other) {
+  if (a_Arrays_Consumer_Operational_Api__inequiv((a_Arrays_Consumer_Operational_Api) &this->value, (a_Arrays_Consumer_Operational_Api) &other->value)) return F;
+  return T;
+}
+
+B Some_4DD8B7__ne(Some_4DD8B7 this, Some_4DD8B7 other);
+B Some_4DD8B7__inequiv(Some_4DD8B7 this, Some_4DD8B7 other);
+
+void Some_4DD8B7_string_(STACK_FRAME String result, Some_4DD8B7 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "string", 0);
+  String_string_(SF result, string("Some("));
+  a_Arrays_Consumer_Operational_Api_string_(SF result, (a_Arrays_Consumer_Operational_Api) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void Some_4DD8B7_cprint(Some_4DD8B7 this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Some("), isOut);
+  a_Arrays_Consumer_Operational_Api_cprint((a_Arrays_Consumer_Operational_Api) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B Some_4DD8B7__is(STACK_FRAME void* this);
+Some_4DD8B7 Some_4DD8B7__as(STACK_FRAME void *this);
+
+void Some_4DD8B7_apply(STACK_FRAME Some_4DD8B7 this, a_Arrays_Consumer_Operational_Api value) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some_4DD8B7", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct a_Arrays_Consumer_Operational_Api));
+}

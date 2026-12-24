@@ -1,0 +1,9 @@
+#include <all.h>
+
+Unit a_Platform_setup(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "Platform.scala", "a.Platform", "setup", 0);
+}
+
+Unit a_Platform_tearDown(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "Platform.scala", "a.Platform", "tearDown", 0);
+}

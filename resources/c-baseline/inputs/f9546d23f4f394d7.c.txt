@@ -1,0 +1,6 @@
+#define X 0
+void helper(void);
+void other(void) {
+}
+void helper(void) {
+}

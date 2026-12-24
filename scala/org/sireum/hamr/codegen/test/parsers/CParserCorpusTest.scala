@@ -3,7 +3,7 @@ package org.sireum.hamr.codegen.test.parsers
 import org.sireum._
 import org.sireum.hamr.codegen.common.parsers.{RegionKind, SourceText}
 import org.sireum.hamr.codegen.common.parsers.c._
-import org.sireum.hamr.codegen.microkit.plugins.reporting.{CContainers, CParser}
+import org.sireum.hamr.codegen.microkit.plugins.reporting.CContainers
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.message.Reporter
 import org.sireum.test.TestSuite
@@ -18,10 +18,11 @@ import scala.collection.parallel.CollectionConverters._
   * those lines are reported. Each corpus prints a manifest (`[ccorpus] manifest`): its roots and their revisions, files,
   * bytes, and tokens, the files left out with their reasons, the tokens parsed and those in opaque, recovered, and
   * uncertain regions, and the opaque regions by reason (what is not parsed). On the files the Microkit reporter reads
-  * (`components/T/src/T.c`), every function and variable the old scanner records is in the index with that name. Time
+  * (`components/T/src/T.c`), every function and variable the old scanner records (its frozen files, since the Phase 9
+  * switch-over) is in the index with that name. Time
   * grows linearly with the size of a file, the number of branches of a group, the nesting of groups, and the length of an
   * `#elif` chain; the benchmark (criterion 9) records whole-corpus and largest-file times (median, min, max after
-  * warm-up), a generated 10,000-line file against the one-second target, the old scanner on the same files, and lookup
+  * warm-up), a generated 10,000-line file against the one-second target, and lookup
   * latency on a built index. Files that are not C are left out by path (`exclusion`). */
 class CParserCorpusTest extends TestSuite {
 
@@ -30,6 +31,8 @@ class CParserCorpusTest extends TestSuite {
   /** why a `.c`/`.h` file is not C, if it is not */
   def exclusion(p: Predef.String): scala.Option[Predef.String] =
     if (p.contains("/c++/") || p.contains("/plugin/include/") || p.contains("/googletest/")) scala.Some("C++ headers")
+    // (the ROS 2 strict builds under `results/` fetch RapidCheck, a C++ library, with CMake's FetchContent)
+    else if (p.contains("/_deps/")) scala.Some("CMake FetchContent downloads (RapidCheck), C++ despite `.h`")
     else if (p.endsWith("_temp.c")) scala.Some("seL4 build preprocessor inputs (linker script, bitfield specs)")
     else if (p.endsWith("__rosidl_typesupport_fastrtps_c.h")) scala.Some("rosidl FastRTPS headers, C++ despite `.h`")
     else scala.None
@@ -277,13 +280,8 @@ class CParserCorpusTest extends TestSuite {
       val spikeAll = rounds(() => files.foreach(f => CTopLevel.scan(CLexer.lex(SourceText.create(Some(String(f)), String(read(f))), Reporter.create))))
       println(s"[ccorpus] bench resources (${files.size} files, $bytes bytes, one thread, incl. reads): new lex+parse+index " +
         s"${stats(newAll)}; spike lex+scan ${stats(spikeAll)}")
-      // the old scanner and the new parser on the files the old one accepts
-      System.setProperty("org.sireum.silenthalt", "true")
-      val accepted = try files.filter(f => try { CParser.parse(Os.path(f), Os.path(f).up, Reporter.create); true } catch { case _: Throwable => false })
-        finally System.setProperty("org.sireum.silenthalt", "false")
-      val oldT = rounds(() => accepted.foreach(f => CParser.parse(Os.path(f), Os.path(f).up, Reporter.create)))
-      val newT = rounds(() => accepted.foreach(f => CSyntax.parse(SourceText.create(Some(String(f)), String(read(f))), Reporter.create)))
-      println(s"[ccorpus] bench the ${accepted.size} files the old scanner accepts (incl. reads): new ${stats(newT)}; old ${stats(oldT)}")
+      // (the old scanner's timing ended with the Phase 9 switch-over: its last numbers, 0.76 s against 2.6 s for the new
+      // parser on the 3,530 files it accepted, are in RobustParsers-phase9-c-plan.md)
       // the largest file and a generated 10,000-line file, no I/O
       val home = Os.home / "devel" / "git"
       val all = files ++ walk(home / "sddf") ++ walk(home / "microkit")
@@ -328,21 +326,23 @@ class CParserCorpusTest extends TestSuite {
     }
 
     * - {
-      // what the reporter looks up in a component's C file: each function and variable the old scanner records
-      val comps = walk(testRoot / "resources").filter { p =>
-        val f = new java.io.File(p)
-        f.getParentFile.getName == "src" && f.getParentFile.getParentFile.getParentFile.getName == "components" &&
-          f.getName == f.getParentFile.getParentFile.getName + ".c"
-      }
+      // what the reporter looks up in a component's C file (`components/T/src/T.c`): each function and variable the old
+      // scanner records is found by the index's lookups. Since the Phase 9 switch-over (DC7) the old scanner's files
+      // are its frozen ones: the baseline's inputs labelled as component files (`CReporterParityTest`)
+      val base = CReporterParityTest.baselineDir
+      val component = "(^|/)components/([^/]+)/src/([^/]+)\\.c$".r
+      val comps = (base / "manifest.tsv").read.value.split("\n").drop(1).filter(_.nonEmpty).map(_.split("\t", -1)).toVector
+        .filter(a => a(4).split(" \\| ").exists(l => component.findFirstMatchIn(l).exists(m => m.group(2) == m.group(3))))
       var checked = 0
+      var frozen = 0
       val missing = scala.collection.mutable.ArrayBuffer[Predef.String]()
-      for (c <- comps) {
-        val old: scala.Option[CContainers.CFile] =
-          try scala.Some(CParser.parse(Os.path(c), Os.path(c).up, Reporter.create)) catch { case _: Throwable => scala.None }
-        old match {
+      for (a <- comps) {
+        val c = s"${a(0)} (${CReporterParityTest.unesc(a(2))})"
+        val text = (base / "inputs" / s"${a(0)}.c.txt").read.value
+        CReporterParityTest.frozenOpt(text) match {
           case scala.Some(cf) =>
-            val text = new Predef.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(c)), "UTF-8")
-            val idx = CSyntax.parse(SourceText.create(Some(String(c)), String(text)), Reporter.create)
+            frozen += 1
+            val idx = CSyntax.parse(SourceText.create(Some(String(CReporterParityTest.unesc(a(2)))), String(text)), Reporter.create)
             for (item <- cf.items.elements) item match {
               case m: CContainers.CMethod =>
                 checked += 1
@@ -355,8 +355,8 @@ class CParserCorpusTest extends TestSuite {
           case _ =>
         }
       }
-      println(s"[ccorpus] component files: ${comps.size}, old scanner's names checked: $checked, missing: ${missing.size}")
-      assert(comps.nonEmpty && checked > 0 && missing.isEmpty, missing.take(10).mkString("\n"))
+      println(s"[ccorpus] component files: ${comps.size} distinct in the baseline (${frozen} read by the old scanner), old scanner's names checked: $checked, missing: ${missing.size}")
+      assert(comps.nonEmpty && frozen > 0 && checked > 0 && missing.isEmpty, missing.take(10).mkString("\n"))
     }
 
     * - {

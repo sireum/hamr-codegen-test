@@ -1,0 +1,5 @@
+#define X 0
+volatile void *f(void);
+volatile void *f(void) { return 0; }
+void g(void) {
+}

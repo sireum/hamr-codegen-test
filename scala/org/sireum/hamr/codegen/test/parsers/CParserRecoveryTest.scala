@@ -197,7 +197,11 @@ class CParserRecoveryTest extends TestSuite {
       val failures = scala.collection.mutable.ArrayBuffer[Predef.String]()
       for (text <- sample) {
         val (idx, _) = parse(text)
-        val fns = idx.symbols.elements.toVector.filter(s => s.isFunctionDefinition.value && s.scope == Z(0))
+        // (the victim is in unconditional code: a `}` deleted inside a conditional branch unbalances only that branch,
+        // which the parser reads with the source around it and reports as a region, its damage ending at the group's
+        // `#endif` (§6.2; the conditional case is the test above). A ROS 2 `hamr_codec.c` first put a branch's function
+        // in the middle of a sampled file)
+        val fns = idx.symbols.elements.toVector.filter(s => s.isFunctionDefinition.value && s.scope == Z(0) && s.cond.isNone.value)
         if (fns.size >= 3) {
           checked += 1
           val victim = fns(fns.size / 2)

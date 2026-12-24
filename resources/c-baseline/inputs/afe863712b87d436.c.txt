@@ -1,0 +1,40 @@
+#include <all.h>
+
+// Some[a.Arrays.Array_of_Coordinates]
+
+B Some_27EAEB__eq(Some_27EAEB this, Some_27EAEB other) {
+  if (a_Arrays_Array_of_Coordinates__ne((a_Arrays_Array_of_Coordinates) &this->value, (a_Arrays_Array_of_Coordinates) &other->value)) return F;
+  return T;
+}
+
+B Some_27EAEB__equiv(Some_27EAEB this, Some_27EAEB other) {
+  if (a_Arrays_Array_of_Coordinates__inequiv((a_Arrays_Array_of_Coordinates) &this->value, (a_Arrays_Array_of_Coordinates) &other->value)) return F;
+  return T;
+}
+
+B Some_27EAEB__ne(Some_27EAEB this, Some_27EAEB other);
+B Some_27EAEB__inequiv(Some_27EAEB this, Some_27EAEB other);
+
+void Some_27EAEB_string_(STACK_FRAME String result, Some_27EAEB this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "string", 0);
+  String_string_(SF result, string("Some("));
+  a_Arrays_Array_of_Coordinates_string_(SF result, (a_Arrays_Array_of_Coordinates) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void Some_27EAEB_cprint(Some_27EAEB this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Some("), isOut);
+  a_Arrays_Array_of_Coordinates_cprint((a_Arrays_Array_of_Coordinates) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B Some_27EAEB__is(STACK_FRAME void* this);
+Some_27EAEB Some_27EAEB__as(STACK_FRAME void *this);
+
+void Some_27EAEB_apply(STACK_FRAME Some_27EAEB this, a_Arrays_Array_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some_27EAEB", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct a_Arrays_Array_of_Coordinates));
+}

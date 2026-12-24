@@ -1,12 +1,15 @@
 package org.sireum.hamr.codegen.test.microkit
 
-// Regression tests for the Microkit reporter's C bridge parser. A data port whose
+// Regression tests for the Microkit reporter's C bridge reader (`Parsers.parseC`). A data port whose
 // payload is Base_Types::Boolean yields a global 'bool last_<port>_payload;' after the
-// '#define's; the parser used to treat every 'bool' there as a method and reject the ';'.
+// '#define's; the old scanner used to treat every 'bool' there as a method and reject the ';'.
+// Since the Phase 9 switch-over (doc/RobustParsers-phase9-c-plan.md) the reader is the robust C
+// parser: a syntax error is a warning and the recovered index is used; only an unreadable file
+// gives none.
 
 import org.sireum._
 import org.sireum.hamr.codegen.microkit.plugins.reporting.CContainers.{CField, CMethod}
-import org.sireum.hamr.codegen.microkit.plugins.reporting.{CParser, Parsers}
+import org.sireum.hamr.codegen.microkit.plugins.reporting.Parsers
 import org.sireum.message.Reporter
 import org.sireum.test.TestSuite
 
@@ -69,11 +72,12 @@ class CParserTest extends TestSuite {
       f.writeOver(boolDataPortBridge)
 
       val reporter = Reporter.create
-      val cFile = CParser.parse(f, root, reporter)
+      val cFileOpt = Parsers.parseC(f, root, reporter)
       root.removeAll()
 
       reporter.printMessages()
-      assert(!reporter.hasError)
+      assert(!reporter.hasError && reporter.warnings.isEmpty && cFileOpt.nonEmpty)
+      val cFile = cFileOpt.get
 
       val methods = cFile.items.filter(_.isInstanceOf[CMethod]).map(_.asInstanceOf[CMethod].identifier)
       assert(methods == ISZ[String]("get_read_port", "init", "notified"))
@@ -87,13 +91,16 @@ class CParserTest extends TestSuite {
     }
 
     * - {
-      // a parse failure is reported as a warning, not an error, so it can't fail codegen
+      // a syntax error is reported as a warning, not an error, so it can't fail codegen, and the recovered index is
+      // used: the functions around the damage are still found
       val root = Os.tempDir()
       val f = root / "bad.c"
       f.writeOver(
         """#define PORT_FROM_MON 0
           |
-          |void not_a_method;
+          |bool get_p(int8_t *value) { return x; }
+          |int y = ;
+          |void put_q(bool *value) { }
           |""".stripMargin)
 
       val reporter = Reporter.create
@@ -102,9 +109,20 @@ class CParserTest extends TestSuite {
 
       // the warning is the expected outcome, checked below -- not printed, so a passing run
       // shows no parse error
-      assert(cFileOpt.isEmpty)
       assert(!reporter.hasError)
-      assert(reporter.warnings.size == 1 && reporter.warnings(0).kind == String("CParser"))
+      assert(reporter.warnings.nonEmpty && reporter.warnings.elements.forall(_.kind == String("CParser")), reporter.messages)
+      assert(cFileOpt.nonEmpty)
+      val methods = cFileOpt.get.items.filter(_.isInstanceOf[CMethod]).map(_.asInstanceOf[CMethod].identifier)
+      assert(methods == ISZ[String]("get_p", "put_q"), methods)
+    }
+
+    * - {
+      // a file that cannot be read gives none and a warning
+      val root = Os.tempDir()
+      val reporter = Reporter.create
+      val cFileOpt = Parsers.parseC(root / "missing.c", root, reporter)
+      root.removeAll()
+      assert(cFileOpt.isEmpty && !reporter.hasError && reporter.warnings.size == 1, reporter.messages)
     }
   }
 }

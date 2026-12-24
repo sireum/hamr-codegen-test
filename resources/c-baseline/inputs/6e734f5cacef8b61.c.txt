@@ -1,0 +1,51 @@
+#include <all.h>
+
+// a.Arrays.Array_of_Integers
+
+B a_Arrays_Array_of_Integers__eq(a_Arrays_Array_of_Integers this, a_Arrays_Array_of_Integers other) {
+  if (IS_2449B2__ne((IS_2449B2) &this->value, (IS_2449B2) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Array_of_Integers__equiv(a_Arrays_Array_of_Integers this, a_Arrays_Array_of_Integers other) {
+  if (IS_2449B2__inequiv((IS_2449B2) &this->value, (IS_2449B2) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Array_of_Integers__ne(a_Arrays_Array_of_Integers this, a_Arrays_Array_of_Integers other);
+B a_Arrays_Array_of_Integers__inequiv(a_Arrays_Array_of_Integers this, a_Arrays_Array_of_Integers other);
+
+void a_Arrays_Array_of_Integers_string_(STACK_FRAME String result, a_Arrays_Array_of_Integers this) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers", "string", 0);
+  String_string_(SF result, string("Array_of_Integers("));
+  IS_2449B2_string_(SF result, (IS_2449B2) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Array_of_Integers_cprint(a_Arrays_Array_of_Integers this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Array_of_Integers("), isOut);
+  IS_2449B2_cprint((IS_2449B2) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Array_of_Integers__is(STACK_FRAME void* this);
+a_Arrays_Array_of_Integers a_Arrays_Array_of_Integers__as(STACK_FRAME void *this);
+
+void a_Arrays_Array_of_Integers_apply(STACK_FRAME a_Arrays_Array_of_Integers this, IS_2449B2 value) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct IS_2449B2));
+}
+
+void a_Arrays_Array_of_Integers_example(STACK_FRAME a_Arrays_Array_of_Integers result) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers", "example", 0);
+  Z t_1 = a_Base_Types_Integer_example(SF_LAST);
+  DeclNewIS_2449B2(t_2);
+  IS_2449B2_create(SF (IS_2449B2) &t_2, Z_C(1), t_1);
+  DeclNewa_Arrays_Array_of_Integers(t_0);
+  a_Arrays_Array_of_Integers_apply(SF &t_0, (IS_2449B2) ((IS_2449B2) &t_2));
+  Type_assign(result, (&t_0), sizeof(struct a_Arrays_Array_of_Integers));
+  return;
+}

@@ -1,0 +1,35 @@
+#include <all.h>
+
+// art.PortProto
+
+B art_PortProto__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Tart_Port_6611A0: return T;
+    case Tart_Port_EAA8B9: return T;
+    case Tart_Port_AC8039: return T;
+    default: return F;
+  }
+}
+
+art_PortProto art_PortProto__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Tart_Port_6611A0: break;
+    case Tart_Port_EAA8B9: break;
+    case Tart_Port_AC8039: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to art.PortProto.", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (art_PortProto) this;
+}
+
+void art_PortProto_string_(STACK_FRAME String result, art_PortProto this);
+
+art_Art_PortId art_PortProto_id_(STACK_FRAME art_PortProto this) {
+  switch (this->type) {
+    case Tart_Port_6611A0: return art_Port_6611A0_id_((art_Port_6611A0) this);
+    case Tart_Port_EAA8B9: return art_Port_EAA8B9_id_((art_Port_EAA8B9) this);
+    case Tart_Port_AC8039: return art_Port_AC8039_id_((art_Port_AC8039) this);
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}

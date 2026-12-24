@@ -1,0 +1,1119 @@
+#include <all.h>
+
+B art_ArtNativeSlang_initialized_ = F;
+
+struct Map_9C6840 _art_ArtNativeSlang_inInfrastructurePorts;
+struct Map_9C6840 _art_ArtNativeSlang_outInfrastructurePorts;
+struct Map_9C6840 _art_ArtNativeSlang_inPortVariables;
+struct Map_9C6840 _art_ArtNativeSlang_outPortVariables;
+S64 _art_ArtNativeSlang_arrivalSeq;
+
+void art_ArtNativeSlang_init(STACK_FRAME_ONLY) {
+  if (art_ArtNativeSlang_initialized_) return;
+  art_ArtNativeSlang_initialized_ = T;
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "<init>", 0);
+  art_ArtNativeSlang_init_inInfrastructurePorts(SF_LAST);
+  art_ArtNativeSlang_init_outInfrastructurePorts(SF_LAST);
+  art_ArtNativeSlang_init_inPortVariables(SF_LAST);
+  art_ArtNativeSlang_init_outPortVariables(SF_LAST);
+  art_ArtNativeSlang_init_arrivalSeq(SF_LAST);
+}
+
+Map_9C6840 art_ArtNativeSlang_inInfrastructurePorts(STACK_FRAME_ONLY) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  return (Map_9C6840) &_art_ArtNativeSlang_inInfrastructurePorts;
+}
+
+void art_ArtNativeSlang_inInfrastructurePorts_a(STACK_FRAME Map_9C6840 p_inInfrastructurePorts) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  Type_assign(&_art_ArtNativeSlang_inInfrastructurePorts, p_inInfrastructurePorts, sizeof(struct Map_9C6840));
+}
+
+Map_9C6840 art_ArtNativeSlang_outInfrastructurePorts(STACK_FRAME_ONLY) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  return (Map_9C6840) &_art_ArtNativeSlang_outInfrastructurePorts;
+}
+
+void art_ArtNativeSlang_outInfrastructurePorts_a(STACK_FRAME Map_9C6840 p_outInfrastructurePorts) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  Type_assign(&_art_ArtNativeSlang_outInfrastructurePorts, p_outInfrastructurePorts, sizeof(struct Map_9C6840));
+}
+
+Map_9C6840 art_ArtNativeSlang_inPortVariables(STACK_FRAME_ONLY) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  return (Map_9C6840) &_art_ArtNativeSlang_inPortVariables;
+}
+
+void art_ArtNativeSlang_inPortVariables_a(STACK_FRAME Map_9C6840 p_inPortVariables) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  Type_assign(&_art_ArtNativeSlang_inPortVariables, p_inPortVariables, sizeof(struct Map_9C6840));
+}
+
+Map_9C6840 art_ArtNativeSlang_outPortVariables(STACK_FRAME_ONLY) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  return (Map_9C6840) &_art_ArtNativeSlang_outPortVariables;
+}
+
+void art_ArtNativeSlang_outPortVariables_a(STACK_FRAME Map_9C6840 p_outPortVariables) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  Type_assign(&_art_ArtNativeSlang_outPortVariables, p_outPortVariables, sizeof(struct Map_9C6840));
+}
+
+S64 art_ArtNativeSlang_arrivalSeq(STACK_FRAME_ONLY) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  return _art_ArtNativeSlang_arrivalSeq;
+}
+
+void art_ArtNativeSlang_arrivalSeq_a(STACK_FRAME S64 p_arrivalSeq) {
+  art_ArtNativeSlang_init(CALLER_LAST);
+  _art_ArtNativeSlang_arrivalSeq = p_arrivalSeq;
+}
+
+Unit art_ArtNativeSlang_setUpSystemState(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "setUpSystemState", 0);
+}
+
+Unit art_ArtNativeSlang_initializePhase(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "initializePhase", 0);
+}
+
+Unit art_ArtNativeSlang_computePhase(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "computePhase", 0);
+}
+
+Unit art_ArtNativeSlang_finalizePhase(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "finalizePhase", 0);
+}
+
+Unit art_ArtNativeSlang_tearDownSystemState(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "tearDownSystemState", 0);
+}
+
+Unit art_ArtNativeSlang_logInfo(STACK_FRAME String title, String msg) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "logInfo", 0);
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(303);
+  {
+    String_cprint(title, T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(304);
+  {
+    String_cprint(string(": "), T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(305);
+  {
+    String_cprint(msg, T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+}
+
+Unit art_ArtNativeSlang_logDebug(STACK_FRAME String title, String msg) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "logDebug", 0);
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(309);
+  {
+    String_cprint(title, F);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(310);
+  {
+    String_cprint(string(": "), F);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(311);
+  {
+    String_cprint(msg, F);
+    cprintln(F);
+    cflush(F);
+  }
+
+  #endif
+}
+
+Unit art_ArtNativeSlang_logError(STACK_FRAME String title, String msg) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "logError", 0);
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(315);
+  {
+    String_cprint(title, T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(316);
+  {
+    String_cprint(string(": "), T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(317);
+  {
+    String_cprint(msg, T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+}
+
+Unit art_ArtNativeSlang_putValue(STACK_FRAME art_Art_PortId portId, art_DataContent data) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "putValue", 0);
+
+  sfUpdateLoc(156);
+  {
+    Z t_0 = art_Art_PortId_toZ_(SF portId);
+    DeclNewNone_B2694B(t_2);
+    None_B2694B_apply(SF &t_2);
+    S64 t_3 = art_Art_time(SF_LAST);
+    DeclNewart_ArtSlangMessage(t_1);
+    art_ArtSlangMessage_apply(SF &t_1, (art_DataContent) data, portId, (Option_1CF021) (&t_2), t_3, art_ArtSlangMessage_UNSET_TIME(SF_LAST), art_ArtSlangMessage_UNSET_TIME(SF_LAST), art_ArtSlangMessage_UNSET_TIME(SF_LAST), art_ArtSlangMessage_UNSET_SEQ(SF_LAST));
+    DeclNewTuple2_4DFC06(t_4);
+    Tuple2_4DFC06_apply(SF &t_4, t_0, (&t_1));
+    DeclNewMap_9C6840(t_5);
+    Map_9C6840__add_(SF (Map_9C6840) &t_5, art_ArtNativeSlang_outPortVariables(SF_LAST), (Tuple2_4DFC06) (&t_4));
+    art_ArtNativeSlang_outPortVariables_a(SF (Map_9C6840) ((Map_9C6840) &t_5));
+  }
+}
+
+void art_ArtNativeSlang_getValue(STACK_FRAME Option_8E9F45 result, art_Art_PortId portId) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "getValue", 0);
+
+  sfUpdateLoc(167);
+  B t_0;
+  {
+    Z t_1 = art_Art_PortId_toZ_(SF portId);
+    B t_2 = Map_9C6840_contains_(SF art_ArtNativeSlang_inPortVariables(SF_LAST), t_1);
+    t_0 = t_2;
+  }
+  if (t_0) {
+    Z t_4 = art_Art_PortId_toZ_(SF portId);
+    DeclNewOption_376396(t_5);
+    Map_9C6840_get_(SF (Option_376396) &t_5, art_ArtNativeSlang_inPortVariables(SF_LAST), t_4);
+    DeclNewart_ArtSlangMessage(t_6);
+    Option_376396_get_(SF (art_ArtSlangMessage) &t_6, ((Option_376396) &t_5));
+    DeclNewSome_D29615(t_3);
+    Some_D29615_apply(SF &t_3, (art_DataContent) art_ArtSlangMessage_data_(((art_ArtSlangMessage) &t_6)));
+    Type_assign(result, (&t_3), sizeof(struct Some_D29615));
+    return;
+  } else {
+    DeclNewNone_964667(t_7);
+    None_964667_apply(SF &t_7);
+    Type_assign(result, (&t_7), sizeof(struct None_964667));
+    return;
+  }
+}
+
+inline B art_ArtNativeSlang_shouldDispatch_extract_51_12(STACK_FRAME_SF art_DispatchPropertyProtocol t_3) {
+  if (!art_DispatchPropertyProtocol_Periodic__is(SF t_3)) return F;
+  return T;
+}
+
+inline B art_ArtNativeSlang_shouldDispatch_extract_52_12(STACK_FRAME_SF art_DispatchPropertyProtocol t_3, S64 *_minRate_52_46) {
+  if (!art_DispatchPropertyProtocol_Sporadic__is(SF t_3)) return F;
+  *_minRate_52_46 = art_DispatchPropertyProtocol_Sporadic_min_(art_DispatchPropertyProtocol_Sporadic__as(SF t_3));
+  return T;
+}
+
+B art_ArtNativeSlang_shouldDispatch(STACK_FRAME art_Art_BridgeId bridgeId) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "shouldDispatch", 0);
+
+  sfUpdateLoc(48);
+  {
+    Z t_0 = art_Art_BridgeId_toZ_(SF bridgeId);
+    B t_1 = Option_7BBFBE_nonEmpty_(SF MS_83D5EB_at(art_Art_bridges(SF_LAST), t_0));
+    if (!(t_1)) {
+      DeclNewString(t_2);
+      String_string_(SF (String) &t_2, string("Bridge "));
+      art_Art_BridgeId_string_(SF (String) &t_2, bridgeId);
+      String_string_(SF (String) &t_2, string(" does not exist"));
+      sfAbort((((String) &t_2))->value);
+    }
+  }
+
+  sfUpdateLoc(50);
+  Z t_4 = art_Art_BridgeId_toZ_(SF bridgeId);
+  DeclNewart_Bridge(t_5);
+  Option_7BBFBE_get_(SF (art_Bridge) &t_5, MS_83D5EB_at(art_Art_bridges(SF_LAST), t_4));
+  DeclNewart_DispatchPropertyProtocol(t_6);
+  art_Bridge_dispatchProtocol_(SF (art_DispatchPropertyProtocol) &t_6, ((art_Bridge) &t_5));
+  art_DispatchPropertyProtocol t_3 = ((art_DispatchPropertyProtocol) &t_6);
+  B match_50_35 = F;
+  if (!match_50_35) {
+    match_50_35 = art_ArtNativeSlang_shouldDispatch_extract_51_12(SF t_3);
+    if (match_50_35) {
+      return T;
+    }
+  }
+  if (!match_50_35) {
+    S64 minRate_52_46;
+    match_50_35 = art_ArtNativeSlang_shouldDispatch_extract_52_12(SF t_3, &minRate_52_46);
+    if (match_50_35) {
+
+      sfUpdateLoc(54);
+      IS_820232 eventIns;
+      Z t_7 = art_Art_BridgeId_toZ_(SF bridgeId);
+      DeclNewart_Bridge(t_8);
+      Option_7BBFBE_get_(SF (art_Bridge) &t_8, MS_83D5EB_at(art_Art_bridges(SF_LAST), t_7));
+      DeclNewart_Bridge_Ports(t_9);
+      art_Bridge_ports_(SF (art_Bridge_Ports) &t_9, ((art_Bridge) &t_8));
+      eventIns = (IS_820232) art_Bridge_Ports_eventIns_(((art_Bridge_Ports) &t_9));
+
+      sfUpdateLoc(56);
+      B hasEvents;
+      {
+        hasEvents = F;
+      }
+
+      sfUpdateLoc(58);
+      {
+        IS_820232 t_14 = eventIns;
+        int8_t t_15 = (eventIns)->size;
+        for (int8_t t_16 = 0; t_16 < t_15; t_16++) {
+          art_UPort e = (art_UPort) &(t_14->value[t_16]);
+
+          sfUpdateLoc(59);
+          B t_10;
+          {
+            art_Art_PortId t_11 = art_UPort_id_(SF e);
+            Z t_12 = art_Art_PortId_toZ_(SF t_11);
+            B t_13 = Map_9C6840_contains_(SF art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_12);
+            t_10 = t_13;
+          }
+          if (t_10) {
+
+            sfUpdateLoc(60);
+            {
+              hasEvents = T;
+            }
+          }
+        }
+      }
+      return hasEvents;
+    }
+  }
+  sfAssert(match_50_35, "Error when pattern matching.");
+  exit(-1);
+}
+
+S64 art_ArtNativeSlang_time(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "time", 0);
+  return art_Process_time(SF_LAST);
+}
+
+Unit art_ArtNativeSlang_sendOutput(STACK_FRAME IS_D10119 eventPortIds, IS_D10119 dataPortIds) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "sendOutput", 0);
+
+  sfUpdateLoc(178);
+  {
+    IS_D10119 t_0 = eventPortIds;
+    int8_t t_1 = (eventPortIds)->size;
+    for (int8_t t_2 = 0; t_2 < t_1; t_2++) {
+      art_Art_PortId srcPortId = t_0->value[t_2];
+
+      sfUpdateLoc(179);
+      {
+        art_ArtNativeSlang_sendOutputPort(SF srcPortId);
+      }
+    }
+  }
+
+  sfUpdateLoc(181);
+  {
+    IS_D10119 t_3 = dataPortIds;
+    int8_t t_4 = (dataPortIds)->size;
+    for (int8_t t_5 = 0; t_5 < t_4; t_5++) {
+      art_Art_PortId srcPortId = t_3->value[t_5];
+
+      sfUpdateLoc(182);
+      {
+        art_ArtNativeSlang_sendOutputPort(SF srcPortId);
+      }
+    }
+  }
+}
+
+inline B art_ArtNativeSlang_receiveInput_extract_139_14_376396(STACK_FRAME_SF Option_376396 t_11, art_ArtSlangMessage *_data_139_19) {
+  if (!Some_24B656__is(SF t_11)) return F;
+  *_data_139_19 = (art_ArtSlangMessage) Some_24B656_value_(Some_24B656__as(SF t_11));
+  return T;
+}
+
+inline B art_ArtNativeSlang_receiveInput_extract_142_14_376396(STACK_FRAME_SF Option_376396 t_11) {
+  return T;
+}
+
+inline B art_ArtNativeSlang_receiveInput_extract_147_14_376396(STACK_FRAME_SF Option_376396 t_25, art_ArtSlangMessage *_data_147_19) {
+  if (!Some_24B656__is(SF t_25)) return F;
+  *_data_147_19 = (art_ArtSlangMessage) Some_24B656_value_(Some_24B656__as(SF t_25));
+  return T;
+}
+
+inline B art_ArtNativeSlang_receiveInput_extract_149_14_376396(STACK_FRAME_SF Option_376396 t_25) {
+  return T;
+}
+
+Unit art_ArtNativeSlang_receiveInput(STACK_FRAME IS_D10119 eventPortIds, IS_D10119 dataPortIds) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "receiveInput", 0);
+
+  sfUpdateLoc(132);
+  {
+    IS_D10119 t_8 = eventPortIds;
+    int8_t t_9 = (eventPortIds)->size;
+    for (int8_t t_10 = 0; t_10 < t_9; t_10++) {
+      art_Art_PortId portId = t_8->value[t_10];
+      Z t_6 = art_Art_PortId_toZ_(SF portId);
+      B t_7 = Map_9C6840_contains_(SF art_ArtNativeSlang_inPortVariables(SF_LAST), t_6);
+      if (t_7) {
+
+        sfUpdateLoc(133);
+        {
+          Z t_1 = art_Art_PortId_toZ_(SF portId);
+          Z t_2 = art_Art_PortId_toZ_(SF portId);
+          DeclNewOption_376396(t_3);
+          Map_9C6840_get_(SF (Option_376396) &t_3, art_ArtNativeSlang_inPortVariables(SF_LAST), t_2);
+          DeclNewart_ArtSlangMessage(t_4);
+          Option_376396_get_(SF (art_ArtSlangMessage) &t_4, ((Option_376396) &t_3));
+          DeclNewTuple2_4DFC06(t_0);
+          Tuple2_4DFC06_apply(SF &t_0, t_1, ((art_ArtSlangMessage) &t_4));
+          DeclNewMap_9C6840(t_5);
+          Map_9C6840__sub_(SF (Map_9C6840) &t_5, art_ArtNativeSlang_inPortVariables(SF_LAST), (Tuple2_4DFC06) (&t_0));
+          art_ArtNativeSlang_inPortVariables_a(SF (Map_9C6840) ((Map_9C6840) &t_5));
+        }
+      }
+    }
+  }
+
+  sfUpdateLoc(137);
+  {
+    IS_D10119 t_22 = eventPortIds;
+    int8_t t_23 = (eventPortIds)->size;
+    for (int8_t t_24 = 0; t_24 < t_23; t_24++) {
+      art_Art_PortId portId = t_22->value[t_24];
+
+      sfUpdateLoc(138);
+      Z t_12 = art_Art_PortId_toZ_(SF portId);
+      DeclNewOption_376396(t_13);
+      Map_9C6840_get_(SF (Option_376396) &t_13, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_12);
+      Option_376396 t_11 = ((Option_376396) &t_13);
+      B match_138_7 = F;
+      if (!match_138_7) {
+        art_ArtSlangMessage data_139_19;
+        match_138_7 = art_ArtNativeSlang_receiveInput_extract_139_14_376396(SF t_11, &data_139_19);
+        if (match_138_7) {
+
+          sfUpdateLoc(140);
+          {
+            Z t_15 = art_Art_PortId_toZ_(SF portId);
+            DeclNewTuple2_4DFC06(t_14);
+            Tuple2_4DFC06_apply(SF &t_14, t_15, data_139_19);
+            DeclNewMap_9C6840(t_16);
+            Map_9C6840__sub_(SF (Map_9C6840) &t_16, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), (Tuple2_4DFC06) (&t_14));
+            art_ArtNativeSlang_inInfrastructurePorts_a(SF (Map_9C6840) ((Map_9C6840) &t_16));
+          }
+
+          sfUpdateLoc(141);
+          {
+            Z t_17 = art_Art_PortId_toZ_(SF portId);
+            S64 t_19 = art_Art_time(SF_LAST);
+            DeclNewart_ArtSlangMessage(t_18);
+            art_ArtSlangMessage_apply(SF &t_18, (art_DataContent) art_ArtSlangMessage_data_(data_139_19), art_ArtSlangMessage_srcPortId_(data_139_19), (Option_1CF021) art_ArtSlangMessage_dstPortId_(data_139_19), art_ArtSlangMessage_putValueTimestamp_(data_139_19), art_ArtSlangMessage_sendOutputTimestamp_(data_139_19), art_ArtSlangMessage_dstArrivalTimestamp_(data_139_19), t_19, art_ArtSlangMessage_dstArrivalSeq_(data_139_19));
+            DeclNewTuple2_4DFC06(t_20);
+            Tuple2_4DFC06_apply(SF &t_20, t_17, (&t_18));
+            DeclNewMap_9C6840(t_21);
+            Map_9C6840__add_(SF (Map_9C6840) &t_21, art_ArtNativeSlang_inPortVariables(SF_LAST), (Tuple2_4DFC06) (&t_20));
+            art_ArtNativeSlang_inPortVariables_a(SF (Map_9C6840) ((Map_9C6840) &t_21));
+          }
+        }
+      }
+      if (!match_138_7) {
+        match_138_7 = art_ArtNativeSlang_receiveInput_extract_142_14_376396(SF t_11);
+        if (match_138_7) {
+        }
+      }
+      sfAssert(match_138_7, "Error when pattern matching.");
+    }
+  }
+
+  sfUpdateLoc(145);
+  {
+    IS_D10119 t_31 = dataPortIds;
+    int8_t t_32 = (dataPortIds)->size;
+    for (int8_t t_33 = 0; t_33 < t_32; t_33++) {
+      art_Art_PortId portId = t_31->value[t_33];
+
+      sfUpdateLoc(146);
+      Z t_26 = art_Art_PortId_toZ_(SF portId);
+      DeclNewOption_376396(t_27);
+      Map_9C6840_get_(SF (Option_376396) &t_27, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_26);
+      Option_376396 t_25 = ((Option_376396) &t_27);
+      B match_146_7 = F;
+      if (!match_146_7) {
+        art_ArtSlangMessage data_147_19;
+        match_146_7 = art_ArtNativeSlang_receiveInput_extract_147_14_376396(SF t_25, &data_147_19);
+        if (match_146_7) {
+
+          sfUpdateLoc(148);
+          {
+            Z t_28 = art_Art_PortId_toZ_(SF portId);
+            DeclNewTuple2_4DFC06(t_29);
+            Tuple2_4DFC06_apply(SF &t_29, t_28, data_147_19);
+            DeclNewMap_9C6840(t_30);
+            Map_9C6840__add_(SF (Map_9C6840) &t_30, art_ArtNativeSlang_inPortVariables(SF_LAST), (Tuple2_4DFC06) (&t_29));
+            art_ArtNativeSlang_inPortVariables_a(SF (Map_9C6840) ((Map_9C6840) &t_30));
+          }
+        }
+      }
+      if (!match_146_7) {
+        match_146_7 = art_ArtNativeSlang_receiveInput_extract_149_14_376396(SF t_25);
+        if (match_146_7) {
+        }
+      }
+      sfAssert(match_146_7, "Error when pattern matching.");
+    }
+  }
+}
+
+inline B art_ArtNativeSlang_dispatchStatus_extract_114_12(STACK_FRAME_SF art_DispatchPropertyProtocol t_0) {
+  if (!art_DispatchPropertyProtocol_Periodic__is(SF t_0)) return F;
+  return T;
+}
+
+inline B art_ArtNativeSlang_dispatchStatus_extract_115_12(STACK_FRAME_SF art_DispatchPropertyProtocol t_0) {
+  if (!art_DispatchPropertyProtocol_Sporadic__is(SF t_0)) return F;
+  return T;
+}
+
+void art_ArtNativeSlang_dispatchStatus(STACK_FRAME art_DispatchStatus result, art_Art_BridgeId bridgeId) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "dispatchStatus", 0);
+
+  sfUpdateLoc(113);
+  art_DispatchStatus ret;
+  Z t_1 = art_Art_BridgeId_toZ_(SF bridgeId);
+  DeclNewart_Bridge(t_2);
+  Option_7BBFBE_get_(SF (art_Bridge) &t_2, MS_83D5EB_at(art_Art_bridges(SF_LAST), t_1));
+  DeclNewart_DispatchPropertyProtocol(t_3);
+  art_Bridge_dispatchProtocol_(SF (art_DispatchPropertyProtocol) &t_3, ((art_Bridge) &t_2));
+  art_DispatchPropertyProtocol t_0 = ((art_DispatchPropertyProtocol) &t_3);
+  B match_113_61 = F;
+  if (!match_113_61) {
+    match_113_61 = art_ArtNativeSlang_dispatchStatus_extract_114_12(SF t_0);
+    if (match_113_61) {
+      DeclNewart_TimeTriggered(t_4);
+      art_TimeTriggered_apply(SF &t_4);
+      ret = (art_DispatchStatus) (&t_4);
+    }
+  }
+  if (!match_113_61) {
+    match_113_61 = art_ArtNativeSlang_dispatchStatus_extract_115_12(SF t_0);
+    if (match_113_61) {
+
+      sfUpdateLoc(117);
+      IS_820232 uports;
+      DeclNewIS_820232(t_5);
+      int8_t t_6 = 0;
+      Z t_14 = art_Art_BridgeId_toZ_(SF bridgeId);
+      DeclNewart_Bridge(t_15);
+      Option_7BBFBE_get_(SF (art_Bridge) &t_15, MS_83D5EB_at(art_Art_bridges(SF_LAST), t_14));
+      DeclNewart_Bridge_Ports(t_16);
+      art_Bridge_ports_(SF (art_Bridge_Ports) &t_16, ((art_Bridge) &t_15));
+      IS_820232 t_11 = art_Bridge_Ports_eventIns_(((art_Bridge_Ports) &t_16));
+      int8_t t_12 = (art_Bridge_Ports_eventIns_(((art_Bridge_Ports) &t_16)))->size;
+      for (int8_t t_13 = 0; t_13 < t_12; t_13++) {
+        art_UPort p = (art_UPort) &(t_11->value[t_13]);
+        art_Art_PortId t_7 = art_UPort_id_(SF p);
+        Z t_8 = art_Art_PortId_toZ_(SF t_7);
+        DeclNewOption_376396(t_9);
+        Map_9C6840_get_(SF (Option_376396) &t_9, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_8);
+        B t_10 = Option_376396_nonEmpty_(SF ((Option_376396) &t_9));
+        if (t_10) {
+          sfAssert(t_6 < MaxIS_820232, "Insufficient maximum for IS[Z, art.UPort] elements.");
+          Type_assign(&t_5.value[t_6], p, sizeof(union art_UPort));
+          t_6++;
+        }
+      }
+      t_5.size = t_6;
+      uports = (IS_820232) &t_5;
+
+      sfUpdateLoc(120);
+      B t_17;
+      {
+        B t_18 = IS_820232_isEmpty(SF uports);
+        t_17 = t_18;
+      }
+      if (t_17) {
+
+        sfUpdateLoc(121);
+        {
+          DeclNewString(t_19);
+          String t_20 = (String) &t_19;
+          DeclNewString(t_21);
+          String_string_(SF (String) &t_21, string("Unexpected: shouldDispatch() should have returned true in order to get here, however the incoming event ports are empty for bridge id "));
+          art_Art_BridgeId_string_(SF (String) &t_21, bridgeId);
+          String_string_(SF (String) &t_21, string(""));
+          String_string_(SF t_20, ((String) &t_21));
+          sfAbort(t_20->value);
+          abort();
+        }
+      }
+
+      sfUpdateLoc(124);
+      IS_820232 urgentFifo;
+      DeclNewIS_820232(t_22);
+      art_ArtNativeSlang_sort(SF (IS_820232) &t_22, (IS_820232) uports);
+      urgentFifo = (IS_820232) ((IS_820232) &t_22);
+      DeclNewIS_D10119(t_24);
+      int8_t t_25 = 0;
+      IS_820232 t_27 = urgentFifo;
+      int8_t t_28 = (urgentFifo)->size;
+      for (int8_t t_29 = 0; t_29 < t_28; t_29++) {
+        art_UPort p = (art_UPort) &(t_27->value[t_29]);
+        sfAssert(t_25 < MaxIS_D10119, "Insufficient maximum for IS[Z, art.Art.PortId] elements.");
+        art_Art_PortId t_26 = art_UPort_id_(SF p);
+        t_24.value[t_25] = t_26;
+        t_25++;
+      }
+      t_24.size = t_25;
+      DeclNewart_EventTriggered(t_23);
+      art_EventTriggered_apply(SF &t_23, (IS_D10119) &t_24);
+      ret = (art_DispatchStatus) (&t_23);
+    }
+  }
+  sfAssert(match_113_61, "Error when pattern matching.");
+  Type_assign(result, ret, sizeof(union art_DispatchStatus));
+  return;
+}
+
+inline B art_ArtNativeSlang_sendOutputPort_extract_189_12_376396(STACK_FRAME_SF Option_376396 t_0, art_ArtSlangMessage *_msg_189_17) {
+  if (!Some_24B656__is(SF t_0)) return F;
+  *_msg_189_17 = (art_ArtSlangMessage) Some_24B656_value_(Some_24B656__as(SF t_0));
+  return T;
+}
+
+inline B art_ArtNativeSlang_sendOutputPort_extract_209_12_376396(STACK_FRAME_SF Option_376396 t_0) {
+  return T;
+}
+
+Unit art_ArtNativeSlang_sendOutputPort(STACK_FRAME art_Art_PortId srcPortId) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "sendOutputPort", 0);
+
+  sfUpdateLoc(188);
+  Z t_1 = art_Art_PortId_toZ_(SF srcPortId);
+  DeclNewOption_376396(t_2);
+  Map_9C6840_get_(SF (Option_376396) &t_2, art_ArtNativeSlang_outPortVariables(SF_LAST), t_1);
+  Option_376396 t_0 = ((Option_376396) &t_2);
+  B match_188_5 = F;
+  if (!match_188_5) {
+    art_ArtSlangMessage msg_189_17;
+    match_188_5 = art_ArtNativeSlang_sendOutputPort_extract_189_12_376396(SF t_0, &msg_189_17);
+    if (match_188_5) {
+
+      sfUpdateLoc(192);
+      {
+        Z t_3 = art_Art_PortId_toZ_(SF srcPortId);
+        DeclNewTuple2_4DFC06(t_4);
+        Tuple2_4DFC06_apply(SF &t_4, t_3, msg_189_17);
+        DeclNewMap_9C6840(t_5);
+        Map_9C6840__add_(SF (Map_9C6840) &t_5, art_ArtNativeSlang_outInfrastructurePorts(SF_LAST), (Tuple2_4DFC06) (&t_4));
+        art_ArtNativeSlang_outInfrastructurePorts_a(SF (Map_9C6840) ((Map_9C6840) &t_5));
+      }
+
+      sfUpdateLoc(193);
+      {
+        Z t_7 = art_Art_PortId_toZ_(SF srcPortId);
+        DeclNewTuple2_4DFC06(t_6);
+        Tuple2_4DFC06_apply(SF &t_6, t_7, msg_189_17);
+        DeclNewMap_9C6840(t_8);
+        Map_9C6840__sub_(SF (Map_9C6840) &t_8, art_ArtNativeSlang_outPortVariables(SF_LAST), (Tuple2_4DFC06) (&t_6));
+        art_ArtNativeSlang_outPortVariables_a(SF (Map_9C6840) ((Map_9C6840) &t_8));
+      }
+
+      sfUpdateLoc(196);
+      {
+        IS_7267A0 t_17 = MS_CA6EDB_at(art_Art_connections(SF_LAST), srcPortId);
+        int8_t t_18 = (MS_CA6EDB_at(art_Art_connections(SF_LAST), srcPortId))->size;
+        for (int8_t t_19 = 0; t_19 < t_18; t_19++) {
+          art_Art_PortId dstPortId = t_17->value[t_19];
+
+          sfUpdateLoc(197);
+          art_ArtSlangMessage _msg;
+          DeclNewSome_A0133F(t_10);
+          Some_A0133F_apply(SF &t_10, dstPortId);
+          S64 t_11 = art_Art_time(SF_LAST);
+          DeclNewart_ArtSlangMessage(t_9);
+          art_ArtSlangMessage_apply(SF &t_9, (art_DataContent) art_ArtSlangMessage_data_(msg_189_17), art_ArtSlangMessage_srcPortId_(msg_189_17), (Option_1CF021) (&t_10), art_ArtSlangMessage_putValueTimestamp_(msg_189_17), t_11, art_ArtSlangMessage_dstArrivalTimestamp_(msg_189_17), art_ArtSlangMessage_receiveInputTimestamp_(msg_189_17), art_ArtSlangMessage_dstArrivalSeq_(msg_189_17));
+          _msg = (art_ArtSlangMessage) (&t_9);
+
+          sfUpdateLoc(201);
+          {
+            art_ArtNativeSlang_arrivalSeq_a(SF (S64) S64__add(art_ArtNativeSlang_arrivalSeq(SF_LAST), S64_C(1)));
+          }
+
+          sfUpdateLoc(202);
+          {
+            Z t_12 = art_Art_PortId_toZ_(SF dstPortId);
+            S64 t_14 = art_Art_time(SF_LAST);
+            DeclNewart_ArtSlangMessage(t_13);
+            art_ArtSlangMessage_apply(SF &t_13, (art_DataContent) art_ArtSlangMessage_data_(_msg), art_ArtSlangMessage_srcPortId_(_msg), (Option_1CF021) art_ArtSlangMessage_dstPortId_(_msg), art_ArtSlangMessage_putValueTimestamp_(_msg), art_ArtSlangMessage_sendOutputTimestamp_(_msg), t_14, art_ArtSlangMessage_receiveInputTimestamp_(_msg), art_ArtNativeSlang_arrivalSeq(SF_LAST));
+            DeclNewTuple2_4DFC06(t_15);
+            Tuple2_4DFC06_apply(SF &t_15, t_12, (&t_13));
+            DeclNewMap_9C6840(t_16);
+            Map_9C6840__add_(SF (Map_9C6840) &t_16, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), (Tuple2_4DFC06) (&t_15));
+            art_ArtNativeSlang_inInfrastructurePorts_a(SF (Map_9C6840) ((Map_9C6840) &t_16));
+          }
+        }
+      }
+
+      sfUpdateLoc(207);
+      {
+        Z t_21 = art_Art_PortId_toZ_(SF srcPortId);
+        DeclNewTuple2_4DFC06(t_20);
+        Tuple2_4DFC06_apply(SF &t_20, t_21, msg_189_17);
+        DeclNewMap_9C6840(t_22);
+        Map_9C6840__sub_(SF (Map_9C6840) &t_22, art_ArtNativeSlang_outInfrastructurePorts(SF_LAST), (Tuple2_4DFC06) (&t_20));
+        art_ArtNativeSlang_outInfrastructurePorts_a(SF (Map_9C6840) ((Map_9C6840) &t_22));
+      }
+    }
+  }
+  if (!match_188_5) {
+    match_188_5 = art_ArtNativeSlang_sendOutputPort_extract_209_12_376396(SF t_0);
+    if (match_188_5) {
+    }
+  }
+  sfAssert(match_188_5, "Error when pattern matching.");
+}
+
+void art_ArtNativeSlang_sort_insert(STACK_FRAME IS_820232 result, art_UPort p, IS_820232 sorted) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang.sort", "insert", 0);
+
+  sfUpdateLoc(90);
+  B t_0;
+  {
+    B t_1 = IS_820232_isEmpty(SF sorted);
+    t_0 = t_1;
+  }
+  if (t_0) {
+    STATIC_ASSERT(1 <= MaxIS_820232, "Insufficient maximum for IS[Z, art.UPort] elements.");
+    DeclNewIS_820232(t_2);
+    t_2.size = (int8_t) 1;
+    IS_820232_up(&t_2, 0, (art_UPort) p);
+    Type_assign(result, (&t_2), sizeof(struct IS_820232));
+    return;
+  } else {
+
+    sfUpdateLoc(94);
+    B t_3;
+    {
+      B t_4 = art_ArtNativeSlang_lt(SF (art_UPort) IS_820232_at(sorted, Z_C(0)), (art_UPort) p);
+      t_3 = t_4;
+    }
+    if (t_3) {
+      DeclNewops_ISZOps_524353(t_5);
+      ops_ISZOps_524353_apply(SF &t_5, (IS_820232) sorted);
+      DeclNewIS_820232(t_6);
+      ops_ISZOps_524353_tail_(SF (IS_820232) &t_6, (&t_5));
+      DeclNewIS_820232(t_7);
+      art_ArtNativeSlang_sort_insert(SF (IS_820232) &t_7, (art_UPort) p, (IS_820232) ((IS_820232) &t_6));
+      DeclNewIS_820232(t_8);
+      IS_820232__prepend(SF (IS_820232) &t_8, ((IS_820232) &t_7), (art_UPort) IS_820232_at(sorted, Z_C(0)));
+      Type_assign(result, ((IS_820232) &t_8), sizeof(struct IS_820232));
+      return;
+    } else {
+      DeclNewIS_820232(t_9);
+      IS_820232__prepend(SF (IS_820232) &t_9, sorted, (art_UPort) p);
+      Type_assign(result, ((IS_820232) &t_9), sizeof(struct IS_820232));
+      return;
+    }
+  }
+}
+
+void art_ArtNativeSlang_sort(STACK_FRAME IS_820232 result, IS_820232 ports) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "sort", 0);
+
+  sfUpdateLoc(103);
+  B t_0;
+  {
+    B t_1 = IS_820232_isEmpty(SF ports);
+    t_0 = t_1;
+  }
+  if (t_0) {
+    Type_assign(result, ports, sizeof(struct IS_820232));
+    return;
+  } else {
+
+    sfUpdateLoc(107);
+    IS_820232 sorted;
+    DeclNewops_ISZOps_524353(t_2);
+    ops_ISZOps_524353_apply(SF &t_2, (IS_820232) ports);
+    DeclNewIS_820232(t_3);
+    ops_ISZOps_524353_tail_(SF (IS_820232) &t_3, (&t_2));
+    DeclNewIS_820232(t_4);
+    art_ArtNativeSlang_sort(SF (IS_820232) &t_4, (IS_820232) ((IS_820232) &t_3));
+    sorted = (IS_820232) ((IS_820232) &t_4);
+    DeclNewIS_820232(t_5);
+    art_ArtNativeSlang_sort_insert(SF (IS_820232) &t_5, (art_UPort) IS_820232_at(ports, Z_C(0)), (IS_820232) sorted);
+    Type_assign(result, ((IS_820232) &t_5), sizeof(struct IS_820232));
+    return;
+  }
+}
+
+inline B art_ArtNativeSlang_observeInInfrastructurePort_extract_225_16_376396(STACK_FRAME_SF Option_376396 t_3, art_ArtSlangMessage *_value_225_21) {
+  if (!Some_24B656__is(SF t_3)) return F;
+  *_value_225_21 = (art_ArtSlangMessage) Some_24B656_value_(Some_24B656__as(SF t_3));
+  return T;
+}
+
+inline B art_ArtNativeSlang_observeInInfrastructurePort_extract_226_16_376396(STACK_FRAME_SF Option_376396 t_3) {
+  return T;
+}
+
+inline B art_ArtNativeSlang_observeInInfrastructurePort_extract_223_12(STACK_FRAME_SF art_PortMode_Type t_0) {
+  if (!art_PortMode_Type__eq(t_0, art_PortMode_Type_DataIn)) return F;
+  return T;
+}
+
+inline B art_ArtNativeSlang_observeInInfrastructurePort_extract_230_16_376396(STACK_FRAME_SF Option_376396 t_8, art_ArtSlangMessage *_value_230_21) {
+  if (!Some_24B656__is(SF t_8)) return F;
+  *_value_230_21 = (art_ArtSlangMessage) Some_24B656_value_(Some_24B656__as(SF t_8));
+  return T;
+}
+
+inline B art_ArtNativeSlang_observeInInfrastructurePort_extract_231_16_376396(STACK_FRAME_SF Option_376396 t_8) {
+  return T;
+}
+
+inline B art_ArtNativeSlang_observeInInfrastructurePort_extract_228_12(STACK_FRAME_SF art_PortMode_Type t_0) {
+  if (!art_PortMode_Type__eq(t_0, art_PortMode_Type_EventIn)) return F;
+  return T;
+}
+
+inline B art_ArtNativeSlang_observeInInfrastructurePort_extract_233_12(STACK_FRAME_SF art_PortMode_Type t_0) {
+  return T;
+}
+
+void art_ArtNativeSlang_observeInInfrastructurePort(STACK_FRAME Option_8E9F45 result, art_Art_PortId portId) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "observeInInfrastructurePort", 0);
+
+  sfUpdateLoc(222);
+  DeclNewart_UPort(t_1);
+  art_Art_port(SF (art_UPort) &t_1, portId);
+  art_PortMode_Type t_2 = art_UPort_mode_(SF ((art_UPort) &t_1));
+  art_PortMode_Type t_0 = t_2;
+  B match_222_22 = F;
+  if (!match_222_22) {
+    match_222_22 = art_ArtNativeSlang_observeInInfrastructurePort_extract_223_12(SF t_0);
+    if (match_222_22) {
+
+      sfUpdateLoc(224);
+      Z t_4 = art_Art_PortId_toZ_(SF portId);
+      DeclNewOption_376396(t_5);
+      Map_9C6840_get_(SF (Option_376396) &t_5, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_4);
+      Option_376396 t_3 = ((Option_376396) &t_5);
+      B match_224_9 = F;
+      if (!match_224_9) {
+        art_ArtSlangMessage value_225_21;
+        match_224_9 = art_ArtNativeSlang_observeInInfrastructurePort_extract_225_16_376396(SF t_3, &value_225_21);
+        if (match_224_9) {
+          DeclNewSome_D29615(t_6);
+          Some_D29615_apply(SF &t_6, (art_DataContent) art_ArtSlangMessage_data_(value_225_21));
+          Type_assign(result, (&t_6), sizeof(struct Some_D29615));
+          return;
+        }
+      }
+      if (!match_224_9) {
+        match_224_9 = art_ArtNativeSlang_observeInInfrastructurePort_extract_226_16_376396(SF t_3);
+        if (match_224_9) {
+          DeclNewNone_964667(t_7);
+          None_964667_apply(SF &t_7);
+          Type_assign(result, (&t_7), sizeof(struct None_964667));
+          return;
+        }
+      }
+      sfAssert(match_224_9, "Error when pattern matching.");
+      exit(-1);
+    }
+  }
+  if (!match_222_22) {
+    match_222_22 = art_ArtNativeSlang_observeInInfrastructurePort_extract_228_12(SF t_0);
+    if (match_222_22) {
+
+      sfUpdateLoc(229);
+      Z t_9 = art_Art_PortId_toZ_(SF portId);
+      DeclNewOption_376396(t_10);
+      Map_9C6840_get_(SF (Option_376396) &t_10, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_9);
+      Option_376396 t_8 = ((Option_376396) &t_10);
+      B match_229_9 = F;
+      if (!match_229_9) {
+        art_ArtSlangMessage value_230_21;
+        match_229_9 = art_ArtNativeSlang_observeInInfrastructurePort_extract_230_16_376396(SF t_8, &value_230_21);
+        if (match_229_9) {
+          DeclNewSome_D29615(t_11);
+          Some_D29615_apply(SF &t_11, (art_DataContent) art_ArtSlangMessage_data_(value_230_21));
+          Type_assign(result, (&t_11), sizeof(struct Some_D29615));
+          return;
+        }
+      }
+      if (!match_229_9) {
+        match_229_9 = art_ArtNativeSlang_observeInInfrastructurePort_extract_231_16_376396(SF t_8);
+        if (match_229_9) {
+          DeclNewNone_964667(t_12);
+          None_964667_apply(SF &t_12);
+          Type_assign(result, (&t_12), sizeof(struct None_964667));
+          return;
+        }
+      }
+      sfAssert(match_229_9, "Error when pattern matching.");
+      exit(-1);
+    }
+  }
+  if (!match_222_22) {
+    match_222_22 = art_ArtNativeSlang_observeInInfrastructurePort_extract_233_12(SF t_0);
+    if (match_222_22) {
+
+      sfUpdateLoc(234);
+      {
+        if (!(F)) {
+          sfAbort((string("expecting in port"))->value);
+        }
+      }
+      DeclNewNone_964667(t_13);
+      None_964667_apply(SF &t_13);
+      Type_assign(result, (&t_13), sizeof(struct None_964667));
+      return;
+    }
+  }
+  sfAssert(match_222_22, "Error when pattern matching.");
+  exit(-1);
+}
+
+inline B art_ArtNativeSlang_observeOutPortVariable_extract_290_12_376396(STACK_FRAME_SF Option_376396 t_0, art_ArtSlangMessage *_value_290_17) {
+  if (!Some_24B656__is(SF t_0)) return F;
+  *_value_290_17 = (art_ArtSlangMessage) Some_24B656_value_(Some_24B656__as(SF t_0));
+  return T;
+}
+
+inline B art_ArtNativeSlang_observeOutPortVariable_extract_291_12_376396(STACK_FRAME_SF Option_376396 t_0) {
+  return T;
+}
+
+void art_ArtNativeSlang_observeOutPortVariable(STACK_FRAME Option_8E9F45 result, art_Art_PortId portId) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "observeOutPortVariable", 0);
+
+  sfUpdateLoc(289);
+  Z t_1 = art_Art_PortId_toZ_(SF portId);
+  DeclNewOption_376396(t_2);
+  Map_9C6840_get_(SF (Option_376396) &t_2, art_ArtNativeSlang_outPortVariables(SF_LAST), t_1);
+  Option_376396 t_0 = ((Option_376396) &t_2);
+  B match_289_5 = F;
+  if (!match_289_5) {
+    art_ArtSlangMessage value_290_17;
+    match_289_5 = art_ArtNativeSlang_observeOutPortVariable_extract_290_12_376396(SF t_0, &value_290_17);
+    if (match_289_5) {
+      DeclNewSome_D29615(t_3);
+      Some_D29615_apply(SF &t_3, (art_DataContent) art_ArtSlangMessage_data_(value_290_17));
+      Type_assign(result, (&t_3), sizeof(struct Some_D29615));
+      return;
+    }
+  }
+  if (!match_289_5) {
+    match_289_5 = art_ArtNativeSlang_observeOutPortVariable_extract_291_12_376396(SF t_0);
+    if (match_289_5) {
+      DeclNewNone_964667(t_4);
+      None_964667_apply(SF &t_4);
+      Type_assign(result, (&t_4), sizeof(struct None_964667));
+      return;
+    }
+  }
+  sfAssert(match_289_5, "Error when pattern matching.");
+  exit(-1);
+}
+
+inline B art_ArtNativeSlang_lt_extract_72_12_66F7BA(STACK_FRAME_SF Tuple2_66F7BA t_0, art_UrgentPortProto *_p1_72_13, art_UrgentPortProto *_p2_72_34) {
+  if (!art_UrgentPortProto__is(SF Tuple2_66F7BA_1(t_0))) return F;
+  *_p1_72_13 = (art_UrgentPortProto) Tuple2_66F7BA_1(t_0);
+  if (!art_UrgentPortProto__is(SF Tuple2_66F7BA_2(t_0))) return F;
+  *_p2_72_34 = (art_UrgentPortProto) Tuple2_66F7BA_2(t_0);
+  return T;
+}
+
+inline B art_ArtNativeSlang_lt_extract_79_12_66F7BA(STACK_FRAME_SF Tuple2_66F7BA t_0) {
+  if (!art_UrgentPortProto__is(SF Tuple2_66F7BA_1(t_0))) return F;
+  if (!art_PortProto__is(SF Tuple2_66F7BA_2(t_0))) return F;
+  return T;
+}
+
+inline B art_ArtNativeSlang_lt_extract_80_12_66F7BA(STACK_FRAME_SF Tuple2_66F7BA t_0) {
+  if (!art_PortProto__is(SF Tuple2_66F7BA_1(t_0))) return F;
+  if (!art_UrgentPortProto__is(SF Tuple2_66F7BA_2(t_0))) return F;
+  return T;
+}
+
+inline B art_ArtNativeSlang_lt_extract_81_12_66F7BA(STACK_FRAME_SF Tuple2_66F7BA t_0, art_PortProto *_p1_81_13, art_PortProto *_p2_81_28) {
+  if (!art_PortProto__is(SF Tuple2_66F7BA_1(t_0))) return F;
+  *_p1_81_13 = (art_PortProto) Tuple2_66F7BA_1(t_0);
+  if (!art_PortProto__is(SF Tuple2_66F7BA_2(t_0))) return F;
+  *_p2_81_28 = (art_PortProto) Tuple2_66F7BA_2(t_0);
+  return T;
+}
+
+B art_ArtNativeSlang_lt(STACK_FRAME art_UPort a, art_UPort b) {
+  DeclNewStackFrame(caller, "ArtNativeSlang.scala", "art.ArtNativeSlang", "lt", 0);
+
+  sfUpdateLoc(69);
+  B r;
+  {
+    DeclNewTuple2_66F7BA(t_1);
+    Tuple2_66F7BA_apply(SF &t_1, a, b);
+    Tuple2_66F7BA t_0 = (&t_1);
+    B match_69_16 = F;
+    if (!match_69_16) {
+      art_UrgentPortProto p1_72_13;
+      art_UrgentPortProto p2_72_34;
+      match_69_16 = art_ArtNativeSlang_lt_extract_72_12_66F7BA(SF t_0, &p1_72_13, &p2_72_34);
+      if (match_69_16) {
+        Z t_2 = art_UrgentPortProto_urgency_(SF p1_72_13);
+        Z t_3 = art_UrgentPortProto_urgency_(SF p2_72_34);
+        B t_4;
+        if (Z__lt(t_2, t_3)) {
+          t_4 = F;
+        } else {
+          Z t_5 = art_UrgentPortProto_urgency_(SF p1_72_13);
+          Z t_6 = art_UrgentPortProto_urgency_(SF p2_72_34);
+          B t_7;
+          if (Z__gt(t_5, t_6)) {
+            t_7 = T;
+          } else {
+            art_Art_PortId t_8 = art_UrgentPortProto_id_(SF p1_72_13);
+            Z t_9 = art_Art_PortId_toZ_(SF t_8);
+            DeclNewOption_376396(t_10);
+            Map_9C6840_get_(SF (Option_376396) &t_10, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_9);
+            DeclNewart_ArtSlangMessage(t_11);
+            Option_376396_get_(SF (art_ArtSlangMessage) &t_11, ((Option_376396) &t_10));
+            art_Art_PortId t_12 = art_UrgentPortProto_id_(SF p2_72_34);
+            Z t_13 = art_Art_PortId_toZ_(SF t_12);
+            DeclNewOption_376396(t_14);
+            Map_9C6840_get_(SF (Option_376396) &t_14, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_13);
+            DeclNewart_ArtSlangMessage(t_15);
+            Option_376396_get_(SF (art_ArtSlangMessage) &t_15, ((Option_376396) &t_14));
+            t_7 = S64__lt(art_ArtSlangMessage_dstArrivalSeq_(((art_ArtSlangMessage) &t_11)), art_ArtSlangMessage_dstArrivalSeq_(((art_ArtSlangMessage) &t_15)));
+          }
+          t_4 = t_7;
+        }
+        r = t_4;
+      }
+    }
+    if (!match_69_16) {
+      match_69_16 = art_ArtNativeSlang_lt_extract_79_12_66F7BA(SF t_0);
+      if (match_69_16) {
+        r = T;
+      }
+    }
+    if (!match_69_16) {
+      match_69_16 = art_ArtNativeSlang_lt_extract_80_12_66F7BA(SF t_0);
+      if (match_69_16) {
+        r = F;
+      }
+    }
+    if (!match_69_16) {
+      art_PortProto p1_81_13;
+      art_PortProto p2_81_28;
+      match_69_16 = art_ArtNativeSlang_lt_extract_81_12_66F7BA(SF t_0, &p1_81_13, &p2_81_28);
+      if (match_69_16) {
+        art_Art_PortId t_16 = art_PortProto_id_(SF p1_81_13);
+        Z t_17 = art_Art_PortId_toZ_(SF t_16);
+        DeclNewOption_376396(t_18);
+        Map_9C6840_get_(SF (Option_376396) &t_18, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_17);
+        DeclNewart_ArtSlangMessage(t_19);
+        Option_376396_get_(SF (art_ArtSlangMessage) &t_19, ((Option_376396) &t_18));
+        art_Art_PortId t_20 = art_PortProto_id_(SF p2_81_28);
+        Z t_21 = art_Art_PortId_toZ_(SF t_20);
+        DeclNewOption_376396(t_22);
+        Map_9C6840_get_(SF (Option_376396) &t_22, art_ArtNativeSlang_inInfrastructurePorts(SF_LAST), t_21);
+        DeclNewart_ArtSlangMessage(t_23);
+        Option_376396_get_(SF (art_ArtSlangMessage) &t_23, ((Option_376396) &t_22));
+        r = S64__lt(art_ArtSlangMessage_dstArrivalSeq_(((art_ArtSlangMessage) &t_19)), art_ArtSlangMessage_dstArrivalSeq_(((art_ArtSlangMessage) &t_23)));
+      }
+    }
+    sfAssert(match_69_16, "Error when pattern matching.");
+  }
+  return r;
+}
+
+void art_ArtNativeSlang_init_inInfrastructurePorts(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(38);
+  DeclNewMap_9C6840(t_0);
+  Map_empty_595DD7(SF (Map_9C6840) &t_0);
+  Type_assign(&_art_ArtNativeSlang_inInfrastructurePorts, ((Map_9C6840) &t_0), sizeof(struct Map_9C6840));
+};
+
+void art_ArtNativeSlang_init_outInfrastructurePorts(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(39);
+  DeclNewMap_9C6840(t_1);
+  Map_empty_595DD7(SF (Map_9C6840) &t_1);
+  Type_assign(&_art_ArtNativeSlang_outInfrastructurePorts, ((Map_9C6840) &t_1), sizeof(struct Map_9C6840));
+};
+
+void art_ArtNativeSlang_init_inPortVariables(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(40);
+  DeclNewMap_9C6840(t_2);
+  Map_empty_595DD7(SF (Map_9C6840) &t_2);
+  Type_assign(&_art_ArtNativeSlang_inPortVariables, ((Map_9C6840) &t_2), sizeof(struct Map_9C6840));
+};
+
+void art_ArtNativeSlang_init_outPortVariables(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(41);
+  DeclNewMap_9C6840(t_3);
+  Map_empty_595DD7(SF (Map_9C6840) &t_3);
+  Type_assign(&_art_ArtNativeSlang_outPortVariables, ((Map_9C6840) &t_3), sizeof(struct Map_9C6840));
+};
+
+void art_ArtNativeSlang_init_arrivalSeq(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(45);
+  _art_ArtNativeSlang_arrivalSeq = S64_C(0);
+};

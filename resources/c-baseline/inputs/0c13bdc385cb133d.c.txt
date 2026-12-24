@@ -1,0 +1,40 @@
+#include <all.h>
+
+// Some[a.Arrays.Vector_of_Coordinates]
+
+B Some_4DFD22__eq(Some_4DFD22 this, Some_4DFD22 other) {
+  if (a_Arrays_Vector_of_Coordinates__ne((a_Arrays_Vector_of_Coordinates) &this->value, (a_Arrays_Vector_of_Coordinates) &other->value)) return F;
+  return T;
+}
+
+B Some_4DFD22__equiv(Some_4DFD22 this, Some_4DFD22 other) {
+  if (a_Arrays_Vector_of_Coordinates__inequiv((a_Arrays_Vector_of_Coordinates) &this->value, (a_Arrays_Vector_of_Coordinates) &other->value)) return F;
+  return T;
+}
+
+B Some_4DFD22__ne(Some_4DFD22 this, Some_4DFD22 other);
+B Some_4DFD22__inequiv(Some_4DFD22 this, Some_4DFD22 other);
+
+void Some_4DFD22_string_(STACK_FRAME String result, Some_4DFD22 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "string", 0);
+  String_string_(SF result, string("Some("));
+  a_Arrays_Vector_of_Coordinates_string_(SF result, (a_Arrays_Vector_of_Coordinates) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void Some_4DFD22_cprint(Some_4DFD22 this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Some("), isOut);
+  a_Arrays_Vector_of_Coordinates_cprint((a_Arrays_Vector_of_Coordinates) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B Some_4DFD22__is(STACK_FRAME void* this);
+Some_4DFD22 Some_4DFD22__as(STACK_FRAME void *this);
+
+void Some_4DFD22_apply(STACK_FRAME Some_4DFD22 this, a_Arrays_Vector_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some_4DFD22", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct a_Arrays_Vector_of_Coordinates));
+}

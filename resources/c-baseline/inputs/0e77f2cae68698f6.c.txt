@@ -1,0 +1,63 @@
+#include <all.h>
+
+// a.Arrays.Producer_Operational_Api
+
+B a_Arrays_Producer_Operational_Api__eq(a_Arrays_Producer_Operational_Api this, a_Arrays_Producer_Operational_Api other) {
+  if (art_Art_BridgeId__ne(this->id, other->id)) return F;
+  if (art_Art_PortId__ne(this->coordinates_Id, other->coordinates_Id)) return F;
+  if (art_Art_PortId__ne(this->vector_of_coordinates_Id, other->vector_of_coordinates_Id)) return F;
+  if (art_Art_PortId__ne(this->integers_Id, other->integers_Id)) return F;
+  return T;
+}
+
+B a_Arrays_Producer_Operational_Api__equiv(a_Arrays_Producer_Operational_Api this, a_Arrays_Producer_Operational_Api other) {
+  if (art_Art_BridgeId__inequiv(this->id, other->id)) return F;
+  if (art_Art_PortId__inequiv(this->coordinates_Id, other->coordinates_Id)) return F;
+  if (art_Art_PortId__inequiv(this->vector_of_coordinates_Id, other->vector_of_coordinates_Id)) return F;
+  if (art_Art_PortId__inequiv(this->integers_Id, other->integers_Id)) return F;
+  return T;
+}
+
+B a_Arrays_Producer_Operational_Api__ne(a_Arrays_Producer_Operational_Api this, a_Arrays_Producer_Operational_Api other);
+B a_Arrays_Producer_Operational_Api__inequiv(a_Arrays_Producer_Operational_Api this, a_Arrays_Producer_Operational_Api other);
+
+void a_Arrays_Producer_Operational_Api_string_(STACK_FRAME String result, a_Arrays_Producer_Operational_Api this) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Operational_Api", "string", 0);
+  String_string_(SF result, string("Producer_Operational_Api("));
+  String sep = string(", ");
+  art_Art_BridgeId_string_(SF result, this->id);
+  String_string_(SF result, sep);
+  art_Art_PortId_string_(SF result, this->coordinates_Id);
+  String_string_(SF result, sep);
+  art_Art_PortId_string_(SF result, this->vector_of_coordinates_Id);
+  String_string_(SF result, sep);
+  art_Art_PortId_string_(SF result, this->integers_Id);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Producer_Operational_Api_cprint(a_Arrays_Producer_Operational_Api this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Producer_Operational_Api("), isOut);
+  String sep = string(", ");
+  art_Art_BridgeId_cprint(this->id, isOut);
+  String_cprint(sep, isOut);
+  art_Art_PortId_cprint(this->coordinates_Id, isOut);
+  String_cprint(sep, isOut);
+  art_Art_PortId_cprint(this->vector_of_coordinates_Id, isOut);
+  String_cprint(sep, isOut);
+  art_Art_PortId_cprint(this->integers_Id, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Producer_Operational_Api__is(STACK_FRAME void* this);
+a_Arrays_Producer_Operational_Api a_Arrays_Producer_Operational_Api__as(STACK_FRAME void *this);
+
+void a_Arrays_Producer_Operational_Api_apply(STACK_FRAME a_Arrays_Producer_Operational_Api this, art_Art_BridgeId id, art_Art_PortId coordinates_Id, art_Art_PortId vector_of_coordinates_Id, art_Art_PortId integers_Id) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Operational_Api", "apply", 0);
+  this->id = id;
+  this->coordinates_Id = coordinates_Id;
+  this->vector_of_coordinates_Id = vector_of_coordinates_Id;
+  this->integers_Id = integers_Id;
+}

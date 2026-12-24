@@ -1,0 +1,253 @@
+#include <all.h>
+
+Unit a_Arrays_Consumer_proc_consumer_initialise(STACK_FRAME a_Arrays_Consumer_Initialization_Api api) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "initialise", 0);
+}
+
+Unit a_Arrays_Consumer_proc_consumer_handle_coordinates(STACK_FRAME a_Arrays_Consumer_Operational_Api api, a_Arrays_Array_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "handle_coordinates", 0);
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(18);
+  {
+    String_cprint(string("example handle_coordinates implementation"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(19);
+  {
+    DeclNewString(t_0);
+    String_string_(SF (String) &t_0, string("received "));
+    a_Arrays_Array_of_Coordinates_string_(SF (String) &t_0, value);
+    String_string_(SF (String) &t_0, string(""));
+    String_cprint(((String) &t_0), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(21);
+  {
+    DeclNewString(t_1);
+    String_string_(SF (String) &t_1, string("Min="));
+    a_Arrays_Array_of_Coordinates_I_string_(SF (String) &t_1, a_Arrays_Array_of_Coordinates_I_Min);
+    String_string_(SF (String) &t_1, string(", Max="));
+    a_Arrays_Array_of_Coordinates_I_string_(SF (String) &t_1, a_Arrays_Array_of_Coordinates_I_Max);
+    String_string_(SF (String) &t_1, string(", Size="));
+    Z t_2 = IS_659A54_size(SF a_Arrays_Array_of_Coordinates_value_(value));
+    Z_string_(SF (String) &t_1, t_2);
+    String_string_(SF (String) &t_1, string(""));
+    String_cprint(((String) &t_1), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(23);
+  {
+    DeclNewString(t_3);
+    String_string_(SF (String) &t_3, string("Asserting size ("));
+    Z t_4 = IS_659A54_size(SF a_Arrays_Array_of_Coordinates_value_(value));
+    Z_string_(SF (String) &t_3, t_4);
+    String_string_(SF (String) &t_3, string(") is equal to I.Max ("));
+    a_Arrays_Array_of_Coordinates_I_string_(SF (String) &t_3, a_Arrays_Array_of_Coordinates_I_Max);
+    String_string_(SF (String) &t_3, string(") + 1 should succeed"));
+    String_cprint(((String) &t_3), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  sfUpdateLoc(24);
+  {
+    Z t_5 = IS_659A54_size(SF a_Arrays_Array_of_Coordinates_value_(value));
+    Z t_6 = a_Arrays_Array_of_Coordinates_I_toZ_(SF a_Arrays_Array_of_Coordinates_I_Max);
+    if (!(Z__eq(t_5, Z__add(t_6, Z_C(1))))) { sfAbort("Assertion failure"); }
+  }
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(26);
+  {
+    DeclNewString(t_7);
+    String_string_(SF (String) &t_7, string("The 2nd value using fromZ: "));
+    a_Arrays_Coordinate_Impl_string_(SF (String) &t_7, IS_659A54_at(a_Arrays_Array_of_Coordinates_value_(value), a_Arrays_Array_of_Coordinates_I_fromZ(SF Z_C(1))));
+    String_string_(SF (String) &t_7, string(""));
+    String_cprint(((String) &t_7), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(28);
+  {
+    DeclNewString(t_8);
+    String_string_(SF (String) &t_8, string("Last value at "));
+    Z t_9 = IS_659A54_size(SF a_Arrays_Array_of_Coordinates_value_(value));
+    Z_string_(SF (String) &t_8, t_9);
+    String_string_(SF (String) &t_8, string(" - 1 is "));
+    Z t_10 = IS_659A54_size(SF a_Arrays_Array_of_Coordinates_value_(value));
+    a_Arrays_Coordinate_Impl_string_(SF (String) &t_8, IS_659A54_at(a_Arrays_Array_of_Coordinates_value_(value), a_Arrays_Array_of_Coordinates_I_fromZ(SF Z__sub(t_10, Z_C(1)))));
+    String_string_(SF (String) &t_8, string(""));
+    String_cprint(((String) &t_8), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(29);
+  {
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+}
+
+Unit a_Arrays_Consumer_proc_consumer_handle_vector_of_coordinates(STACK_FRAME a_Arrays_Consumer_Operational_Api api, a_Arrays_Vector_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "handle_vector_of_coordinates", 0);
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(43);
+  {
+    String_cprint(string("example handle_vector_of_coordinates implementation"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(44);
+  {
+    DeclNewString(t_0);
+    String_string_(SF (String) &t_0, string("received "));
+    a_Arrays_Vector_of_Coordinates_string_(SF (String) &t_0, value);
+    String_string_(SF (String) &t_0, string(""));
+    String_cprint(((String) &t_0), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(45);
+  {
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+}
+
+Unit a_Arrays_Consumer_proc_consumer_handle_integers(STACK_FRAME a_Arrays_Consumer_Operational_Api api, a_Arrays_Array_of_Integers value) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "handle_integers", 0);
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(33);
+  {
+    String_cprint(string("example handle_integers implementation"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(34);
+  {
+    DeclNewString(t_0);
+    String_string_(SF (String) &t_0, string("received "));
+    a_Arrays_Array_of_Integers_string_(SF (String) &t_0, value);
+    String_string_(SF (String) &t_0, string(""));
+    String_cprint(((String) &t_0), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(36);
+  {
+    DeclNewString(t_1);
+    String_string_(SF (String) &t_1, string("The 1st value using interpolator: "));
+    Z_string_(SF (String) &t_1, IS_2449B2_at(a_Arrays_Array_of_Integers_value_(value), a_Arrays_Array_of_Integers_I_C(0)));
+    String_string_(SF (String) &t_1, string(""));
+    String_cprint(((String) &t_1), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(37);
+  {
+    DeclNewString(t_2);
+    String_string_(SF (String) &t_2, string("The 1st value using Min: "));
+    Z_string_(SF (String) &t_2, IS_2449B2_at(a_Arrays_Array_of_Integers_value_(value), a_Arrays_Array_of_Integers_I_Min));
+    String_string_(SF (String) &t_2, string(""));
+    String_cprint(((String) &t_2), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(38);
+  {
+    DeclNewString(t_3);
+    String_string_(SF (String) &t_3, string("The 1st value using fromZ: "));
+    Z_string_(SF (String) &t_3, IS_2449B2_at(a_Arrays_Array_of_Integers_value_(value), a_Arrays_Array_of_Integers_I_fromZ(SF Z_C(0))));
+    String_string_(SF (String) &t_3, string(""));
+    String_cprint(((String) &t_3), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(39);
+  {
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+}
+
+Unit a_Arrays_Consumer_proc_consumer_finalise(STACK_FRAME a_Arrays_Consumer_Operational_Api api) {
+  DeclNewStackFrame(caller, "Consumer_proc_consumer.scala", "a.Arrays.Consumer_proc_consumer", "finalise", 0);
+}

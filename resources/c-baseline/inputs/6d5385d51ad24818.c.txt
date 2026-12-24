@@ -1,0 +1,22 @@
+#include <all.h>
+
+// Option[(S64, S64)]
+
+B Option_A93443__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_CF6F9F: return T;
+    default: return F;
+  }
+}
+
+Option_A93443 Option_A93443__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_CF6F9F: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to Option[(S64, S64)].", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (Option_A93443) this;
+}
+
+void Option_A93443_string_(STACK_FRAME String result, Option_A93443 this);

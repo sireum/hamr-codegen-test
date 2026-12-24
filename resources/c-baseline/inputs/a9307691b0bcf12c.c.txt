@@ -1,0 +1,52 @@
+#include <all.h>
+
+// a.Arrays.Array_of_Coordinates
+
+B a_Arrays_Array_of_Coordinates__eq(a_Arrays_Array_of_Coordinates this, a_Arrays_Array_of_Coordinates other) {
+  if (IS_659A54__ne((IS_659A54) &this->value, (IS_659A54) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Array_of_Coordinates__equiv(a_Arrays_Array_of_Coordinates this, a_Arrays_Array_of_Coordinates other) {
+  if (IS_659A54__inequiv((IS_659A54) &this->value, (IS_659A54) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Array_of_Coordinates__ne(a_Arrays_Array_of_Coordinates this, a_Arrays_Array_of_Coordinates other);
+B a_Arrays_Array_of_Coordinates__inequiv(a_Arrays_Array_of_Coordinates this, a_Arrays_Array_of_Coordinates other);
+
+void a_Arrays_Array_of_Coordinates_string_(STACK_FRAME String result, a_Arrays_Array_of_Coordinates this) {
+  DeclNewStackFrame(caller, "Array_of_Coordinates.scala", "a.Arrays.Array_of_Coordinates", "string", 0);
+  String_string_(SF result, string("Array_of_Coordinates("));
+  IS_659A54_string_(SF result, (IS_659A54) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Array_of_Coordinates_cprint(a_Arrays_Array_of_Coordinates this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Array_of_Coordinates("), isOut);
+  IS_659A54_cprint((IS_659A54) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Array_of_Coordinates__is(STACK_FRAME void* this);
+a_Arrays_Array_of_Coordinates a_Arrays_Array_of_Coordinates__as(STACK_FRAME void *this);
+
+void a_Arrays_Array_of_Coordinates_apply(STACK_FRAME a_Arrays_Array_of_Coordinates this, IS_659A54 value) {
+  DeclNewStackFrame(caller, "Array_of_Coordinates.scala", "a.Arrays.Array_of_Coordinates", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct IS_659A54));
+}
+
+void a_Arrays_Array_of_Coordinates_example(STACK_FRAME a_Arrays_Array_of_Coordinates result) {
+  DeclNewStackFrame(caller, "Array_of_Coordinates.scala", "a.Arrays.Array_of_Coordinates", "example", 0);
+  DeclNewa_Arrays_Coordinate_Impl(t_1);
+  a_Arrays_Coordinate_Impl_example(SF (a_Arrays_Coordinate_Impl) &t_1);
+  DeclNewIS_659A54(t_2);
+  IS_659A54_create(SF (IS_659A54) &t_2, Z_C(3), (a_Arrays_Coordinate_Impl) ((a_Arrays_Coordinate_Impl) &t_1));
+  DeclNewa_Arrays_Array_of_Coordinates(t_0);
+  a_Arrays_Array_of_Coordinates_apply(SF &t_0, (IS_659A54) ((IS_659A54) &t_2));
+  Type_assign(result, (&t_0), sizeof(struct a_Arrays_Array_of_Coordinates));
+  return;
+}

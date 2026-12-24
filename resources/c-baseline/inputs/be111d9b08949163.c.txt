@@ -1,0 +1,53 @@
+#include <all.h>
+
+// art.UPort
+
+B art_UPort__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Tart_Port_6611A0: return T;
+    case Tart_Port_EAA8B9: return T;
+    case Tart_Port_AC8039: return T;
+    default: return F;
+  }
+}
+
+art_UPort art_UPort__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Tart_Port_6611A0: break;
+    case Tart_Port_EAA8B9: break;
+    case Tart_Port_AC8039: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to art.UPort.", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (art_UPort) this;
+}
+
+void art_UPort_string_(STACK_FRAME String result, art_UPort this);
+
+art_Art_PortId art_UPort_id_(STACK_FRAME art_UPort this) {
+  switch (this->type) {
+    case Tart_Port_6611A0: return art_Port_6611A0_id_((art_Port_6611A0) this);
+    case Tart_Port_EAA8B9: return art_Port_EAA8B9_id_((art_Port_EAA8B9) this);
+    case Tart_Port_AC8039: return art_Port_AC8039_id_((art_Port_AC8039) this);
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}
+
+art_PortMode_Type art_UPort_mode_(STACK_FRAME art_UPort this) {
+  switch (this->type) {
+    case Tart_Port_6611A0: return art_Port_6611A0_mode_((art_Port_6611A0) this);
+    case Tart_Port_EAA8B9: return art_Port_EAA8B9_mode_((art_Port_EAA8B9) this);
+    case Tart_Port_AC8039: return art_Port_AC8039_mode_((art_Port_AC8039) this);
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}
+
+void art_UPort_name_(STACK_FRAME String result, art_UPort this) {
+  switch (this->type) {
+    case Tart_Port_6611A0: Type_assign(result, art_Port_6611A0_name_((art_Port_6611A0) this), sizeof(struct StaticString)); return;
+    case Tart_Port_EAA8B9: Type_assign(result, art_Port_EAA8B9_name_((art_Port_EAA8B9) this), sizeof(struct StaticString)); return;
+    case Tart_Port_AC8039: Type_assign(result, art_Port_AC8039_name_((art_Port_AC8039) this), sizeof(struct StaticString)); return;
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}

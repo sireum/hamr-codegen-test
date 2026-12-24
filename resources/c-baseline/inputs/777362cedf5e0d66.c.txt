@@ -1,0 +1,24 @@
+#include <all.h>
+
+// a.Cli.RunTopOption
+
+B a_Cli_RunTopOption__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Cli_HelpOption: return T;
+    case Ta_Cli_RunOption: return T;
+    default: return F;
+  }
+}
+
+a_Cli_RunTopOption a_Cli_RunTopOption__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Cli_HelpOption: break;
+    case Ta_Cli_RunOption: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to a.Cli.RunTopOption.", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (a_Cli_RunTopOption) this;
+}
+
+void a_Cli_RunTopOption_string_(STACK_FRAME String result, a_Cli_RunTopOption this);

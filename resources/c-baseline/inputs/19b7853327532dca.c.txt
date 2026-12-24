@@ -1,0 +1,133 @@
+#include <all.h>
+
+B a_Arch_initialized_ = F;
+
+struct a_Arrays_Producer_proc_producer_Bridge _a_Arch_PC_Sys_Impl_Instance_proc_producer;
+struct a_Arrays_Consumer_proc_consumer_Bridge _a_Arch_PC_Sys_Impl_Instance_proc_consumer;
+struct art_ArchitectureDescription _a_Arch_ad;
+
+void a_Arch_init(STACK_FRAME_ONLY) {
+  if (a_Arch_initialized_) return;
+  a_Arch_initialized_ = T;
+  DeclNewStackFrame(caller, "Arch.scala", "a.Arch", "<init>", 0);
+  a_Arch_init_PC_Sys_Impl_Instance_proc_producer(SF_LAST);
+  a_Arch_init_PC_Sys_Impl_Instance_proc_consumer(SF_LAST);
+  a_Arch_init_ad(SF_LAST);
+}
+
+a_Arrays_Producer_proc_producer_Bridge a_Arch_PC_Sys_Impl_Instance_proc_producer(STACK_FRAME_ONLY) {
+  a_Arch_init(CALLER_LAST);
+  return (a_Arrays_Producer_proc_producer_Bridge) &_a_Arch_PC_Sys_Impl_Instance_proc_producer;
+}
+
+a_Arrays_Consumer_proc_consumer_Bridge a_Arch_PC_Sys_Impl_Instance_proc_consumer(STACK_FRAME_ONLY) {
+  a_Arch_init(CALLER_LAST);
+  return (a_Arrays_Consumer_proc_consumer_Bridge) &_a_Arch_PC_Sys_Impl_Instance_proc_consumer;
+}
+
+art_ArchitectureDescription a_Arch_ad(STACK_FRAME_ONLY) {
+  a_Arch_init(CALLER_LAST);
+  return (art_ArchitectureDescription) &_a_Arch_ad;
+}
+
+void a_Arch_init_PC_Sys_Impl_Instance_proc_producer(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(16);
+  {
+
+    sfUpdateLoc(17);
+    art_Port_6611A0 coordinates;
+    DeclNewart_Port_6611A0(t_0);
+    art_Port_6611A0_apply(SF &t_0, art_Art_PortId_C(0), (String) string("PC_Sys_Impl_Instance_proc_producer_coordinates"), art_PortMode_Type_EventOut);
+    coordinates = (art_Port_6611A0) (&t_0);
+
+    sfUpdateLoc(18);
+    art_Port_EAA8B9 vector_of_coordinates;
+    DeclNewart_Port_EAA8B9(t_1);
+    art_Port_EAA8B9_apply(SF &t_1, art_Art_PortId_C(1), (String) string("PC_Sys_Impl_Instance_proc_producer_vector_of_coordinates"), art_PortMode_Type_EventOut);
+    vector_of_coordinates = (art_Port_EAA8B9) (&t_1);
+
+    sfUpdateLoc(19);
+    art_Port_AC8039 integers;
+    DeclNewart_Port_AC8039(t_2);
+    art_Port_AC8039_apply(SF &t_2, art_Art_PortId_C(2), (String) string("PC_Sys_Impl_Instance_proc_producer_integers"), art_PortMode_Type_EventOut);
+    integers = (art_Port_AC8039) (&t_2);
+    DeclNewart_DispatchPropertyProtocol_Periodic(t_4);
+    art_DispatchPropertyProtocol_Periodic_apply(SF &t_4, S64_C(1000000000));
+    DeclNewNone_CFD2B0(t_5);
+    None_CFD2B0_apply(SF &t_5);
+    DeclNewa_Arrays_Producer_proc_producer_Bridge(t_3);
+    a_Arrays_Producer_proc_producer_Bridge_apply(SF &t_3, art_Art_BridgeId_C(0), (String) string("PC_Sys_Impl_Instance_proc_producer"), (art_DispatchPropertyProtocol) (&t_4), (Option_0247A1) (&t_5), (art_Port_6611A0) coordinates, (art_Port_EAA8B9) vector_of_coordinates, (art_Port_AC8039) integers);
+    Type_assign(&_a_Arch_PC_Sys_Impl_Instance_proc_producer, (&t_3), sizeof(struct a_Arrays_Producer_proc_producer_Bridge));
+  }
+};
+
+void a_Arch_init_PC_Sys_Impl_Instance_proc_consumer(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(32);
+  {
+
+    sfUpdateLoc(33);
+    art_Port_6611A0 coordinates;
+    DeclNewart_Port_6611A0(t_6);
+    art_Port_6611A0_apply(SF &t_6, art_Art_PortId_C(3), (String) string("PC_Sys_Impl_Instance_proc_consumer_coordinates"), art_PortMode_Type_EventIn);
+    coordinates = (art_Port_6611A0) (&t_6);
+
+    sfUpdateLoc(34);
+    art_Port_EAA8B9 vector_of_coordinates;
+    DeclNewart_Port_EAA8B9(t_7);
+    art_Port_EAA8B9_apply(SF &t_7, art_Art_PortId_C(4), (String) string("PC_Sys_Impl_Instance_proc_consumer_vector_of_coordinates"), art_PortMode_Type_EventIn);
+    vector_of_coordinates = (art_Port_EAA8B9) (&t_7);
+
+    sfUpdateLoc(35);
+    art_Port_AC8039 integers;
+    DeclNewart_Port_AC8039(t_8);
+    art_Port_AC8039_apply(SF &t_8, art_Art_PortId_C(5), (String) string("PC_Sys_Impl_Instance_proc_consumer_integers"), art_PortMode_Type_EventIn);
+    integers = (art_Port_AC8039) (&t_8);
+    DeclNewart_DispatchPropertyProtocol_Sporadic(t_10);
+    art_DispatchPropertyProtocol_Sporadic_apply(SF &t_10, S64_C(1000000));
+    DeclNewNone_CFD2B0(t_11);
+    None_CFD2B0_apply(SF &t_11);
+    DeclNewa_Arrays_Consumer_proc_consumer_Bridge(t_9);
+    a_Arrays_Consumer_proc_consumer_Bridge_apply(SF &t_9, art_Art_BridgeId_C(1), (String) string("PC_Sys_Impl_Instance_proc_consumer"), (art_DispatchPropertyProtocol) (&t_10), (Option_0247A1) (&t_11), (art_Port_6611A0) coordinates, (art_Port_EAA8B9) vector_of_coordinates, (art_Port_AC8039) integers);
+    Type_assign(&_a_Arch_PC_Sys_Impl_Instance_proc_consumer, (&t_9), sizeof(struct a_Arrays_Consumer_proc_consumer_Bridge));
+  }
+};
+
+void a_Arch_init_ad(STACK_FRAME_ONLY) {
+  #ifdef SIREUM_LOC
+  StackFrame sf = caller;
+  #endif
+  sfUpdateLoc(49);
+  {
+
+    sfUpdateLoc(50);
+    {
+      a_TranspilerUtil_touch(SF_LAST);
+    }
+    STATIC_ASSERT(2 <= MaxIS_058E6F, "Insufficient maximum for IS[art.Art.BridgeId, art.Bridge] elements.");
+    DeclNewIS_058E6F(t_13);
+    t_13.size = (int8_t) 2;
+    IS_058E6F_up(&t_13, 0, (art_Bridge) a_Arch_PC_Sys_Impl_Instance_proc_producer(SF_LAST));
+    IS_058E6F_up(&t_13, 1, (art_Bridge) a_Arch_PC_Sys_Impl_Instance_proc_consumer(SF_LAST));
+    STATIC_ASSERT(3 <= MaxIS_996770, "Insufficient maximum for IS[art.Art.ConnectionId, art.UConnection] elements.");
+    DeclNewIS_996770(t_14);
+    t_14.size = (int8_t) 3;
+    DeclNewart_Connection(t_15);
+    art_Connection_apply(SF &t_15, (art_UPort) a_Arrays_Producer_proc_producer_Bridge_coordinates_(a_Arch_PC_Sys_Impl_Instance_proc_producer(SF_LAST)), (art_UPort) a_Arrays_Consumer_proc_consumer_Bridge_coordinates_(a_Arch_PC_Sys_Impl_Instance_proc_consumer(SF_LAST)));
+    IS_996770_up(&t_14, 0, (art_UConnection) (&t_15));
+    DeclNewart_Connection(t_16);
+    art_Connection_apply(SF &t_16, (art_UPort) a_Arrays_Producer_proc_producer_Bridge_vector_of_coordinates_(a_Arch_PC_Sys_Impl_Instance_proc_producer(SF_LAST)), (art_UPort) a_Arrays_Consumer_proc_consumer_Bridge_vector_of_coordinates_(a_Arch_PC_Sys_Impl_Instance_proc_consumer(SF_LAST)));
+    IS_996770_up(&t_14, 1, (art_UConnection) (&t_16));
+    DeclNewart_Connection(t_17);
+    art_Connection_apply(SF &t_17, (art_UPort) a_Arrays_Producer_proc_producer_Bridge_integers_(a_Arch_PC_Sys_Impl_Instance_proc_producer(SF_LAST)), (art_UPort) a_Arrays_Consumer_proc_consumer_Bridge_integers_(a_Arch_PC_Sys_Impl_Instance_proc_consumer(SF_LAST)));
+    IS_996770_up(&t_14, 2, (art_UConnection) (&t_17));
+    DeclNewart_ArchitectureDescription(t_12);
+    art_ArchitectureDescription_apply(SF &t_12, (IS_058E6F) (&t_13), (IS_996770) (&t_14));
+    Type_assign(&_a_Arch_ad, (&t_12), sizeof(struct art_ArchitectureDescription));
+  }
+};

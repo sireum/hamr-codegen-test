@@ -1,0 +1,40 @@
+#include <all.h>
+
+// a.Arrays.Coordinate_Impl_Payload
+
+B a_Arrays_Coordinate_Impl_Payload__eq(a_Arrays_Coordinate_Impl_Payload this, a_Arrays_Coordinate_Impl_Payload other) {
+  if (a_Arrays_Coordinate_Impl__ne((a_Arrays_Coordinate_Impl) &this->value, (a_Arrays_Coordinate_Impl) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Coordinate_Impl_Payload__equiv(a_Arrays_Coordinate_Impl_Payload this, a_Arrays_Coordinate_Impl_Payload other) {
+  if (a_Arrays_Coordinate_Impl__inequiv((a_Arrays_Coordinate_Impl) &this->value, (a_Arrays_Coordinate_Impl) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Coordinate_Impl_Payload__ne(a_Arrays_Coordinate_Impl_Payload this, a_Arrays_Coordinate_Impl_Payload other);
+B a_Arrays_Coordinate_Impl_Payload__inequiv(a_Arrays_Coordinate_Impl_Payload this, a_Arrays_Coordinate_Impl_Payload other);
+
+void a_Arrays_Coordinate_Impl_Payload_string_(STACK_FRAME String result, a_Arrays_Coordinate_Impl_Payload this) {
+  DeclNewStackFrame(caller, "Coordinate_Impl.scala", "a.Arrays.Coordinate_Impl_Payload", "string", 0);
+  String_string_(SF result, string("Coordinate_Impl_Payload("));
+  a_Arrays_Coordinate_Impl_string_(SF result, (a_Arrays_Coordinate_Impl) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Coordinate_Impl_Payload_cprint(a_Arrays_Coordinate_Impl_Payload this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Coordinate_Impl_Payload("), isOut);
+  a_Arrays_Coordinate_Impl_cprint((a_Arrays_Coordinate_Impl) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Coordinate_Impl_Payload__is(STACK_FRAME void* this);
+a_Arrays_Coordinate_Impl_Payload a_Arrays_Coordinate_Impl_Payload__as(STACK_FRAME void *this);
+
+void a_Arrays_Coordinate_Impl_Payload_apply(STACK_FRAME a_Arrays_Coordinate_Impl_Payload this, a_Arrays_Coordinate_Impl value) {
+  DeclNewStackFrame(caller, "Coordinate_Impl.scala", "a.Arrays.Coordinate_Impl_Payload", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct a_Arrays_Coordinate_Impl));
+}

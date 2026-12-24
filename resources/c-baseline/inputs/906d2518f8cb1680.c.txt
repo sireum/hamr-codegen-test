@@ -1,0 +1,40 @@
+#include <all.h>
+
+// a.Arrays.Array_of_Integers_Payload
+
+B a_Arrays_Array_of_Integers_Payload__eq(a_Arrays_Array_of_Integers_Payload this, a_Arrays_Array_of_Integers_Payload other) {
+  if (a_Arrays_Array_of_Integers__ne((a_Arrays_Array_of_Integers) &this->value, (a_Arrays_Array_of_Integers) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Array_of_Integers_Payload__equiv(a_Arrays_Array_of_Integers_Payload this, a_Arrays_Array_of_Integers_Payload other) {
+  if (a_Arrays_Array_of_Integers__inequiv((a_Arrays_Array_of_Integers) &this->value, (a_Arrays_Array_of_Integers) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Array_of_Integers_Payload__ne(a_Arrays_Array_of_Integers_Payload this, a_Arrays_Array_of_Integers_Payload other);
+B a_Arrays_Array_of_Integers_Payload__inequiv(a_Arrays_Array_of_Integers_Payload this, a_Arrays_Array_of_Integers_Payload other);
+
+void a_Arrays_Array_of_Integers_Payload_string_(STACK_FRAME String result, a_Arrays_Array_of_Integers_Payload this) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers_Payload", "string", 0);
+  String_string_(SF result, string("Array_of_Integers_Payload("));
+  a_Arrays_Array_of_Integers_string_(SF result, (a_Arrays_Array_of_Integers) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Array_of_Integers_Payload_cprint(a_Arrays_Array_of_Integers_Payload this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Array_of_Integers_Payload("), isOut);
+  a_Arrays_Array_of_Integers_cprint((a_Arrays_Array_of_Integers) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Array_of_Integers_Payload__is(STACK_FRAME void* this);
+a_Arrays_Array_of_Integers_Payload a_Arrays_Array_of_Integers_Payload__as(STACK_FRAME void *this);
+
+void a_Arrays_Array_of_Integers_Payload_apply(STACK_FRAME a_Arrays_Array_of_Integers_Payload this, a_Arrays_Array_of_Integers value) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers_Payload", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct a_Arrays_Array_of_Integers));
+}

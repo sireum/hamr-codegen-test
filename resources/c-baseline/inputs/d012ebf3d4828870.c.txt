@@ -1,0 +1,18 @@
+#include "t.h"
+
+volatile sb_queue_int8_t_1_t *p_queue_1;
+sb_queue_int8_t_1_Recv_t p_recv_queue;
+volatile sb_queue_bool_1_t *q_queue_1;
+sb_queue_bool_1_Recv_t q_recv_queue;
+
+#define PORT_FROM_MON 0
+
+bool last_q_payload;
+
+bool get_p(int8_t *value) {
+  return sb_queue_int8_t_1_dequeue(&p_recv_queue, value);
+}
+
+void put_q(bool *value) {
+  sb_queue_bool_1_enqueue((sb_queue_bool_1_t *) q_queue_1, value);
+}

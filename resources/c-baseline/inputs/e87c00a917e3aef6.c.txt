@@ -1,0 +1,40 @@
+#include <all.h>
+
+// Some[a.Arrays.Array_of_Integers]
+
+B Some_82CF55__eq(Some_82CF55 this, Some_82CF55 other) {
+  if (a_Arrays_Array_of_Integers__ne((a_Arrays_Array_of_Integers) &this->value, (a_Arrays_Array_of_Integers) &other->value)) return F;
+  return T;
+}
+
+B Some_82CF55__equiv(Some_82CF55 this, Some_82CF55 other) {
+  if (a_Arrays_Array_of_Integers__inequiv((a_Arrays_Array_of_Integers) &this->value, (a_Arrays_Array_of_Integers) &other->value)) return F;
+  return T;
+}
+
+B Some_82CF55__ne(Some_82CF55 this, Some_82CF55 other);
+B Some_82CF55__inequiv(Some_82CF55 this, Some_82CF55 other);
+
+void Some_82CF55_string_(STACK_FRAME String result, Some_82CF55 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "string", 0);
+  String_string_(SF result, string("Some("));
+  a_Arrays_Array_of_Integers_string_(SF result, (a_Arrays_Array_of_Integers) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void Some_82CF55_cprint(Some_82CF55 this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Some("), isOut);
+  a_Arrays_Array_of_Integers_cprint((a_Arrays_Array_of_Integers) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B Some_82CF55__is(STACK_FRAME void* this);
+Some_82CF55 Some_82CF55__as(STACK_FRAME void *this);
+
+void Some_82CF55_apply(STACK_FRAME Some_82CF55 this, a_Arrays_Array_of_Integers value) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some_82CF55", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct a_Arrays_Array_of_Integers));
+}

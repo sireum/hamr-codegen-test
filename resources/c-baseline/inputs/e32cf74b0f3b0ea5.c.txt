@@ -1,0 +1,8 @@
+volatile int *p_queue_1;
+int p_recv;
+#define X 0
+int count(void) {
+  return 1;
+}
+static void f(void) {
+}

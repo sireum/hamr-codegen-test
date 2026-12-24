@@ -1,0 +1,32 @@
+#include <all.h>
+
+// Option[a.Arrays.Consumer_Operational_Api]
+
+B Option_6DB07A__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_B69226: return T;
+    case TSome_4DD8B7: return T;
+    default: return F;
+  }
+}
+
+Option_6DB07A Option_6DB07A__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_B69226: break;
+    case TSome_4DD8B7: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to Option[a.Arrays.Consumer_Operational_Api].", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (Option_6DB07A) this;
+}
+
+void Option_6DB07A_string_(STACK_FRAME String result, Option_6DB07A this);
+
+void Option_6DB07A_get_(STACK_FRAME a_Arrays_Consumer_Operational_Api result, Option_6DB07A this) {
+  switch (this->type) {
+    case TNone_B69226: None_B69226_get_(CALLER (a_Arrays_Consumer_Operational_Api) result, (None_B69226) this); return;
+    case TSome_4DD8B7: Some_4DD8B7_get_(CALLER (a_Arrays_Consumer_Operational_Api) result, (Some_4DD8B7) this); return;
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}

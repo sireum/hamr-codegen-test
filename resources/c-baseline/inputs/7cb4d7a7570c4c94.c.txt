@@ -1,0 +1,24 @@
+#include <all.h>
+
+// Option[a.Arrays.Array_of_Integers]
+
+B Option_1ECEF8__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_FF60BC: return T;
+    case TSome_82CF55: return T;
+    default: return F;
+  }
+}
+
+Option_1ECEF8 Option_1ECEF8__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_FF60BC: break;
+    case TSome_82CF55: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to Option[a.Arrays.Array_of_Integers].", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (Option_1ECEF8) this;
+}
+
+void Option_1ECEF8_string_(STACK_FRAME String result, Option_1ECEF8 this);

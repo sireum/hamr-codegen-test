@@ -1,0 +1,40 @@
+#include <all.h>
+
+// Some[a.Arrays.Consumer_Initialization_Api]
+
+B Some_6889A5__eq(Some_6889A5 this, Some_6889A5 other) {
+  if (a_Arrays_Consumer_Initialization_Api__ne((a_Arrays_Consumer_Initialization_Api) &this->value, (a_Arrays_Consumer_Initialization_Api) &other->value)) return F;
+  return T;
+}
+
+B Some_6889A5__equiv(Some_6889A5 this, Some_6889A5 other) {
+  if (a_Arrays_Consumer_Initialization_Api__inequiv((a_Arrays_Consumer_Initialization_Api) &this->value, (a_Arrays_Consumer_Initialization_Api) &other->value)) return F;
+  return T;
+}
+
+B Some_6889A5__ne(Some_6889A5 this, Some_6889A5 other);
+B Some_6889A5__inequiv(Some_6889A5 this, Some_6889A5 other);
+
+void Some_6889A5_string_(STACK_FRAME String result, Some_6889A5 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "string", 0);
+  String_string_(SF result, string("Some("));
+  a_Arrays_Consumer_Initialization_Api_string_(SF result, (a_Arrays_Consumer_Initialization_Api) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void Some_6889A5_cprint(Some_6889A5 this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Some("), isOut);
+  a_Arrays_Consumer_Initialization_Api_cprint((a_Arrays_Consumer_Initialization_Api) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B Some_6889A5__is(STACK_FRAME void* this);
+Some_6889A5 Some_6889A5__as(STACK_FRAME void *this);
+
+void Some_6889A5_apply(STACK_FRAME Some_6889A5 this, a_Arrays_Consumer_Initialization_Api value) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some_6889A5", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct a_Arrays_Consumer_Initialization_Api));
+}

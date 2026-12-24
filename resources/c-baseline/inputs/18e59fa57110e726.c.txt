@@ -1,0 +1,162 @@
+#include <all.h>
+
+Unit a_Arrays_Producer_proc_producer_initialise(STACK_FRAME a_Arrays_Producer_Initialization_Api api) {
+  DeclNewStackFrame(caller, "Producer_proc_producer.scala", "a.Arrays.Producer_proc_producer", "initialise", 0);
+
+  sfUpdateLoc(16);
+  DeclNewIS_659A54(_ac);
+  IS_659A54 ac = (IS_659A54) &_ac;
+  {
+    STATIC_ASSERT(0 <= MaxIS_659A54, "Insufficient maximum for IS[a.Arrays.Array_of_Coordinates.I, a.Arrays.Coordinate_Impl] elements.");
+    DeclNewIS_659A54(t_0);
+    t_0.size = (int8_t) 0;
+    Type_assign(ac, (&t_0), sizeof(struct IS_659A54));
+  }
+
+  sfUpdateLoc(17);
+  S32 s32e;
+  {
+    s32e = S32_C(0);
+  }
+
+  sfUpdateLoc(19);
+  {
+    a_Arrays_Array_of_Coordinates_I i;
+    {
+      i = a_Arrays_Array_of_Coordinates_I_Min;
+    }
+    a_Arrays_Array_of_Coordinates_I t_3;
+    {
+      t_3 = a_Arrays_Array_of_Coordinates_I_Max;
+    }
+    Z t_4;
+    {
+      t_4 = (Z) 1;
+    }
+    while (i <= t_3) {
+
+      sfUpdateLoc(20);
+      {
+        DeclNewa_Arrays_Coordinate_Impl(t_1);
+        a_Arrays_Coordinate_Impl_apply(SF &t_1, s32e, S32__add(s32e, S32_C(1)), S32__add(s32e, S32_C(2)));
+        DeclNewIS_659A54(t_2);
+        IS_659A54__append(SF (IS_659A54) &t_2, ac, (a_Arrays_Coordinate_Impl) (&t_1));
+        Type_assign(ac, ((IS_659A54) &t_2), sizeof(struct IS_659A54));
+      }
+
+      sfUpdateLoc(21);
+      {
+        s32e = S32__add(s32e, S32_C(3));
+      }
+
+      sfUpdateLoc(19);
+      i = (a_Arrays_Array_of_Coordinates_I) (i + t_4);
+    }
+  }
+
+  sfUpdateLoc(23);
+  {
+    DeclNewa_Arrays_Array_of_Coordinates(t_5);
+    a_Arrays_Array_of_Coordinates_apply(SF &t_5, (IS_659A54) ac);
+    a_Arrays_Producer_Initialization_Api_put_coordinates_(SF api, (a_Arrays_Array_of_Coordinates) (&t_5));
+  }
+
+  sfUpdateLoc(27);
+  DeclNewIS_2449B2(_ai);
+  IS_2449B2 ai = (IS_2449B2) &_ai;
+  {
+    STATIC_ASSERT(0 <= MaxIS_2449B2, "Insufficient maximum for IS[a.Arrays.Array_of_Integers.I, Z] elements.");
+    DeclNewIS_2449B2(t_6);
+    t_6.size = (int8_t) 0;
+    Type_assign(ai, (&t_6), sizeof(struct IS_2449B2));
+  }
+
+  sfUpdateLoc(28);
+  {
+    a_Arrays_Array_of_Integers_I i;
+    {
+      i = a_Arrays_Array_of_Integers_I_Min;
+    }
+    a_Arrays_Array_of_Integers_I t_9;
+    {
+      t_9 = a_Arrays_Array_of_Integers_I_Max;
+    }
+    Z t_10;
+    {
+      t_10 = (Z) 1;
+    }
+    while (i <= t_9) {
+
+      sfUpdateLoc(29);
+      {
+        Z t_7 = a_Arrays_Array_of_Integers_I_toZ_(SF i);
+        DeclNewIS_2449B2(t_8);
+        IS_2449B2__append(SF (IS_2449B2) &t_8, ai, t_7);
+        Type_assign(ai, ((IS_2449B2) &t_8), sizeof(struct IS_2449B2));
+      }
+
+      sfUpdateLoc(28);
+      i = (a_Arrays_Array_of_Integers_I) (i + t_10);
+    }
+  }
+
+  sfUpdateLoc(31);
+  {
+    DeclNewa_Arrays_Array_of_Integers(t_11);
+    a_Arrays_Array_of_Integers_apply(SF &t_11, (IS_2449B2) ai);
+    a_Arrays_Producer_Initialization_Api_put_integers_(SF api, (a_Arrays_Array_of_Integers) (&t_11));
+  }
+
+  sfUpdateLoc(39);
+  DeclNewIS_82ABD8(_vc);
+  IS_82ABD8 vc = (IS_82ABD8) &_vc;
+  {
+    STATIC_ASSERT(0 <= MaxIS_82ABD8, "Insufficient maximum for IS[Z, Z] elements.");
+    DeclNewIS_82ABD8(t_12);
+    t_12.size = (int8_t) 0;
+    Type_assign(vc, (&t_12), sizeof(struct IS_82ABD8));
+  }
+
+  sfUpdateLoc(40);
+  {
+    Z i;
+    {
+      i = Z_C(0);
+    }
+    Z t_14;
+    {
+      t_14 = Z_C(3);
+    }
+    Z t_15;
+    {
+      t_15 = (Z) 1;
+    }
+    while (i < t_14) {
+
+      sfUpdateLoc(41);
+      {
+        DeclNewIS_82ABD8(t_13);
+        IS_82ABD8__append(SF (IS_82ABD8) &t_13, vc, i);
+        Type_assign(vc, ((IS_82ABD8) &t_13), sizeof(struct IS_82ABD8));
+      }
+
+      sfUpdateLoc(40);
+      i = (Z) (i + t_15);
+    }
+  }
+
+  sfUpdateLoc(43);
+  {
+    DeclNewa_Arrays_Vector_of_Coordinates(t_16);
+    a_Arrays_Vector_of_Coordinates_apply(SF &t_16, (IS_82ABD8) vc);
+    a_Arrays_Producer_Initialization_Api_put_vector_of_coordinates_(SF api, (a_Arrays_Vector_of_Coordinates) (&t_16));
+  }
+}
+
+Unit a_Arrays_Producer_proc_producer_timeTriggered(STACK_FRAME a_Arrays_Producer_Operational_Api api) {
+  DeclNewStackFrame(caller, "Producer_proc_producer.scala", "a.Arrays.Producer_proc_producer", "timeTriggered", 0);
+}
+
+Unit a_Arrays_Producer_proc_producer_finalise(STACK_FRAME a_Arrays_Producer_Operational_Api api) {
+  DeclNewStackFrame(caller, "Producer_proc_producer.scala", "a.Arrays.Producer_proc_producer", "finalise", 0);
+}

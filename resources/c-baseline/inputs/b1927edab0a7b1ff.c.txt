@@ -1,0 +1,49 @@
+#include <all.h>
+
+// a.ThreadTimingProperties
+
+B a_ThreadTimingProperties__eq(a_ThreadTimingProperties this, a_ThreadTimingProperties other) {
+  if (Option_882048__ne((Option_882048) &this->domain, (Option_882048) &other->domain)) return F;
+  if (Option_A93443__ne((Option_A93443) &this->computeExecutionTime, (Option_A93443) &other->computeExecutionTime)) return F;
+  return T;
+}
+
+B a_ThreadTimingProperties__equiv(a_ThreadTimingProperties this, a_ThreadTimingProperties other) {
+  if (Option_882048__inequiv((Option_882048) &this->domain, (Option_882048) &other->domain)) return F;
+  if (Option_A93443__inequiv((Option_A93443) &this->computeExecutionTime, (Option_A93443) &other->computeExecutionTime)) return F;
+  return T;
+}
+
+B a_ThreadTimingProperties__ne(a_ThreadTimingProperties this, a_ThreadTimingProperties other);
+B a_ThreadTimingProperties__inequiv(a_ThreadTimingProperties this, a_ThreadTimingProperties other);
+
+void a_ThreadTimingProperties_string_(STACK_FRAME String result, a_ThreadTimingProperties this) {
+  DeclNewStackFrame(caller, "Schedulers.scala", "a.ThreadTimingProperties", "string", 0);
+  String_string_(SF result, string("ThreadTimingProperties("));
+  String sep = string(", ");
+  Option_882048_string_(SF result, (Option_882048) &this->domain);
+  String_string_(SF result, sep);
+  Option_A93443_string_(SF result, (Option_A93443) &this->computeExecutionTime);
+  String_string_(SF result, string(")"));
+}
+
+void a_ThreadTimingProperties_cprint(a_ThreadTimingProperties this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("ThreadTimingProperties("), isOut);
+  String sep = string(", ");
+  Option_882048_cprint((Option_882048) &this->domain, isOut);
+  String_cprint(sep, isOut);
+  Option_A93443_cprint((Option_A93443) &this->computeExecutionTime, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_ThreadTimingProperties__is(STACK_FRAME void* this);
+a_ThreadTimingProperties a_ThreadTimingProperties__as(STACK_FRAME void *this);
+
+void a_ThreadTimingProperties_apply(STACK_FRAME a_ThreadTimingProperties this, Option_882048 domain, Option_A93443 computeExecutionTime) {
+  DeclNewStackFrame(caller, "Schedulers.scala", "a.ThreadTimingProperties", "apply", 0);
+  Type_assign(&this->domain, domain, sizeof(union Option_882048));
+  Type_assign(&this->computeExecutionTime, computeExecutionTime, sizeof(union Option_A93443));
+}

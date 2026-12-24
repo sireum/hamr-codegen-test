@@ -3,15 +3,16 @@ package org.sireum.hamr.codegen.test.parsers
 import org.sireum._
 import org.sireum.hamr.codegen.common.parsers.SourceText
 import org.sireum.hamr.codegen.common.parsers.c._
-import org.sireum.hamr.codegen.microkit.plugins.reporting.{CContainers, CParser}
+import org.sireum.hamr.codegen.microkit.plugins.reporting.CContainers
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.message.Reporter
 import org.sireum.test.TestSuite
 
 /** Phase 0 C feasibility samples (RobustParsers-requirements.md §11, Phase 0): the lossless C
   * lexer round-trips every on-disk `.c`/`.h` file of the test resources (and the sDDF and Microkit
-  * sources when checked out next to kekinian), the top-level scan finds what the current reporting
-  * parser finds, and both are timed. Bundled expected outputs are not extracted here. */
+  * sources when checked out next to kekinian), the top-level scan finds what the old reporting
+  * scanner found (its frozen files since the Phase 9 switch-over, `RobustParsers-phase9-c-plan.md`:
+  * the scanner is deleted), and the scan is timed. Bundled expected outputs are not extracted here. */
 /** What each character of a C file is, computed directly from the text: comment, literal, directive,
   * or code with its brace depth (`extern "C" {` does not count), parenthesis depth, and whether its
   * statement starts with `typedef`. An oracle for `CParserSpikeTest` that does not use `CLexer`. */
@@ -144,32 +145,31 @@ class CParserSpikeTest extends TestSuite {
     }
 
     * - {
-      // what the current reporting parser finds (methods, fields) must be found by the scan;
-      // every difference is classified
+      // what the old reporting scanner finds (methods, fields) must be found by the scan; every difference is
+      // classified. Since the Phase 9 switch-over (DC7) the old scanner's files are its frozen ones, on the baseline's
+      // inputs found in the test resources (`CReporterParityTest`: their `.c` files; not the parity test's fixtures,
+      // which are differential cases for the projection, `attr_arg.c` among them)
       var compared = 0
       var oldFailed = 0
       val cats = scala.collection.mutable.Map[Predef.String, Int]().withDefaultValue(0)
       val unexplained = scala.collection.mutable.ArrayBuffer[Predef.String]()
-      for (f <- corpus) {
-        val oldOpt: Option[CContainers.CFile] =
-          try {
-            System.setProperty("org.sireum.silenthalt", "true")
-            val rep = Reporter.create
-            val r = CParser.parse(f, f.up, rep)
-            if (rep.hasError) None() else Some(r)
-          } catch {
-            case scala.util.control.NonFatal(_) => None()
-          } finally System.setProperty("org.sireum.silenthalt", "false")
-        oldOpt match {
-          case Some(old) =>
+      val base = CReporterParityTest.baselineDir
+      val rows = (base / "manifest.tsv").read.value.split("\n").drop(1).filter(_.nonEmpty).map(_.split("\t", -1)).toVector
+        .filter(a => a(4).split(" \\| ").exists(_.startsWith("resources:")))
+      assert(rows.nonEmpty, s"no baseline at $base")
+      for (a <- rows) {
+        val f = s"${a(0)} (${CReporterParityTest.unesc(a(2))})"
+        val text = (base / "inputs" / s"${a(0)}.c.txt").read.value
+        CReporterParityTest.frozenOpt(text) match {
+          case scala.Some(old) =>
             compared += 1
-            val toks = lex(f)
+            val toks = CLexer.lex(SourceText.create(Some(String(f)), String(text)), Reporter.create)
             val decls = CTopLevel.scan(toks).elements
             val fns = decls.filter(_.isFunction).map(_.name.value).toSet
             val objs = decls.filter(!_.isFunction).map(_.name.value).toSet
             // classified from the text alone, independently of the new lexer: every occurrence of
             // the name on its line must be somewhere a file-scope declarator cannot be
-            val mask = new CMask(f.read.value)
+            val mask = new CMask(text)
             def classify(name: Predef.String, line: Long): Predef.String =
               if (name.isEmpty) "old: empty name"
               else mask.classes(name, line.toInt) match {
@@ -186,7 +186,7 @@ class CParserSpikeTest extends TestSuite {
           case _ => oldFailed += 1
         }
       }
-      println(s"[cspike] parity: compared=$compared oldParserFailed=$oldFailed differences=${cats.values.sum}")
+      println(s"[cspike] parity (frozen): inputs=${rows.size} compared=$compared oldParserFailed=$oldFailed differences=${cats.values.sum}")
       for ((k, v) <- cats.toList.sorted) println(s"[cspike]   $k: $v")
       for (u <- unexplained) println(s"[cspike] UNEXPLAINED $u")
       assert(compared > 0)
@@ -223,24 +223,13 @@ class CParserSpikeTest extends TestSuite {
         for (f <- all) CTopLevel.scan(lex(f))
         System.nanoTime - t0
       }
-      def timeOld(): Long = {
-        val t0 = System.nanoTime
-        System.setProperty("org.sireum.silenthalt", "true")
-        try {
-          for (f <- corpus) {
-            try CParser.parse(f, f.up, Reporter.create)
-            catch { case scala.util.control.NonFatal(_) => }
-          }
-        } finally System.setProperty("org.sireum.silenthalt", "false")
-        System.nanoTime - t0
-      }
-      for (_ <- 0 until 2) { timeNew(); timeOld() }
+      // (the old scanner's timing ended with the Phase 9 switch-over: its last, 1,112 ms over 4,796 resource files, is in
+      // RobustParsers-phase9-c-plan.md)
+      for (_ <- 0 until 2) timeNew()
       val news = (0 until 5).map(_ => timeNew()).sorted
-      val olds = (0 until 5).map(_ => timeOld()).sorted
       val bytes = all.map(_.size.toLong).sum
       println(s"[cspike] timing: new lex+scan over ${all.size} files ($bytes bytes, incl. reads) median ${news(2) / 1000000} ms " +
-        s"(min ${news.head / 1000000}, max ${news.last / 1000000}); old over ${corpus.size} resource files median ${olds(2) / 1000000} ms " +
-        s"(min ${olds.head / 1000000}, max ${olds.last / 1000000})")
+        s"(min ${news.head / 1000000}, max ${news.last / 1000000})")
       val big = all.maxBy(_.size.toLong)
       val text = big.read
       def once(): Long = {

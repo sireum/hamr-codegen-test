@@ -1,0 +1,53 @@
+#include <all.h>
+
+// a.Arrays.Vector_of_Coordinates
+
+B a_Arrays_Vector_of_Coordinates__eq(a_Arrays_Vector_of_Coordinates this, a_Arrays_Vector_of_Coordinates other) {
+  if (IS_82ABD8__ne((IS_82ABD8) &this->value, (IS_82ABD8) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Vector_of_Coordinates__equiv(a_Arrays_Vector_of_Coordinates this, a_Arrays_Vector_of_Coordinates other) {
+  if (IS_82ABD8__inequiv((IS_82ABD8) &this->value, (IS_82ABD8) &other->value)) return F;
+  return T;
+}
+
+B a_Arrays_Vector_of_Coordinates__ne(a_Arrays_Vector_of_Coordinates this, a_Arrays_Vector_of_Coordinates other);
+B a_Arrays_Vector_of_Coordinates__inequiv(a_Arrays_Vector_of_Coordinates this, a_Arrays_Vector_of_Coordinates other);
+
+void a_Arrays_Vector_of_Coordinates_string_(STACK_FRAME String result, a_Arrays_Vector_of_Coordinates this) {
+  DeclNewStackFrame(caller, "Vector_of_Coordinates.scala", "a.Arrays.Vector_of_Coordinates", "string", 0);
+  String_string_(SF result, string("Vector_of_Coordinates("));
+  IS_82ABD8_string_(SF result, (IS_82ABD8) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Vector_of_Coordinates_cprint(a_Arrays_Vector_of_Coordinates this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Vector_of_Coordinates("), isOut);
+  IS_82ABD8_cprint((IS_82ABD8) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Vector_of_Coordinates__is(STACK_FRAME void* this);
+a_Arrays_Vector_of_Coordinates a_Arrays_Vector_of_Coordinates__as(STACK_FRAME void *this);
+
+void a_Arrays_Vector_of_Coordinates_apply(STACK_FRAME a_Arrays_Vector_of_Coordinates this, IS_82ABD8 value) {
+  DeclNewStackFrame(caller, "Vector_of_Coordinates.scala", "a.Arrays.Vector_of_Coordinates", "apply", 0);
+  Type_assign(&this->value, value, sizeof(struct IS_82ABD8));
+}
+
+void a_Arrays_Vector_of_Coordinates_example(STACK_FRAME a_Arrays_Vector_of_Coordinates result) {
+  DeclNewStackFrame(caller, "Vector_of_Coordinates.scala", "a.Arrays.Vector_of_Coordinates", "example", 0);
+  STATIC_ASSERT(1 <= MaxIS_82ABD8, "Insufficient maximum for IS[Z, Z] elements.");
+  DeclNewIS_82ABD8(t_1);
+  t_1.size = (int8_t) 1;
+  Z t_2 = a_Base_Types_Integer_example(SF_LAST);
+  IS_82ABD8_up(&t_1, 0, (Z) t_2);
+  DeclNewa_Arrays_Vector_of_Coordinates(t_0);
+  a_Arrays_Vector_of_Coordinates_apply(SF &t_0, (IS_82ABD8) (&t_1));
+  Type_assign(result, (&t_0), sizeof(struct a_Arrays_Vector_of_Coordinates));
+  return;
+}

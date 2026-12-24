@@ -1,0 +1,24 @@
+#include <all.h>
+
+// Option[a.Arrays.Vector_of_Coordinates]
+
+B Option_87C7E5__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_C83D8C: return T;
+    case TSome_4DFD22: return T;
+    default: return F;
+  }
+}
+
+Option_87C7E5 Option_87C7E5__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_C83D8C: break;
+    case TSome_4DFD22: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to Option[a.Arrays.Vector_of_Coordinates].", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (Option_87C7E5) this;
+}
+
+void Option_87C7E5_string_(STACK_FRAME String result, Option_87C7E5 this);

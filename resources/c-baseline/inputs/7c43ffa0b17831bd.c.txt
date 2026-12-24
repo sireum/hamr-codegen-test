@@ -1,0 +1,144 @@
+#include <all.h>
+
+// a.Arrays.Producer_Api
+
+B a_Arrays_Producer_Api__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Arrays_Producer_Initialization_Api: return T;
+    case Ta_Arrays_Producer_Operational_Api: return T;
+    default: return F;
+  }
+}
+
+a_Arrays_Producer_Api a_Arrays_Producer_Api__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Arrays_Producer_Initialization_Api: break;
+    case Ta_Arrays_Producer_Operational_Api: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to a.Arrays.Producer_Api.", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (a_Arrays_Producer_Api) this;
+}
+
+void a_Arrays_Producer_Api_string_(STACK_FRAME String result, a_Arrays_Producer_Api this);
+
+Unit a_Arrays_Producer_Initialization_Api_logInfo_(STACK_FRAME a_Arrays_Producer_Initialization_Api this, String msg) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "logInfo", 0);
+
+  sfUpdateLoc(69);
+  {
+    art_Art_logInfo(SF a_Arrays_Producer_Initialization_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Producer_Initialization_Api_logDebug_(STACK_FRAME a_Arrays_Producer_Initialization_Api this, String msg) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "logDebug", 0);
+
+  sfUpdateLoc(73);
+  {
+    art_Art_logDebug(SF a_Arrays_Producer_Initialization_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Producer_Initialization_Api_logError_(STACK_FRAME a_Arrays_Producer_Initialization_Api this, String msg) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "logError", 0);
+
+  sfUpdateLoc(77);
+  {
+    art_Art_logError(SF a_Arrays_Producer_Initialization_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Producer_Operational_Api_logInfo_(STACK_FRAME a_Arrays_Producer_Operational_Api this, String msg) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "logInfo", 0);
+
+  sfUpdateLoc(69);
+  {
+    art_Art_logInfo(SF a_Arrays_Producer_Operational_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Producer_Operational_Api_logDebug_(STACK_FRAME a_Arrays_Producer_Operational_Api this, String msg) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "logDebug", 0);
+
+  sfUpdateLoc(73);
+  {
+    art_Art_logDebug(SF a_Arrays_Producer_Operational_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Producer_Operational_Api_logError_(STACK_FRAME a_Arrays_Producer_Operational_Api this, String msg) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "logError", 0);
+
+  sfUpdateLoc(77);
+  {
+    art_Art_logError(SF a_Arrays_Producer_Operational_Api_id_(this), (String) msg);
+  }
+}
+
+Unit a_Arrays_Producer_Initialization_Api_put_coordinates_(STACK_FRAME a_Arrays_Producer_Initialization_Api this, a_Arrays_Array_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "put_coordinates", 0);
+
+  sfUpdateLoc(31);
+  {
+    DeclNewa_Arrays_Array_of_Coordinates_Payload(t_0);
+    a_Arrays_Array_of_Coordinates_Payload_apply(SF &t_0, (a_Arrays_Array_of_Coordinates) value);
+    art_Art_putValue(SF a_Arrays_Producer_Initialization_Api_coordinates_Id_(this), (art_DataContent) (&t_0));
+  }
+}
+
+Unit a_Arrays_Producer_Operational_Api_put_coordinates_(STACK_FRAME a_Arrays_Producer_Operational_Api this, a_Arrays_Array_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "put_coordinates", 0);
+
+  sfUpdateLoc(31);
+  {
+    DeclNewa_Arrays_Array_of_Coordinates_Payload(t_0);
+    a_Arrays_Array_of_Coordinates_Payload_apply(SF &t_0, (a_Arrays_Array_of_Coordinates) value);
+    art_Art_putValue(SF a_Arrays_Producer_Operational_Api_coordinates_Id_(this), (art_DataContent) (&t_0));
+  }
+}
+
+Unit a_Arrays_Producer_Initialization_Api_put_vector_of_coordinates_(STACK_FRAME a_Arrays_Producer_Initialization_Api this, a_Arrays_Vector_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "put_vector_of_coordinates", 0);
+
+  sfUpdateLoc(48);
+  {
+    DeclNewa_Arrays_Vector_of_Coordinates_Payload(t_0);
+    a_Arrays_Vector_of_Coordinates_Payload_apply(SF &t_0, (a_Arrays_Vector_of_Coordinates) value);
+    art_Art_putValue(SF a_Arrays_Producer_Initialization_Api_vector_of_coordinates_Id_(this), (art_DataContent) (&t_0));
+  }
+}
+
+Unit a_Arrays_Producer_Operational_Api_put_vector_of_coordinates_(STACK_FRAME a_Arrays_Producer_Operational_Api this, a_Arrays_Vector_of_Coordinates value) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "put_vector_of_coordinates", 0);
+
+  sfUpdateLoc(48);
+  {
+    DeclNewa_Arrays_Vector_of_Coordinates_Payload(t_0);
+    a_Arrays_Vector_of_Coordinates_Payload_apply(SF &t_0, (a_Arrays_Vector_of_Coordinates) value);
+    art_Art_putValue(SF a_Arrays_Producer_Operational_Api_vector_of_coordinates_Id_(this), (art_DataContent) (&t_0));
+  }
+}
+
+Unit a_Arrays_Producer_Initialization_Api_put_integers_(STACK_FRAME a_Arrays_Producer_Initialization_Api this, a_Arrays_Array_of_Integers value) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "put_integers", 0);
+
+  sfUpdateLoc(65);
+  {
+    DeclNewa_Arrays_Array_of_Integers_Payload(t_0);
+    a_Arrays_Array_of_Integers_Payload_apply(SF &t_0, (a_Arrays_Array_of_Integers) value);
+    art_Art_putValue(SF a_Arrays_Producer_Initialization_Api_integers_Id_(this), (art_DataContent) (&t_0));
+  }
+}
+
+Unit a_Arrays_Producer_Operational_Api_put_integers_(STACK_FRAME a_Arrays_Producer_Operational_Api this, a_Arrays_Array_of_Integers value) {
+  DeclNewStackFrame(caller, "Producer_Api.scala", "a.Arrays.Producer_Api", "put_integers", 0);
+
+  sfUpdateLoc(65);
+  {
+    DeclNewa_Arrays_Array_of_Integers_Payload(t_0);
+    a_Arrays_Array_of_Integers_Payload_apply(SF &t_0, (a_Arrays_Array_of_Integers) value);
+    art_Art_putValue(SF a_Arrays_Producer_Operational_Api_integers_Id_(this), (art_DataContent) (&t_0));
+  }
+}

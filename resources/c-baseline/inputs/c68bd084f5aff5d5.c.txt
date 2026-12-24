@@ -1,0 +1,13 @@
+#include <all.h>
+
+Unit a_Arrays_Producer_proc_producer_initialise(STACK_FRAME a_Arrays_Producer_Initialization_Api api) {
+  DeclNewStackFrame(caller, "Producer_proc_producer.scala", "a.Arrays.Producer_proc_producer", "initialise", 0);
+}
+
+Unit a_Arrays_Producer_proc_producer_timeTriggered(STACK_FRAME a_Arrays_Producer_Operational_Api api) {
+  DeclNewStackFrame(caller, "Producer_proc_producer.scala", "a.Arrays.Producer_proc_producer", "timeTriggered", 0);
+}
+
+Unit a_Arrays_Producer_proc_producer_finalise(STACK_FRAME a_Arrays_Producer_Operational_Api api) {
+  DeclNewStackFrame(caller, "Producer_proc_producer.scala", "a.Arrays.Producer_proc_producer", "finalise", 0);
+}

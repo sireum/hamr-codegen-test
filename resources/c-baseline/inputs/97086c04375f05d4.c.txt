@@ -1,0 +1,261 @@
+#include <all.h>
+
+// a.Arrays.Consumer_Operational_Api
+
+B a_Arrays_Consumer_Operational_Api__eq(a_Arrays_Consumer_Operational_Api this, a_Arrays_Consumer_Operational_Api other) {
+  if (art_Art_BridgeId__ne(this->id, other->id)) return F;
+  if (art_Art_PortId__ne(this->coordinates_Id, other->coordinates_Id)) return F;
+  if (art_Art_PortId__ne(this->vector_of_coordinates_Id, other->vector_of_coordinates_Id)) return F;
+  if (art_Art_PortId__ne(this->integers_Id, other->integers_Id)) return F;
+  return T;
+}
+
+B a_Arrays_Consumer_Operational_Api__equiv(a_Arrays_Consumer_Operational_Api this, a_Arrays_Consumer_Operational_Api other) {
+  if (art_Art_BridgeId__inequiv(this->id, other->id)) return F;
+  if (art_Art_PortId__inequiv(this->coordinates_Id, other->coordinates_Id)) return F;
+  if (art_Art_PortId__inequiv(this->vector_of_coordinates_Id, other->vector_of_coordinates_Id)) return F;
+  if (art_Art_PortId__inequiv(this->integers_Id, other->integers_Id)) return F;
+  return T;
+}
+
+B a_Arrays_Consumer_Operational_Api__ne(a_Arrays_Consumer_Operational_Api this, a_Arrays_Consumer_Operational_Api other);
+B a_Arrays_Consumer_Operational_Api__inequiv(a_Arrays_Consumer_Operational_Api this, a_Arrays_Consumer_Operational_Api other);
+
+void a_Arrays_Consumer_Operational_Api_string_(STACK_FRAME String result, a_Arrays_Consumer_Operational_Api this) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Operational_Api", "string", 0);
+  String_string_(SF result, string("Consumer_Operational_Api("));
+  String sep = string(", ");
+  art_Art_BridgeId_string_(SF result, this->id);
+  String_string_(SF result, sep);
+  art_Art_PortId_string_(SF result, this->coordinates_Id);
+  String_string_(SF result, sep);
+  art_Art_PortId_string_(SF result, this->vector_of_coordinates_Id);
+  String_string_(SF result, sep);
+  art_Art_PortId_string_(SF result, this->integers_Id);
+  String_string_(SF result, string(")"));
+}
+
+void a_Arrays_Consumer_Operational_Api_cprint(a_Arrays_Consumer_Operational_Api this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Consumer_Operational_Api("), isOut);
+  String sep = string(", ");
+  art_Art_BridgeId_cprint(this->id, isOut);
+  String_cprint(sep, isOut);
+  art_Art_PortId_cprint(this->coordinates_Id, isOut);
+  String_cprint(sep, isOut);
+  art_Art_PortId_cprint(this->vector_of_coordinates_Id, isOut);
+  String_cprint(sep, isOut);
+  art_Art_PortId_cprint(this->integers_Id, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Arrays_Consumer_Operational_Api__is(STACK_FRAME void* this);
+a_Arrays_Consumer_Operational_Api a_Arrays_Consumer_Operational_Api__as(STACK_FRAME void *this);
+
+void a_Arrays_Consumer_Operational_Api_apply(STACK_FRAME a_Arrays_Consumer_Operational_Api this, art_Art_BridgeId id, art_Art_PortId coordinates_Id, art_Art_PortId vector_of_coordinates_Id, art_Art_PortId integers_Id) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Operational_Api", "apply", 0);
+  this->id = id;
+  this->coordinates_Id = coordinates_Id;
+  this->vector_of_coordinates_Id = vector_of_coordinates_Id;
+  this->integers_Id = integers_Id;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_coordinates_extract_53_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this, a_Arrays_Array_of_Coordinates *_v_53_53) {
+  if (!Some_D29615__is(SF t_0)) return F;
+  if (!a_Arrays_Array_of_Coordinates_Payload__is(SF Some_D29615_value_(Some_D29615__as(SF t_0)))) return F;
+  *_v_53_53 = (a_Arrays_Array_of_Coordinates) a_Arrays_Array_of_Coordinates_Payload_value_(a_Arrays_Array_of_Coordinates_Payload__as(SF Some_D29615_value_(Some_D29615__as(SF t_0))));
+  return T;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_coordinates_extract_54_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this, art_DataContent *_v_54_17) {
+  if (!Some_D29615__is(SF t_0)) return F;
+  *_v_54_17 = (art_DataContent) Some_D29615_value_(Some_D29615__as(SF t_0));
+  return T;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_coordinates_extract_57_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this) {
+  return T;
+}
+
+void a_Arrays_Consumer_Operational_Api_get_coordinates_(STACK_FRAME Option_664F6E result, a_Arrays_Consumer_Operational_Api this) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Operational_Api", "get_coordinates", 0);
+
+  sfUpdateLoc(52);
+  Option_664F6E value;
+  DeclNewOption_8E9F45(t_1);
+  art_Art_getValue(SF (Option_8E9F45) &t_1, a_Arrays_Consumer_Operational_Api_coordinates_Id_(this));
+  Option_8E9F45 t_0 = ((Option_8E9F45) &t_1);
+  B match_52_55 = F;
+  if (!match_52_55) {
+    a_Arrays_Array_of_Coordinates v_53_53;
+    match_52_55 = a_Arrays_Consumer_Operational_Api_get_coordinates_extract_53_12_8E9F45(SF t_0, this, &v_53_53);
+    if (match_52_55) {
+      DeclNewSome_27EAEB(t_2);
+      Some_27EAEB_apply(SF &t_2, (a_Arrays_Array_of_Coordinates) v_53_53);
+      value = (Option_664F6E) (&t_2);
+    }
+  }
+  if (!match_52_55) {
+    art_DataContent v_54_17;
+    match_52_55 = a_Arrays_Consumer_Operational_Api_get_coordinates_extract_54_12_8E9F45(SF t_0, this, &v_54_17);
+    if (match_52_55) {
+
+      sfUpdateLoc(55);
+      {
+        DeclNewString(t_3);
+        String_string_(SF (String) &t_3, string("Unexpected payload on port coordinates.  Expecting \'Arrays.Array_of_Coordinates_Payload\' but received "));
+        art_DataContent_string_(SF (String) &t_3, v_54_17);
+        String_string_(SF (String) &t_3, string(""));
+        art_Art_logError(SF a_Arrays_Consumer_Operational_Api_id_(this), (String) ((String) &t_3));
+      }
+      DeclNewNone_61398E(t_4);
+      None_61398E_apply(SF &t_4);
+      value = (Option_664F6E) (&t_4);
+    }
+  }
+  if (!match_52_55) {
+    match_52_55 = a_Arrays_Consumer_Operational_Api_get_coordinates_extract_57_12_8E9F45(SF t_0, this);
+    if (match_52_55) {
+      DeclNewNone_61398E(t_5);
+      None_61398E_apply(SF &t_5);
+      value = (Option_664F6E) (&t_5);
+    }
+  }
+  sfAssert(match_52_55, "Error when pattern matching.");
+  Type_assign(result, value, sizeof(union Option_664F6E));
+  return;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_vector_of_coordinates_extract_72_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this, a_Arrays_Vector_of_Coordinates *_v_72_54) {
+  if (!Some_D29615__is(SF t_0)) return F;
+  if (!a_Arrays_Vector_of_Coordinates_Payload__is(SF Some_D29615_value_(Some_D29615__as(SF t_0)))) return F;
+  *_v_72_54 = (a_Arrays_Vector_of_Coordinates) a_Arrays_Vector_of_Coordinates_Payload_value_(a_Arrays_Vector_of_Coordinates_Payload__as(SF Some_D29615_value_(Some_D29615__as(SF t_0))));
+  return T;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_vector_of_coordinates_extract_73_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this, art_DataContent *_v_73_17) {
+  if (!Some_D29615__is(SF t_0)) return F;
+  *_v_73_17 = (art_DataContent) Some_D29615_value_(Some_D29615__as(SF t_0));
+  return T;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_vector_of_coordinates_extract_76_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this) {
+  return T;
+}
+
+void a_Arrays_Consumer_Operational_Api_get_vector_of_coordinates_(STACK_FRAME Option_87C7E5 result, a_Arrays_Consumer_Operational_Api this) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Operational_Api", "get_vector_of_coordinates", 0);
+
+  sfUpdateLoc(71);
+  Option_87C7E5 value;
+  DeclNewOption_8E9F45(t_1);
+  art_Art_getValue(SF (Option_8E9F45) &t_1, a_Arrays_Consumer_Operational_Api_vector_of_coordinates_Id_(this));
+  Option_8E9F45 t_0 = ((Option_8E9F45) &t_1);
+  B match_71_56 = F;
+  if (!match_71_56) {
+    a_Arrays_Vector_of_Coordinates v_72_54;
+    match_71_56 = a_Arrays_Consumer_Operational_Api_get_vector_of_coordinates_extract_72_12_8E9F45(SF t_0, this, &v_72_54);
+    if (match_71_56) {
+      DeclNewSome_4DFD22(t_2);
+      Some_4DFD22_apply(SF &t_2, (a_Arrays_Vector_of_Coordinates) v_72_54);
+      value = (Option_87C7E5) (&t_2);
+    }
+  }
+  if (!match_71_56) {
+    art_DataContent v_73_17;
+    match_71_56 = a_Arrays_Consumer_Operational_Api_get_vector_of_coordinates_extract_73_12_8E9F45(SF t_0, this, &v_73_17);
+    if (match_71_56) {
+
+      sfUpdateLoc(74);
+      {
+        DeclNewString(t_3);
+        String_string_(SF (String) &t_3, string("Unexpected payload on port vector_of_coordinates.  Expecting \'Arrays.Vector_of_Coordinates_Payload\' but received "));
+        art_DataContent_string_(SF (String) &t_3, v_73_17);
+        String_string_(SF (String) &t_3, string(""));
+        art_Art_logError(SF a_Arrays_Consumer_Operational_Api_id_(this), (String) ((String) &t_3));
+      }
+      DeclNewNone_C83D8C(t_4);
+      None_C83D8C_apply(SF &t_4);
+      value = (Option_87C7E5) (&t_4);
+    }
+  }
+  if (!match_71_56) {
+    match_71_56 = a_Arrays_Consumer_Operational_Api_get_vector_of_coordinates_extract_76_12_8E9F45(SF t_0, this);
+    if (match_71_56) {
+      DeclNewNone_C83D8C(t_5);
+      None_C83D8C_apply(SF &t_5);
+      value = (Option_87C7E5) (&t_5);
+    }
+  }
+  sfAssert(match_71_56, "Error when pattern matching.");
+  Type_assign(result, value, sizeof(union Option_87C7E5));
+  return;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_integers_extract_91_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this, a_Arrays_Array_of_Integers *_v_91_50) {
+  if (!Some_D29615__is(SF t_0)) return F;
+  if (!a_Arrays_Array_of_Integers_Payload__is(SF Some_D29615_value_(Some_D29615__as(SF t_0)))) return F;
+  *_v_91_50 = (a_Arrays_Array_of_Integers) a_Arrays_Array_of_Integers_Payload_value_(a_Arrays_Array_of_Integers_Payload__as(SF Some_D29615_value_(Some_D29615__as(SF t_0))));
+  return T;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_integers_extract_92_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this, art_DataContent *_v_92_17) {
+  if (!Some_D29615__is(SF t_0)) return F;
+  *_v_92_17 = (art_DataContent) Some_D29615_value_(Some_D29615__as(SF t_0));
+  return T;
+}
+
+inline B a_Arrays_Consumer_Operational_Api_get_integers_extract_95_12_8E9F45(STACK_FRAME_SF Option_8E9F45 t_0, a_Arrays_Consumer_Operational_Api this) {
+  return T;
+}
+
+void a_Arrays_Consumer_Operational_Api_get_integers_(STACK_FRAME Option_1ECEF8 result, a_Arrays_Consumer_Operational_Api this) {
+  DeclNewStackFrame(caller, "Consumer_Api.scala", "a.Arrays.Consumer_Operational_Api", "get_integers", 0);
+
+  sfUpdateLoc(90);
+  Option_1ECEF8 value;
+  DeclNewOption_8E9F45(t_1);
+  art_Art_getValue(SF (Option_8E9F45) &t_1, a_Arrays_Consumer_Operational_Api_integers_Id_(this));
+  Option_8E9F45 t_0 = ((Option_8E9F45) &t_1);
+  B match_90_52 = F;
+  if (!match_90_52) {
+    a_Arrays_Array_of_Integers v_91_50;
+    match_90_52 = a_Arrays_Consumer_Operational_Api_get_integers_extract_91_12_8E9F45(SF t_0, this, &v_91_50);
+    if (match_90_52) {
+      DeclNewSome_82CF55(t_2);
+      Some_82CF55_apply(SF &t_2, (a_Arrays_Array_of_Integers) v_91_50);
+      value = (Option_1ECEF8) (&t_2);
+    }
+  }
+  if (!match_90_52) {
+    art_DataContent v_92_17;
+    match_90_52 = a_Arrays_Consumer_Operational_Api_get_integers_extract_92_12_8E9F45(SF t_0, this, &v_92_17);
+    if (match_90_52) {
+
+      sfUpdateLoc(93);
+      {
+        DeclNewString(t_3);
+        String_string_(SF (String) &t_3, string("Unexpected payload on port integers.  Expecting \'Arrays.Array_of_Integers_Payload\' but received "));
+        art_DataContent_string_(SF (String) &t_3, v_92_17);
+        String_string_(SF (String) &t_3, string(""));
+        art_Art_logError(SF a_Arrays_Consumer_Operational_Api_id_(this), (String) ((String) &t_3));
+      }
+      DeclNewNone_FF60BC(t_4);
+      None_FF60BC_apply(SF &t_4);
+      value = (Option_1ECEF8) (&t_4);
+    }
+  }
+  if (!match_90_52) {
+    match_90_52 = a_Arrays_Consumer_Operational_Api_get_integers_extract_95_12_8E9F45(SF t_0, this);
+    if (match_90_52) {
+      DeclNewNone_FF60BC(t_5);
+      None_FF60BC_apply(SF &t_5);
+      value = (Option_1ECEF8) (&t_5);
+    }
+  }
+  sfAssert(match_90_52, "Error when pattern matching.");
+  Type_assign(result, value, sizeof(union Option_1ECEF8));
+  return;
+}

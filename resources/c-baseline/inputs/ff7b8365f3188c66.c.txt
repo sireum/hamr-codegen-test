@@ -1,0 +1,295 @@
+#include <types.h>
+
+size_t sizeOf(Type t) {
+  TYPE type = t->type;
+  switch (type) {
+    case TTuple2_482D52: return sizeof(struct Tuple2_482D52); // (S64, S64)
+    case TTuple2_275908: return sizeof(struct Tuple2_275908); // (String, Option[art.DataContent])
+    case TTuple2_E0098E: return sizeof(struct Tuple2_E0098E); // (String, art.Art.BridgeId)
+    case TTuple2_A29DBA: return sizeof(struct Tuple2_A29DBA); // (Z, (Z, art.ArtSlangMessage))
+    case TTuple2_EC3B57: return sizeof(struct Tuple2_EC3B57); // (Z, Z)
+    case TTuple2_4DFC06: return sizeof(struct Tuple2_4DFC06); // (Z, art.ArtSlangMessage)
+    case TTuple2_66F7BA: return sizeof(struct Tuple2_66F7BA); // (art.UPort, art.UPort)
+    case TTuple4_FA9F23: return sizeof(struct Tuple4_FA9F23); // (art.scheduling.static.Schedule.DScheduleSpec, IS[Z, art.Art.BridgeId], Map[String, art.Art.BridgeId], art.scheduling.static.CommandProvider)
+    case TIS_39643F: return sizeof(struct IS_39643F); // IS[Z, (String, Option[art.DataContent])]
+    case TIS_588B23: return sizeof(struct IS_588B23); // IS[Z, (String, art.Art.BridgeId)]
+    case TIS_4D6DA5: return sizeof(struct IS_4D6DA5); // IS[Z, (Z, art.ArtSlangMessage)]
+    case TIS_948B60: return sizeof(struct IS_948B60); // IS[Z, String]
+    case TIS_82ABD8: return sizeof(struct IS_82ABD8); // IS[Z, Z]
+    case TIS_FDDCB6: return sizeof(struct IS_FDDCB6); // IS[Z, art.Art.BridgeId]
+    case TIS_D10119: return sizeof(struct IS_D10119); // IS[Z, art.Art.PortId]
+    case TIS_820232: return sizeof(struct IS_820232); // IS[Z, art.UPort]
+    case TIS_5AA467: return sizeof(struct IS_5AA467); // IS[Z, art.scheduling.static.Schedule.Slot]
+    case TIS_659A54: return sizeof(struct IS_659A54); // IS[a.Arrays.Array_of_Coordinates.I, a.Arrays.Coordinate_Impl]
+    case TIS_2449B2: return sizeof(struct IS_2449B2); // IS[a.Arrays.Array_of_Integers.I, Z]
+    case TIS_058E6F: return sizeof(struct IS_058E6F); // IS[art.Art.BridgeId, art.Bridge]
+    case TIS_7267A0: return sizeof(struct IS_7267A0); // IS[art.Art.ConnectionId, art.Art.PortId]
+    case TIS_996770: return sizeof(struct IS_996770); // IS[art.Art.ConnectionId, art.UConnection]
+    case TMBox2_37E193: return sizeof(struct MBox2_37E193); // MBox2[art.Art.PortId, Option[art.DataContent]]
+    case TMBox2_43CC67: return sizeof(struct MBox2_43CC67); // MBox2[art.Art.PortId, art.DataContent]
+    case TMNone_6579ED: return sizeof(struct MNone_6579ED); // MNone[(art.scheduling.static.Schedule.DScheduleSpec, IS[Z, art.Art.BridgeId], Map[String, art.Art.BridgeId], art.scheduling.static.CommandProvider)]
+    case TMS_83D5EB: return sizeof(struct MS_83D5EB); // MS[Z, Option[art.Bridge]]
+    case TMS_D1ED39: return sizeof(struct MS_D1ED39); // MS[Z, art.UPort]
+    case TMS_A7EF1B: return sizeof(struct MS_A7EF1B); // MS[art.Art.BridgeId, S64]
+    case TMS_CA6EDB: return sizeof(struct MS_CA6EDB); // MS[art.Art.PortId, IS[art.Art.ConnectionId, art.Art.PortId]]
+    case TMS_9C0286: return sizeof(struct MS_9C0286); // MS[art.Art.PortId, Option[art.UPort]]
+    case TMSome_30C95B: return sizeof(struct MSome_30C95B); // MSome[(art.scheduling.static.Schedule.DScheduleSpec, IS[Z, art.Art.BridgeId], Map[String, art.Art.BridgeId], art.scheduling.static.CommandProvider)]
+    case TMap_EB5A91: return sizeof(struct Map_EB5A91); // Map[String, art.Art.BridgeId]
+    case TMap_9C6840: return sizeof(struct Map_9C6840); // Map[Z, art.ArtSlangMessage]
+    case TNone_CF6F9F: return sizeof(struct None_CF6F9F); // None[(S64, S64)]
+    case TNone_00347F: return sizeof(struct None_00347F); // None[IS[Z, art.Art.BridgeId]]
+    case TNone_CFD2B0: return sizeof(struct None_CFD2B0); // None[IS[Z, art.Art.PortId]]
+    case TNone_76463B: return sizeof(struct None_76463B); // None[Z]
+    case TNone_61398E: return sizeof(struct None_61398E); // None[a.Arrays.Array_of_Coordinates]
+    case TNone_FF60BC: return sizeof(struct None_FF60BC); // None[a.Arrays.Array_of_Integers]
+    case TNone_299293: return sizeof(struct None_299293); // None[a.Arrays.Consumer_Initialization_Api]
+    case TNone_B69226: return sizeof(struct None_B69226); // None[a.Arrays.Consumer_Operational_Api]
+    case TNone_50D8C7: return sizeof(struct None_50D8C7); // None[a.Arrays.Producer_Initialization_Api]
+    case TNone_3C0F07: return sizeof(struct None_3C0F07); // None[a.Arrays.Producer_Operational_Api]
+    case TNone_C83D8C: return sizeof(struct None_C83D8C); // None[a.Arrays.Vector_of_Coordinates]
+    case TNone_7462FA: return sizeof(struct None_7462FA); // None[a.Cli.RunChoice.Type]
+    case TNone_E9C567: return sizeof(struct None_E9C567); // None[a.Cli.RunTopOption]
+    case TNone_D34309: return sizeof(struct None_D34309); // None[art.Art.BridgeId]
+    case TNone_B2694B: return sizeof(struct None_B2694B); // None[art.Art.PortId]
+    case TNone_50AF88: return sizeof(struct None_50AF88); // None[art.ArtSlangMessage]
+    case TNone_734370: return sizeof(struct None_734370); // None[art.Bridge]
+    case TNone_964667: return sizeof(struct None_964667); // None[art.DataContent]
+    case TNone_39BC5F: return sizeof(struct None_39BC5F); // None[art.UPort]
+    case TNone_336F0A: return sizeof(struct None_336F0A); // None[art.scheduling.static.Explorer.ScheduleState]
+    case TSome_C4F557: return sizeof(struct Some_C4F557); // Some[IS[Z, art.Art.BridgeId]]
+    case TSome_488F47: return sizeof(struct Some_488F47); // Some[Z]
+    case TSome_27EAEB: return sizeof(struct Some_27EAEB); // Some[a.Arrays.Array_of_Coordinates]
+    case TSome_82CF55: return sizeof(struct Some_82CF55); // Some[a.Arrays.Array_of_Integers]
+    case TSome_6889A5: return sizeof(struct Some_6889A5); // Some[a.Arrays.Consumer_Initialization_Api]
+    case TSome_4DD8B7: return sizeof(struct Some_4DD8B7); // Some[a.Arrays.Consumer_Operational_Api]
+    case TSome_4DAD13: return sizeof(struct Some_4DAD13); // Some[a.Arrays.Producer_Initialization_Api]
+    case TSome_C58BF6: return sizeof(struct Some_C58BF6); // Some[a.Arrays.Producer_Operational_Api]
+    case TSome_4DFD22: return sizeof(struct Some_4DFD22); // Some[a.Arrays.Vector_of_Coordinates]
+    case TSome_F02E43: return sizeof(struct Some_F02E43); // Some[a.Cli.RunChoice.Type]
+    case TSome_72B135: return sizeof(struct Some_72B135); // Some[a.Cli.RunTopOption]
+    case TSome_9D1CD4: return sizeof(struct Some_9D1CD4); // Some[art.Art.BridgeId]
+    case TSome_A0133F: return sizeof(struct Some_A0133F); // Some[art.Art.PortId]
+    case TSome_24B656: return sizeof(struct Some_24B656); // Some[art.ArtSlangMessage]
+    case TSome_482E57: return sizeof(struct Some_482E57); // Some[art.Bridge]
+    case TSome_D29615: return sizeof(struct Some_D29615); // Some[art.DataContent]
+    case TSome_3E197E: return sizeof(struct Some_3E197E); // Some[art.UPort]
+    case TSome_6D5259: return sizeof(struct Some_6D5259); // Some[art.scheduling.static.Explorer.ScheduleState]
+    case TString: return sizeof(struct String); // String
+    case Ta_Arrays_Array_of_Coordinates: return sizeof(struct a_Arrays_Array_of_Coordinates); // a.Arrays.Array_of_Coordinates
+    case Ta_Arrays_Array_of_Coordinates_Payload: return sizeof(struct a_Arrays_Array_of_Coordinates_Payload); // a.Arrays.Array_of_Coordinates_Payload
+    case Ta_Arrays_Array_of_Integers: return sizeof(struct a_Arrays_Array_of_Integers); // a.Arrays.Array_of_Integers
+    case Ta_Arrays_Array_of_Integers_Payload: return sizeof(struct a_Arrays_Array_of_Integers_Payload); // a.Arrays.Array_of_Integers_Payload
+    case Ta_Arrays_Consumer_Initialization_Api: return sizeof(struct a_Arrays_Consumer_Initialization_Api); // a.Arrays.Consumer_Initialization_Api
+    case Ta_Arrays_Consumer_Operational_Api: return sizeof(struct a_Arrays_Consumer_Operational_Api); // a.Arrays.Consumer_Operational_Api
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: return sizeof(struct a_Arrays_Consumer_proc_consumer_Bridge); // a.Arrays.Consumer_proc_consumer_Bridge
+    case Ta_Arrays_Consumer_proc_consumer_Bridge_EntryPoints: return sizeof(struct a_Arrays_Consumer_proc_consumer_Bridge_EntryPoints); // a.Arrays.Consumer_proc_consumer_Bridge.EntryPoints
+    case Ta_Arrays_Coordinate_Impl: return sizeof(struct a_Arrays_Coordinate_Impl); // a.Arrays.Coordinate_Impl
+    case Ta_Arrays_Coordinate_Impl_Payload: return sizeof(struct a_Arrays_Coordinate_Impl_Payload); // a.Arrays.Coordinate_Impl_Payload
+    case Ta_Arrays_Producer_Initialization_Api: return sizeof(struct a_Arrays_Producer_Initialization_Api); // a.Arrays.Producer_Initialization_Api
+    case Ta_Arrays_Producer_Operational_Api: return sizeof(struct a_Arrays_Producer_Operational_Api); // a.Arrays.Producer_Operational_Api
+    case Ta_Arrays_Producer_proc_producer_Bridge: return sizeof(struct a_Arrays_Producer_proc_producer_Bridge); // a.Arrays.Producer_proc_producer_Bridge
+    case Ta_Arrays_Producer_proc_producer_Bridge_EntryPoints: return sizeof(struct a_Arrays_Producer_proc_producer_Bridge_EntryPoints); // a.Arrays.Producer_proc_producer_Bridge.EntryPoints
+    case Ta_Arrays_Vector_of_Coordinates: return sizeof(struct a_Arrays_Vector_of_Coordinates); // a.Arrays.Vector_of_Coordinates
+    case Ta_Arrays_Vector_of_Coordinates_Payload: return sizeof(struct a_Arrays_Vector_of_Coordinates_Payload); // a.Arrays.Vector_of_Coordinates_Payload
+    case Ta_Base_Types_Boolean_Payload: return sizeof(struct a_Base_Types_Boolean_Payload); // a.Base_Types.Boolean_Payload
+    case Ta_Base_Types_Integer_32_Payload: return sizeof(struct a_Base_Types_Integer_32_Payload); // a.Base_Types.Integer_32_Payload
+    case Ta_Base_Types_Integer_Payload: return sizeof(struct a_Base_Types_Integer_Payload); // a.Base_Types.Integer_Payload
+    case Ta_Cli: return sizeof(struct a_Cli); // a.Cli
+    case Ta_Cli_HelpOption: return sizeof(struct a_Cli_HelpOption); // a.Cli.HelpOption
+    case Ta_Cli_RunOption: return sizeof(struct a_Cli_RunOption); // a.Cli.RunOption
+    case Ta_ThreadTimingProperties: return sizeof(struct a_ThreadTimingProperties); // a.ThreadTimingProperties
+    case Tart_ArchitectureDescription: return sizeof(struct art_ArchitectureDescription); // art.ArchitectureDescription
+    case Tart_ArtSlangMessage: return sizeof(struct art_ArtSlangMessage); // art.ArtSlangMessage
+    case Tart_Bridge_Ports: return sizeof(struct art_Bridge_Ports); // art.Bridge.Ports
+    case Tart_Connection: return sizeof(struct art_Connection); // art.Connection
+    case Tart_DispatchPropertyProtocol_Periodic: return sizeof(struct art_DispatchPropertyProtocol_Periodic); // art.DispatchPropertyProtocol.Periodic
+    case Tart_DispatchPropertyProtocol_Sporadic: return sizeof(struct art_DispatchPropertyProtocol_Sporadic); // art.DispatchPropertyProtocol.Sporadic
+    case Tart_Empty: return sizeof(struct art_Empty); // art.Empty
+    case Tart_EventTriggered: return sizeof(struct art_EventTriggered); // art.EventTriggered
+    case Tart_Port_6611A0: return sizeof(struct art_Port_6611A0); // art.Port[a.Arrays.Array_of_Coordinates]
+    case Tart_Port_AC8039: return sizeof(struct art_Port_AC8039); // art.Port[a.Arrays.Array_of_Integers]
+    case Tart_Port_EAA8B9: return sizeof(struct art_Port_EAA8B9); // art.Port[a.Arrays.Vector_of_Coordinates]
+    case Tart_TimeTriggered: return sizeof(struct art_TimeTriggered); // art.TimeTriggered
+    case Tart_scheduling_legacy_Legacy: return sizeof(struct art_scheduling_legacy_Legacy); // art.scheduling.legacy.Legacy
+    case Tart_scheduling_roundrobin_RoundRobin: return sizeof(struct art_scheduling_roundrobin_RoundRobin); // art.scheduling.roundrobin.RoundRobin
+    case Tart_scheduling_static_DefaultCommandProvider: return sizeof(struct art_scheduling_static_DefaultCommandProvider); // art.scheduling.static.DefaultCommandProvider
+    case Tart_scheduling_static_Explorer_ScheduleState: return sizeof(struct art_scheduling_static_Explorer_ScheduleState); // art.scheduling.static.Explorer.ScheduleState
+    case Tart_scheduling_static_Help: return sizeof(struct art_scheduling_static_Help); // art.scheduling.static.Help
+    case Tart_scheduling_static_Hstep: return sizeof(struct art_scheduling_static_Hstep); // art.scheduling.static.Hstep
+    case Tart_scheduling_static_InfoComponentState: return sizeof(struct art_scheduling_static_InfoComponentState); // art.scheduling.static.InfoComponentState
+    case Tart_scheduling_static_InfoComponentStateId: return sizeof(struct art_scheduling_static_InfoComponentStateId); // art.scheduling.static.InfoComponentStateId
+    case Tart_scheduling_static_InfoInputs: return sizeof(struct art_scheduling_static_InfoInputs); // art.scheduling.static.InfoInputs
+    case Tart_scheduling_static_InfoOutputs: return sizeof(struct art_scheduling_static_InfoOutputs); // art.scheduling.static.InfoOutputs
+    case Tart_scheduling_static_InfoThreadNickNames: return sizeof(struct art_scheduling_static_InfoThreadNickNames); // art.scheduling.static.InfoThreadNickNames
+    case Tart_scheduling_static_Infoschedule: return sizeof(struct art_scheduling_static_Infoschedule); // art.scheduling.static.Infoschedule
+    case Tart_scheduling_static_Infostate: return sizeof(struct art_scheduling_static_Infostate); // art.scheduling.static.Infostate
+    case Tart_scheduling_static_RunToDomain: return sizeof(struct art_scheduling_static_RunToDomain); // art.scheduling.static.RunToDomain
+    case Tart_scheduling_static_RunToHP: return sizeof(struct art_scheduling_static_RunToHP); // art.scheduling.static.RunToHP
+    case Tart_scheduling_static_RunToSlot: return sizeof(struct art_scheduling_static_RunToSlot); // art.scheduling.static.RunToSlot
+    case Tart_scheduling_static_RunToState: return sizeof(struct art_scheduling_static_RunToState); // art.scheduling.static.RunToState
+    case Tart_scheduling_static_RunToThread: return sizeof(struct art_scheduling_static_RunToThread); // art.scheduling.static.RunToThread
+    case Tart_scheduling_static_Schedule_DSchedule: return sizeof(struct art_scheduling_static_Schedule_DSchedule); // art.scheduling.static.Schedule.DSchedule
+    case Tart_scheduling_static_Schedule_DScheduleSpec: return sizeof(struct art_scheduling_static_Schedule_DScheduleSpec); // art.scheduling.static.Schedule.DScheduleSpec
+    case Tart_scheduling_static_Schedule_Slot: return sizeof(struct art_scheduling_static_Schedule_Slot); // art.scheduling.static.Schedule.Slot
+    case Tart_scheduling_static_Sstep: return sizeof(struct art_scheduling_static_Sstep); // art.scheduling.static.Sstep
+    case Tart_scheduling_static_StaticScheduler: return sizeof(struct art_scheduling_static_StaticScheduler); // art.scheduling.static.StaticScheduler
+    case Tart_scheduling_static_Stop: return sizeof(struct art_scheduling_static_Stop); // art.scheduling.static.Stop
+    case Tart_scheduling_static_Unrecognized: return sizeof(struct art_scheduling_static_Unrecognized); // art.scheduling.static.Unrecognized
+    case Tart_scheduling_static_Unsupported: return sizeof(struct art_scheduling_static_Unsupported); // art.scheduling.static.Unsupported
+    case Tops_ISZOps_3974F3: return sizeof(struct ops_ISZOps_3974F3); // ops.ISZOps[art.Art.PortId]
+    case Tops_ISZOps_524353: return sizeof(struct ops_ISZOps_524353); // ops.ISZOps[art.UPort]
+    default: fprintf(stderr, "%s: %d\n", "Unexpected TYPE: ", type); exit(1);
+  }
+}
+
+void Type_assign(void *dest, void *src, size_t destSize) {
+  Type srcType = (Type) src;
+  if (srcType->type == TString) {
+    String_assign((String) dest, (String) src);
+    return;
+  }
+  size_t srcSize = sizeOf(srcType);
+  memcpy(dest, src, srcSize);
+  memset(((char *) dest) + srcSize, 0, destSize - srcSize);
+}
+
+char *TYPE_string_(void *type) {
+  static char *strings[] = {
+    "(S64, S64)",
+    "(String, Option[art.DataContent])",
+    "(String, art.Art.BridgeId)",
+    "(Z, (Z, art.ArtSlangMessage))",
+    "(Z, Z)",
+    "(Z, art.ArtSlangMessage)",
+    "(art.UPort, art.UPort)",
+    "(art.scheduling.static.Schedule.DScheduleSpec, IS[Z, art.Art.BridgeId], Map[String, art.Art.BridgeId], art.scheduling.static.CommandProvider)",
+    "IS[Z, (String, Option[art.DataContent])]",
+    "IS[Z, (String, art.Art.BridgeId)]",
+    "IS[Z, (Z, art.ArtSlangMessage)]",
+    "IS[Z, String]",
+    "IS[Z, Z]",
+    "IS[Z, art.Art.BridgeId]",
+    "IS[Z, art.Art.PortId]",
+    "IS[Z, art.UPort]",
+    "IS[Z, art.scheduling.static.Schedule.Slot]",
+    "IS[a.Arrays.Array_of_Coordinates.I, a.Arrays.Coordinate_Impl]",
+    "IS[a.Arrays.Array_of_Integers.I, Z]",
+    "IS[art.Art.BridgeId, art.Bridge]",
+    "IS[art.Art.ConnectionId, art.Art.PortId]",
+    "IS[art.Art.ConnectionId, art.UConnection]",
+    "MBox2[art.Art.PortId, Option[art.DataContent]]",
+    "MBox2[art.Art.PortId, art.DataContent]",
+    "MNone[(art.scheduling.static.Schedule.DScheduleSpec, IS[Z, art.Art.BridgeId], Map[String, art.Art.BridgeId], art.scheduling.static.CommandProvider)]",
+    "MS[Z, Option[art.Bridge]]",
+    "MS[Z, art.UPort]",
+    "MS[art.Art.BridgeId, S64]",
+    "MS[art.Art.PortId, IS[art.Art.ConnectionId, art.Art.PortId]]",
+    "MS[art.Art.PortId, Option[art.UPort]]",
+    "MSome[(art.scheduling.static.Schedule.DScheduleSpec, IS[Z, art.Art.BridgeId], Map[String, art.Art.BridgeId], art.scheduling.static.CommandProvider)]",
+    "Map[String, art.Art.BridgeId]",
+    "Map[Z, art.ArtSlangMessage]",
+    "None[(S64, S64)]",
+    "None[IS[Z, art.Art.BridgeId]]",
+    "None[IS[Z, art.Art.PortId]]",
+    "None[Z]",
+    "None[a.Arrays.Array_of_Coordinates]",
+    "None[a.Arrays.Array_of_Integers]",
+    "None[a.Arrays.Consumer_Initialization_Api]",
+    "None[a.Arrays.Consumer_Operational_Api]",
+    "None[a.Arrays.Producer_Initialization_Api]",
+    "None[a.Arrays.Producer_Operational_Api]",
+    "None[a.Arrays.Vector_of_Coordinates]",
+    "None[a.Cli.RunChoice.Type]",
+    "None[a.Cli.RunTopOption]",
+    "None[art.Art.BridgeId]",
+    "None[art.Art.PortId]",
+    "None[art.ArtSlangMessage]",
+    "None[art.Bridge]",
+    "None[art.DataContent]",
+    "None[art.UPort]",
+    "None[art.scheduling.static.Explorer.ScheduleState]",
+    "Some[IS[Z, art.Art.BridgeId]]",
+    "Some[Z]",
+    "Some[a.Arrays.Array_of_Coordinates]",
+    "Some[a.Arrays.Array_of_Integers]",
+    "Some[a.Arrays.Consumer_Initialization_Api]",
+    "Some[a.Arrays.Consumer_Operational_Api]",
+    "Some[a.Arrays.Producer_Initialization_Api]",
+    "Some[a.Arrays.Producer_Operational_Api]",
+    "Some[a.Arrays.Vector_of_Coordinates]",
+    "Some[a.Cli.RunChoice.Type]",
+    "Some[a.Cli.RunTopOption]",
+    "Some[art.Art.BridgeId]",
+    "Some[art.Art.PortId]",
+    "Some[art.ArtSlangMessage]",
+    "Some[art.Bridge]",
+    "Some[art.DataContent]",
+    "Some[art.UPort]",
+    "Some[art.scheduling.static.Explorer.ScheduleState]",
+    "String",
+    "a.Arrays.Array_of_Coordinates",
+    "a.Arrays.Array_of_Coordinates_Payload",
+    "a.Arrays.Array_of_Integers",
+    "a.Arrays.Array_of_Integers_Payload",
+    "a.Arrays.Consumer_Initialization_Api",
+    "a.Arrays.Consumer_Operational_Api",
+    "a.Arrays.Consumer_proc_consumer_Bridge",
+    "a.Arrays.Consumer_proc_consumer_Bridge.EntryPoints",
+    "a.Arrays.Coordinate_Impl",
+    "a.Arrays.Coordinate_Impl_Payload",
+    "a.Arrays.Producer_Initialization_Api",
+    "a.Arrays.Producer_Operational_Api",
+    "a.Arrays.Producer_proc_producer_Bridge",
+    "a.Arrays.Producer_proc_producer_Bridge.EntryPoints",
+    "a.Arrays.Vector_of_Coordinates",
+    "a.Arrays.Vector_of_Coordinates_Payload",
+    "a.Base_Types.Boolean_Payload",
+    "a.Base_Types.Integer_32_Payload",
+    "a.Base_Types.Integer_Payload",
+    "a.Cli",
+    "a.Cli.HelpOption",
+    "a.Cli.RunOption",
+    "a.ThreadTimingProperties",
+    "art.ArchitectureDescription",
+    "art.ArtSlangMessage",
+    "art.Bridge.Ports",
+    "art.Connection",
+    "art.DispatchPropertyProtocol.Periodic",
+    "art.DispatchPropertyProtocol.Sporadic",
+    "art.Empty",
+    "art.EventTriggered",
+    "art.Port[a.Arrays.Array_of_Coordinates]",
+    "art.Port[a.Arrays.Array_of_Integers]",
+    "art.Port[a.Arrays.Vector_of_Coordinates]",
+    "art.TimeTriggered",
+    "art.scheduling.legacy.Legacy",
+    "art.scheduling.roundrobin.RoundRobin",
+    "art.scheduling.static.DefaultCommandProvider",
+    "art.scheduling.static.Explorer.ScheduleState",
+    "art.scheduling.static.Help",
+    "art.scheduling.static.Hstep",
+    "art.scheduling.static.InfoComponentState",
+    "art.scheduling.static.InfoComponentStateId",
+    "art.scheduling.static.InfoInputs",
+    "art.scheduling.static.InfoOutputs",
+    "art.scheduling.static.InfoThreadNickNames",
+    "art.scheduling.static.Infoschedule",
+    "art.scheduling.static.Infostate",
+    "art.scheduling.static.RunToDomain",
+    "art.scheduling.static.RunToHP",
+    "art.scheduling.static.RunToSlot",
+    "art.scheduling.static.RunToState",
+    "art.scheduling.static.RunToThread",
+    "art.scheduling.static.Schedule.DSchedule",
+    "art.scheduling.static.Schedule.DScheduleSpec",
+    "art.scheduling.static.Schedule.Slot",
+    "art.scheduling.static.Sstep",
+    "art.scheduling.static.StaticScheduler",
+    "art.scheduling.static.Stop",
+    "art.scheduling.static.Unrecognized",
+    "art.scheduling.static.Unsupported",
+    "ops.ISZOps[art.Art.PortId]",
+    "ops.ISZOps[art.UPort]"
+  };
+  return strings[((Type) type)->type];
+}

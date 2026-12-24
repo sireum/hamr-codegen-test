@@ -1,0 +1,35 @@
+#include <all.h>
+
+// None[a.Arrays.Consumer_Initialization_Api]
+
+B None_299293__eq(None_299293 this, None_299293 other) {
+  return T;
+}
+
+B None_299293__equiv(None_299293 this, None_299293 other) {
+  return T;
+}
+
+B None_299293__ne(None_299293 this, None_299293 other);
+B None_299293__inequiv(None_299293 this, None_299293 other);
+
+void None_299293_string_(STACK_FRAME String result, None_299293 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.None", "string", 0);
+  String_string_(SF result, string("None("));
+  String_string_(SF result, string(")"));
+}
+
+void None_299293_cprint(None_299293 this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("None("), isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B None_299293__is(STACK_FRAME void* this);
+None_299293 None_299293__as(STACK_FRAME void *this);
+
+void None_299293_apply(STACK_FRAME None_299293 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.None_299293", "apply", 0);
+}

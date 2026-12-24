@@ -1,0 +1,32 @@
+#include <all.h>
+
+// Option[a.Arrays.Producer_Initialization_Api]
+
+B Option_F26FD8__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_50D8C7: return T;
+    case TSome_4DAD13: return T;
+    default: return F;
+  }
+}
+
+Option_F26FD8 Option_F26FD8__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case TNone_50D8C7: break;
+    case TSome_4DAD13: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to Option[a.Arrays.Producer_Initialization_Api].", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (Option_F26FD8) this;
+}
+
+void Option_F26FD8_string_(STACK_FRAME String result, Option_F26FD8 this);
+
+void Option_F26FD8_get_(STACK_FRAME a_Arrays_Producer_Initialization_Api result, Option_F26FD8 this) {
+  switch (this->type) {
+    case TNone_50D8C7: None_50D8C7_get_(CALLER (a_Arrays_Producer_Initialization_Api) result, (None_50D8C7) this); return;
+    case TSome_4DAD13: Some_4DAD13_get_(CALLER (a_Arrays_Producer_Initialization_Api) result, (Some_4DAD13) this); return;
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}

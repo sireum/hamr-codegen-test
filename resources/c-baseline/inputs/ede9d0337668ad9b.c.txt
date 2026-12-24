@@ -1,0 +1,64 @@
+#include <all.h>
+
+// art.Bridge
+
+B art_Bridge__is(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: return T;
+    case Ta_Arrays_Producer_proc_producer_Bridge: return T;
+    default: return F;
+  }
+}
+
+art_Bridge art_Bridge__as(STACK_FRAME void *this) {
+  switch(((Type) this)->type) {
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: break;
+    case Ta_Arrays_Producer_proc_producer_Bridge: break;
+    default:
+      fprintf(stderr, "Invalid cast from %s to art.Bridge.", TYPE_string_(this));
+      sfAbortImpl(CALLER "");
+  }
+  return (art_Bridge) this;
+}
+
+void art_Bridge_string_(STACK_FRAME String result, art_Bridge this);
+
+art_Art_BridgeId art_Bridge_id_(STACK_FRAME art_Bridge this) {
+  switch (this->type) {
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: return a_Arrays_Consumer_proc_consumer_Bridge_id_((a_Arrays_Consumer_proc_consumer_Bridge) this);
+    case Ta_Arrays_Producer_proc_producer_Bridge: return a_Arrays_Producer_proc_producer_Bridge_id_((a_Arrays_Producer_proc_producer_Bridge) this);
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}
+
+void art_Bridge_dispatchProtocol_(STACK_FRAME art_DispatchPropertyProtocol result, art_Bridge this) {
+  switch (this->type) {
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: Type_assign(result, a_Arrays_Consumer_proc_consumer_Bridge_dispatchProtocol_((a_Arrays_Consumer_proc_consumer_Bridge) this), sizeof(union art_DispatchPropertyProtocol)); return;
+    case Ta_Arrays_Producer_proc_producer_Bridge: Type_assign(result, a_Arrays_Producer_proc_producer_Bridge_dispatchProtocol_((a_Arrays_Producer_proc_producer_Bridge) this), sizeof(union art_DispatchPropertyProtocol)); return;
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}
+
+void art_Bridge_name_(STACK_FRAME String result, art_Bridge this) {
+  switch (this->type) {
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: Type_assign(result, a_Arrays_Consumer_proc_consumer_Bridge_name_((a_Arrays_Consumer_proc_consumer_Bridge) this), sizeof(struct StaticString)); return;
+    case Ta_Arrays_Producer_proc_producer_Bridge: Type_assign(result, a_Arrays_Producer_proc_producer_Bridge_name_((a_Arrays_Producer_proc_producer_Bridge) this), sizeof(struct StaticString)); return;
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}
+
+void art_Bridge_ports_(STACK_FRAME art_Bridge_Ports result, art_Bridge this) {
+  switch (this->type) {
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: Type_assign(result, a_Arrays_Consumer_proc_consumer_Bridge_ports_((a_Arrays_Consumer_proc_consumer_Bridge) this), sizeof(struct art_Bridge_Ports)); return;
+    case Ta_Arrays_Producer_proc_producer_Bridge: Type_assign(result, a_Arrays_Producer_proc_producer_Bridge_ports_((a_Arrays_Producer_proc_producer_Bridge) this), sizeof(struct art_Bridge_Ports)); return;
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}
+
+void art_Bridge_entryPoints_(STACK_FRAME art_Bridge_EntryPoints result, art_Bridge this) {
+  switch (this->type) {
+    case Ta_Arrays_Consumer_proc_consumer_Bridge: Type_assign(result, a_Arrays_Consumer_proc_consumer_Bridge_entryPoints_((a_Arrays_Consumer_proc_consumer_Bridge) this), sizeof(union art_Bridge_EntryPoints)); return;
+    case Ta_Arrays_Producer_proc_producer_Bridge: Type_assign(result, a_Arrays_Producer_proc_producer_Bridge_entryPoints_((a_Arrays_Producer_proc_producer_Bridge) this), sizeof(union art_Bridge_EntryPoints)); return;
+    default: fprintf(stderr, "Infeasible TYPE: %s.\n", TYPE_string_(this)); exit(1);
+  }
+}

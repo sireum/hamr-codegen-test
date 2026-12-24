@@ -1,0 +1,40 @@
+#include <all.h>
+
+// Some[a.Cli.RunTopOption]
+
+B Some_72B135__eq(Some_72B135 this, Some_72B135 other) {
+  if (a_Cli_RunTopOption__ne((a_Cli_RunTopOption) &this->value, (a_Cli_RunTopOption) &other->value)) return F;
+  return T;
+}
+
+B Some_72B135__equiv(Some_72B135 this, Some_72B135 other) {
+  if (a_Cli_RunTopOption__inequiv((a_Cli_RunTopOption) &this->value, (a_Cli_RunTopOption) &other->value)) return F;
+  return T;
+}
+
+B Some_72B135__ne(Some_72B135 this, Some_72B135 other);
+B Some_72B135__inequiv(Some_72B135 this, Some_72B135 other);
+
+void Some_72B135_string_(STACK_FRAME String result, Some_72B135 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "string", 0);
+  String_string_(SF result, string("Some("));
+  a_Cli_RunTopOption_string_(SF result, (a_Cli_RunTopOption) &this->value);
+  String_string_(SF result, string(")"));
+}
+
+void Some_72B135_cprint(Some_72B135 this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Some("), isOut);
+  a_Cli_RunTopOption_cprint((a_Cli_RunTopOption) &this->value, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B Some_72B135__is(STACK_FRAME void* this);
+Some_72B135 Some_72B135__as(STACK_FRAME void *this);
+
+void Some_72B135_apply(STACK_FRAME Some_72B135 this, a_Cli_RunTopOption value) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some_72B135", "apply", 0);
+  Type_assign(&this->value, value, sizeof(union a_Cli_RunTopOption));
+}

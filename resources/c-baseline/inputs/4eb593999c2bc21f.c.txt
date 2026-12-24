@@ -1,0 +1,431 @@
+#include <all.h>
+
+// a.Cli
+
+B a_Cli__eq(a_Cli this, a_Cli other) {
+  if (C__ne(this->pathSep, other->pathSep)) return F;
+  return T;
+}
+
+B a_Cli__equiv(a_Cli this, a_Cli other) {
+  if (C__inequiv(this->pathSep, other->pathSep)) return F;
+  return T;
+}
+
+B a_Cli__ne(a_Cli this, a_Cli other);
+B a_Cli__inequiv(a_Cli this, a_Cli other);
+
+void a_Cli_string_(STACK_FRAME String result, a_Cli this) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli", "string", 0);
+  String_string_(SF result, string("Cli("));
+  C_string_(SF result, this->pathSep);
+  String_string_(SF result, string(")"));
+}
+
+void a_Cli_cprint(a_Cli this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("Cli("), isOut);
+  C_cprint(this->pathSep, isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Cli__is(STACK_FRAME void* this);
+a_Cli a_Cli__as(STACK_FRAME void *this);
+
+void a_Cli_apply(STACK_FRAME a_Cli this, C pathSep) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli", "apply", 0);
+  this->pathSep = pathSep;
+}
+
+Unit a_Cli_help_(STACK_FRAME a_Cli this) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli.parseRun", "help", 0);
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(96);
+  {
+    String_cprint(string("Run Slang Embedded Program"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(97);
+  {
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(98);
+  {
+    String_cprint(string("Usage: <option>*"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(99);
+  {
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(100);
+  {
+    String_cprint(string("Available Options:"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(101);
+  {
+    String_cprint(string("-s, --scheduler          The scheduler to use.  See Demo.scala for information"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(102);
+  {
+    String_cprint(string("                           on \'default\' (expects one of { default, roundRobin,"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(103);
+  {
+    String_cprint(string("                           static, legacy }; default: default)"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+
+  #ifndef SIREUM_NO_PRINT
+
+  sfUpdateLoc(104);
+  {
+    String_cprint(string("-h, --help               Display this information"), T);
+    cprintln(T);
+    cflush(T);
+  }
+
+  #endif
+}
+
+inline B a_Cli_parseRun_extract_118_16_477287(STACK_FRAME_SF Option_477287 t_9, a_Cli this, a_Cli_RunChoice_Type *_v_118_21) {
+  if (!Some_F02E43__is(SF t_9)) return F;
+  *_v_118_21 = Some_F02E43_value_(Some_F02E43__as(SF t_9));
+  return T;
+}
+
+inline B a_Cli_parseRun_extract_119_16_477287(STACK_FRAME_SF Option_477287 t_9, a_Cli this) {
+  return T;
+}
+
+void a_Cli_parseRun_(STACK_FRAME Option_2948E4 result, a_Cli this, IS_948B60 args, Z i) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli", "parseRun", 0);
+
+  sfUpdateLoc(107);
+  a_Cli_RunChoice_Type scheduler;
+  {
+    scheduler = a_Cli_RunChoice_Type_Default;
+  }
+
+  sfUpdateLoc(108);
+  Z j;
+  {
+    j = i;
+  }
+
+  sfUpdateLoc(109);
+  B isOption;
+  {
+    isOption = T;
+  }
+
+  sfUpdateLoc(110);
+  B t_110_5;
+  {
+    B t_0 = F;
+    Z t_1 = IS_948B60_size(SF args);
+    if (Z__lt(j, t_1)) {
+      t_0 = isOption;
+    }
+    t_110_5 = t_0;
+  }
+  while(t_110_5) {
+
+    sfUpdateLoc(111);
+    DeclNewString(_arg);
+    String arg = (String) &_arg;
+    {
+      Type_assign(arg, IS_948B60_at(args, j), sizeof(struct StaticString));
+    }
+
+    sfUpdateLoc(112);
+    B t_2;
+    {
+      B t_3 = T;
+      if (!String__eq(arg, string("-h"))) {
+        t_3 = String__eq(arg, string("--help"));
+      }
+      t_2 = t_3;
+    }
+    if (t_2) {
+
+      sfUpdateLoc(113);
+      {
+        a_Cli_help_(SF this);
+      }
+      DeclNewa_Cli_HelpOption(t_5);
+      a_Cli_HelpOption_apply(SF &t_5);
+      DeclNewSome_72B135(t_4);
+      Some_72B135_apply(SF &t_4, (a_Cli_RunTopOption) (&t_5));
+      Type_assign(result, (&t_4), sizeof(struct Some_72B135));
+      return;
+    } else {
+
+      sfUpdateLoc(115);
+      B t_6;
+      {
+        B t_7 = T;
+        if (!String__eq(arg, string("-s"))) {
+          t_7 = String__eq(arg, string("--scheduler"));
+        }
+        t_6 = t_7;
+      }
+      if (t_6) {
+
+        sfUpdateLoc(116);
+        Option_477287 o;
+        DeclNewOption_477287(t_8);
+        a_Cli_parseRunChoice_(SF (Option_477287) &t_8, this, (IS_948B60) args, Z__add(j, Z_C(1)));
+        o = (Option_477287) ((Option_477287) &t_8);
+
+        sfUpdateLoc(117);
+        Option_477287 t_9 = o;
+        B match_117_9 = F;
+        if (!match_117_9) {
+          a_Cli_RunChoice_Type v_118_21;
+          match_117_9 = a_Cli_parseRun_extract_118_16_477287(SF t_9, this, &v_118_21);
+          if (match_117_9) {
+
+            sfUpdateLoc(118);
+            {
+              scheduler = v_118_21;
+            }
+          }
+        }
+        if (!match_117_9) {
+          match_117_9 = a_Cli_parseRun_extract_119_16_477287(SF t_9, this);
+          if (match_117_9) {
+            DeclNewNone_E9C567(t_10);
+            None_E9C567_apply(SF &t_10);
+            Type_assign(result, (&t_10), sizeof(struct None_E9C567));
+            return;
+          }
+        }
+        sfAssert(match_117_9, "Error when pattern matching.");
+      } else {
+
+        #ifndef SIREUM_NO_PRINT
+
+        sfUpdateLoc(122);
+        {
+          DeclNewString(t_11);
+          String_string_(SF (String) &t_11, string("Unrecognized option \'"));
+          String_string_(SF (String) &t_11, arg);
+          String_string_(SF (String) &t_11, string("\'."));
+          String_cprint(((String) &t_11), F);
+          cprintln(F);
+          cflush(F);
+        }
+
+        #endif
+        DeclNewNone_E9C567(t_12);
+        None_E9C567_apply(SF &t_12);
+        Type_assign(result, (&t_12), sizeof(struct None_E9C567));
+        return;
+      }
+    }
+
+    sfUpdateLoc(125);
+    {
+      j = Z__add(j, Z_C(2));
+    }
+
+    sfUpdateLoc(110);
+    B t_13 = F;
+    Z t_14 = IS_948B60_size(SF args);
+    if (Z__lt(j, t_14)) {
+      t_13 = isOption;
+    }
+    t_110_5 = t_13;
+  }
+  DeclNewa_Cli_RunOption(t_16);
+  a_Cli_RunOption_apply(SF &t_16, (String) string(""), (IS_948B60) args, scheduler);
+  DeclNewSome_72B135(t_15);
+  Some_72B135_apply(SF &t_15, (a_Cli_RunTopOption) (&t_16));
+  Type_assign(result, (&t_15), sizeof(struct Some_72B135));
+  return;
+}
+
+void a_Cli_parseRunChoice_(STACK_FRAME Option_477287 result, a_Cli this, IS_948B60 args, Z i) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli", "parseRunChoice", 0);
+
+  sfUpdateLoc(85);
+  B t_0;
+  {
+    Z t_1 = IS_948B60_size(SF args);
+    t_0 = Z__ge(i, t_1);
+  }
+  if (t_0) {
+
+    #ifndef SIREUM_NO_PRINT
+
+    sfUpdateLoc(86);
+    {
+      String_cprint(string("Expecting one of the following: { default, roundRobin, static, legacy }, but none found."), F);
+      cprintln(F);
+      cflush(F);
+    }
+
+    #endif
+    DeclNewNone_7462FA(t_2);
+    None_7462FA_apply(SF &t_2);
+    Type_assign(result, (&t_2), sizeof(struct None_7462FA));
+    return;
+  }
+
+  sfUpdateLoc(89);
+  Option_477287 r;
+  DeclNewOption_477287(t_3);
+  a_Cli_parseRunChoiceH_(SF (Option_477287) &t_3, this, (String) IS_948B60_at(args, i));
+  r = (Option_477287) ((Option_477287) &t_3);
+  Type_assign(result, r, sizeof(union Option_477287));
+  return;
+}
+
+inline B a_Cli_parseRunChoiceH_extract_74_12(STACK_FRAME_SF String t_0, a_Cli this) {
+  if (!String__eq((String) t_0, (String) string("default"))) return F;
+  return T;
+}
+
+inline B a_Cli_parseRunChoiceH_extract_75_12(STACK_FRAME_SF String t_0, a_Cli this) {
+  if (!String__eq((String) t_0, (String) string("roundRobin"))) return F;
+  return T;
+}
+
+inline B a_Cli_parseRunChoiceH_extract_76_12(STACK_FRAME_SF String t_0, a_Cli this) {
+  if (!String__eq((String) t_0, (String) string("static"))) return F;
+  return T;
+}
+
+inline B a_Cli_parseRunChoiceH_extract_77_12(STACK_FRAME_SF String t_0, a_Cli this) {
+  if (!String__eq((String) t_0, (String) string("legacy"))) return F;
+  return T;
+}
+
+inline B a_Cli_parseRunChoiceH_extract_78_12(STACK_FRAME_SF String t_0, a_Cli this, String *_s_78_12) {
+  *_s_78_12 = (String) t_0;
+  return T;
+}
+
+void a_Cli_parseRunChoiceH_(STACK_FRAME Option_477287 result, a_Cli this, String arg) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli", "parseRunChoiceH", 0);
+
+  sfUpdateLoc(73);
+  String t_0 = arg;
+  B match_73_5 = F;
+  if (!match_73_5) {
+    match_73_5 = a_Cli_parseRunChoiceH_extract_74_12(SF t_0, this);
+    if (match_73_5) {
+      DeclNewSome_F02E43(t_1);
+      Some_F02E43_apply(SF &t_1, a_Cli_RunChoice_Type_Default);
+      Type_assign(result, (&t_1), sizeof(struct Some_F02E43));
+      return;
+    }
+  }
+  if (!match_73_5) {
+    match_73_5 = a_Cli_parseRunChoiceH_extract_75_12(SF t_0, this);
+    if (match_73_5) {
+      DeclNewSome_F02E43(t_2);
+      Some_F02E43_apply(SF &t_2, a_Cli_RunChoice_Type_RoundRobin);
+      Type_assign(result, (&t_2), sizeof(struct Some_F02E43));
+      return;
+    }
+  }
+  if (!match_73_5) {
+    match_73_5 = a_Cli_parseRunChoiceH_extract_76_12(SF t_0, this);
+    if (match_73_5) {
+      DeclNewSome_F02E43(t_3);
+      Some_F02E43_apply(SF &t_3, a_Cli_RunChoice_Type_Static);
+      Type_assign(result, (&t_3), sizeof(struct Some_F02E43));
+      return;
+    }
+  }
+  if (!match_73_5) {
+    match_73_5 = a_Cli_parseRunChoiceH_extract_77_12(SF t_0, this);
+    if (match_73_5) {
+      DeclNewSome_F02E43(t_4);
+      Some_F02E43_apply(SF &t_4, a_Cli_RunChoice_Type_Legacy);
+      Type_assign(result, (&t_4), sizeof(struct Some_F02E43));
+      return;
+    }
+  }
+  if (!match_73_5) {
+    String s_78_12;
+    match_73_5 = a_Cli_parseRunChoiceH_extract_78_12(SF t_0, this, &s_78_12);
+    if (match_73_5) {
+
+      #ifndef SIREUM_NO_PRINT
+
+      sfUpdateLoc(79);
+      {
+        DeclNewString(t_5);
+        String_string_(SF (String) &t_5, string("Expecting one of the following: { default, roundRobin, static, legacy }, but found \'"));
+        String_string_(SF (String) &t_5, s_78_12);
+        String_string_(SF (String) &t_5, string("\'."));
+        String_cprint(((String) &t_5), F);
+        cprintln(F);
+        cflush(F);
+      }
+
+      #endif
+      DeclNewNone_7462FA(t_6);
+      None_7462FA_apply(SF &t_6);
+      Type_assign(result, (&t_6), sizeof(struct None_7462FA));
+      return;
+    }
+  }
+  sfAssert(match_73_5, "Error when pattern matching.");
+  exit(-1);
+}

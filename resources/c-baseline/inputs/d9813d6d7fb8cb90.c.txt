@@ -1,0 +1,46 @@
+#include <all.h>
+
+#include <lib.h>
+
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I_range(a_Arrays_Array_of_Integers_I n);
+
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I__plus(a_Arrays_Array_of_Integers_I n);
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I__minus(a_Arrays_Array_of_Integers_I n);
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I__add(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I__sub(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I__mul(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I__div(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I__rem(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__eq(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__ne(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__equiv(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__inequiv(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__lt(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__le(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__gt(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+B a_Arrays_Array_of_Integers_I__ge(a_Arrays_Array_of_Integers_I n1, a_Arrays_Array_of_Integers_I n2);
+
+Z a_Arrays_Array_of_Integers_I_toZ_(STACK_FRAME a_Arrays_Array_of_Integers_I this) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers.I", "toZ", 0);
+  #ifdef SIREUM_RANGE_CHECK
+  intmax_t min = Z_Min;
+  intmax_t max = Z_Max;
+  intmax_t n = this;
+  sfAssert(min <= n && n <= max, "a_Arrays_Array_of_Integers_I.toZ range check failed");
+  #endif
+  return (Z) this;
+}
+a_Arrays_Array_of_Integers_I a_Arrays_Array_of_Integers_I_fromZ(STACK_FRAME Z n) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers.I", "fromZ", 0);
+  return (a_Arrays_Array_of_Integers_I) n;
+}
+
+void a_Arrays_Array_of_Integers_I_string_(STACK_FRAME String result, a_Arrays_Array_of_Integers_I this) {
+  DeclNewStackFrame(caller, "Array_of_Integers.scala", "a.Arrays.Array_of_Integers.I", "string", 0);
+  int nSize = snprintf(NULL, 0, a_Arrays_Array_of_Integers_I_F, this);
+  Z size = result->size;
+  Z newSize = size + nSize;
+  sfAssert(newSize <= MaxString, "Insufficient maximum for String characters.");
+  snprintf(&(result->value[result->size]), nSize + 1, a_Arrays_Array_of_Integers_I_F, this);
+  result->size = newSize;
+}

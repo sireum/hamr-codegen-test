@@ -1,0 +1,5 @@
+#include <all.h>
+
+Unit a_TranspilerToucher_touch(STACK_FRAME_ONLY) {
+  DeclNewStackFrame(caller, "TranspilerToucher.scala", "a.TranspilerToucher", "touch", 0);
+}

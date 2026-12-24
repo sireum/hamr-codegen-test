@@ -1,0 +1,104 @@
+#include <all.h>
+
+void Some_4DAD13_get_(STACK_FRAME a_Arrays_Producer_Initialization_Api result, Some_4DAD13 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  a_Arrays_Producer_Initialization_Api _r_;
+  _r_ = (a_Arrays_Producer_Initialization_Api) Some_4DAD13_value_(this);
+  Type_assign(result, _r_, sizeof(struct a_Arrays_Producer_Initialization_Api));
+  return;
+}
+
+void Some_C58BF6_get_(STACK_FRAME a_Arrays_Producer_Operational_Api result, Some_C58BF6 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  a_Arrays_Producer_Operational_Api _r_;
+  _r_ = (a_Arrays_Producer_Operational_Api) Some_C58BF6_value_(this);
+  Type_assign(result, _r_, sizeof(struct a_Arrays_Producer_Operational_Api));
+  return;
+}
+
+void Some_6889A5_get_(STACK_FRAME a_Arrays_Consumer_Initialization_Api result, Some_6889A5 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  a_Arrays_Consumer_Initialization_Api _r_;
+  _r_ = (a_Arrays_Consumer_Initialization_Api) Some_6889A5_value_(this);
+  Type_assign(result, _r_, sizeof(struct a_Arrays_Consumer_Initialization_Api));
+  return;
+}
+
+void Some_4DD8B7_get_(STACK_FRAME a_Arrays_Consumer_Operational_Api result, Some_4DD8B7 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  a_Arrays_Consumer_Operational_Api _r_;
+  _r_ = (a_Arrays_Consumer_Operational_Api) Some_4DD8B7_value_(this);
+  Type_assign(result, _r_, sizeof(struct a_Arrays_Consumer_Operational_Api));
+  return;
+}
+
+B Some_482E57_nonEmpty_(STACK_FRAME Some_482E57 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "nonEmpty", 0);
+
+  sfUpdateLoc(198);
+  B _r_;
+  {
+    _r_ = T;
+  }
+  return _r_;
+}
+
+void Some_482E57_get_(STACK_FRAME art_Bridge result, Some_482E57 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  art_Bridge _r_;
+  _r_ = (art_Bridge) Some_482E57_value_(this);
+  Type_assign(result, _r_, sizeof(union art_Bridge));
+  return;
+}
+
+void Some_24B656_get_(STACK_FRAME art_ArtSlangMessage result, Some_24B656 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  art_ArtSlangMessage _r_;
+  _r_ = (art_ArtSlangMessage) Some_24B656_value_(this);
+  Type_assign(result, _r_, sizeof(struct art_ArtSlangMessage));
+  return;
+}
+
+art_Art_BridgeId Some_9D1CD4_get_(STACK_FRAME Some_9D1CD4 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  art_Art_BridgeId _r_;
+  {
+    _r_ = Some_9D1CD4_value_(this);
+  }
+  return _r_;
+}
+
+B Some_24B656_nonEmpty_(STACK_FRAME Some_24B656 this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "nonEmpty", 0);
+
+  sfUpdateLoc(198);
+  B _r_;
+  {
+    _r_ = T;
+  }
+  return _r_;
+}
+
+void Some_3E197E_get_(STACK_FRAME art_UPort result, Some_3E197E this) {
+  DeclNewStackFrame(caller, "Option.scala", "org.sireum.Some", "get", 0);
+
+  sfUpdateLoc(230);
+  art_UPort _r_;
+  _r_ = (art_UPort) Some_3E197E_value_(this);
+  Type_assign(result, _r_, sizeof(union art_UPort));
+  return;
+}

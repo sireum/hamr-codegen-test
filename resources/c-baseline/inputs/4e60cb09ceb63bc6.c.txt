@@ -1,0 +1,35 @@
+#include <all.h>
+
+// a.Cli.HelpOption
+
+B a_Cli_HelpOption__eq(a_Cli_HelpOption this, a_Cli_HelpOption other) {
+  return T;
+}
+
+B a_Cli_HelpOption__equiv(a_Cli_HelpOption this, a_Cli_HelpOption other) {
+  return T;
+}
+
+B a_Cli_HelpOption__ne(a_Cli_HelpOption this, a_Cli_HelpOption other);
+B a_Cli_HelpOption__inequiv(a_Cli_HelpOption this, a_Cli_HelpOption other);
+
+void a_Cli_HelpOption_string_(STACK_FRAME String result, a_Cli_HelpOption this) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli.HelpOption", "string", 0);
+  String_string_(SF result, string("HelpOption("));
+  String_string_(SF result, string(")"));
+}
+
+void a_Cli_HelpOption_cprint(a_Cli_HelpOption this, B isOut) {
+  #ifndef SIREUM_NO_PRINT
+  void *sf = NULL;
+  String_cprint(string("HelpOption("), isOut);
+  String_cprint(string(")"), isOut);
+  #endif
+}
+
+B a_Cli_HelpOption__is(STACK_FRAME void* this);
+a_Cli_HelpOption a_Cli_HelpOption__as(STACK_FRAME void *this);
+
+void a_Cli_HelpOption_apply(STACK_FRAME a_Cli_HelpOption this) {
+  DeclNewStackFrame(caller, "Demo.scala", "a.Cli.HelpOption", "apply", 0);
+}
