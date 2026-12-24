@@ -263,6 +263,14 @@ class DataParserCorpusTest extends TestSuite {
       val paths = ti.keys.elements.map(k => k.path.elements.map(p => "\"" + p.value.replace("\"", "\\\"") + "\"").mkString(".")).toVector
       lat(s"toml value(path) (${bigToml.label}, ${ti.keys.size} keys)", k => ti.value(String(paths(k % paths.size))))
       lat("toml cargoDependencies", _ => ti.cargoDependencies)
+      // (ROS 2 interfaces, Codex p6d #8: `field(name)` through its index, on the largest corpus interface and the
+      // generated one)
+      for (ri <- Seq(ins.filter(_.fmt == "ros").maxBy(_.text.length), gen.filter(_.fmt == "ros").head)) {
+        val rk = if (ri.mode == "Service") RosInterfaceKind.Service else if (ri.mode == "Action") RosInterfaceKind.Action else RosInterfaceKind.Message
+        val rx = RosInterface.parse(SourceText.create(None(), String(ri.text)), rk, Reporter.create)
+        val fns = rx.entries.elements.filter(!_.isConstant.value).map(_.name).distinct.toVector
+        lat(s"ros field(name) (${ri.label}, ${rx.entries.size} entries)", k => rx.field(fns(k % fns.size)))
+      }
       // the old MSD reader against the robust one, on the corpus descriptions the old one reads
       val msds = ins.filter(i => i.fmt == "xml" && i.corpus != "bundles" && i.text.contains("<system")).map(i => testRoot / i.label)
       def oldMsd(f: Os.Path): Unit = try { org.sireum.hamr.codegen.microkit.plugins.reporting.MSDParser.parse(f, f.up, Reporter.create) } catch { case _: Throwable => }
