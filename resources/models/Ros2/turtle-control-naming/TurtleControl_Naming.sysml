@@ -73,7 +73,6 @@
 
 package TurtleControl_Naming {
     private import HAMR_AADL_Preview::*;
-    private import HAMR::*;
 
     part def TurtleControlSystem :> System {
         part proc : TurtleControlProcess;
@@ -130,7 +129,7 @@ package TurtleControl_Naming {
     // the usage sites above -- the definitions themselves stay
     // deployment-neutral.
     part def Encoder :> Thread {
-        port mode      : DataPort      { in  :>> type : OperatingMode; }
+        port mode      : DataPort      { in  :>> type : Data_OperatingMode; }
         port speed     : EventDataPort { out :>> type : WheelSpeed; }
         out port overspeed : EventPort;
 
@@ -154,7 +153,7 @@ package TurtleControl_Naming {
         port pose      : DataPort      { in  :>> type : turtlesim::Pose; }
 
         port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
-        port mode   : DataPort { out :>> type : OperatingMode; }
+        port mode   : DataPort { out :>> type : Data_OperatingMode; }
 
         // How an arrival is buffered is a property of the receiving end, so nothing
         // about it is declared here
@@ -167,11 +166,11 @@ package TurtleControl_Naming {
 
     // Data Types
     part def WheelSpeed :> Data {
-        part rpm : Base_Types::Float_32;
+        part rpm : HAMR_Base_Types::Float_32;
     }
 
     part def TrimCommand :> Data {
-        part deltaRpm : Base_Types::Float_32;
+        part deltaRpm : HAMR_Base_Types::Float_32;
     }
 
     enum def OperatingMode {
@@ -179,4 +178,5 @@ package TurtleControl_Naming {
         enum Run;
         enum Fault;
     }
+    part def Data_OperatingMode :> AADL::Data { :> value : OperatingMode; }
 }

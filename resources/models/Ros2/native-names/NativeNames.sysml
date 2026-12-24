@@ -14,10 +14,9 @@
 
 package NativeNames {
     private import HAMR::*;
-    private import AADL::*;
 
     part def Pose :> Data {
-        part heading : Base_Types::Float_32;
+        part heading : HAMR_Base_Types::Float_32;
     }
 
     part def NamesSystem :> System {

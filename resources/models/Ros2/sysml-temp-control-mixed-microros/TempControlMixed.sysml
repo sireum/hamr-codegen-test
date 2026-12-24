@@ -8,7 +8,7 @@ package TempControlMixed_uRos {
   language "GUMBO" /*{
     library
       functions
-        def inRange(temp: Temperature): Base_Types::Boolean :=
+        def inRange(temp: Temperature): HAMR_Base_Types::Boolean :=
           temp.degrees >= -40.0 [f32] and temp.degrees <= 122.0 [f32];
   }*/
 
@@ -47,7 +47,7 @@ package TempControlMixed_uRos {
 
     language "GUMBO" /*{
       functions
-        def defaultTempDegrees(): Base_Types::Float_32 := 72 [f32];
+        def defaultTempDegrees(): HAMR_Base_Types::Float_32 := 72 [f32];
 
       integration
         guarantee Sensor_Temperature_Range:
@@ -63,9 +63,9 @@ package TempControlMixed_uRos {
     // features
     port currentTemp : DataPort { in :>> type : Temperature; }
     in port tempChanged : EventPort;
-    port fanAck : EventDataPort { in :>> type : FanAck; }
+    port fanAck : EventDataPort { in :>> type : Data_FanAck; }
     port setPoint : EventDataPort { in :>> type : SetPoint; }
-    port fanCmd : EventDataPort { out :>> type : FanCmd; }
+    port fanCmd : EventDataPort { out :>> type : Data_FanCmd; }
 
     attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Sporadic;
     attribute :>> Period = 1000 [ms];
@@ -191,8 +191,8 @@ then send a fan command event with this updated value.":
 
   part def Fan :> Thread {
     // features
-    port fanCmd : EventDataPort { in :>> type : FanCmd; }
-    port fanAck : EventDataPort { out :>> type : FanAck; }
+    port fanCmd : EventDataPort { in :>> type : Data_FanCmd; }
+    port fanAck : EventDataPort { out :>> type : Data_FanAck; }
 
     attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Periodic;
     attribute :>> Period = 1000 [ms];
@@ -210,7 +210,7 @@ then send a fan command event with this updated value.":
   // Data Types
   part def Temperature :> Data {
 
-    part degrees : Base_Types::Float_32;
+    part degrees : HAMR_Base_Types::Float_32;
     attribute unit : TempUnit;
 
     language "GUMBO" /*{
@@ -246,9 +246,11 @@ then send a fan command event with this updated value.":
     enum On;
     enum Off;
   }
+  part def Data_FanCmd :> AADL::Data { :> value : FanCmd; }
     
   enum def FanAck {
     Ok;
     Error;
   }
+  part def Data_FanAck :> AADL::Data { :> value : FanAck; }
 }

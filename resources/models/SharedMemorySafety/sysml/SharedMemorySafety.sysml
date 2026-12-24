@@ -10,29 +10,29 @@ package SharedMemorySafety {
     enum def Mode { Idle; Run; Fault; }
 
     part def Padded_i :> Struct {
-        part a: Base_Types::Integer_8;
-        part b: Base_Types::Integer_32;
-        part flag: Base_Types::Boolean;
+        part a: HAMR_Base_Types::Integer_8;
+        part b: HAMR_Base_Types::Integer_32;
+        part flag: HAMR_Base_Types::Boolean;
         attribute mode: Mode;
     }
 
     // F3: 4400 bytes.  A queue of one (8 + 2 * 4400 bytes) outgrows the 4 KiB region it used
     // to get from one element's size.
     part def BigArray :> Array {
-        part :>> Base_Type : Base_Types::Integer_32;
+        part :>> Base_Type : HAMR_Base_Types::Integer_32;
         attribute :>> Dimensions = 1100;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
 
     // F3: a record declares no size, so its region used to be 4 KiB whatever it held.
     part def Payload :> Array {
-        part :>> Base_Type : Base_Types::Unsigned_8;
+        part :>> Base_Type : HAMR_Base_Types::Unsigned_8;
         attribute :>> Dimensions = 5000;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
 
     part def BigRec_i :> Struct {
-        part header: Base_Types::Integer_32;
+        part header: HAMR_Base_Types::Integer_32;
         part payload: Payload;
     }
 
@@ -45,15 +45,15 @@ package SharedMemorySafety {
         port big: DataPort { out :>> type : BigArray; }
         port rec: DataPort { out :>> type : BigRec_i; }
         port padded: EventDataPort { out :>> type : Padded_i; }
-        port label: EventDataPort { out :>> type : Base_Types::String; }
-        port initial: EventDataPort { out :>> type : Base_Types::Character; }
+        port label: EventDataPort { out :>> type : HAMR_Base_Types::String; }
+        port initial: EventDataPort { out :>> type : HAMR_Base_Types::Character; }
     }
 
     part def producer_p :> Process {
         port big: DataPort { out :>> type : BigArray; }
         port rec: DataPort { out :>> type : BigRec_i; }
         port padded: EventDataPort { out :>> type : Padded_i; }
-        port label: EventDataPort { out :>> type : Base_Types::String; }
+        port label: EventDataPort { out :>> type : HAMR_Base_Types::String; }
 
         part producer: producer_t;
 
@@ -77,7 +77,7 @@ package SharedMemorySafety {
             in :>> type : Padded_i;
             attribute :>> Queue_Size = 2;
         }
-        port label: EventDataPort { in :>> type : Base_Types::String; }
+        port label: EventDataPort { in :>> type : HAMR_Base_Types::String; }
     }
 
     part def consumer_p :> Process {
@@ -87,7 +87,7 @@ package SharedMemorySafety {
             in :>> type : Padded_i;
             attribute :>> Queue_Size = 2;
         }
-        port label: EventDataPort { in :>> type : Base_Types::String; }
+        port label: EventDataPort { in :>> type : HAMR_Base_Types::String; }
 
         part consumer: consumer_t;
 

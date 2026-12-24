@@ -35,7 +35,7 @@ protected:
     #define LOG_ERROR(...) RCLCPP_ERROR(this->get_logger(), __VA_ARGS__)
 
     void put_result(periodic_events_cpp_pkg_interfaces::msg::Integer32 msg);
-    void put_done();
+    void put_finished();
 
     periodic_events_cpp_pkg_interfaces::msg::Integer32 get_level();
 
@@ -81,11 +81,11 @@ private:
 
     std::queue<MsgType> infrastructureOut_result;
     std::queue<MsgType> applicationOut_result;
-    std::queue<MsgType> infrastructureOut_done;
-    std::queue<MsgType> applicationOut_done;
+    std::queue<MsgType> infrastructureOut_finished;
+    std::queue<MsgType> applicationOut_finished;
 
     void sendOut_result(MsgType msg);
-    void sendOut_done(MsgType msg);
+    void sendOut_finished(MsgType msg);
 
     //=================================================
     //  C o m m u n i c a t i o n
@@ -95,7 +95,7 @@ private:
     rclcpp::Subscription<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_level_subscription_;
 
     rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_result_publisher_;
-    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_done_publisher_;
+    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_finished_publisher_;
 
     // Used for thread locking
     // Guards the port queues.  Never held across the compute entry point -- user code

@@ -26,7 +26,6 @@
 
 package PlatformProvidedRemapTopology {
     private import HAMR_AADL_Preview::*;
-    private import HAMR::*;
 
     part def TopologySystem :> System {
         part proc   : TopologyProcess;

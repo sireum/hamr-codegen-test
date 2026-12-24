@@ -39,9 +39,9 @@ class proc_ssink_base(Node):
             'proc_ssink_result',
             1)
 
-        self.done_publisher_ = self.create_publisher(
+        self.finished_publisher_ = self.create_publisher(
             Empty,
-            'proc_ssink_done',
+            'proc_ssink_finished',
             1)
 
         self.level_msg_holder = None
@@ -71,9 +71,9 @@ class proc_ssink_base(Node):
     def put_result(self, msg):
         self.result_publisher_.publish(msg)
 
-    def put_done(self):
+    def put_finished(self):
         msg = Empty()
-        self.done_publisher_.publish(msg)
+        self.finished_publisher_.publish(msg)
 
     # =================================================
     #  C o m p u t e    E n t r y    P o i n t

@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/PlatformProvidedFieldRejected.sysml"
             },
-            "beginLine" : 27,
+            "beginLine" : 26,
             "beginColumn" : 4,
-            "endLine" : 29,
+            "endLine" : 28,
             "endColumn" : 4,
-            "offset" : 899,
+            "offset" : 871,
             "length" : 73
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/PlatformProvidedFieldRejected.sysml"
                 },
-                "beginLine" : 28,
+                "beginLine" : 27,
                 "beginColumn" : 8,
-                "endLine" : 28,
+                "endLine" : 27,
                 "endColumn" : 33,
-                "offset" : 941,
+                "offset" : 913,
                 "length" : 25
               }
             }
@@ -86,11 +86,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedFieldRejected.sysml"
                     },
-                    "beginLine" : 32,
+                    "beginLine" : 31,
                     "beginColumn" : 8,
-                    "endLine" : 32,
+                    "endLine" : 31,
                     "endColumn" : 28,
-                    "offset" : 1023,
+                    "offset" : 995,
                     "length" : 20
                   }
                 }
@@ -120,11 +120,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 44,
+                        "beginLine" : 43,
                         "beginColumn" : 8,
-                        "endLine" : 44,
+                        "endLine" : 43,
                         "endColumn" : 56,
-                        "offset" : 1323,
+                        "offset" : 1300,
                         "length" : 48
                       }
                     }
@@ -158,11 +158,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedFieldRejected.sysml"
                             },
-                            "beginLine" : 44,
+                            "beginLine" : 43,
                             "beginColumn" : 8,
-                            "endLine" : 44,
+                            "endLine" : 43,
                             "endColumn" : 56,
-                            "offset" : 1323,
+                            "offset" : 1300,
                             "length" : 48
                           }
                         }
@@ -203,11 +203,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 46,
+                        "beginLine" : 45,
                         "beginColumn" : 8,
-                        "endLine" : 46,
+                        "endLine" : 45,
                         "endColumn" : 50,
-                        "offset" : 1382,
+                        "offset" : 1359,
                         "length" : 42
                       }
                     }
@@ -234,11 +234,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 46,
                         "beginColumn" : 8,
-                        "endLine" : 47,
+                        "endLine" : 46,
                         "endColumn" : 40,
-                        "offset" : 1434,
+                        "offset" : 1411,
                         "length" : 32
                       }
                     }
@@ -278,11 +278,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedFieldRejected.sysml"
                     },
-                    "beginLine" : 33,
+                    "beginLine" : 32,
                     "beginColumn" : 8,
-                    "endLine" : 33,
+                    "endLine" : 32,
                     "endColumn" : 26,
-                    "offset" : 1053,
+                    "offset" : 1025,
                     "length" : 18
                   }
                 }
@@ -312,11 +312,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 51,
+                        "beginLine" : 50,
                         "beginColumn" : 8,
-                        "endLine" : 51,
+                        "endLine" : 50,
                         "endColumn" : 55,
-                        "offset" : 1513,
+                        "offset" : 1490,
                         "length" : 47
                       }
                     }
@@ -350,11 +350,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedFieldRejected.sysml"
                             },
-                            "beginLine" : 51,
+                            "beginLine" : 50,
                             "beginColumn" : 8,
-                            "endLine" : 51,
+                            "endLine" : 50,
                             "endColumn" : 55,
-                            "offset" : 1513,
+                            "offset" : 1490,
                             "length" : 47
                           }
                         }
@@ -395,11 +395,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 53,
+                        "beginLine" : 52,
                         "beginColumn" : 8,
-                        "endLine" : 53,
+                        "endLine" : 52,
                         "endColumn" : 50,
-                        "offset" : 1571,
+                        "offset" : 1548,
                         "length" : 42
                       }
                     }
@@ -426,11 +426,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 54,
+                        "beginLine" : 53,
                         "beginColumn" : 8,
-                        "endLine" : 54,
+                        "endLine" : 53,
                         "endColumn" : 40,
-                        "offset" : 1623,
+                        "offset" : 1600,
                         "length" : 32
                       }
                     }
@@ -472,11 +472,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedFieldRejected.sysml"
                     },
-                    "beginLine" : 35,
+                    "beginLine" : 34,
                     "beginColumn" : 8,
-                    "endLine" : 35,
+                    "endLine" : 34,
                     "endColumn" : 80,
-                    "offset" : 1082,
+                    "offset" : 1054,
                     "length" : 72
                   }
                 }
@@ -495,11 +495,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 35,
+                        "beginLine" : 34,
                         "beginColumn" : 52,
-                        "endLine" : 35,
+                        "endLine" : 34,
                         "endColumn" : 57,
-                        "offset" : 1126,
+                        "offset" : 1098,
                         "length" : 6
                       }
                     }
@@ -517,11 +517,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedFieldRejected.sysml"
                           },
-                          "beginLine" : 35,
+                          "beginLine" : 34,
                           "beginColumn" : 52,
-                          "endLine" : 35,
+                          "endLine" : 34,
                           "endColumn" : 57,
-                          "offset" : 1126,
+                          "offset" : 1098,
                           "length" : 6
                         }
                       }
@@ -550,11 +550,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 35,
+                        "beginLine" : 34,
                         "beginColumn" : 69,
-                        "endLine" : 35,
+                        "endLine" : 34,
                         "endColumn" : 72,
-                        "offset" : 1143,
+                        "offset" : 1115,
                         "length" : 4
                       }
                     }
@@ -572,11 +572,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedFieldRejected.sysml"
                           },
-                          "beginLine" : 35,
+                          "beginLine" : 34,
                           "beginColumn" : 69,
-                          "endLine" : 35,
+                          "endLine" : 34,
                           "endColumn" : 72,
-                          "offset" : 1143,
+                          "offset" : 1115,
                           "length" : 4
                         }
                       }
@@ -626,11 +626,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedFieldRejected.sysml"
                       },
-                      "beginLine" : 35,
+                      "beginLine" : 34,
                       "beginColumn" : 52,
-                      "endLine" : 35,
+                      "endLine" : 34,
                       "endColumn" : 57,
-                      "offset" : 1126,
+                      "offset" : 1098,
                       "length" : 6
                     }
                   }
@@ -648,11 +648,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 35,
+                        "beginLine" : 34,
                         "beginColumn" : 52,
-                        "endLine" : 35,
+                        "endLine" : 34,
                         "endColumn" : 57,
-                        "offset" : 1126,
+                        "offset" : 1098,
                         "length" : 6
                       }
                     }
@@ -679,11 +679,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedFieldRejected.sysml"
                       },
-                      "beginLine" : 35,
+                      "beginLine" : 34,
                       "beginColumn" : 69,
-                      "endLine" : 35,
+                      "endLine" : 34,
                       "endColumn" : 72,
-                      "offset" : 1143,
+                      "offset" : 1115,
                       "length" : 4
                     }
                   }
@@ -701,11 +701,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 35,
+                        "beginLine" : 34,
                         "beginColumn" : 69,
-                        "endLine" : 35,
+                        "endLine" : 34,
                         "endColumn" : 72,
-                        "offset" : 1143,
+                        "offset" : 1115,
                         "length" : 4
                       }
                     }
@@ -737,11 +737,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 35,
+                        "beginLine" : 34,
                         "beginColumn" : 8,
-                        "endLine" : 35,
+                        "endLine" : 34,
                         "endColumn" : 80,
-                        "offset" : 1082,
+                        "offset" : 1054,
                         "length" : 72
                       }
                     }
@@ -757,11 +757,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedFieldRejected.sysml"
                         },
-                        "beginLine" : 28,
+                        "beginLine" : 27,
                         "beginColumn" : 8,
-                        "endLine" : 28,
+                        "endLine" : 27,
                         "endColumn" : 33,
-                        "offset" : 941,
+                        "offset" : 913,
                         "length" : 25
                       }
                     }
@@ -897,12 +897,12 @@
               "type" : "Some",
               "value" : "\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 20,
-            "beginColumn" : 2,
-            "endLine" : 22,
-            "endColumn" : 2,
-            "offset" : 388,
-            "length" : 68
+            "beginLine" : 25,
+            "beginColumn" : 4,
+            "endLine" : 27,
+            "endColumn" : 4,
+            "offset" : 504,
+            "length" : 75
           }
         }
       },
@@ -948,12 +948,12 @@
               "type" : "Some",
               "value" : "\/PlatformProvidedFieldRejected.sysml"
             },
-            "beginLine" : 38,
+            "beginLine" : 37,
             "beginColumn" : 4,
-            "endLine" : 41,
+            "endLine" : 40,
             "endColumn" : 4,
-            "offset" : 1167,
-            "length" : 113
+            "offset" : 1139,
+            "length" : 118
           }
         }
       },
@@ -984,11 +984,11 @@
                   "type" : "Some",
                   "value" : "\/PlatformProvidedFieldRejected.sysml"
                 },
-                "beginLine" : 39,
+                "beginLine" : 38,
                 "beginColumn" : 8,
-                "endLine" : 39,
+                "endLine" : 38,
                 "endColumn" : 38,
-                "offset" : 1201,
+                "offset" : 1173,
                 "length" : 30
               }
             }
@@ -1066,12 +1066,12 @@
                   "type" : "Some",
                   "value" : "\/PlatformProvidedFieldRejected.sysml"
                 },
-                "beginLine" : 40,
+                "beginLine" : 39,
                 "beginColumn" : 8,
-                "endLine" : 40,
-                "endColumn" : 41,
-                "offset" : 1241,
-                "length" : 33
+                "endLine" : 39,
+                "endColumn" : 46,
+                "offset" : 1213,
+                "length" : 38
               }
             }
           },

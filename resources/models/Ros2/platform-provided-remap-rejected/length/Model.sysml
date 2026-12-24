@@ -18,7 +18,6 @@ package std_msgs {
 
 package stock {
     private import HAMR_AADL_Preview::*;
-    private import HAMR::*;
 
     part def stock_node :> Thread {
         attribute :>> Component_Provenance = Provenances::Platform_Provided;
@@ -38,7 +37,6 @@ package stock {
 
 package Remap_length {
     private import HAMR_AADL_Preview::*;
-    private import HAMR::*;
 
     part def RemapSystem :> System {
         part proc : RemapProcess;

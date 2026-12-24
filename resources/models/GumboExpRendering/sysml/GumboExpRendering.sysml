@@ -8,7 +8,7 @@ package GumboExpRendering {
     private import HAMR::*;
 
     part def Bytes :> Array {
-        part :>> Base_Type : Base_Types::Unsigned_8;
+        part :>> Base_Type : HAMR_Base_Types::Unsigned_8;
         attribute :>> Dimensions = 8;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
         attribute :>> Data_Size = 8[byte];
@@ -73,27 +73,27 @@ package ExpLib {
 
         functions
             // non-short-circuit | over a short-circuit `and`: Rust's | binds tighter than &&
-            def orOverCondAnd(a: Base_Types::Boolean, b: Base_Types::Boolean, c: Base_Types::Boolean): Base_Types::Boolean :=
+            def orOverCondAnd(a: HAMR_Base_Types::Boolean, b: HAMR_Base_Types::Boolean, c: HAMR_Base_Types::Boolean): HAMR_Base_Types::Boolean :=
                 (a and b) | c;
 
             // exists whose body is a disjunction
-            def existsOr(v: GumboExpRendering::Bytes): Base_Types::Boolean :=
+            def existsOr(v: GumboExpRendering::Bytes): HAMR_Base_Types::Boolean :=
                 (0 .. 3) -> exists {in i; v#(i) == 1 [u8] | v#(i) == 2 [u8]};
 
             // exists whose body is an implication
-            def existsImplies(v: GumboExpRendering::Bytes): Base_Types::Boolean :=
+            def existsImplies(v: GumboExpRendering::Bytes): HAMR_Base_Types::Boolean :=
                 (0 .. 3) -> exists {in i; v#(i) == 1 [u8] implies v#(i + 1) == 2 [u8]};
 
             // forall as the left operand of an implication
-            def forallLeftOfImplies(v: GumboExpRendering::Bytes, b: Base_Types::Boolean): Base_Types::Boolean :=
+            def forallLeftOfImplies(v: GumboExpRendering::Bytes, b: HAMR_Base_Types::Boolean): HAMR_Base_Types::Boolean :=
                 ((0 .. 3) -> forAll {in i; v#(i) == 0 [u8]}) implies b;
 
             // forall as the left operand of a disjunction
-            def forallLeftOfOr(v: GumboExpRendering::Bytes, b: Base_Types::Boolean): Base_Types::Boolean :=
+            def forallLeftOfOr(v: GumboExpRendering::Bytes, b: HAMR_Base_Types::Boolean): HAMR_Base_Types::Boolean :=
                 ((0 .. 3) -> forAll {in i; v#(i) == 0 [u8]}) | b;
 
             // two quantifiers in one expression: each needs its own trigger
-            def twoQuantifiers(v: GumboExpRendering::Bytes): Base_Types::Boolean :=
+            def twoQuantifiers(v: GumboExpRendering::Bytes): HAMR_Base_Types::Boolean :=
                 ((0 .. 3) -> forAll {in i; v#(i) == 0 [u8]}) &
                 ((0 .. 3) -> exists {in j; v#(j + 4) == 1 [u8]});
     }*/

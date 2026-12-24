@@ -27,8 +27,8 @@ proc_ssink_base::proc_ssink_base() : Node("proc_ssink")
         "proc_ssink_result",
         1);
 
-    proc_ssink_done_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
-        "proc_ssink_done",
+    proc_ssink_finished_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
+        "proc_ssink_finished",
         1);
 
 }
@@ -64,10 +64,10 @@ void proc_ssink_base::put_result(periodic_events_cpp_pkg_interfaces::msg::Intege
     proc_ssink_result_publisher_->publish(msg);
 }
 
-void proc_ssink_base::put_done()
+void proc_ssink_base::put_finished()
 {
     periodic_events_cpp_pkg_interfaces::msg::Empty msg = periodic_events_cpp_pkg_interfaces::msg::Empty();
 
-    proc_ssink_done_publisher_->publish(msg);
+    proc_ssink_finished_publisher_->publish(msg);
 }
 

@@ -6,7 +6,7 @@ package Foreign {
     library
       functions
         // arithmetic: machine and mathematical integers disagree at i32::MAX
-        def f(x: Base_Types::Integer_32): Base_Types::Boolean := x + 1[s32] > x;
+        def f(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := x + 1[s32] > x;
   }*/
 }
 package Local {
@@ -14,12 +14,12 @@ package Local {
     library
       functions
         // qualifies: no arithmetic, no call
-        def f(x: Base_Types::Integer_32): Base_Types::Boolean := true;
+        def f(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := true;
         // calls Foreign's f, not Local's: must not qualify
-        def callForeign(x: Base_Types::Integer_32): Base_Types::Boolean := Foreign::GUMBO__Library::f(x);
+        def callForeign(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := Foreign::GUMBO__Library::f(x);
         // calls Local's own f: qualifies
-        def callLocal(x: Base_Types::Integer_32): Base_Types::Boolean := f(x);
+        def callLocal(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := f(x);
         // parameters named res and res_: the result must be named neither
-        def resultNames(res: Base_Types::Integer_32, res_: Base_Types::Integer_32): Base_Types::Boolean := true;
+        def resultNames(res: HAMR_Base_Types::Integer_32, res_: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := true;
   }*/
 }

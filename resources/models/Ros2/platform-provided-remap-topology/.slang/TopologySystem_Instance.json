@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/PlatformProvidedRemapTopology.sysml"
             },
-            "beginLine" : 31,
+            "beginLine" : 30,
             "beginColumn" : 4,
-            "endLine" : 34,
+            "endLine" : 33,
             "endColumn" : 4,
-            "offset" : 1329,
+            "offset" : 1301,
             "length" : 115
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/PlatformProvidedRemapTopology.sysml"
                 },
-                "beginLine" : 32,
+                "beginLine" : 31,
                 "beginColumn" : 8,
-                "endLine" : 32,
+                "endLine" : 31,
                 "endColumn" : 37,
-                "offset" : 1373,
+                "offset" : 1345,
                 "length" : 29
               }
             }
@@ -86,11 +86,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 37,
+                    "beginLine" : 36,
                     "beginColumn" : 8,
-                    "endLine" : 47,
+                    "endLine" : 46,
                     "endColumn" : 8,
-                    "offset" : 1497,
+                    "offset" : 1469,
                     "length" : 323
                   }
                 }
@@ -120,11 +120,11 @@
                           "type" : "Some",
                           "value" : "\/Turtlesim.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 8,
-                        "endLine" : 36,
+                        "endLine" : 35,
                         "endColumn" : 8,
-                        "offset" : 1224,
+                        "offset" : 1221,
                         "length" : 140
                       }
                     }
@@ -158,11 +158,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 33,
+                            "beginLine" : 32,
                             "beginColumn" : 8,
-                            "endLine" : 36,
+                            "endLine" : 35,
                             "endColumn" : 8,
-                            "offset" : 1224,
+                            "offset" : 1221,
                             "length" : 140
                           }
                         }
@@ -192,11 +192,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 35,
+                            "beginLine" : 34,
                             "beginColumn" : 12,
-                            "endLine" : 35,
+                            "endLine" : 34,
                             "endColumn" : 57,
-                            "offset" : 1309,
+                            "offset" : 1306,
                             "length" : 45
                           }
                         }
@@ -226,11 +226,11 @@
                           "type" : "Some",
                           "value" : "\/Turtlesim.sysml"
                         },
-                        "beginLine" : 38,
+                        "beginLine" : 37,
                         "beginColumn" : 8,
-                        "endLine" : 41,
+                        "endLine" : 40,
                         "endColumn" : 8,
-                        "offset" : 1375,
+                        "offset" : 1372,
                         "length" : 120
                       }
                     }
@@ -264,11 +264,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 38,
+                            "beginLine" : 37,
                             "beginColumn" : 8,
-                            "endLine" : 41,
+                            "endLine" : 40,
                             "endColumn" : 8,
-                            "offset" : 1375,
+                            "offset" : 1372,
                             "length" : 120
                           }
                         }
@@ -298,11 +298,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 40,
+                            "beginLine" : 39,
                             "beginColumn" : 12,
-                            "endLine" : 40,
+                            "endLine" : 39,
                             "endColumn" : 54,
-                            "offset" : 1443,
+                            "offset" : 1440,
                             "length" : 42
                           }
                         }
@@ -329,11 +329,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedRemapTopology.sysml"
                             },
-                            "beginLine" : 41,
+                            "beginLine" : 40,
                             "beginColumn" : 16,
-                            "endLine" : 41,
+                            "endLine" : 40,
                             "endColumn" : 53,
-                            "offset" : 1633,
+                            "offset" : 1605,
                             "length" : 37
                           }
                         }
@@ -363,11 +363,11 @@
                           "type" : "Some",
                           "value" : "\/Turtlesim.sysml"
                         },
-                        "beginLine" : 43,
+                        "beginLine" : 42,
                         "beginColumn" : 8,
-                        "endLine" : 46,
+                        "endLine" : 45,
                         "endColumn" : 8,
-                        "offset" : 1506,
+                        "offset" : 1503,
                         "length" : 136
                       }
                     }
@@ -401,11 +401,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 43,
+                            "beginLine" : 42,
                             "beginColumn" : 8,
-                            "endLine" : 46,
+                            "endLine" : 45,
                             "endColumn" : 8,
-                            "offset" : 1506,
+                            "offset" : 1503,
                             "length" : 136
                           }
                         }
@@ -435,11 +435,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 45,
+                            "beginLine" : 44,
                             "beginColumn" : 12,
-                            "endLine" : 45,
+                            "endLine" : 44,
                             "endColumn" : 62,
-                            "offset" : 1582,
+                            "offset" : 1579,
                             "length" : 50
                           }
                         }
@@ -466,11 +466,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedRemapTopology.sysml"
                             },
-                            "beginLine" : 45,
+                            "beginLine" : 44,
                             "beginColumn" : 16,
-                            "endLine" : 45,
+                            "endLine" : 44,
                             "endColumn" : 74,
-                            "offset" : 1738,
+                            "offset" : 1710,
                             "length" : 58
                           }
                         }
@@ -508,11 +508,11 @@
                           "type" : "Some",
                           "value" : "\/Turtlesim.sysml"
                         },
-                        "beginLine" : 29,
+                        "beginLine" : 28,
                         "beginColumn" : 8,
-                        "endLine" : 29,
+                        "endLine" : 28,
                         "endColumn" : 75,
-                        "offset" : 1054,
+                        "offset" : 1051,
                         "length" : 67
                       }
                     }
@@ -539,11 +539,11 @@
                           "type" : "Some",
                           "value" : "\/Turtlesim.sysml"
                         },
-                        "beginLine" : 30,
+                        "beginLine" : 29,
                         "beginColumn" : 8,
-                        "endLine" : 30,
+                        "endLine" : 29,
                         "endColumn" : 50,
-                        "offset" : 1131,
+                        "offset" : 1128,
                         "length" : 42
                       }
                     }
@@ -570,11 +570,11 @@
                           "type" : "Some",
                           "value" : "\/Turtlesim.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 8,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 38,
-                        "offset" : 1183,
+                        "offset" : 1180,
                         "length" : 30
                       }
                     }
@@ -605,11 +605,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 38,
+                        "beginLine" : 37,
                         "beginColumn" : 12,
-                        "endLine" : 38,
+                        "endLine" : 37,
                         "endColumn" : 47,
-                        "offset" : 1551,
+                        "offset" : 1523,
                         "length" : 35
                       }
                     }
@@ -645,11 +645,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 49,
+                    "beginLine" : 48,
                     "beginColumn" : 8,
-                    "endLine" : 51,
+                    "endLine" : 50,
                     "endColumn" : 8,
-                    "offset" : 1831,
+                    "offset" : 1803,
                     "length" : 80
                   }
                 }
@@ -679,11 +679,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 78,
+                        "beginLine" : 77,
                         "beginColumn" : 8,
-                        "endLine" : 78,
+                        "endLine" : 77,
                         "endColumn" : 70,
-                        "offset" : 2760,
+                        "offset" : 2732,
                         "length" : 62
                       }
                     }
@@ -717,11 +717,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedRemapTopology.sysml"
                             },
-                            "beginLine" : 78,
+                            "beginLine" : 77,
                             "beginColumn" : 8,
-                            "endLine" : 78,
+                            "endLine" : 77,
                             "endColumn" : 70,
-                            "offset" : 2760,
+                            "offset" : 2732,
                             "length" : 62
                           }
                         }
@@ -754,11 +754,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 79,
+                        "beginLine" : 78,
                         "beginColumn" : 8,
-                        "endLine" : 79,
+                        "endLine" : 78,
                         "endColumn" : 65,
-                        "offset" : 2832,
+                        "offset" : 2804,
                         "length" : 57
                       }
                     }
@@ -792,11 +792,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedRemapTopology.sysml"
                             },
-                            "beginLine" : 79,
+                            "beginLine" : 78,
                             "beginColumn" : 8,
-                            "endLine" : 79,
+                            "endLine" : 78,
                             "endColumn" : 65,
-                            "offset" : 2832,
+                            "offset" : 2804,
                             "length" : 57
                           }
                         }
@@ -829,11 +829,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 80,
+                        "beginLine" : 79,
                         "beginColumn" : 8,
-                        "endLine" : 80,
+                        "endLine" : 79,
                         "endColumn" : 66,
-                        "offset" : 2899,
+                        "offset" : 2871,
                         "length" : 58
                       }
                     }
@@ -867,11 +867,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedRemapTopology.sysml"
                             },
-                            "beginLine" : 80,
+                            "beginLine" : 79,
                             "beginColumn" : 8,
-                            "endLine" : 80,
+                            "endLine" : 79,
                             "endColumn" : 66,
-                            "offset" : 2899,
+                            "offset" : 2871,
                             "length" : 58
                           }
                         }
@@ -912,11 +912,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 84,
+                        "beginLine" : 83,
                         "beginColumn" : 8,
-                        "endLine" : 84,
+                        "endLine" : 83,
                         "endColumn" : 42,
-                        "offset" : 3061,
+                        "offset" : 3033,
                         "length" : 34
                       }
                     }
@@ -943,11 +943,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 82,
+                        "beginLine" : 81,
                         "beginColumn" : 8,
-                        "endLine" : 82,
+                        "endLine" : 81,
                         "endColumn" : 50,
-                        "offset" : 2968,
+                        "offset" : 2940,
                         "length" : 42
                       }
                     }
@@ -974,11 +974,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 83,
+                        "beginLine" : 82,
                         "beginColumn" : 8,
-                        "endLine" : 83,
+                        "endLine" : 82,
                         "endColumn" : 39,
-                        "offset" : 3020,
+                        "offset" : 2992,
                         "length" : 31
                       }
                     }
@@ -1009,11 +1009,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 50,
+                        "beginLine" : 49,
                         "beginColumn" : 12,
-                        "endLine" : 50,
+                        "endLine" : 49,
                         "endColumn" : 49,
-                        "offset" : 1864,
+                        "offset" : 1836,
                         "length" : 37
                       }
                     }
@@ -1049,11 +1049,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 53,
+                    "beginLine" : 52,
                     "beginColumn" : 8,
-                    "endLine" : 55,
+                    "endLine" : 54,
                     "endColumn" : 8,
-                    "offset" : 1922,
+                    "offset" : 1894,
                     "length" : 80
                   }
                 }
@@ -1083,11 +1083,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 88,
+                        "beginLine" : 87,
                         "beginColumn" : 8,
-                        "endLine" : 88,
+                        "endLine" : 87,
                         "endColumn" : 62,
-                        "offset" : 3145,
+                        "offset" : 3117,
                         "length" : 54
                       }
                     }
@@ -1121,11 +1121,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedRemapTopology.sysml"
                             },
-                            "beginLine" : 88,
+                            "beginLine" : 87,
                             "beginColumn" : 8,
-                            "endLine" : 88,
+                            "endLine" : 87,
                             "endColumn" : 62,
-                            "offset" : 3145,
+                            "offset" : 3117,
                             "length" : 54
                           }
                         }
@@ -1166,11 +1166,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 92,
+                        "beginLine" : 91,
                         "beginColumn" : 8,
-                        "endLine" : 92,
+                        "endLine" : 91,
                         "endColumn" : 46,
-                        "offset" : 3303,
+                        "offset" : 3275,
                         "length" : 38
                       }
                     }
@@ -1197,11 +1197,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 90,
+                        "beginLine" : 89,
                         "beginColumn" : 8,
-                        "endLine" : 90,
+                        "endLine" : 89,
                         "endColumn" : 50,
-                        "offset" : 3210,
+                        "offset" : 3182,
                         "length" : 42
                       }
                     }
@@ -1228,11 +1228,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 91,
+                        "beginLine" : 90,
                         "beginColumn" : 8,
-                        "endLine" : 91,
+                        "endLine" : 90,
                         "endColumn" : 39,
-                        "offset" : 3262,
+                        "offset" : 3234,
                         "length" : 31
                       }
                     }
@@ -1263,11 +1263,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 54,
+                        "beginLine" : 53,
                         "beginColumn" : 12,
-                        "endLine" : 54,
+                        "endLine" : 53,
                         "endColumn" : 49,
-                        "offset" : 1955,
+                        "offset" : 1927,
                         "length" : 37
                       }
                     }
@@ -1305,11 +1305,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 57,
+                    "beginLine" : 56,
                     "beginColumn" : 8,
-                    "endLine" : 57,
+                    "endLine" : 56,
                     "endColumn" : 87,
-                    "offset" : 2013,
+                    "offset" : 1985,
                     "length" : 79
                   }
                 }
@@ -1328,11 +1328,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 57,
+                        "beginLine" : 56,
                         "beginColumn" : 55,
-                        "endLine" : 57,
+                        "endLine" : 56,
                         "endColumn" : 60,
-                        "offset" : 2060,
+                        "offset" : 2032,
                         "length" : 6
                       }
                     }
@@ -1350,11 +1350,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 57,
+                          "beginLine" : 56,
                           "beginColumn" : 55,
-                          "endLine" : 57,
+                          "endLine" : 56,
                           "endColumn" : 60,
-                          "offset" : 2060,
+                          "offset" : 2032,
                           "length" : 6
                         }
                       }
@@ -1383,11 +1383,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 57,
+                        "beginLine" : 56,
                         "beginColumn" : 77,
-                        "endLine" : 57,
+                        "endLine" : 56,
                         "endColumn" : 81,
-                        "offset" : 2082,
+                        "offset" : 2054,
                         "length" : 5
                       }
                     }
@@ -1405,11 +1405,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 57,
+                          "beginLine" : 56,
                           "beginColumn" : 77,
-                          "endLine" : 57,
+                          "endLine" : 56,
                           "endColumn" : 81,
-                          "offset" : 2082,
+                          "offset" : 2054,
                           "length" : 5
                         }
                       }
@@ -1448,11 +1448,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 58,
+                    "beginLine" : 57,
                     "beginColumn" : 8,
-                    "endLine" : 58,
+                    "endLine" : 57,
                     "endColumn" : 85,
-                    "offset" : 2102,
+                    "offset" : 2074,
                     "length" : 77
                   }
                 }
@@ -1471,11 +1471,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 58,
+                        "beginLine" : 57,
                         "beginColumn" : 55,
-                        "endLine" : 58,
+                        "endLine" : 57,
                         "endColumn" : 60,
-                        "offset" : 2149,
+                        "offset" : 2121,
                         "length" : 6
                       }
                     }
@@ -1493,11 +1493,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 58,
+                          "beginLine" : 57,
                           "beginColumn" : 55,
-                          "endLine" : 58,
+                          "endLine" : 57,
                           "endColumn" : 60,
-                          "offset" : 2149,
+                          "offset" : 2121,
                           "length" : 6
                         }
                       }
@@ -1526,11 +1526,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 58,
+                        "beginLine" : 57,
                         "beginColumn" : 77,
-                        "endLine" : 58,
+                        "endLine" : 57,
                         "endColumn" : 79,
-                        "offset" : 2171,
+                        "offset" : 2143,
                         "length" : 3
                       }
                     }
@@ -1548,11 +1548,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 58,
+                          "beginLine" : 57,
                           "beginColumn" : 77,
-                          "endLine" : 58,
+                          "endLine" : 57,
                           "endColumn" : 79,
-                          "offset" : 2171,
+                          "offset" : 2143,
                           "length" : 3
                         }
                       }
@@ -1591,11 +1591,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 59,
+                    "beginLine" : 58,
                     "beginColumn" : 8,
-                    "endLine" : 59,
+                    "endLine" : 58,
                     "endColumn" : 88,
-                    "offset" : 2189,
+                    "offset" : 2161,
                     "length" : 80
                   }
                 }
@@ -1614,11 +1614,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 58,
                         "beginColumn" : 55,
-                        "endLine" : 59,
+                        "endLine" : 58,
                         "endColumn" : 60,
-                        "offset" : 2236,
+                        "offset" : 2208,
                         "length" : 6
                       }
                     }
@@ -1636,11 +1636,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 59,
+                          "beginLine" : 58,
                           "beginColumn" : 55,
-                          "endLine" : 59,
+                          "endLine" : 58,
                           "endColumn" : 60,
-                          "offset" : 2236,
+                          "offset" : 2208,
                           "length" : 6
                         }
                       }
@@ -1669,11 +1669,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 58,
                         "beginColumn" : 77,
-                        "endLine" : 59,
+                        "endLine" : 58,
                         "endColumn" : 81,
-                        "offset" : 2258,
+                        "offset" : 2230,
                         "length" : 5
                       }
                     }
@@ -1691,11 +1691,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 59,
+                          "beginLine" : 58,
                           "beginColumn" : 77,
-                          "endLine" : 59,
+                          "endLine" : 58,
                           "endColumn" : 81,
-                          "offset" : 2258,
+                          "offset" : 2230,
                           "length" : 5
                         }
                       }
@@ -1734,11 +1734,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 60,
+                    "beginLine" : 59,
                     "beginColumn" : 8,
-                    "endLine" : 60,
+                    "endLine" : 59,
                     "endColumn" : 90,
-                    "offset" : 2279,
+                    "offset" : 2251,
                     "length" : 82
                   }
                 }
@@ -1757,11 +1757,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 60,
+                        "beginLine" : 59,
                         "beginColumn" : 55,
-                        "endLine" : 60,
+                        "endLine" : 59,
                         "endColumn" : 59,
-                        "offset" : 2326,
+                        "offset" : 2298,
                         "length" : 5
                       }
                     }
@@ -1779,11 +1779,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 60,
+                          "beginLine" : 59,
                           "beginColumn" : 55,
-                          "endLine" : 60,
+                          "endLine" : 59,
                           "endColumn" : 59,
-                          "offset" : 2326,
+                          "offset" : 2298,
                           "length" : 5
                         }
                       }
@@ -1812,11 +1812,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 60,
+                        "beginLine" : 59,
                         "beginColumn" : 77,
-                        "endLine" : 60,
+                        "endLine" : 59,
                         "endColumn" : 82,
-                        "offset" : 2348,
+                        "offset" : 2320,
                         "length" : 6
                       }
                     }
@@ -1834,11 +1834,11 @@
                             "type" : "Some",
                             "value" : "\/PlatformProvidedRemapTopology.sysml"
                           },
-                          "beginLine" : 60,
+                          "beginLine" : 59,
                           "beginColumn" : 77,
-                          "endLine" : 60,
+                          "endLine" : 59,
                           "endColumn" : 82,
-                          "offset" : 2348,
+                          "offset" : 2320,
                           "length" : 6
                         }
                       }
@@ -1888,11 +1888,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 57,
+                      "beginLine" : 56,
                       "beginColumn" : 55,
-                      "endLine" : 57,
+                      "endLine" : 56,
                       "endColumn" : 60,
-                      "offset" : 2060,
+                      "offset" : 2032,
                       "length" : 6
                     }
                   }
@@ -1910,11 +1910,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 57,
+                        "beginLine" : 56,
                         "beginColumn" : 55,
-                        "endLine" : 57,
+                        "endLine" : 56,
                         "endColumn" : 60,
-                        "offset" : 2060,
+                        "offset" : 2032,
                         "length" : 6
                       }
                     }
@@ -1941,11 +1941,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 57,
+                      "beginLine" : 56,
                       "beginColumn" : 77,
-                      "endLine" : 57,
+                      "endLine" : 56,
                       "endColumn" : 81,
-                      "offset" : 2082,
+                      "offset" : 2054,
                       "length" : 5
                     }
                   }
@@ -1963,11 +1963,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 57,
+                        "beginLine" : 56,
                         "beginColumn" : 77,
-                        "endLine" : 57,
+                        "endLine" : 56,
                         "endColumn" : 81,
-                        "offset" : 2082,
+                        "offset" : 2054,
                         "length" : 5
                       }
                     }
@@ -1999,11 +1999,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 57,
+                        "beginLine" : 56,
                         "beginColumn" : 8,
-                        "endLine" : 57,
+                        "endLine" : 56,
                         "endColumn" : 87,
-                        "offset" : 2013,
+                        "offset" : 1985,
                         "length" : 79
                       }
                     }
@@ -2019,11 +2019,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 37,
-                        "offset" : 1373,
+                        "offset" : 1345,
                         "length" : 29
                       }
                     }
@@ -2056,11 +2056,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 58,
+                      "beginLine" : 57,
                       "beginColumn" : 55,
-                      "endLine" : 58,
+                      "endLine" : 57,
                       "endColumn" : 60,
-                      "offset" : 2149,
+                      "offset" : 2121,
                       "length" : 6
                     }
                   }
@@ -2078,11 +2078,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 58,
+                        "beginLine" : 57,
                         "beginColumn" : 55,
-                        "endLine" : 58,
+                        "endLine" : 57,
                         "endColumn" : 60,
-                        "offset" : 2149,
+                        "offset" : 2121,
                         "length" : 6
                       }
                     }
@@ -2109,11 +2109,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 58,
+                      "beginLine" : 57,
                       "beginColumn" : 77,
-                      "endLine" : 58,
+                      "endLine" : 57,
                       "endColumn" : 79,
-                      "offset" : 2171,
+                      "offset" : 2143,
                       "length" : 3
                     }
                   }
@@ -2131,11 +2131,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 58,
+                        "beginLine" : 57,
                         "beginColumn" : 77,
-                        "endLine" : 58,
+                        "endLine" : 57,
                         "endColumn" : 79,
-                        "offset" : 2171,
+                        "offset" : 2143,
                         "length" : 3
                       }
                     }
@@ -2167,11 +2167,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 58,
+                        "beginLine" : 57,
                         "beginColumn" : 8,
-                        "endLine" : 58,
+                        "endLine" : 57,
                         "endColumn" : 85,
-                        "offset" : 2102,
+                        "offset" : 2074,
                         "length" : 77
                       }
                     }
@@ -2187,11 +2187,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 37,
-                        "offset" : 1373,
+                        "offset" : 1345,
                         "length" : 29
                       }
                     }
@@ -2224,11 +2224,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 59,
+                      "beginLine" : 58,
                       "beginColumn" : 55,
-                      "endLine" : 59,
+                      "endLine" : 58,
                       "endColumn" : 60,
-                      "offset" : 2236,
+                      "offset" : 2208,
                       "length" : 6
                     }
                   }
@@ -2246,11 +2246,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 58,
                         "beginColumn" : 55,
-                        "endLine" : 59,
+                        "endLine" : 58,
                         "endColumn" : 60,
-                        "offset" : 2236,
+                        "offset" : 2208,
                         "length" : 6
                       }
                     }
@@ -2277,11 +2277,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 59,
+                      "beginLine" : 58,
                       "beginColumn" : 77,
-                      "endLine" : 59,
+                      "endLine" : 58,
                       "endColumn" : 81,
-                      "offset" : 2258,
+                      "offset" : 2230,
                       "length" : 5
                     }
                   }
@@ -2299,11 +2299,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 58,
                         "beginColumn" : 77,
-                        "endLine" : 59,
+                        "endLine" : 58,
                         "endColumn" : 81,
-                        "offset" : 2258,
+                        "offset" : 2230,
                         "length" : 5
                       }
                     }
@@ -2335,11 +2335,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 58,
                         "beginColumn" : 8,
-                        "endLine" : 59,
+                        "endLine" : 58,
                         "endColumn" : 88,
-                        "offset" : 2189,
+                        "offset" : 2161,
                         "length" : 80
                       }
                     }
@@ -2355,11 +2355,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 37,
-                        "offset" : 1373,
+                        "offset" : 1345,
                         "length" : 29
                       }
                     }
@@ -2392,11 +2392,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 60,
+                      "beginLine" : 59,
                       "beginColumn" : 55,
-                      "endLine" : 60,
+                      "endLine" : 59,
                       "endColumn" : 59,
-                      "offset" : 2326,
+                      "offset" : 2298,
                       "length" : 5
                     }
                   }
@@ -2414,11 +2414,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 60,
+                        "beginLine" : 59,
                         "beginColumn" : 55,
-                        "endLine" : 60,
+                        "endLine" : 59,
                         "endColumn" : 59,
-                        "offset" : 2326,
+                        "offset" : 2298,
                         "length" : 5
                       }
                     }
@@ -2445,11 +2445,11 @@
                         "type" : "Some",
                         "value" : "\/PlatformProvidedRemapTopology.sysml"
                       },
-                      "beginLine" : 60,
+                      "beginLine" : 59,
                       "beginColumn" : 77,
-                      "endLine" : 60,
+                      "endLine" : 59,
                       "endColumn" : 82,
-                      "offset" : 2348,
+                      "offset" : 2320,
                       "length" : 6
                     }
                   }
@@ -2467,11 +2467,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 60,
+                        "beginLine" : 59,
                         "beginColumn" : 77,
-                        "endLine" : 60,
+                        "endLine" : 59,
                         "endColumn" : 82,
-                        "offset" : 2348,
+                        "offset" : 2320,
                         "length" : 6
                       }
                     }
@@ -2503,11 +2503,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 60,
+                        "beginLine" : 59,
                         "beginColumn" : 8,
-                        "endLine" : 60,
+                        "endLine" : 59,
                         "endColumn" : 90,
-                        "offset" : 2279,
+                        "offset" : 2251,
                         "length" : 82
                       }
                     }
@@ -2523,11 +2523,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 37,
-                        "offset" : 1373,
+                        "offset" : 1345,
                         "length" : 29
                       }
                     }
@@ -2562,11 +2562,11 @@
                   "type" : "Some",
                   "value" : "\/PlatformProvidedRemapTopology.sysml"
                 },
-                "beginLine" : 33,
+                "beginLine" : 32,
                 "beginColumn" : 8,
-                "endLine" : 33,
+                "endLine" : 32,
                 "endColumn" : 34,
-                "offset" : 1412,
+                "offset" : 1384,
                 "length" : 26
               }
             }
@@ -2598,11 +2598,11 @@
                       "type" : "Some",
                       "value" : "\/PlatformProvidedRemapTopology.sysml"
                     },
-                    "beginLine" : 64,
+                    "beginLine" : 63,
                     "beginColumn" : 8,
-                    "endLine" : 64,
+                    "endLine" : 63,
                     "endColumn" : 33,
-                    "offset" : 2416,
+                    "offset" : 2388,
                     "length" : 25
                   }
                 }
@@ -2634,11 +2634,11 @@
                           "type" : "Some",
                           "value" : "\/PlatformProvidedRemapTopology.sysml"
                         },
-                        "beginLine" : 68,
+                        "beginLine" : 67,
                         "beginColumn" : 8,
-                        "endLine" : 74,
+                        "endLine" : 73,
                         "endColumn" : 8,
-                        "offset" : 2498,
+                        "offset" : 2470,
                         "length" : 214
                       }
                     }
@@ -2668,11 +2668,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 33,
+                            "beginLine" : 32,
                             "beginColumn" : 8,
-                            "endLine" : 36,
+                            "endLine" : 35,
                             "endColumn" : 8,
-                            "offset" : 1224,
+                            "offset" : 1221,
                             "length" : 140
                           }
                         }
@@ -2706,11 +2706,11 @@
                                   "type" : "Some",
                                   "value" : "\/Turtlesim.sysml"
                                 },
-                                "beginLine" : 33,
+                                "beginLine" : 32,
                                 "beginColumn" : 8,
-                                "endLine" : 36,
+                                "endLine" : 35,
                                 "endColumn" : 8,
-                                "offset" : 1224,
+                                "offset" : 1221,
                                 "length" : 140
                               }
                             }
@@ -2740,11 +2740,11 @@
                                   "type" : "Some",
                                   "value" : "\/Turtlesim.sysml"
                                 },
-                                "beginLine" : 35,
+                                "beginLine" : 34,
                                 "beginColumn" : 12,
-                                "endLine" : 35,
+                                "endLine" : 34,
                                 "endColumn" : 57,
-                                "offset" : 1309,
+                                "offset" : 1306,
                                 "length" : 45
                               }
                             }
@@ -2771,11 +2771,11 @@
                                   "type" : "Some",
                                   "value" : "\/PlatformProvidedRemapTopology.sysml"
                                 },
-                                "beginLine" : 72,
+                                "beginLine" : 71,
                                 "beginColumn" : 16,
-                                "endLine" : 72,
+                                "endLine" : 71,
                                 "endColumn" : 64,
-                                "offset" : 2640,
+                                "offset" : 2612,
                                 "length" : 48
                               }
                             }
@@ -2805,11 +2805,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 38,
+                            "beginLine" : 37,
                             "beginColumn" : 8,
-                            "endLine" : 41,
+                            "endLine" : 40,
                             "endColumn" : 8,
-                            "offset" : 1375,
+                            "offset" : 1372,
                             "length" : 120
                           }
                         }
@@ -2843,11 +2843,11 @@
                                   "type" : "Some",
                                   "value" : "\/Turtlesim.sysml"
                                 },
-                                "beginLine" : 38,
+                                "beginLine" : 37,
                                 "beginColumn" : 8,
-                                "endLine" : 41,
+                                "endLine" : 40,
                                 "endColumn" : 8,
-                                "offset" : 1375,
+                                "offset" : 1372,
                                 "length" : 120
                               }
                             }
@@ -2877,11 +2877,11 @@
                                   "type" : "Some",
                                   "value" : "\/Turtlesim.sysml"
                                 },
-                                "beginLine" : 40,
+                                "beginLine" : 39,
                                 "beginColumn" : 12,
-                                "endLine" : 40,
+                                "endLine" : 39,
                                 "endColumn" : 54,
-                                "offset" : 1443,
+                                "offset" : 1440,
                                 "length" : 42
                               }
                             }
@@ -2911,11 +2911,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 43,
+                            "beginLine" : 42,
                             "beginColumn" : 8,
-                            "endLine" : 46,
+                            "endLine" : 45,
                             "endColumn" : 8,
-                            "offset" : 1506,
+                            "offset" : 1503,
                             "length" : 136
                           }
                         }
@@ -2949,11 +2949,11 @@
                                   "type" : "Some",
                                   "value" : "\/Turtlesim.sysml"
                                 },
-                                "beginLine" : 43,
+                                "beginLine" : 42,
                                 "beginColumn" : 8,
-                                "endLine" : 46,
+                                "endLine" : 45,
                                 "endColumn" : 8,
-                                "offset" : 1506,
+                                "offset" : 1503,
                                 "length" : 136
                               }
                             }
@@ -2983,11 +2983,11 @@
                                   "type" : "Some",
                                   "value" : "\/Turtlesim.sysml"
                                 },
-                                "beginLine" : 45,
+                                "beginLine" : 44,
                                 "beginColumn" : 12,
-                                "endLine" : 45,
+                                "endLine" : 44,
                                 "endColumn" : 62,
-                                "offset" : 1582,
+                                "offset" : 1579,
                                 "length" : 50
                               }
                             }
@@ -3025,11 +3025,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 29,
+                            "beginLine" : 28,
                             "beginColumn" : 8,
-                            "endLine" : 29,
+                            "endLine" : 28,
                             "endColumn" : 75,
-                            "offset" : 1054,
+                            "offset" : 1051,
                             "length" : 67
                           }
                         }
@@ -3056,11 +3056,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 30,
+                            "beginLine" : 29,
                             "beginColumn" : 8,
-                            "endLine" : 30,
+                            "endLine" : 29,
                             "endColumn" : 50,
-                            "offset" : 1131,
+                            "offset" : 1128,
                             "length" : 42
                           }
                         }
@@ -3087,11 +3087,11 @@
                               "type" : "Some",
                               "value" : "\/Turtlesim.sysml"
                             },
-                            "beginLine" : 31,
+                            "beginLine" : 30,
                             "beginColumn" : 8,
-                            "endLine" : 31,
+                            "endLine" : 30,
                             "endColumn" : 38,
-                            "offset" : 1183,
+                            "offset" : 1180,
                             "length" : 30
                           }
                         }
@@ -3122,11 +3122,11 @@
                               "type" : "Some",
                               "value" : "\/PlatformProvidedRemapTopology.sysml"
                             },
-                            "beginLine" : 69,
+                            "beginLine" : 68,
                             "beginColumn" : 12,
-                            "endLine" : 69,
+                            "endLine" : 68,
                             "endColumn" : 50,
-                            "offset" : 2553,
+                            "offset" : 2525,
                             "length" : 38
                           }
                         }
@@ -3371,12 +3371,12 @@
               "type" : "Some",
               "value" : "\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 119,
-            "beginColumn" : 2,
-            "endLine" : 122,
-            "endColumn" : 2,
-            "offset" : 2851,
-            "length" : 141
+            "beginLine" : 125,
+            "beginColumn" : 1,
+            "endLine" : 128,
+            "endColumn" : 1,
+            "offset" : 2645,
+            "length" : 130
           }
         }
       },
@@ -3500,12 +3500,12 @@
               "type" : "Some",
               "value" : "\/Turtlesim.sysml"
             },
-            "beginLine" : 13,
+            "beginLine" : 12,
             "beginColumn" : 4,
-            "endLine" : 21,
+            "endLine" : 20,
             "endColumn" : 4,
-            "offset" : 489,
-            "length" : 371
+            "offset" : 461,
+            "length" : 396
           }
         }
       },
@@ -3536,12 +3536,12 @@
                   "type" : "Some",
                   "value" : "\/Turtlesim.sysml"
                 },
-                "beginLine" : 16,
+                "beginLine" : 15,
                 "beginColumn" : 8,
-                "endLine" : 16,
-                "endColumn" : 52,
-                "offset" : 594,
-                "length" : 44
+                "endLine" : 15,
+                "endColumn" : 57,
+                "offset" : 566,
+                "length" : 49
               }
             }
           },
@@ -3665,12 +3665,12 @@
                   "type" : "Some",
                   "value" : "\/Turtlesim.sysml"
                 },
-                "beginLine" : 17,
+                "beginLine" : 16,
                 "beginColumn" : 8,
-                "endLine" : 17,
-                "endColumn" : 52,
-                "offset" : 648,
-                "length" : 44
+                "endLine" : 16,
+                "endColumn" : 57,
+                "offset" : 625,
+                "length" : 49
               }
             }
           },
@@ -3794,12 +3794,12 @@
                   "type" : "Some",
                   "value" : "\/Turtlesim.sysml"
                 },
-                "beginLine" : 18,
+                "beginLine" : 17,
                 "beginColumn" : 8,
-                "endLine" : 18,
-                "endColumn" : 52,
-                "offset" : 702,
-                "length" : 44
+                "endLine" : 17,
+                "endColumn" : 57,
+                "offset" : 684,
+                "length" : 49
               }
             }
           },
@@ -3923,12 +3923,12 @@
                   "type" : "Some",
                   "value" : "\/Turtlesim.sysml"
                 },
-                "beginLine" : 19,
+                "beginLine" : 18,
                 "beginColumn" : 8,
-                "endLine" : 19,
-                "endColumn" : 52,
-                "offset" : 756,
-                "length" : 44
+                "endLine" : 18,
+                "endColumn" : 57,
+                "offset" : 743,
+                "length" : 49
               }
             }
           },
@@ -4052,12 +4052,12 @@
                   "type" : "Some",
                   "value" : "\/Turtlesim.sysml"
                 },
-                "beginLine" : 20,
+                "beginLine" : 19,
                 "beginColumn" : 8,
-                "endLine" : 20,
-                "endColumn" : 52,
-                "offset" : 810,
-                "length" : 44
+                "endLine" : 19,
+                "endColumn" : 57,
+                "offset" : 802,
+                "length" : 49
               }
             }
           },
@@ -4187,11 +4187,11 @@
                   "type" : "Some",
                   "value" : "\/Turtlesim.sysml"
                 },
-                "beginLine" : 14,
+                "beginLine" : 13,
                 "beginColumn" : 8,
-                "endLine" : 14,
+                "endLine" : 13,
                 "endColumn" : 70,
-                "offset" : 521,
+                "offset" : 493,
                 "length" : 62
               }
             }
@@ -4227,11 +4227,11 @@
               "type" : "Some",
               "value" : "\/Turtlesim.sysml"
             },
-            "beginLine" : 24,
+            "beginLine" : 23,
             "beginColumn" : 4,
-            "endLine" : 26,
+            "endLine" : 25,
             "endColumn" : 4,
-            "offset" : 902,
+            "offset" : 899,
             "length" : 101
           }
         }
@@ -4269,11 +4269,11 @@
                   "type" : "Some",
                   "value" : "\/Turtlesim.sysml"
                 },
-                "beginLine" : 25,
+                "beginLine" : 24,
                 "beginColumn" : 8,
-                "endLine" : 25,
+                "endLine" : 24,
                 "endColumn" : 70,
-                "offset" : 935,
+                "offset" : 932,
                 "length" : 62
               }
             }

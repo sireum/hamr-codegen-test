@@ -30,7 +30,7 @@ protected:
     #define LOG_ERROR(...) RCLCPP_ERROR(this->get_logger(), __VA_ARGS__)
 
     void put_result(periodic_events_cpp_pkg_interfaces::msg::Integer32 msg);
-    void put_done();
+    void put_finished();
 
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr get_level();
 
@@ -66,6 +66,6 @@ private:
     rclcpp::Subscription<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_level_subscription_;
 
     rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_result_publisher_;
-    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_done_publisher_;
+    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_finished_publisher_;
 
 };

@@ -23,12 +23,12 @@ package SystemTestingStateless {
     ///////////////////////////////////////////////////////////////////////////
     part def src_t :> Periodic_Rust_Thread {
         // unconnected: only the test controller writes it
-        port mode: DataPort { in :>> type : Base_Types::Integer_32; }
-        port val: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port mode: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port val: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         // a pure event port: signalled whenever src sends on val
         out port ping: EventPort;
         // from dst1, which runs after src: received a frame late
-        port ack: EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port ack: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         language "GUMBO" /*{
             compute
                 assume nonNegative:
@@ -42,9 +42,9 @@ package SystemTestingStateless {
     }
 
     part def src_p :> Process {
-        port val: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port val: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         out port ping: EventPort;
-        port ack: EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port ack: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         part src: src_t;
         connection c1: PortConnection
             connect src.val to val;
@@ -57,10 +57,10 @@ package SystemTestingStateless {
 
     ///////////////////////////////////////////////////////////////////////////
     part def dst1_t :> Periodic_Rust_Thread {
-        port val: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port ack: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port val: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port ack: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         // unconnected: only the test controller writes it
-        port cmd: EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port cmd: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         // src's ping; dst1 does nothing with it
         in port ping: EventPort;
         language "GUMBO" /*{
@@ -71,8 +71,8 @@ package SystemTestingStateless {
     }
 
     part def dst1_p :> Process {
-        port val: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port ack: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port val: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port ack: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         in port ping: EventPort;
         part dst: dst1_t;
         connection c1: PortConnection
@@ -86,8 +86,8 @@ package SystemTestingStateless {
 
     ///////////////////////////////////////////////////////////////////////////
     part def dst2_t :> Periodic_Thread {
-        port val: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port fwd: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port val: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port fwd: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         language "GUMBO" /*{
             compute
                 guarantee forward "pass on what arrives":
@@ -98,8 +98,8 @@ package SystemTestingStateless {
     }
 
     part def dst2_p :> Process {
-        port val: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port fwd: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port val: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port fwd: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         part dst: dst2_t;
         connection c1: PortConnection
             connect val to dst.val;

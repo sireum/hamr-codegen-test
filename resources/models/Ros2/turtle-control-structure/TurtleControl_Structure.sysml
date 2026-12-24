@@ -75,7 +75,7 @@ package TurtleControl_Structure {
         // A setting rather than a stream of commands, so a DataPort: the
         // encoder samples whatever the pilot most recently published, and a
         // missed update is superseded rather than lost.
-        port mode : DataPort { in :>> type : OperatingMode; }
+        port mode : DataPort { in :>> type : Data_OperatingMode; }
 
         // A discrete command, so an event data port rather than a data port: it is
         // an instruction to act, and skipping one is not the same as acting on the
@@ -129,7 +129,7 @@ package TurtleControl_Structure {
         port pose : DataPort { in :>> type : turtlesim::Pose; }
 
         port cmdVel : DataPort { out :>> type : geometry_msgs::Twist; }
-        port mode   : DataPort { out :>> type : OperatingMode; }
+        port mode   : DataPort { out :>> type : Data_OperatingMode; }
 
         // The sending counterpart of encoder.trim.  How an arrival is buffered is
         // a property of the RECEIVING end, so nothing about it is declared here.
@@ -158,11 +158,11 @@ package TurtleControl_Structure {
     // for which no .msg is emitted and the native ROS type flows instead.
 
     part def WheelSpeed :> Data {
-        part rpm : Base_Types::Float_32;
+        part rpm : HAMR_Base_Types::Float_32;
     }
 
     part def TrimCommand :> Data {
-        part deltaRpm : Base_Types::Float_32;
+        part deltaRpm : HAMR_Base_Types::Float_32;
     }
 
     enum def OperatingMode {
@@ -170,4 +170,5 @@ package TurtleControl_Structure {
         enum Run;
         enum Fault;
     }
+    part def Data_OperatingMode :> AADL::Data { :> value : OperatingMode; }
 }

@@ -22,7 +22,6 @@ package std_msgs {
 
 package PlatformProvidedFieldRejected {
     private import HAMR::*;
-    private import AADL::*;
 
     part def StatusSystem :> System {
         part proc : StatusProcess;
@@ -37,7 +36,7 @@ package PlatformProvidedFieldRejected {
 
     part def Status :> Data {
         part header : std_msgs::Header;
-        part ok     : Base_Types::Boolean;
+        part ok     : HAMR_Base_Types::Boolean;
     }
 
     part def Source :> Thread {

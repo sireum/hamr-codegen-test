@@ -24,7 +24,6 @@
 
 package PlatformProvidedRemap {
     private import HAMR_AADL_Preview::*;
-    private import HAMR::*;
 
     part def RemapSystem :> System {
         part proc : RemapProcess;

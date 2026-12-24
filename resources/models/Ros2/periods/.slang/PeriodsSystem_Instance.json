@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/Periods.sysml"
             },
-            "beginLine" : 20,
+            "beginLine" : 19,
             "beginColumn" : 4,
-            "endLine" : 22,
+            "endLine" : 21,
             "endColumn" : 4,
-            "offset" : 769,
+            "offset" : 741,
             "length" : 75
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/Periods.sysml"
                 },
-                "beginLine" : 21,
+                "beginLine" : 20,
                 "beginColumn" : 8,
-                "endLine" : 21,
+                "endLine" : 20,
                 "endColumn" : 34,
-                "offset" : 812,
+                "offset" : 784,
                 "length" : 26
               }
             }
@@ -86,11 +86,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 25,
+                    "beginLine" : 24,
                     "beginColumn" : 8,
-                    "endLine" : 25,
+                    "endLine" : 24,
                     "endColumn" : 27,
-                    "offset" : 896,
+                    "offset" : 868,
                     "length" : 19
                   }
                 }
@@ -120,12 +120,12 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 38,
+                        "beginLine" : 37,
                         "beginColumn" : 8,
-                        "endLine" : 38,
-                        "endColumn" : 75,
-                        "offset" : 1403,
-                        "length" : 67
+                        "endLine" : 37,
+                        "endColumn" : 80,
+                        "offset" : 1375,
+                        "length" : 72
                       }
                     }
                   },
@@ -158,12 +158,12 @@
                               "type" : "Some",
                               "value" : "\/Periods.sysml"
                             },
-                            "beginLine" : 38,
+                            "beginLine" : 37,
                             "beginColumn" : 8,
-                            "endLine" : 38,
-                            "endColumn" : 75,
-                            "offset" : 1403,
-                            "length" : 67
+                            "endLine" : 37,
+                            "endColumn" : 80,
+                            "offset" : 1375,
+                            "length" : 72
                           }
                         }
                       },
@@ -203,11 +203,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 40,
+                        "beginLine" : 39,
                         "beginColumn" : 8,
-                        "endLine" : 40,
+                        "endLine" : 39,
                         "endColumn" : 50,
-                        "offset" : 1481,
+                        "offset" : 1458,
                         "length" : 42
                       }
                     }
@@ -234,11 +234,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 41,
+                        "beginLine" : 40,
                         "beginColumn" : 8,
-                        "endLine" : 41,
+                        "endLine" : 40,
                         "endColumn" : 37,
-                        "offset" : 1533,
+                        "offset" : 1510,
                         "length" : 29
                       }
                     }
@@ -278,11 +278,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 26,
+                    "beginLine" : 25,
                     "beginColumn" : 8,
-                    "endLine" : 26,
+                    "endLine" : 25,
                     "endColumn" : 27,
-                    "offset" : 925,
+                    "offset" : 897,
                     "length" : 19
                   }
                 }
@@ -312,12 +312,12 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 45,
+                        "beginLine" : 44,
                         "beginColumn" : 8,
-                        "endLine" : 45,
-                        "endColumn" : 75,
-                        "offset" : 1609,
-                        "length" : 67
+                        "endLine" : 44,
+                        "endColumn" : 80,
+                        "offset" : 1586,
+                        "length" : 72
                       }
                     }
                   },
@@ -350,12 +350,12 @@
                               "type" : "Some",
                               "value" : "\/Periods.sysml"
                             },
-                            "beginLine" : 45,
+                            "beginLine" : 44,
                             "beginColumn" : 8,
-                            "endLine" : 45,
-                            "endColumn" : 75,
-                            "offset" : 1609,
-                            "length" : 67
+                            "endLine" : 44,
+                            "endColumn" : 80,
+                            "offset" : 1586,
+                            "length" : 72
                           }
                         }
                       },
@@ -395,11 +395,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 46,
                         "beginColumn" : 8,
-                        "endLine" : 47,
+                        "endLine" : 46,
                         "endColumn" : 50,
-                        "offset" : 1687,
+                        "offset" : 1669,
                         "length" : 42
                       }
                     }
@@ -426,11 +426,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 48,
+                        "beginLine" : 47,
                         "beginColumn" : 8,
-                        "endLine" : 48,
+                        "endLine" : 47,
                         "endColumn" : 39,
-                        "offset" : 1739,
+                        "offset" : 1721,
                         "length" : 31
                       }
                     }
@@ -470,11 +470,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 27,
+                    "beginLine" : 26,
                     "beginColumn" : 8,
-                    "endLine" : 27,
+                    "endLine" : 26,
                     "endColumn" : 26,
-                    "offset" : 954,
+                    "offset" : 926,
                     "length" : 18
                   }
                 }
@@ -504,12 +504,12 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 52,
+                        "beginLine" : 51,
                         "beginColumn" : 8,
-                        "endLine" : 52,
-                        "endColumn" : 75,
-                        "offset" : 1816,
-                        "length" : 67
+                        "endLine" : 51,
+                        "endColumn" : 80,
+                        "offset" : 1798,
+                        "length" : 72
                       }
                     }
                   },
@@ -542,12 +542,12 @@
                               "type" : "Some",
                               "value" : "\/Periods.sysml"
                             },
-                            "beginLine" : 52,
+                            "beginLine" : 51,
                             "beginColumn" : 8,
-                            "endLine" : 52,
-                            "endColumn" : 75,
-                            "offset" : 1816,
-                            "length" : 67
+                            "endLine" : 51,
+                            "endColumn" : 80,
+                            "offset" : 1798,
+                            "length" : 72
                           }
                         }
                       },
@@ -587,11 +587,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 54,
+                        "beginLine" : 53,
                         "beginColumn" : 8,
-                        "endLine" : 54,
+                        "endLine" : 53,
                         "endColumn" : 50,
-                        "offset" : 1894,
+                        "offset" : 1881,
                         "length" : 42
                       }
                     }
@@ -618,11 +618,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 55,
+                        "beginLine" : 54,
                         "beginColumn" : 8,
-                        "endLine" : 55,
+                        "endLine" : 54,
                         "endColumn" : 40,
-                        "offset" : 1946,
+                        "offset" : 1933,
                         "length" : 32
                       }
                     }
@@ -662,11 +662,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 28,
+                    "beginLine" : 27,
                     "beginColumn" : 8,
-                    "endLine" : 28,
+                    "endLine" : 27,
                     "endColumn" : 27,
-                    "offset" : 982,
+                    "offset" : 954,
                     "length" : 19
                   }
                 }
@@ -696,12 +696,12 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 58,
                         "beginColumn" : 8,
-                        "endLine" : 59,
-                        "endColumn" : 75,
-                        "offset" : 2025,
-                        "length" : 67
+                        "endLine" : 58,
+                        "endColumn" : 80,
+                        "offset" : 2012,
+                        "length" : 72
                       }
                     }
                   },
@@ -734,12 +734,12 @@
                               "type" : "Some",
                               "value" : "\/Periods.sysml"
                             },
-                            "beginLine" : 59,
+                            "beginLine" : 58,
                             "beginColumn" : 8,
-                            "endLine" : 59,
-                            "endColumn" : 75,
-                            "offset" : 2025,
-                            "length" : 67
+                            "endLine" : 58,
+                            "endColumn" : 80,
+                            "offset" : 2012,
+                            "length" : 72
                           }
                         }
                       },
@@ -779,11 +779,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 61,
+                        "beginLine" : 60,
                         "beginColumn" : 8,
-                        "endLine" : 61,
+                        "endLine" : 60,
                         "endColumn" : 50,
-                        "offset" : 2103,
+                        "offset" : 2095,
                         "length" : 42
                       }
                     }
@@ -810,11 +810,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 62,
+                        "beginLine" : 61,
                         "beginColumn" : 8,
-                        "endLine" : 62,
+                        "endLine" : 61,
                         "endColumn" : 40,
-                        "offset" : 2155,
+                        "offset" : 2147,
                         "length" : 32
                       }
                     }
@@ -854,11 +854,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 29,
+                    "beginLine" : 28,
                     "beginColumn" : 8,
-                    "endLine" : 29,
+                    "endLine" : 28,
                     "endColumn" : 30,
-                    "offset" : 1011,
+                    "offset" : 983,
                     "length" : 22
                   }
                 }
@@ -888,12 +888,87 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
+                        "beginLine" : 65,
+                        "beginColumn" : 8,
+                        "endLine" : 65,
+                        "endColumn" : 83,
+                        "offset" : 2229,
+                        "length" : 75
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "In"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "EventDataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/Periods.sysml"
+                            },
+                            "beginLine" : 65,
+                            "beginColumn" : 8,
+                            "endLine" : 65,
+                            "endColumn" : 83,
+                            "offset" : 2229,
+                            "length" : 75
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["PeriodsSystem_Instance", "proc", "counter", "halfTick"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/Periods.sysml"
+                        },
                         "beginLine" : 66,
                         "beginColumn" : 8,
                         "endLine" : 66,
-                        "endColumn" : 78,
-                        "offset" : 2237,
-                        "length" : 70
+                        "endColumn" : 83,
+                        "offset" : 2314,
+                        "length" : 75
                       }
                     }
                   },
@@ -929,9 +1004,9 @@
                             "beginLine" : 66,
                             "beginColumn" : 8,
                             "endLine" : 66,
-                            "endColumn" : 78,
-                            "offset" : 2237,
-                            "length" : 70
+                            "endColumn" : 83,
+                            "offset" : 2314,
+                            "length" : 75
                           }
                         }
                       },
@@ -954,7 +1029,7 @@
                   "type" : "FeatureEnd",
                   "identifier" : {
                     "type" : "Name",
-                    "name" : ["PeriodsSystem_Instance", "proc", "counter", "halfTick"],
+                    "name" : ["PeriodsSystem_Instance", "proc", "counter", "oddTick"],
                     "pos" : {
                       "type" : "Some",
                       "value" : {
@@ -966,9 +1041,9 @@
                         "beginLine" : 67,
                         "beginColumn" : 8,
                         "endLine" : 67,
-                        "endColumn" : 78,
-                        "offset" : 2317,
-                        "length" : 70
+                        "endColumn" : 83,
+                        "offset" : 2399,
+                        "length" : 75
                       }
                     }
                   },
@@ -1004,9 +1079,9 @@
                             "beginLine" : 67,
                             "beginColumn" : 8,
                             "endLine" : 67,
-                            "endColumn" : 78,
-                            "offset" : 2317,
-                            "length" : 70
+                            "endColumn" : 83,
+                            "offset" : 2399,
+                            "length" : 75
                           }
                         }
                       },
@@ -1029,7 +1104,7 @@
                   "type" : "FeatureEnd",
                   "identifier" : {
                     "type" : "Name",
-                    "name" : ["PeriodsSystem_Instance", "proc", "counter", "oddTick"],
+                    "name" : ["PeriodsSystem_Instance", "proc", "counter", "slowTick"],
                     "pos" : {
                       "type" : "Some",
                       "value" : {
@@ -1041,9 +1116,9 @@
                         "beginLine" : 68,
                         "beginColumn" : 8,
                         "endLine" : 68,
-                        "endColumn" : 78,
-                        "offset" : 2397,
-                        "length" : 70
+                        "endColumn" : 83,
+                        "offset" : 2484,
+                        "length" : 75
                       }
                     }
                   },
@@ -1079,84 +1154,9 @@
                             "beginLine" : 68,
                             "beginColumn" : 8,
                             "endLine" : 68,
-                            "endColumn" : 78,
-                            "offset" : 2397,
-                            "length" : 70
-                          }
-                        }
-                      },
-                      "propertyValues" : [
-                        {
-                          "type" : "UnitProp",
-                          "value" : "1",
-                          "unit" : {
-                            "type" : "None"
-                          }
-                        }
-                      ],
-                      "appliesTo" : [
-                      ]
-                    }
-                  ],
-                  "uriFrag" : ""
-                },
-                {
-                  "type" : "FeatureEnd",
-                  "identifier" : {
-                    "type" : "Name",
-                    "name" : ["PeriodsSystem_Instance", "proc", "counter", "slowTick"],
-                    "pos" : {
-                      "type" : "Some",
-                      "value" : {
-                        "type" : "Position",
-                        "uriOpt" : {
-                          "type" : "Some",
-                          "value" : "\/Periods.sysml"
-                        },
-                        "beginLine" : 69,
-                        "beginColumn" : 8,
-                        "endLine" : 69,
-                        "endColumn" : 78,
-                        "offset" : 2477,
-                        "length" : 70
-                      }
-                    }
-                  },
-                  "direction" : {
-                    "type" : "Direction",
-                    "value" : "In"
-                  },
-                  "category" : {
-                    "type" : "FeatureCategory",
-                    "value" : "EventDataPort"
-                  },
-                  "classifier" : {
-                    "type" : "Some",
-                    "value" : {
-                      "type" : "Classifier",
-                      "name" : "Base_Types::Integer_32"
-                    }
-                  },
-                  "properties" : [
-                    {
-                      "type" : "Property",
-                      "name" : {
-                        "type" : "Name",
-                        "name" : ["Communication_Properties::Queue_Size"],
-                        "pos" : {
-                          "type" : "Some",
-                          "value" : {
-                            "type" : "Position",
-                            "uriOpt" : {
-                              "type" : "Some",
-                              "value" : "\/Periods.sysml"
-                            },
-                            "beginLine" : 69,
-                            "beginColumn" : 8,
-                            "endLine" : 69,
-                            "endColumn" : 78,
-                            "offset" : 2477,
-                            "length" : 70
+                            "endColumn" : 83,
+                            "offset" : 2484,
+                            "length" : 75
                           }
                         }
                       },
@@ -1196,11 +1196,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 71,
+                        "beginLine" : 70,
                         "beginColumn" : 8,
-                        "endLine" : 71,
+                        "endLine" : 70,
                         "endColumn" : 50,
-                        "offset" : 2558,
+                        "offset" : 2570,
                         "length" : 42
                       }
                     }
@@ -1238,11 +1238,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 31,
+                    "beginLine" : 30,
                     "beginColumn" : 8,
-                    "endLine" : 31,
+                    "endLine" : 30,
                     "endColumn" : 79,
-                    "offset" : 1044,
+                    "offset" : 1016,
                     "length" : 71
                   }
                 }
@@ -1261,11 +1261,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 50,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 53,
-                        "offset" : 1086,
+                        "offset" : 1058,
                         "length" : 4
                       }
                     }
@@ -1283,11 +1283,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 31,
+                          "beginLine" : 30,
                           "beginColumn" : 50,
-                          "endLine" : 31,
+                          "endLine" : 30,
                           "endColumn" : 53,
-                          "offset" : 1086,
+                          "offset" : 1058,
                           "length" : 4
                         }
                       }
@@ -1316,11 +1316,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 63,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 69,
-                        "offset" : 1099,
+                        "offset" : 1071,
                         "length" : 7
                       }
                     }
@@ -1338,11 +1338,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 31,
+                          "beginLine" : 30,
                           "beginColumn" : 63,
-                          "endLine" : 31,
+                          "endLine" : 30,
                           "endColumn" : 69,
-                          "offset" : 1099,
+                          "offset" : 1071,
                           "length" : 7
                         }
                       }
@@ -1381,11 +1381,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 32,
+                    "beginLine" : 31,
                     "beginColumn" : 8,
-                    "endLine" : 32,
+                    "endLine" : 31,
                     "endColumn" : 79,
-                    "offset" : 1125,
+                    "offset" : 1097,
                     "length" : 71
                   }
                 }
@@ -1404,11 +1404,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 50,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 53,
-                        "offset" : 1167,
+                        "offset" : 1139,
                         "length" : 4
                       }
                     }
@@ -1426,11 +1426,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 32,
+                          "beginLine" : 31,
                           "beginColumn" : 50,
-                          "endLine" : 32,
+                          "endLine" : 31,
                           "endColumn" : 53,
-                          "offset" : 1167,
+                          "offset" : 1139,
                           "length" : 4
                         }
                       }
@@ -1459,11 +1459,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 63,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 69,
-                        "offset" : 1180,
+                        "offset" : 1152,
                         "length" : 7
                       }
                     }
@@ -1481,11 +1481,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 32,
+                          "beginLine" : 31,
                           "beginColumn" : 63,
-                          "endLine" : 32,
+                          "endLine" : 31,
                           "endColumn" : 69,
-                          "offset" : 1180,
+                          "offset" : 1152,
                           "length" : 7
                         }
                       }
@@ -1524,11 +1524,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 33,
+                    "beginLine" : 32,
                     "beginColumn" : 8,
-                    "endLine" : 33,
+                    "endLine" : 32,
                     "endColumn" : 77,
-                    "offset" : 1206,
+                    "offset" : 1178,
                     "length" : 69
                   }
                 }
@@ -1547,11 +1547,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 50,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 52,
-                        "offset" : 1248,
+                        "offset" : 1220,
                         "length" : 3
                       }
                     }
@@ -1569,11 +1569,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 33,
+                          "beginLine" : 32,
                           "beginColumn" : 50,
-                          "endLine" : 33,
+                          "endLine" : 32,
                           "endColumn" : 52,
-                          "offset" : 1248,
+                          "offset" : 1220,
                           "length" : 3
                         }
                       }
@@ -1602,11 +1602,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 62,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 68,
-                        "offset" : 1260,
+                        "offset" : 1232,
                         "length" : 7
                       }
                     }
@@ -1624,11 +1624,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 33,
+                          "beginLine" : 32,
                           "beginColumn" : 62,
-                          "endLine" : 33,
+                          "endLine" : 32,
                           "endColumn" : 68,
-                          "offset" : 1260,
+                          "offset" : 1232,
                           "length" : 7
                         }
                       }
@@ -1667,11 +1667,11 @@
                       "type" : "Some",
                       "value" : "\/Periods.sysml"
                     },
-                    "beginLine" : 34,
+                    "beginLine" : 33,
                     "beginColumn" : 8,
-                    "endLine" : 34,
+                    "endLine" : 33,
                     "endColumn" : 79,
-                    "offset" : 1285,
+                    "offset" : 1257,
                     "length" : 71
                   }
                 }
@@ -1690,11 +1690,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 34,
+                        "beginLine" : 33,
                         "beginColumn" : 50,
-                        "endLine" : 34,
+                        "endLine" : 33,
                         "endColumn" : 53,
-                        "offset" : 1327,
+                        "offset" : 1299,
                         "length" : 4
                       }
                     }
@@ -1712,11 +1712,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 34,
+                          "beginLine" : 33,
                           "beginColumn" : 50,
-                          "endLine" : 34,
+                          "endLine" : 33,
                           "endColumn" : 53,
-                          "offset" : 1327,
+                          "offset" : 1299,
                           "length" : 4
                         }
                       }
@@ -1745,11 +1745,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 34,
+                        "beginLine" : 33,
                         "beginColumn" : 63,
-                        "endLine" : 34,
+                        "endLine" : 33,
                         "endColumn" : 69,
-                        "offset" : 1340,
+                        "offset" : 1312,
                         "length" : 7
                       }
                     }
@@ -1767,11 +1767,11 @@
                             "type" : "Some",
                             "value" : "\/Periods.sysml"
                           },
-                          "beginLine" : 34,
+                          "beginLine" : 33,
                           "beginColumn" : 63,
-                          "endLine" : 34,
+                          "endLine" : 33,
                           "endColumn" : 69,
-                          "offset" : 1340,
+                          "offset" : 1312,
                           "length" : 7
                         }
                       }
@@ -1821,11 +1821,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 31,
+                      "beginLine" : 30,
                       "beginColumn" : 50,
-                      "endLine" : 31,
+                      "endLine" : 30,
                       "endColumn" : 53,
-                      "offset" : 1086,
+                      "offset" : 1058,
                       "length" : 4
                     }
                   }
@@ -1843,11 +1843,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 50,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 53,
-                        "offset" : 1086,
+                        "offset" : 1058,
                         "length" : 4
                       }
                     }
@@ -1874,11 +1874,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 31,
+                      "beginLine" : 30,
                       "beginColumn" : 63,
-                      "endLine" : 31,
+                      "endLine" : 30,
                       "endColumn" : 69,
-                      "offset" : 1099,
+                      "offset" : 1071,
                       "length" : 7
                     }
                   }
@@ -1896,11 +1896,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 63,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 69,
-                        "offset" : 1099,
+                        "offset" : 1071,
                         "length" : 7
                       }
                     }
@@ -1932,11 +1932,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 8,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 79,
-                        "offset" : 1044,
+                        "offset" : 1016,
                         "length" : 71
                       }
                     }
@@ -1952,11 +1952,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 21,
+                        "beginLine" : 20,
                         "beginColumn" : 8,
-                        "endLine" : 21,
+                        "endLine" : 20,
                         "endColumn" : 34,
-                        "offset" : 812,
+                        "offset" : 784,
                         "length" : 26
                       }
                     }
@@ -1989,11 +1989,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 32,
+                      "beginLine" : 31,
                       "beginColumn" : 50,
-                      "endLine" : 32,
+                      "endLine" : 31,
                       "endColumn" : 53,
-                      "offset" : 1167,
+                      "offset" : 1139,
                       "length" : 4
                     }
                   }
@@ -2011,11 +2011,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 50,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 53,
-                        "offset" : 1167,
+                        "offset" : 1139,
                         "length" : 4
                       }
                     }
@@ -2042,11 +2042,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 32,
+                      "beginLine" : 31,
                       "beginColumn" : 63,
-                      "endLine" : 32,
+                      "endLine" : 31,
                       "endColumn" : 69,
-                      "offset" : 1180,
+                      "offset" : 1152,
                       "length" : 7
                     }
                   }
@@ -2064,11 +2064,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 63,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 69,
-                        "offset" : 1180,
+                        "offset" : 1152,
                         "length" : 7
                       }
                     }
@@ -2100,11 +2100,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 79,
-                        "offset" : 1125,
+                        "offset" : 1097,
                         "length" : 71
                       }
                     }
@@ -2120,11 +2120,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 21,
+                        "beginLine" : 20,
                         "beginColumn" : 8,
-                        "endLine" : 21,
+                        "endLine" : 20,
                         "endColumn" : 34,
-                        "offset" : 812,
+                        "offset" : 784,
                         "length" : 26
                       }
                     }
@@ -2157,11 +2157,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 33,
+                      "beginLine" : 32,
                       "beginColumn" : 50,
-                      "endLine" : 33,
+                      "endLine" : 32,
                       "endColumn" : 52,
-                      "offset" : 1248,
+                      "offset" : 1220,
                       "length" : 3
                     }
                   }
@@ -2179,11 +2179,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 50,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 52,
-                        "offset" : 1248,
+                        "offset" : 1220,
                         "length" : 3
                       }
                     }
@@ -2210,11 +2210,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 33,
+                      "beginLine" : 32,
                       "beginColumn" : 62,
-                      "endLine" : 33,
+                      "endLine" : 32,
                       "endColumn" : 68,
-                      "offset" : 1260,
+                      "offset" : 1232,
                       "length" : 7
                     }
                   }
@@ -2232,11 +2232,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 62,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 68,
-                        "offset" : 1260,
+                        "offset" : 1232,
                         "length" : 7
                       }
                     }
@@ -2268,11 +2268,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 8,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 77,
-                        "offset" : 1206,
+                        "offset" : 1178,
                         "length" : 69
                       }
                     }
@@ -2288,11 +2288,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 21,
+                        "beginLine" : 20,
                         "beginColumn" : 8,
-                        "endLine" : 21,
+                        "endLine" : 20,
                         "endColumn" : 34,
-                        "offset" : 812,
+                        "offset" : 784,
                         "length" : 26
                       }
                     }
@@ -2325,11 +2325,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 34,
+                      "beginLine" : 33,
                       "beginColumn" : 50,
-                      "endLine" : 34,
+                      "endLine" : 33,
                       "endColumn" : 53,
-                      "offset" : 1327,
+                      "offset" : 1299,
                       "length" : 4
                     }
                   }
@@ -2347,11 +2347,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 34,
+                        "beginLine" : 33,
                         "beginColumn" : 50,
-                        "endLine" : 34,
+                        "endLine" : 33,
                         "endColumn" : 53,
-                        "offset" : 1327,
+                        "offset" : 1299,
                         "length" : 4
                       }
                     }
@@ -2378,11 +2378,11 @@
                         "type" : "Some",
                         "value" : "\/Periods.sysml"
                       },
-                      "beginLine" : 34,
+                      "beginLine" : 33,
                       "beginColumn" : 63,
-                      "endLine" : 34,
+                      "endLine" : 33,
                       "endColumn" : 69,
-                      "offset" : 1340,
+                      "offset" : 1312,
                       "length" : 7
                     }
                   }
@@ -2400,11 +2400,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 34,
+                        "beginLine" : 33,
                         "beginColumn" : 63,
-                        "endLine" : 34,
+                        "endLine" : 33,
                         "endColumn" : 69,
-                        "offset" : 1340,
+                        "offset" : 1312,
                         "length" : 7
                       }
                     }
@@ -2436,11 +2436,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 34,
+                        "beginLine" : 33,
                         "beginColumn" : 8,
-                        "endLine" : 34,
+                        "endLine" : 33,
                         "endColumn" : 79,
-                        "offset" : 1285,
+                        "offset" : 1257,
                         "length" : 71
                       }
                     }
@@ -2456,11 +2456,11 @@
                           "type" : "Some",
                           "value" : "\/Periods.sysml"
                         },
-                        "beginLine" : 21,
+                        "beginLine" : 20,
                         "beginColumn" : 8,
-                        "endLine" : 21,
+                        "endLine" : 20,
                         "endColumn" : 34,
-                        "offset" : 812,
+                        "offset" : 784,
                         "length" : 26
                       }
                     }
@@ -2592,12 +2592,12 @@
               "type" : "Some",
               "value" : "\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 54,
-            "beginColumn" : 2,
-            "endLine" : 56,
-            "endColumn" : 2,
-            "offset" : 1171,
-            "length" : 76
+            "beginLine" : 59,
+            "beginColumn" : 4,
+            "endLine" : 61,
+            "endColumn" : 4,
+            "offset" : 1237,
+            "length" : 66
           }
         }
       },

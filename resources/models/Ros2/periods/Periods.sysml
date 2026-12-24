@@ -15,7 +15,6 @@
 
 package Periods {
     private import HAMR::*;
-    private import AADL::*;
 
     part def PeriodsSystem :> System {
         part proc : PeriodsProcess;
@@ -35,38 +34,38 @@ package Periods {
     }
 
     part def Fast :> Thread {
-        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 5 [ms];
     }
 
     part def Half :> Thread {
-        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 500 [ms];
     }
 
     part def Odd :> Thread {
-        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1001 [ms];
     }
 
     part def Slow :> Thread {
-        port tick : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port tick : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1500 [ms];
     }
 
     part def Counter :> Thread {
-        port fastTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port halfTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port oddTick  : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port slowTick : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port fastTick : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port halfTick : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port oddTick  : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port slowTick : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
     }

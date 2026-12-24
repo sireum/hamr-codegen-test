@@ -19,13 +19,13 @@ package SystemTestingInjection {
     enum def Mode { Idle; Run; }
 
     part def Named_i :> Struct {
-        part text: Base_Types::String;
+        part text: HAMR_Base_Types::String;
     }
 
     part def Tagged_i :> Struct {
-        part tag: Base_Types::String;
-        part n: Base_Types::Integer_32;
-        part on: Base_Types::Boolean;
+        part tag: HAMR_Base_Types::String;
+        part n: HAMR_Base_Types::Integer_32;
+        part on: HAMR_Base_Types::Boolean;
         attribute mode: Mode;
     }
 
@@ -39,7 +39,7 @@ package SystemTestingInjection {
     part def snd_t :> Periodic_Rust_Thread {
         port msg: EventDataPort { out :>> type : Named_i; }
         port tagged: DataPort { out :>> type : Tagged_i; }
-        port initial: EventDataPort { out :>> type : Base_Types::Character; }
+        port initial: EventDataPort { out :>> type : HAMR_Base_Types::Character; }
         language "GUMBO" /*{
             state
                 name: Named_i;

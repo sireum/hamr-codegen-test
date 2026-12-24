@@ -18,7 +18,6 @@
 
 package PeriodicEvents {
     private import HAMR::*;
-    private import AADL::*;
 
     part def EventsSystem :> System {
         part proc : EventsProcess;
@@ -39,8 +38,8 @@ package PeriodicEvents {
 
     part def Source :> Thread {
         out port tick    : EventPort;
-        port reading : EventDataPort { out :>> type : Base_Types::Integer_32; }
-        port level   : DataPort { out :>> type : Base_Types::Integer_32; }
+        port reading : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        port level   : DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
@@ -48,9 +47,9 @@ package PeriodicEvents {
 
     part def PeriodicSink :> Thread {
         in port tick    : EventPort;
-        port reading : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port level   : DataPort { in :>> type : Base_Types::Integer_32; }
-        port echo   : DataPort { out :>> type : Base_Types::Integer_32; }
+        port reading : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port level   : DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port echo   : DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 500 [ms];
@@ -58,10 +57,10 @@ package PeriodicEvents {
 
     part def SporadicSink :> Thread {
         in port tick    : EventPort;
-        port reading : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port level   : DataPort { in :>> type : Base_Types::Integer_32; }
-        port result : EventDataPort { out :>> type : Base_Types::Integer_32; }
-        out port done   : EventPort;
+        port reading : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port level   : DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port result : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        out port finished : EventPort;
 
         attribute :>> Dispatch_Protocol = Sporadic;
     }

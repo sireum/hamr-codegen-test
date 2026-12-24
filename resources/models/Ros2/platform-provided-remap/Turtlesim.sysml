@@ -13,7 +13,6 @@
 
 package turtlesim {
     private import HAMR_AADL_Preview::*;
-    private import HAMR::*;
 
     // turtlesim/msg/Pose, opaque
     part def Pose :> Data {

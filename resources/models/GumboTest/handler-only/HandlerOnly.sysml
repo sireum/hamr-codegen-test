@@ -10,19 +10,19 @@ package HandlerOnly {
     part def Producer :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port a: EventDataPort { out :>> type : Base_Types::Integer_32; }
-        port b: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port a: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        port b: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
     }
 
     part def Filter :> Thread {
         attribute :>> Dispatch_Protocol = Sporadic;
         attribute :>> Period = 1[s];
-        port a: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port b: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port result: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port a: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port b: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port result: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         language "GUMBO" /*{
             state
-                lastA: Base_Types::Integer_32;
+                lastA: HAMR_Base_Types::Integer_32;
             initialize
                 modifies lastA;
                 guarantee initLastA "lastA starts at zero":
@@ -41,7 +41,7 @@ package HandlerOnly {
     part def Sink :> Thread {
         attribute :>> Dispatch_Protocol = Sporadic;
         attribute :>> Period = 1[s];
-        port inp: EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port inp: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
     }
 
     part def Ticker :> Thread {

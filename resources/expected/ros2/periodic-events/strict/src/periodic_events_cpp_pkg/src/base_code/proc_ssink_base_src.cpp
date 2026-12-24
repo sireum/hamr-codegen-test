@@ -27,8 +27,8 @@ proc_ssink_base::proc_ssink_base() : Node("proc_ssink")
         "proc_ssink_result",
         1);
 
-    proc_ssink_done_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
-        "proc_ssink_done",
+    proc_ssink_finished_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
+        "proc_ssink_finished",
         1);
 
     // Used by receiveInputs
@@ -39,7 +39,7 @@ proc_ssink_base::proc_ssink_base() : Node("proc_ssink")
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_result, &infrastructureOut_result, &proc_ssink_base::sendOut_result},
-        {&applicationOut_done, &infrastructureOut_done, &proc_ssink_base::sendOut_done}
+        {&applicationOut_finished, &infrastructureOut_finished, &proc_ssink_base::sendOut_finished}
     };
 
 }
@@ -169,12 +169,12 @@ void proc_ssink_base::sendOut_result(MsgType msg)
     }
 }
 
-void proc_ssink_base::sendOut_done(MsgType msg)
+void proc_ssink_base::sendOut_finished(MsgType msg)
 {
     if (auto typedMsg = std::get_if<periodic_events_cpp_pkg_interfaces::msg::Empty>(&msg)) {
-        proc_ssink_done_publisher_->publish(*typedMsg);
+        proc_ssink_finished_publisher_->publish(*typedMsg);
     } else {
-        LOG_ERROR("Sending out wrong type of variable on port done.\nThis shouldn't be possible.  If you are seeing this message, please notify this tool's current maintainer.");
+        LOG_ERROR("Sending out wrong type of variable on port finished.\nThis shouldn't be possible.  If you are seeing this message, please notify this tool's current maintainer.");
     }
 }
 
@@ -185,11 +185,11 @@ void proc_ssink_base::put_result(periodic_events_cpp_pkg_interfaces::msg::Intege
     enqueue(applicationOut_result, msg);
 }
 
-void proc_ssink_base::put_done()
+void proc_ssink_base::put_finished()
 {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
-    enqueue(applicationOut_done, periodic_events_cpp_pkg_interfaces::msg::Empty());
+    enqueue(applicationOut_finished, periodic_events_cpp_pkg_interfaces::msg::Empty());
 }
 
 void proc_ssink_base::receiveInputs(std::queue<MsgType>& infrastructureQueue, std::queue<MsgType>& applicationQueue) {

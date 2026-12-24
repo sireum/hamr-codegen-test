@@ -24,18 +24,17 @@
 
 package turtlesim {
     private import HAMR_AADL_Preview::*;
-    private import HAMR::*;
 
     // turtlesim/msg/Pose
     //   native: float32 x, y, theta, linear_velocity, angular_velocity
     part def Pose :> Data {
         attribute :>> Type_Provenance = Provenances::Platform_Provided;
 
-        part x                : Base_Types::Float_32;
-        part y                : Base_Types::Float_32;
-        part theta            : Base_Types::Float_32;
-        part linear_velocity  : Base_Types::Float_32;
-        part angular_velocity : Base_Types::Float_32;
+        part x                : HAMR_Base_Types::Float_32;
+        part y                : HAMR_Base_Types::Float_32;
+        part theta            : HAMR_Base_Types::Float_32;
+        part linear_velocity  : HAMR_Base_Types::Float_32;
+        part angular_velocity : HAMR_Base_Types::Float_32;
     }
 
     part def turtlesim_node :> Thread {

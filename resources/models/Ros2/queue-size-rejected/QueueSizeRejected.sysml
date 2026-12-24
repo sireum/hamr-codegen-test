@@ -13,7 +13,6 @@
 
 package QueueSizeRejected {
     private import HAMR::*;
-    private import AADL::*;
 
     part def QueueSystem :> System {
         part proc : QueueProcess;
@@ -27,14 +26,14 @@ package QueueSizeRejected {
     }
 
     part def Source :> Thread {
-        port reading : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port reading : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
     }
 
     part def Sink :> Thread {
-        port reading : EventDataPort { in :>> type : Base_Types::Integer_32; attribute :>> Queue_Size = 2; }
+        port reading : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; attribute :>> Queue_Size = 2; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 500 [ms];

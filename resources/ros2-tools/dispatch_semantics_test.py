@@ -152,8 +152,8 @@ def strict_sporadic():
                 super().sendOut_result(msg)
             self.sent.append(("result", msg.data))
 
-        def sendOut_done(self, msg):
-            self.sent.append(("done", None))
+        def sendOut_finished(self, msg):
+            self.sent.append(("finished", None))
 
         def handle_reading(self, msg):
             self.active += 1
@@ -439,7 +439,7 @@ def strict_sporadic():
 
         def two_outputs(node, msg):
             node.put_result(i32(1))
-            node.put_done()
+            node.put_finished()
         n.behavior = two_outputs
         n.accept_reading(i32(1))
         check(n.publishing.wait(5), "publish did not start")

@@ -67,9 +67,9 @@ class proc_ssink_base(Node):
             'proc_ssink_result',
             1)
 
-        self.done_publisher_ = self.create_publisher(
+        self.finished_publisher_ = self.create_publisher(
             Empty,
-            'proc_ssink_done',
+            'proc_ssink_finished',
             1)
 
         self.infrastructureIn_tick = deque()
@@ -81,8 +81,8 @@ class proc_ssink_base(Node):
 
         self.infrastructureOut_result = deque()
         self.applicationOut_result = deque()
-        self.infrastructureOut_done = deque()
-        self.applicationOut_done = deque()
+        self.infrastructureOut_finished = deque()
+        self.applicationOut_finished = deque()
 
         # Used by receiveInputs
         self.inDataPortTupleVector = [
@@ -95,9 +95,9 @@ class proc_ssink_base(Node):
             [self.applicationOut_result,
              self.infrastructureOut_result,
              self.sendOut_result],
-            [self.applicationOut_done,
-             self.infrastructureOut_done,
-             self.sendOut_done]
+            [self.applicationOut_finished,
+             self.infrastructureOut_finished,
+             self.sendOut_finished]
         ]
 
         # Default values for incoming data ports; initialize() may override them
@@ -190,12 +190,12 @@ class proc_ssink_base(Node):
                 "This shouldn't be possible.  If you are seeing this message, please notify "
                 "this tool's current maintainer.")
 
-    def sendOut_done(self, msg):
+    def sendOut_finished(self, msg):
         if type(msg) is Empty:
-            self.done_publisher_.publish(msg)
+            self.finished_publisher_.publish(msg)
         else:
             self.get_logger().error(
-                'Sending out wrong type of variable on port done.\n'
+                'Sending out wrong type of variable on port finished.\n'
                 "This shouldn't be possible.  If you are seeing this message, please notify "
                 "this tool's current maintainer.")
 
@@ -207,10 +207,10 @@ class proc_ssink_base(Node):
         with self.state_lock_:
             self.enqueue(self.applicationOut_result, stored)
 
-    def put_done(self):
+    def put_finished(self):
         # Called from the compute entry point, which runs without state_lock_ held.
         with self.state_lock_:
-            self.enqueue(self.applicationOut_done, Empty())
+            self.enqueue(self.applicationOut_finished, Empty())
 
     # =================================================
     #  C o m p u t e    E n t r y    P o i n t

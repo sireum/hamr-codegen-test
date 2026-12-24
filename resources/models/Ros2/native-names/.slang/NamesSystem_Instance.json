@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/NativeNames.sysml"
             },
-            "beginLine" : 23,
+            "beginLine" : 22,
             "beginColumn" : 4,
-            "endLine" : 25,
+            "endLine" : 24,
             "endColumn" : 4,
-            "offset" : 792,
+            "offset" : 769,
             "length" : 71
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/NativeNames.sysml"
                 },
-                "beginLine" : 24,
+                "beginLine" : 23,
                 "beginColumn" : 8,
-                "endLine" : 24,
+                "endLine" : 23,
                 "endColumn" : 32,
-                "offset" : 833,
+                "offset" : 810,
                 "length" : 24
               }
             }
@@ -86,11 +86,11 @@
                       "type" : "Some",
                       "value" : "\/NativeNames.sysml"
                     },
-                    "beginLine" : 28,
+                    "beginLine" : 27,
                     "beginColumn" : 8,
-                    "endLine" : 28,
+                    "endLine" : 27,
                     "endColumn" : 32,
-                    "offset" : 913,
+                    "offset" : 890,
                     "length" : 24
                   }
                 }
@@ -120,11 +120,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 37,
+                        "beginLine" : 36,
                         "beginColumn" : 8,
-                        "endLine" : 37,
+                        "endLine" : 36,
                         "endColumn" : 76,
-                        "offset" : 1315,
+                        "offset" : 1292,
                         "length" : 68
                       }
                     }
@@ -158,11 +158,11 @@
                               "type" : "Some",
                               "value" : "\/NativeNames.sysml"
                             },
-                            "beginLine" : 37,
+                            "beginLine" : 36,
                             "beginColumn" : 8,
-                            "endLine" : 37,
+                            "endLine" : 36,
                             "endColumn" : 76,
-                            "offset" : 1315,
+                            "offset" : 1292,
                             "length" : 68
                           }
                         }
@@ -195,11 +195,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 38,
+                        "beginLine" : 37,
                         "beginColumn" : 8,
-                        "endLine" : 38,
+                        "endLine" : 37,
                         "endColumn" : 80,
-                        "offset" : 1393,
+                        "offset" : 1370,
                         "length" : 72
                       }
                     }
@@ -233,11 +233,11 @@
                               "type" : "Some",
                               "value" : "\/NativeNames.sysml"
                             },
-                            "beginLine" : 38,
+                            "beginLine" : 37,
                             "beginColumn" : 8,
-                            "endLine" : 38,
+                            "endLine" : 37,
                             "endColumn" : 80,
-                            "offset" : 1393,
+                            "offset" : 1370,
                             "length" : 72
                           }
                         }
@@ -270,11 +270,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 39,
+                        "beginLine" : 38,
                         "beginColumn" : 8,
-                        "endLine" : 39,
+                        "endLine" : 38,
                         "endColumn" : 65,
-                        "offset" : 1475,
+                        "offset" : 1452,
                         "length" : 57
                       }
                     }
@@ -308,11 +308,11 @@
                               "type" : "Some",
                               "value" : "\/NativeNames.sysml"
                             },
-                            "beginLine" : 39,
+                            "beginLine" : 38,
                             "beginColumn" : 8,
-                            "endLine" : 39,
+                            "endLine" : 38,
                             "endColumn" : 65,
-                            "offset" : 1475,
+                            "offset" : 1452,
                             "length" : 57
                           }
                         }
@@ -353,11 +353,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 41,
+                        "beginLine" : 40,
                         "beginColumn" : 8,
-                        "endLine" : 41,
+                        "endLine" : 40,
                         "endColumn" : 50,
-                        "offset" : 1543,
+                        "offset" : 1520,
                         "length" : 42
                       }
                     }
@@ -384,11 +384,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 42,
+                        "beginLine" : 41,
                         "beginColumn" : 8,
-                        "endLine" : 42,
+                        "endLine" : 41,
                         "endColumn" : 40,
-                        "offset" : 1595,
+                        "offset" : 1572,
                         "length" : 32
                       }
                     }
@@ -428,11 +428,11 @@
                       "type" : "Some",
                       "value" : "\/NativeNames.sysml"
                     },
-                    "beginLine" : 29,
+                    "beginLine" : 28,
                     "beginColumn" : 8,
-                    "endLine" : 29,
+                    "endLine" : 28,
                     "endColumn" : 32,
-                    "offset" : 947,
+                    "offset" : 924,
                     "length" : 24
                   }
                 }
@@ -462,11 +462,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 46,
+                        "beginLine" : 45,
                         "beginColumn" : 8,
-                        "endLine" : 46,
+                        "endLine" : 45,
                         "endColumn" : 75,
-                        "offset" : 1678,
+                        "offset" : 1655,
                         "length" : 67
                       }
                     }
@@ -500,11 +500,11 @@
                               "type" : "Some",
                               "value" : "\/NativeNames.sysml"
                             },
-                            "beginLine" : 46,
+                            "beginLine" : 45,
                             "beginColumn" : 8,
-                            "endLine" : 46,
+                            "endLine" : 45,
                             "endColumn" : 75,
-                            "offset" : 1678,
+                            "offset" : 1655,
                             "length" : 67
                           }
                         }
@@ -537,11 +537,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 46,
                         "beginColumn" : 8,
-                        "endLine" : 47,
+                        "endLine" : 46,
                         "endColumn" : 79,
-                        "offset" : 1755,
+                        "offset" : 1732,
                         "length" : 71
                       }
                     }
@@ -575,11 +575,11 @@
                               "type" : "Some",
                               "value" : "\/NativeNames.sysml"
                             },
-                            "beginLine" : 47,
+                            "beginLine" : 46,
                             "beginColumn" : 8,
-                            "endLine" : 47,
+                            "endLine" : 46,
                             "endColumn" : 79,
-                            "offset" : 1755,
+                            "offset" : 1732,
                             "length" : 71
                           }
                         }
@@ -612,11 +612,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 48,
+                        "beginLine" : 47,
                         "beginColumn" : 8,
-                        "endLine" : 48,
+                        "endLine" : 47,
                         "endColumn" : 64,
-                        "offset" : 1836,
+                        "offset" : 1813,
                         "length" : 56
                       }
                     }
@@ -650,11 +650,11 @@
                               "type" : "Some",
                               "value" : "\/NativeNames.sysml"
                             },
-                            "beginLine" : 48,
+                            "beginLine" : 47,
                             "beginColumn" : 8,
-                            "endLine" : 48,
+                            "endLine" : 47,
                             "endColumn" : 64,
-                            "offset" : 1836,
+                            "offset" : 1813,
                             "length" : 56
                           }
                         }
@@ -695,11 +695,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 50,
+                        "beginLine" : 49,
                         "beginColumn" : 8,
-                        "endLine" : 50,
+                        "endLine" : 49,
                         "endColumn" : 50,
-                        "offset" : 1903,
+                        "offset" : 1880,
                         "length" : 42
                       }
                     }
@@ -737,11 +737,11 @@
                       "type" : "Some",
                       "value" : "\/NativeNames.sysml"
                     },
-                    "beginLine" : 31,
+                    "beginLine" : 30,
                     "beginColumn" : 8,
-                    "endLine" : 31,
+                    "endLine" : 30,
                     "endColumn" : 96,
-                    "offset" : 982,
+                    "offset" : 959,
                     "length" : 88
                   }
                 }
@@ -760,11 +760,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 54,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 61,
-                        "offset" : 1028,
+                        "offset" : 1005,
                         "length" : 8
                       }
                     }
@@ -782,11 +782,11 @@
                             "type" : "Some",
                             "value" : "\/NativeNames.sysml"
                           },
-                          "beginLine" : 31,
+                          "beginLine" : 30,
                           "beginColumn" : 54,
-                          "endLine" : 31,
+                          "endLine" : 30,
                           "endColumn" : 61,
-                          "offset" : 1028,
+                          "offset" : 1005,
                           "length" : 8
                         }
                       }
@@ -815,11 +815,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 77,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 84,
-                        "offset" : 1051,
+                        "offset" : 1028,
                         "length" : 8
                       }
                     }
@@ -837,11 +837,11 @@
                             "type" : "Some",
                             "value" : "\/NativeNames.sysml"
                           },
-                          "beginLine" : 31,
+                          "beginLine" : 30,
                           "beginColumn" : 77,
-                          "endLine" : 31,
+                          "endLine" : 30,
                           "endColumn" : 84,
-                          "offset" : 1051,
+                          "offset" : 1028,
                           "length" : 8
                         }
                       }
@@ -880,11 +880,11 @@
                       "type" : "Some",
                       "value" : "\/NativeNames.sysml"
                     },
-                    "beginLine" : 32,
+                    "beginLine" : 31,
                     "beginColumn" : 8,
-                    "endLine" : 32,
+                    "endLine" : 31,
                     "endColumn" : 100,
-                    "offset" : 1080,
+                    "offset" : 1057,
                     "length" : 92
                   }
                 }
@@ -903,11 +903,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 54,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 61,
-                        "offset" : 1126,
+                        "offset" : 1103,
                         "length" : 8
                       }
                     }
@@ -925,11 +925,11 @@
                             "type" : "Some",
                             "value" : "\/NativeNames.sysml"
                           },
-                          "beginLine" : 32,
+                          "beginLine" : 31,
                           "beginColumn" : 54,
-                          "endLine" : 32,
+                          "endLine" : 31,
                           "endColumn" : 61,
-                          "offset" : 1126,
+                          "offset" : 1103,
                           "length" : 8
                         }
                       }
@@ -958,11 +958,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 79,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 86,
-                        "offset" : 1151,
+                        "offset" : 1128,
                         "length" : 8
                       }
                     }
@@ -980,11 +980,11 @@
                             "type" : "Some",
                             "value" : "\/NativeNames.sysml"
                           },
-                          "beginLine" : 32,
+                          "beginLine" : 31,
                           "beginColumn" : 79,
-                          "endLine" : 32,
+                          "endLine" : 31,
                           "endColumn" : 86,
-                          "offset" : 1151,
+                          "offset" : 1128,
                           "length" : 8
                         }
                       }
@@ -1023,11 +1023,11 @@
                       "type" : "Some",
                       "value" : "\/NativeNames.sysml"
                     },
-                    "beginLine" : 33,
+                    "beginLine" : 32,
                     "beginColumn" : 8,
-                    "endLine" : 33,
+                    "endLine" : 32,
                     "endColumn" : 90,
-                    "offset" : 1182,
+                    "offset" : 1159,
                     "length" : 82
                   }
                 }
@@ -1046,11 +1046,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 54,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 61,
-                        "offset" : 1228,
+                        "offset" : 1205,
                         "length" : 8
                       }
                     }
@@ -1068,11 +1068,11 @@
                             "type" : "Some",
                             "value" : "\/NativeNames.sysml"
                           },
-                          "beginLine" : 33,
+                          "beginLine" : 32,
                           "beginColumn" : 54,
-                          "endLine" : 33,
+                          "endLine" : 32,
                           "endColumn" : 61,
-                          "offset" : 1228,
+                          "offset" : 1205,
                           "length" : 8
                         }
                       }
@@ -1101,11 +1101,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 74,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 81,
-                        "offset" : 1248,
+                        "offset" : 1225,
                         "length" : 8
                       }
                     }
@@ -1123,11 +1123,11 @@
                             "type" : "Some",
                             "value" : "\/NativeNames.sysml"
                           },
-                          "beginLine" : 33,
+                          "beginLine" : 32,
                           "beginColumn" : 74,
-                          "endLine" : 33,
+                          "endLine" : 32,
                           "endColumn" : 81,
-                          "offset" : 1248,
+                          "offset" : 1225,
                           "length" : 8
                         }
                       }
@@ -1177,11 +1177,11 @@
                         "type" : "Some",
                         "value" : "\/NativeNames.sysml"
                       },
-                      "beginLine" : 31,
+                      "beginLine" : 30,
                       "beginColumn" : 54,
-                      "endLine" : 31,
+                      "endLine" : 30,
                       "endColumn" : 61,
-                      "offset" : 1028,
+                      "offset" : 1005,
                       "length" : 8
                     }
                   }
@@ -1199,11 +1199,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 54,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 61,
-                        "offset" : 1028,
+                        "offset" : 1005,
                         "length" : 8
                       }
                     }
@@ -1230,11 +1230,11 @@
                         "type" : "Some",
                         "value" : "\/NativeNames.sysml"
                       },
-                      "beginLine" : 31,
+                      "beginLine" : 30,
                       "beginColumn" : 77,
-                      "endLine" : 31,
+                      "endLine" : 30,
                       "endColumn" : 84,
-                      "offset" : 1051,
+                      "offset" : 1028,
                       "length" : 8
                     }
                   }
@@ -1252,11 +1252,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 77,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 84,
-                        "offset" : 1051,
+                        "offset" : 1028,
                         "length" : 8
                       }
                     }
@@ -1288,11 +1288,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 31,
+                        "beginLine" : 30,
                         "beginColumn" : 8,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 96,
-                        "offset" : 982,
+                        "offset" : 959,
                         "length" : 88
                       }
                     }
@@ -1308,11 +1308,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 24,
+                        "beginLine" : 23,
                         "beginColumn" : 8,
-                        "endLine" : 24,
+                        "endLine" : 23,
                         "endColumn" : 32,
-                        "offset" : 833,
+                        "offset" : 810,
                         "length" : 24
                       }
                     }
@@ -1345,11 +1345,11 @@
                         "type" : "Some",
                         "value" : "\/NativeNames.sysml"
                       },
-                      "beginLine" : 32,
+                      "beginLine" : 31,
                       "beginColumn" : 54,
-                      "endLine" : 32,
+                      "endLine" : 31,
                       "endColumn" : 61,
-                      "offset" : 1126,
+                      "offset" : 1103,
                       "length" : 8
                     }
                   }
@@ -1367,11 +1367,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 54,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 61,
-                        "offset" : 1126,
+                        "offset" : 1103,
                         "length" : 8
                       }
                     }
@@ -1398,11 +1398,11 @@
                         "type" : "Some",
                         "value" : "\/NativeNames.sysml"
                       },
-                      "beginLine" : 32,
+                      "beginLine" : 31,
                       "beginColumn" : 79,
-                      "endLine" : 32,
+                      "endLine" : 31,
                       "endColumn" : 86,
-                      "offset" : 1151,
+                      "offset" : 1128,
                       "length" : 8
                     }
                   }
@@ -1420,11 +1420,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 79,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 86,
-                        "offset" : 1151,
+                        "offset" : 1128,
                         "length" : 8
                       }
                     }
@@ -1456,11 +1456,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 32,
+                        "endLine" : 31,
                         "endColumn" : 100,
-                        "offset" : 1080,
+                        "offset" : 1057,
                         "length" : 92
                       }
                     }
@@ -1476,11 +1476,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 24,
+                        "beginLine" : 23,
                         "beginColumn" : 8,
-                        "endLine" : 24,
+                        "endLine" : 23,
                         "endColumn" : 32,
-                        "offset" : 833,
+                        "offset" : 810,
                         "length" : 24
                       }
                     }
@@ -1513,11 +1513,11 @@
                         "type" : "Some",
                         "value" : "\/NativeNames.sysml"
                       },
-                      "beginLine" : 33,
+                      "beginLine" : 32,
                       "beginColumn" : 54,
-                      "endLine" : 33,
+                      "endLine" : 32,
                       "endColumn" : 61,
-                      "offset" : 1228,
+                      "offset" : 1205,
                       "length" : 8
                     }
                   }
@@ -1535,11 +1535,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 54,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 61,
-                        "offset" : 1228,
+                        "offset" : 1205,
                         "length" : 8
                       }
                     }
@@ -1566,11 +1566,11 @@
                         "type" : "Some",
                         "value" : "\/NativeNames.sysml"
                       },
-                      "beginLine" : 33,
+                      "beginLine" : 32,
                       "beginColumn" : 74,
-                      "endLine" : 33,
+                      "endLine" : 32,
                       "endColumn" : 81,
-                      "offset" : 1248,
+                      "offset" : 1225,
                       "length" : 8
                     }
                   }
@@ -1588,11 +1588,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 74,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 81,
-                        "offset" : 1248,
+                        "offset" : 1225,
                         "length" : 8
                       }
                     }
@@ -1624,11 +1624,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 33,
+                        "beginLine" : 32,
                         "beginColumn" : 8,
-                        "endLine" : 33,
+                        "endLine" : 32,
                         "endColumn" : 90,
-                        "offset" : 1182,
+                        "offset" : 1159,
                         "length" : 82
                       }
                     }
@@ -1644,11 +1644,11 @@
                           "type" : "Some",
                           "value" : "\/NativeNames.sysml"
                         },
-                        "beginLine" : 24,
+                        "beginLine" : 23,
                         "beginColumn" : 8,
-                        "endLine" : 24,
+                        "endLine" : 23,
                         "endColumn" : 32,
-                        "offset" : 833,
+                        "offset" : 810,
                         "length" : 24
                       }
                     }
@@ -1780,12 +1780,12 @@
               "type" : "Some",
               "value" : "\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 119,
-            "beginColumn" : 2,
-            "endLine" : 122,
-            "endColumn" : 2,
-            "offset" : 2851,
-            "length" : 141
+            "beginLine" : 125,
+            "beginColumn" : 1,
+            "endLine" : 128,
+            "endColumn" : 1,
+            "offset" : 2645,
+            "length" : 130
           }
         }
       },
@@ -1914,7 +1914,7 @@
             "endLine" : 26,
             "endColumn" : 4,
             "offset" : 692,
-            "length" : 371
+            "length" : 396
           }
         }
       },
@@ -1948,9 +1948,9 @@
                 "beginLine" : 21,
                 "beginColumn" : 8,
                 "endLine" : 21,
-                "endColumn" : 52,
+                "endColumn" : 57,
                 "offset" : 797,
-                "length" : 44
+                "length" : 49
               }
             }
           },
@@ -2077,9 +2077,9 @@
                 "beginLine" : 22,
                 "beginColumn" : 8,
                 "endLine" : 22,
-                "endColumn" : 52,
-                "offset" : 851,
-                "length" : 44
+                "endColumn" : 57,
+                "offset" : 856,
+                "length" : 49
               }
             }
           },
@@ -2206,9 +2206,9 @@
                 "beginLine" : 23,
                 "beginColumn" : 8,
                 "endLine" : 23,
-                "endColumn" : 52,
-                "offset" : 905,
-                "length" : 44
+                "endColumn" : 57,
+                "offset" : 915,
+                "length" : 49
               }
             }
           },
@@ -2335,9 +2335,9 @@
                 "beginLine" : 24,
                 "beginColumn" : 8,
                 "endLine" : 24,
-                "endColumn" : 52,
-                "offset" : 959,
-                "length" : 44
+                "endColumn" : 57,
+                "offset" : 974,
+                "length" : 49
               }
             }
           },
@@ -2464,9 +2464,9 @@
                 "beginLine" : 25,
                 "beginColumn" : 8,
                 "endLine" : 25,
-                "endColumn" : 52,
-                "offset" : 1013,
-                "length" : 44
+                "endColumn" : 57,
+                "offset" : 1033,
+                "length" : 49
               }
             }
           },
@@ -2640,7 +2640,7 @@
             "beginColumn" : 4,
             "endLine" : 36,
             "endColumn" : 4,
-            "offset" : 1212,
+            "offset" : 1237,
             "length" : 100
           }
         }
@@ -2682,7 +2682,7 @@
                 "beginColumn" : 8,
                 "endLine" : 35,
                 "endColumn" : 70,
-                "offset" : 1244,
+                "offset" : 1269,
                 "length" : 62
               }
             }
@@ -2718,12 +2718,12 @@
               "type" : "Some",
               "value" : "\/NativeNames.sysml"
             },
-            "beginLine" : 19,
+            "beginLine" : 18,
             "beginColumn" : 4,
-            "endLine" : 21,
+            "endLine" : 20,
             "endColumn" : 4,
-            "offset" : 712,
-            "length" : 73
+            "offset" : 684,
+            "length" : 78
           }
         }
       },
@@ -2754,12 +2754,12 @@
                   "type" : "Some",
                   "value" : "\/NativeNames.sysml"
                 },
-                "beginLine" : 20,
+                "beginLine" : 19,
                 "beginColumn" : 8,
-                "endLine" : 20,
-                "endColumn" : 43,
-                "offset" : 744,
-                "length" : 35
+                "endLine" : 19,
+                "endColumn" : 48,
+                "offset" : 716,
+                "length" : 40
               }
             }
           },

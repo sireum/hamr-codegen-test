@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/Model.sysml"
             },
-            "beginLine" : 46,
+            "beginLine" : 44,
             "beginColumn" : 4,
-            "endLine" : 48,
+            "endLine" : 46,
             "endColumn" : 4,
-            "offset" : 1385,
+            "offset" : 1329,
             "length" : 71
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/Model.sysml"
                 },
-                "beginLine" : 47,
+                "beginLine" : 45,
                 "beginColumn" : 8,
-                "endLine" : 47,
+                "endLine" : 45,
                 "endColumn" : 32,
-                "offset" : 1426,
+                "offset" : 1370,
                 "length" : 24
               }
             }
@@ -86,11 +86,11 @@
                       "type" : "Some",
                       "value" : "\/Model.sysml"
                     },
-                    "beginLine" : 51,
+                    "beginLine" : 49,
                     "beginColumn" : 8,
-                    "endLine" : 60,
+                    "endLine" : 58,
                     "endColumn" : 8,
-                    "offset" : 1506,
+                    "offset" : 1450,
                     "length" : 333
                   }
                 }
@@ -120,11 +120,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 28,
+                        "beginLine" : 27,
                         "beginColumn" : 8,
-                        "endLine" : 31,
+                        "endLine" : 30,
                         "endColumn" : 8,
-                        "offset" : 938,
+                        "offset" : 910,
                         "length" : 124
                       }
                     }
@@ -158,11 +158,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 28,
+                            "beginLine" : 27,
                             "beginColumn" : 8,
-                            "endLine" : 31,
+                            "endLine" : 30,
                             "endColumn" : 8,
-                            "offset" : 938,
+                            "offset" : 910,
                             "length" : 124
                           }
                         }
@@ -192,11 +192,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 30,
+                            "beginLine" : 29,
                             "beginColumn" : 12,
-                            "endLine" : 30,
+                            "endLine" : 29,
                             "endColumn" : 46,
-                            "offset" : 1018,
+                            "offset" : 990,
                             "length" : 34
                           }
                         }
@@ -226,11 +226,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 32,
+                        "beginLine" : 31,
                         "beginColumn" : 8,
-                        "endLine" : 35,
+                        "endLine" : 34,
                         "endColumn" : 8,
-                        "offset" : 1072,
+                        "offset" : 1044,
                         "length" : 123
                       }
                     }
@@ -264,11 +264,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 32,
+                            "beginLine" : 31,
                             "beginColumn" : 8,
-                            "endLine" : 35,
+                            "endLine" : 34,
                             "endColumn" : 8,
-                            "offset" : 1072,
+                            "offset" : 1044,
                             "length" : 123
                           }
                         }
@@ -298,11 +298,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 34,
+                            "beginLine" : 33,
                             "beginColumn" : 12,
-                            "endLine" : 34,
+                            "endLine" : 33,
                             "endColumn" : 49,
-                            "offset" : 1148,
+                            "offset" : 1120,
                             "length" : 37
                           }
                         }
@@ -329,11 +329,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 54,
+                            "beginLine" : 52,
                             "beginColumn" : 16,
-                            "endLine" : 54,
+                            "endLine" : 52,
                             "endColumn" : 51,
-                            "offset" : 1628,
+                            "offset" : 1572,
                             "length" : 35
                           }
                         }
@@ -363,11 +363,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 36,
+                        "beginLine" : 35,
                         "beginColumn" : 8,
-                        "endLine" : 38,
+                        "endLine" : 37,
                         "endColumn" : 8,
-                        "offset" : 1205,
+                        "offset" : 1177,
                         "length" : 73
                       }
                     }
@@ -401,11 +401,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 36,
+                            "beginLine" : 35,
                             "beginColumn" : 8,
-                            "endLine" : 38,
+                            "endLine" : 37,
                             "endColumn" : 8,
-                            "offset" : 1205,
+                            "offset" : 1177,
                             "length" : 73
                           }
                         }
@@ -435,11 +435,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 57,
+                            "beginLine" : 55,
                             "beginColumn" : 16,
-                            "endLine" : 57,
+                            "endLine" : 55,
                             "endColumn" : 58,
-                            "offset" : 1720,
+                            "offset" : 1664,
                             "length" : 42
                           }
                         }
@@ -466,11 +466,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 58,
+                            "beginLine" : 56,
                             "beginColumn" : 16,
-                            "endLine" : 58,
+                            "endLine" : 56,
                             "endColumn" : 51,
-                            "offset" : 1780,
+                            "offset" : 1724,
                             "length" : 35
                           }
                         }
@@ -508,11 +508,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 24,
+                        "beginLine" : 23,
                         "beginColumn" : 8,
-                        "endLine" : 24,
+                        "endLine" : 23,
                         "endColumn" : 75,
-                        "offset" : 767,
+                        "offset" : 739,
                         "length" : 67
                       }
                     }
@@ -539,11 +539,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 25,
+                        "beginLine" : 24,
                         "beginColumn" : 8,
-                        "endLine" : 25,
+                        "endLine" : 24,
                         "endColumn" : 50,
-                        "offset" : 844,
+                        "offset" : 816,
                         "length" : 42
                       }
                     }
@@ -570,11 +570,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 26,
+                        "beginLine" : 25,
                         "beginColumn" : 8,
-                        "endLine" : 26,
+                        "endLine" : 25,
                         "endColumn" : 39,
-                        "offset" : 896,
+                        "offset" : 868,
                         "length" : 31
                       }
                     }
@@ -605,11 +605,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 52,
+                        "beginLine" : 50,
                         "beginColumn" : 12,
-                        "endLine" : 52,
+                        "endLine" : 50,
                         "endColumn" : 47,
-                        "offset" : 1550,
+                        "offset" : 1494,
                         "length" : 35
                       }
                     }
@@ -645,11 +645,11 @@
                       "type" : "Some",
                       "value" : "\/Model.sysml"
                     },
-                    "beginLine" : 62,
+                    "beginLine" : 60,
                     "beginColumn" : 8,
-                    "endLine" : 62,
+                    "endLine" : 60,
                     "endColumn" : 22,
-                    "offset" : 1850,
+                    "offset" : 1794,
                     "length" : 14
                   }
                 }
@@ -679,11 +679,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 68,
+                        "beginLine" : 66,
                         "beginColumn" : 8,
-                        "endLine" : 70,
+                        "endLine" : 68,
                         "endColumn" : 8,
-                        "offset" : 1979,
+                        "offset" : 1923,
                         "length" : 74
                       }
                     }
@@ -717,11 +717,11 @@
                               "type" : "Some",
                               "value" : "\/Model.sysml"
                             },
-                            "beginLine" : 68,
+                            "beginLine" : 66,
                             "beginColumn" : 8,
-                            "endLine" : 70,
+                            "endLine" : 68,
                             "endColumn" : 8,
-                            "offset" : 1979,
+                            "offset" : 1923,
                             "length" : 74
                           }
                         }
@@ -762,11 +762,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 72,
+                        "beginLine" : 70,
                         "beginColumn" : 8,
-                        "endLine" : 72,
+                        "endLine" : 70,
                         "endColumn" : 50,
-                        "offset" : 2064,
+                        "offset" : 2008,
                         "length" : 42
                       }
                     }
@@ -793,11 +793,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 73,
+                        "beginLine" : 71,
                         "beginColumn" : 8,
-                        "endLine" : 73,
+                        "endLine" : 71,
                         "endColumn" : 39,
-                        "offset" : 2116,
+                        "offset" : 2060,
                         "length" : 31
                       }
                     }
@@ -839,11 +839,11 @@
                       "type" : "Some",
                       "value" : "\/Model.sysml"
                     },
-                    "beginLine" : 64,
+                    "beginLine" : 62,
                     "beginColumn" : 8,
-                    "endLine" : 64,
+                    "endLine" : 62,
                     "endColumn" : 66,
-                    "offset" : 1875,
+                    "offset" : 1819,
                     "length" : 58
                   }
                 }
@@ -862,11 +862,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 64,
+                        "beginLine" : 62,
                         "beginColumn" : 46,
-                        "endLine" : 64,
+                        "endLine" : 62,
                         "endColumn" : 49,
-                        "offset" : 1913,
+                        "offset" : 1857,
                         "length" : 4
                       }
                     }
@@ -884,11 +884,11 @@
                             "type" : "Some",
                             "value" : "\/Model.sysml"
                           },
-                          "beginLine" : 64,
+                          "beginLine" : 62,
                           "beginColumn" : 46,
-                          "endLine" : 64,
+                          "endLine" : 62,
                           "endColumn" : 49,
-                          "offset" : 1913,
+                          "offset" : 1857,
                           "length" : 4
                         }
                       }
@@ -917,11 +917,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 64,
+                        "beginLine" : 62,
                         "beginColumn" : 59,
-                        "endLine" : 64,
+                        "endLine" : 62,
                         "endColumn" : 61,
-                        "offset" : 1926,
+                        "offset" : 1870,
                         "length" : 3
                       }
                     }
@@ -939,11 +939,11 @@
                             "type" : "Some",
                             "value" : "\/Model.sysml"
                           },
-                          "beginLine" : 64,
+                          "beginLine" : 62,
                           "beginColumn" : 59,
-                          "endLine" : 64,
+                          "endLine" : 62,
                           "endColumn" : 61,
-                          "offset" : 1926,
+                          "offset" : 1870,
                           "length" : 3
                         }
                       }
@@ -993,11 +993,11 @@
                         "type" : "Some",
                         "value" : "\/Model.sysml"
                       },
-                      "beginLine" : 64,
+                      "beginLine" : 62,
                       "beginColumn" : 46,
-                      "endLine" : 64,
+                      "endLine" : 62,
                       "endColumn" : 49,
-                      "offset" : 1913,
+                      "offset" : 1857,
                       "length" : 4
                     }
                   }
@@ -1015,11 +1015,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 64,
+                        "beginLine" : 62,
                         "beginColumn" : 46,
-                        "endLine" : 64,
+                        "endLine" : 62,
                         "endColumn" : 49,
-                        "offset" : 1913,
+                        "offset" : 1857,
                         "length" : 4
                       }
                     }
@@ -1046,11 +1046,11 @@
                         "type" : "Some",
                         "value" : "\/Model.sysml"
                       },
-                      "beginLine" : 64,
+                      "beginLine" : 62,
                       "beginColumn" : 59,
-                      "endLine" : 64,
+                      "endLine" : 62,
                       "endColumn" : 61,
-                      "offset" : 1926,
+                      "offset" : 1870,
                       "length" : 3
                     }
                   }
@@ -1068,11 +1068,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 64,
+                        "beginLine" : 62,
                         "beginColumn" : 59,
-                        "endLine" : 64,
+                        "endLine" : 62,
                         "endColumn" : 61,
-                        "offset" : 1926,
+                        "offset" : 1870,
                         "length" : 3
                       }
                     }
@@ -1104,11 +1104,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 64,
+                        "beginLine" : 62,
                         "beginColumn" : 8,
-                        "endLine" : 64,
+                        "endLine" : 62,
                         "endColumn" : 66,
-                        "offset" : 1875,
+                        "offset" : 1819,
                         "length" : 58
                       }
                     }
@@ -1124,11 +1124,11 @@
                           "type" : "Some",
                           "value" : "\/Model.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 45,
                         "beginColumn" : 8,
-                        "endLine" : 47,
+                        "endLine" : 45,
                         "endColumn" : 32,
-                        "offset" : 1426,
+                        "offset" : 1370,
                         "length" : 24
                       }
                     }

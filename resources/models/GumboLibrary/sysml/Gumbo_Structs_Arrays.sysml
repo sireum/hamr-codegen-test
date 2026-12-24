@@ -12,7 +12,7 @@ package Gubmo_Structs_Arrays {
     
 
     part def MyArrayInt32 :> Array {
-        part :>> Base_Type : Base_Types::Integer_32;
+        part :>> Base_Type : HAMR_Base_Types::Integer_32;
 
         attribute :>> Dimensions = 10;
         
@@ -23,7 +23,7 @@ package Gubmo_Structs_Arrays {
 
 
     part def MyStruct2_i :> Struct {
-        part fieldSInt32: Base_Types::Integer_32;
+        part fieldSInt32: HAMR_Base_Types::Integer_32;
     }
 
     part def MyArrayStruct :> Array {
@@ -38,7 +38,7 @@ package Gubmo_Structs_Arrays {
     
 
     part def MyStructArray_i :> Struct {
-        part fieldInt64: Base_Types::Integer_64;
+        part fieldInt64: HAMR_Base_Types::Integer_64;
         part fieldRec: MyStruct2_i;
         part fieldArray: MyArrayStruct;
 
@@ -216,26 +216,26 @@ package Gubmo_Structs_Arrays {
 
                 def myArrayInt32_FunctionReturn(v: MyArrayInt32): MyArrayInt32 := v;
 
-                def myArrayInt32_FunctionParam(v: MyArrayInt32): Base_Types::Boolean := 
+                def myArrayInt32_FunctionParam(v: MyArrayInt32): HAMR_Base_Types::Boolean := 
                     (0 .. size(v) - 1) -> exists {i; v#(i) == 0[i32] };
 
 
                 def myArrayStruct_FunctionReturn(v: MyArrayStruct): MyArrayStruct := v;
 
-                def myArrayStruct_FunctionParam(v: MyArrayStruct): Base_Types::Boolean := 
+                def myArrayStruct_FunctionParam(v: MyArrayStruct): HAMR_Base_Types::Boolean := 
                     (0 .. size(v) - 1) -> exists {i; v#(i).fieldSInt32 == 0[i32] };
 
 
                 def myStructArray_i_FunctionReturn(v: MyStructArray_i): MyStructArray_i := v;
 
-                def myStructArray_i_FunctionParam(v: MyStructArray_i): Base_Types::Boolean := 
+                def myStructArray_i_FunctionParam(v: MyStructArray_i): HAMR_Base_Types::Boolean := 
                     (0 .. size(v.fieldArray) - 1) -> exists {i; v.fieldArray#(i).fieldSInt32 == 0[i32] };
 
                 // for testing a call to a subclause spec function from an assume context
-                @spec def subclauseSpecFunction_Assume(a: MyArrayInt32): Base_Types::Boolean;
+                @spec def subclauseSpecFunction_Assume(a: MyArrayInt32): HAMR_Base_Types::Boolean;
                 
                 // for testing a call to a subclause spec function from a guarantee context
-                def subclauseSpecFunction_Guarantee(a: MyArrayInt32): Base_Types::Boolean;
+                def subclauseSpecFunction_Guarantee(a: MyArrayInt32): HAMR_Base_Types::Boolean;
 
             integration
                 assume integrationArrayInt32_DataPort:
