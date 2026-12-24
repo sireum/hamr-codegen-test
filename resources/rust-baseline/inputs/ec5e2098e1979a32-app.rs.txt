@@ -1,0 +1,14 @@
+verus! {
+impl T {
+  pub fn f(x: u8)
+    requires
+      // assume OUT
+      x > 1,
+      // BEGIN MARKER R
+      // assume IN
+      x > 0,
+      // END MARKER R
+  {
+  }
+}
+}

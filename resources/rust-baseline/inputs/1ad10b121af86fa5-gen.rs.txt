@@ -1,0 +1,6 @@
+extern crate alloc;
+extern "C" {
+  fn e(x: u8);
+}
+extern "C" fn x() {}
+fn y() {}

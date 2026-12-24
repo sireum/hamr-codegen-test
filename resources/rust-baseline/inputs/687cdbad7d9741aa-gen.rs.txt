@@ -1,0 +1,10 @@
+impl T {
+  pub fn m(&self) {}
+  pub fn m(&self, k: u8) {}
+}
+pub struct S {
+    pub a: u8,
+    b: u8,
+    pub c: u8 /* , */,
+    pub d: u8, // e, f
+}

@@ -1,0 +1,3 @@
+pub (crate) fn f() {}
+pub(crate) fn g() {}
+pub open spec fn h() -> bool { true }

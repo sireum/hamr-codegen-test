@@ -1,0 +1,2 @@
+vstd::prelude::verus! { fn hidden() {} }
+verus! { fn seen() {} }

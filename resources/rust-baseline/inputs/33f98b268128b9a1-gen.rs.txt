@@ -1,0 +1,11 @@
+verus! {
+impl T {
+  #[verus_spec(
+    ensures
+      // guarantee G
+      true,
+  )]
+  pub fn f() {
+  }
+}
+}

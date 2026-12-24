@@ -1,0 +1,355 @@
+// This file will not be overwritten if HAMR codegen is rerun
+
+use data::*;
+use crate::bridge::Firewall_Firewall_api::*;
+use vstd::prelude::*;
+
+verus! {
+
+  pub struct Firewall_Firewall {
+    // PLACEHOLDER MARKER STATE VARS
+  }
+
+  impl Firewall_Firewall {
+    pub fn new() -> Self
+    {
+      Self {
+        // PLACEHOLDER MARKER STATE VAR INIT
+      }
+    }
+
+    pub fn initialize<API: Firewall_Firewall_Put_Api> (
+      &mut self,
+      api: &mut Firewall_Firewall_Application_Api<API>)
+      ensures
+        // PLACEHOLDER MARKER INITIALIZATION ENSURES
+    {
+      log_info("initialize entrypoint invoked");
+    }
+
+    pub fn timeTriggered<API: Firewall_Firewall_Full_Api> (
+      &mut self,
+      api: &mut Firewall_Firewall_Application_Api<API>)
+      requires
+        // BEGIN MARKER TIME TRIGGERED REQUIRES
+        // assume AADL_Requirement
+        //   All outgoing event ports must be empty
+        old(api).EthernetFramesRxOut.is_none(),
+        old(api).EthernetFramesTxOut.is_none(),
+        // END MARKER TIME TRIGGERED REQUIRES
+      ensures
+        // BEGIN MARKER TIME TRIGGERED ENSURES
+        // guarantee rx
+        (final(api).EthernetFramesRxIn.is_some() ==>
+          (final(api).EthernetFramesRxOut.is_some() ==>
+            should_allow_inbound_frame_rx(final(api).EthernetFramesRxIn.unwrap(), true) &&
+              (final(api).EthernetFramesRxIn.unwrap() == final(api).EthernetFramesRxOut.unwrap())) &&
+            (final(api).EthernetFramesRxOut.is_none() ==> should_allow_inbound_frame_rx(final(api).EthernetFramesRxIn.unwrap(), false))) &&
+          (!(final(api).EthernetFramesRxIn.is_some()) ==> final(api).EthernetFramesRxOut.is_none()),
+        // guarantee tx
+        (final(api).EthernetFramesTxIn.is_some() ==>
+          (final(api).EthernetFramesTxOut.is_some() ==>
+            should_allow_outbound_frame_tx(final(api).EthernetFramesTxIn.unwrap(), true) &&
+              (final(api).EthernetFramesTxIn.unwrap() == final(api).EthernetFramesTxOut.unwrap())) &&
+            (final(api).EthernetFramesTxOut.is_none() ==> should_allow_outbound_frame_tx(final(api).EthernetFramesTxIn.unwrap(), false))) &&
+          (!(final(api).EthernetFramesTxIn.is_some()) ==> final(api).EthernetFramesTxOut.is_none()),
+        // END MARKER TIME TRIGGERED ENSURES
+    {
+      log_info("compute entrypoint invoked");
+    }
+
+    pub fn notify(
+      &mut self,
+      channel: microkit_channel)
+    {
+      // this method is called when the monitor does not handle the passed in channel
+      match channel {
+        _ => {
+          log_warn_channel(channel)
+        }
+      }
+    }
+  }
+
+  #[verifier::external_body]
+  pub fn log_info(msg: &str)
+  {
+    log::info!("{0}", msg);
+  }
+
+  #[verifier::external_body]
+  pub fn log_warn_channel(channel: u32)
+  {
+    log::warn!("Unexpected channel: {0}", channel);
+  }
+
+  // BEGIN MARKER GUMBO METHODS
+  pub open spec fn TCP_ALLOWED_PORTS() -> SW::u16Array
+  {
+    [5760u16, 0u16, 0u16, 0u16]
+  }
+
+  pub open spec fn UDP_ALLOWED_PORTS() -> SW::u16Array
+  {
+    [68u16, 0u16, 0u16, 0u16]
+  }
+
+  pub open spec fn two_bytes_to_u16(
+    byte0: u8,
+    byte1: u8) -> u16
+  {
+    (((byte0) as u16) * 256u16 + ((byte1) as u16)) as u16
+  }
+
+  pub open spec fn frame_is_wellformed_eth2(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    if (!((eth_frame[12] >= 6u8) &&
+      (eth_frame[13] >= 0u8))) {
+      false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn frame_has_ipv4(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    frame_is_wellformed_eth2(eth_frame) ==>
+      (if (!((eth_frame[12] == 8u8) &&
+        (eth_frame[13] == 0u8))) {
+        false
+      } else {
+        true
+      })
+  }
+
+  pub open spec fn frame_has_ipv4_tcp(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) ==>
+      (if (eth_frame[23] != 6u8) {
+        false
+      } else {
+        true
+      })
+  }
+
+  pub open spec fn frame_has_ipv4_udp(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) ==>
+      (if (!(eth_frame[23] == 17u8)) {
+        false
+      } else {
+        true
+      })
+  }
+
+  pub open spec fn frame_has_ipv4_tcp_on_allowed_port(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) &&
+      frame_has_ipv4_tcp(eth_frame) ==>
+      (TCP_ALLOWED_PORTS()[0] == two_bytes_to_u16(eth_frame[36], eth_frame[37]))
+  }
+
+  pub open spec fn frame_has_ipv4_tcp_on_allowed_port_quant(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    exists|i:int| 0 <= i < TCP_ALLOWED_PORTS().len() && #[trigger] TCP_ALLOWED_PORTS()[i] == two_bytes_to_u16(eth_frame[36], eth_frame[37])
+  }
+
+  pub open spec fn frame_has_ipv4_udp_on_allowed_port(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) &&
+      frame_has_ipv4_udp(eth_frame) ==>
+      (UDP_ALLOWED_PORTS()[0] == two_bytes_to_u16(eth_frame[36], eth_frame[37]))
+  }
+
+  pub open spec fn frame_has_ipv4_udp_on_allowed_port_quant(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    exists|i:int| 0 <= i < UDP_ALLOWED_PORTS().len() && #[trigger] UDP_ALLOWED_PORTS()[i] == two_bytes_to_u16(eth_frame[36], eth_frame[37])
+  }
+
+  pub open spec fn frame_has_ipv6(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    frame_is_wellformed_eth2(eth_frame) ==>
+      (if (!((eth_frame[12] == 134u8) &&
+        (eth_frame[13] == 221u8))) {
+        false
+      } else {
+        true
+      })
+  }
+
+  pub open spec fn frame_has_arp(eth_frame: SW::RawEthernetMessage) -> bool
+  {
+    frame_is_wellformed_eth2(eth_frame) ==>
+      (if (!((eth_frame[12] == 8u8) &&
+        (eth_frame[13] == 6u8))) {
+        false
+      } else {
+        true
+      })
+  }
+
+  pub open spec fn hlr_1_1(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (!(frame_is_wellformed_eth2(eth_frame))) {
+      should_allow == false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_1_2(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv6(eth_frame)) {
+      should_allow == false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_1_3(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) &&
+      !(frame_has_ipv4_tcp(eth_frame) || frame_has_ipv4_udp(eth_frame))) {
+      should_allow == false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_1_4(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) &&
+      frame_has_ipv4_tcp(eth_frame) &&
+      !(frame_has_ipv4_tcp_on_allowed_port(eth_frame))) {
+      should_allow == false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_1_5(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) &&
+      frame_has_ipv4_udp(eth_frame) &&
+      !(frame_has_ipv4_udp_on_allowed_port(eth_frame))) {
+      should_allow == false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_1_6(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_arp(eth_frame)) {
+      should_allow == true
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_1_7(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) &&
+      frame_has_ipv4_tcp(eth_frame) &&
+      frame_has_ipv4_tcp_on_allowed_port(eth_frame)) {
+      should_allow == true
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_1_8(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame) &&
+      frame_has_ipv4_udp(eth_frame) &&
+      frame_has_ipv4_udp_on_allowed_port(eth_frame)) {
+      should_allow == true
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn should_allow_inbound_frame_rx(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    hlr_1_1(eth_frame, should_allow) && hlr_1_2(eth_frame, should_allow) &&
+      hlr_1_3(eth_frame, should_allow) &&
+      hlr_1_4(eth_frame, should_allow) &&
+      hlr_1_5(eth_frame, should_allow) &&
+      hlr_1_6(eth_frame, should_allow) &&
+      hlr_1_7(eth_frame, should_allow) &&
+      hlr_1_8(eth_frame, should_allow)
+  }
+
+  pub open spec fn hlr_2_1(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (!(frame_is_wellformed_eth2(eth_frame))) {
+      should_allow == false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_2_2(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv6(eth_frame)) {
+      should_allow == false
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_2_3(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_arp(eth_frame)) {
+      should_allow == true
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn hlr_2_4(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    if (frame_is_wellformed_eth2(eth_frame) && frame_has_ipv4(eth_frame)) {
+      should_allow == true
+    } else {
+      true
+    }
+  }
+
+  pub open spec fn should_allow_outbound_frame_tx(
+    eth_frame: SW::RawEthernetMessage,
+    should_allow: bool) -> bool
+  {
+    hlr_2_1(eth_frame, should_allow) && hlr_2_2(eth_frame, should_allow) &&
+      hlr_2_3(eth_frame, should_allow) &&
+      hlr_2_4(eth_frame, should_allow)
+  }
+  // END MARKER GUMBO METHODS
+
+}

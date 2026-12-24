@@ -1,0 +1,12 @@
+verus! {
+impl T {
+  pub fn f(x: u8)
+    requires
+      // assume A1
+      x > 0,
+      // assume A2
+      x < 9,
+  {
+  }
+}
+}

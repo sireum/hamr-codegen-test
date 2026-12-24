@@ -1,0 +1,15 @@
+verus! {
+impl T {
+  pub fn f(x: u8)
+    requires
+      // assume A1
+      g(x, 1),
+      // assume A2
+      x > 0
+    ensures
+      // guarantee G1
+      if (x > 0) { true } else { false },
+  {
+  }
+}
+}

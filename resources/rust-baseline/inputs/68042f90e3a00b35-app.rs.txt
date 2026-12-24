@@ -1,0 +1,80 @@
+// This file will not be overwritten if HAMR codegen is rerun
+
+use data::*;
+use crate::bridge::p_producer_api::*;
+use vstd::prelude::*;
+
+verus! {
+
+  pub struct p_producer {
+    // BEGIN MARKER STATE VARS
+    pub count: i32,
+    // END MARKER STATE VARS
+  }
+
+  impl p_producer {
+    pub fn new() -> Self
+    {
+      Self {
+        // BEGIN MARKER STATE VAR INIT
+        count: 0,
+        // END MARKER STATE VAR INIT
+      }
+    }
+
+    pub fn initialize<API: p_producer_Put_Api> (
+      &mut self,
+      api: &mut p_producer_Application_Api<API>)
+      ensures
+        // BEGIN MARKER INITIALIZATION ENSURES
+        // guarantee init_count
+        //   counter starts at zero
+        self.count == 0i32,
+        // END MARKER INITIALIZATION ENSURES
+    {
+      log_info("initialize entrypoint invoked");
+    }
+
+    pub fn timeTriggered<API: p_producer_Full_Api> (
+      &mut self,
+      api: &mut p_producer_Application_Api<API>)
+      requires
+        // PLACEHOLDER MARKER TIME TRIGGERED REQUIRES
+      ensures
+        // BEGIN MARKER TIME TRIGGERED ENSURES
+        // guarantee out_nonneg
+        //   output is non-negative
+        api.value >= 0i32,
+        // END MARKER TIME TRIGGERED ENSURES
+    {
+      log_info("compute entrypoint invoked");
+    }
+
+    pub fn notify(
+      &mut self,
+      channel: microkit_channel)
+    {
+      // this method is called when the monitor does not handle the passed in channel
+      match channel {
+        _ => {
+          log_warn_channel(channel)
+        }
+      }
+    }
+  }
+
+  #[verifier::external_body]
+  pub fn log_info(msg: &str)
+  {
+    log::info!("{0}", msg);
+  }
+
+  #[verifier::external_body]
+  pub fn log_warn_channel(channel: u32)
+  {
+    log::warn!("Unexpected channel: {0}", channel);
+  }
+
+  // PLACEHOLDER MARKER GUMBO METHODS
+
+}
