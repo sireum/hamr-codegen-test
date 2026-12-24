@@ -10,7 +10,9 @@ package org.sireum.hamr.codegen.test.microkit
 // and sysml-libcall-bad calls that a checker can't inline.  sysml-floats covers the float lint and
 // sysml-firewall firewall-simple's enum-only invariant, sysml-indexed indexed invariants,
 // sysml-indexed-bad indexed invariants a checker can't take, and sysml-array-inv an invariant on an
-// array type (plan step 9).
+// array type (plan step 9).  sysml-stubs covers the generated initialize stubs' puts (O3, revised
+// 2026-12-24); its AIR's source paths are relative to the model's own directory, as the C
+// components' reports need.
 // sysml-names and sysml-clash cover names (Codex's review of step 1): an enum path of a package
 // that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
 // GUMBO library named data_inv.  sysml-witness and sysml-witness-infeasible cover the witness
@@ -414,7 +416,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(chk.contains("pub fn D_Inv_Rows(value: data::Indexed::Rows) -> (r: bool) ensures r == data_inv::Indexed::D_Inv_Rows_spec(value), { hide(data_inv::Indexed::D_Inv_Reading_spec);"), chk)
   }
 
-  "Verus: indexed invariants' predicates and checkers verify, a component's tests pass, and an unguarded index doesn't" in {
+  "Verus: indexed invariants' predicates and checkers verify, the components verify (the producer with its generated default put), a component's tests pass, and an unguarded index doesn't" in {
     if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
     val (r, generated) = indexedRun
     assert(!r.hasError, s"codegen reported errors: ${r.errors}")
@@ -423,7 +425,10 @@ class DataInvariantTests extends TestSuite with TestScratch {
     crates.up.mkdirAll()
     generated.copyOverTo(crates)
     try {
-      for (c <- Seq("data", "data_inv", "data_inv_exec", "consumer_consumer")) {
+      // the producer's generated initialize puts Grid's default, its witness, after the witness lemma
+      val app = squash(crates / "producer_producer" / "src" / "component" / "producer_producer_app.rs")
+      assert(app.contains("proof { data_inv::Indexed::lemma_Grid_witness_inv(); } api.put_level(Indexed::Grid::default());"), app)
+      for (c <- Seq("data", "data_inv", "data_inv_exec", "consumer_consumer", "producer_producer")) {
         val (ok, text) = make(crates / c, "verus")
         assert(ok, s"make verus failed in $c:\n$text")
       }
@@ -507,6 +512,106 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(errs.size == 1, errs)
     assert(errs(0)._1.contains("A data invariant on the array type ArrayInv::Temps is not supported; put it on a record that holds the array"), errs)
     assert(errs(0)._2.nonEmpty && errs(0)._2.get.beginLine == Z(24), errs)
+  }
+
+  // ---- generated initialize stubs (O3, "Generated initialize stubs", revised 2026-12-24) ----
+
+  // models/DataInvariants/sysml-stubs (see Stubs.sysml), under domain scheduling and under MCS
+  // (UserLand), which have their own C component plugins
+  lazy val stubsRuns: Seq[(Predef.String, Reporter, Os.Path)] =
+    for ((name, userLand) <- Seq(("domain", false), ("mcs", true))) yield {
+      val out = scratch / s"stubs-$name"
+      val r = runCodegen(dir = modelDir / "sysml-stubs", packageName = "dist", out = out, userLand = userLand)
+      (name, r, out / "microkit")
+    }
+
+  // the text of `text` from `start` up to (not including) `end`
+  def section(text: Predef.String, start: Predef.String, end: Predef.String): Predef.String = {
+    val i = text.indexOf(start)
+    assert(i >= 0, s"$start is not in the text")
+    val j = text.indexOf(end, i + start.length)
+    assert(j >= 0, s"$end does not follow $start")
+    text.substring(i, j)
+  }
+
+  def occurrences(text: Predef.String, s: Predef.String): Int = text.sliding(s.length).count(_ == s)
+
+  "initialize stubs: C puts a static zero on each output data port, in a block of its own, under both schedulers" in {
+    for ((name, r, mk) <- stubsRuns) {
+      assert(!r.hasError, s"$name: codegen reported errors: ${r.errors}")
+      val user = (mk / "components" / "cproducer_cproducer" / "src" / "cproducer_cproducer_user.c").read.value
+      val init = section(user, "void cproducer_cproducer_initialize(void) {", "\n}\n").replaceAll("\\s+", " ")
+      // static: a 64 KiB value doesn't fit the thread's stack; a block: its name hides no type
+      for ((p, t) <- Seq(("big", "Stubs_Big"), ("rec", "Stubs_Rec"), ("n", "int8_t")))
+        assert(init.contains(s"// TODO: zero, not an initial value from the model: choose the initial value of output data port $p { static const $t value = {0}; put_$p(&value); }"),
+          s"$name: $init")
+      // no put on the out event data port, and none in the consumer
+      assert(occurrences(init, "put_") == 3, s"$name: $init")
+      val cons = (mk / "components" / "cconsumer_cconsumer" / "src" / "cconsumer_cconsumer_user.c").read.value
+      assert(!cons.contains("put_"), s"$name: $cons")
+    }
+  }
+
+  "initialize stubs: the C stub compiles" in {
+    if (!proc"which cc".run().ok) cancel("cc is not on the PATH")
+    val (_, r, mk) = stubsRuns(0)
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    // stand-ins for the Microkit SDK's headers
+    val inc = scratch / "stubs-cc-include"
+    inc.removeAll()
+    inc.mkdirAll()
+    (inc / "microkit.h").writeOver(
+      "#pragma once\n#include <stdint.h>\n#include <stdbool.h>\ntypedef unsigned int microkit_channel;\nextern char microkit_name[];\n")
+    (inc / "printf.h").writeOver("#pragma once\n#include <stdio.h>\n")
+    val c = "cproducer_cproducer"
+    try {
+      val res = Os.proc(ISZ[String]("cc", "-fsyntax-only", "-Wall", "-Werror", "-Wno-unused-function",
+        s"-I${inc.value}", s"-I${(mk / "types" / "include").value}", s"-I${(mk / "util" / "include").value}",
+        s"-I${(mk / "components" / c / "include").value}", (mk / "components" / c / "src" / s"${c}_user.c").value)).run()
+      assert(res.ok, s"${c}_user.c does not compile:\n${res.out}\n${res.err}")
+    } finally {
+      inc.removeAll()
+    }
+  }
+
+  "initialize stubs: Rust puts each output data port's default (a witness after its lemma) or its GUMBO initial value" in {
+    val todo = "// TODO: the type's default, not an initial value from the model: choose the initial value of output data port"
+    for ((name, r, mk) <- stubsRuns) {
+      assert(!r.hasError, s"$name: codegen reported errors: ${r.errors}")
+      val app = (mk / "crates" / "rproducer_rproducer" / "src" / "component" / "rproducer_rproducer_app.rs").read.value
+      val init = section(app, "pub fn initialize", "pub fn timeTriggered").replaceAll("\\s+", " ")
+      // an array whose elements have a D-Inv, and a type of another package with a D-Inv
+      assert(init.contains(s"$todo temps proof { data_inv::Stubs::lemma_Temps_witness_inv(); } api.put_temps(Stubs::Temps_default());"), s"$name: $init")
+      assert(init.contains(s"$todo level proof { data_inv::StubTypes::lemma_Level_witness_inv(); } api.put_level(StubTypes::Level::default());"), s"$name: $init")
+      // the value a GUMBO initialize guarantee fixes, and no default for that port
+      assert(init.contains("api.put_mode(7i32); // initial value from GUMBO guarantee ModeSeven"), s"$name: $init")
+      assert(!init.contains(s"$todo mode"), s"$name: $init")
+      assert(init.contains(s"$todo guarded api.put_guarded(0);"), s"$name: $init")
+      // no put on the out event data port
+      assert(occurrences(init, "api.put_") == 4 && !init.contains("put_alarm"), s"$name: $init")
+    }
+  }
+
+  "Verus: a stub's default that breaks an integration guarantee fails until a value is chosen" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val (_, r, mk) = stubsRuns(0)
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val crates = scratch / "stubs-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    (mk / "crates").copyOverTo(crates)
+    try {
+      val c = crates / "rproducer_rproducer"
+      // guarantee AtLeastTen: guarded >= 10, which the default 0 breaks; the other defaults verify
+      val (bad, badText) = make(c, "verus")
+      assert(!bad && badText.contains("precondition not satisfied") && badText.contains("api.put_guarded(0);") &&
+        verusErrors(badText) == 1, s"the default for guarded verified, or something else failed:\n$badText")
+      edit(c / "src" / "component" / "rproducer_rproducer_app.rs", "api.put_guarded(0);", "api.put_guarded(10i32);")
+      val (ok, text) = make(c, "verus")
+      assert(ok, s"make verus failed with a chosen value:\n$text")
+    } finally {
+      crates.up.removeAll()
+    }
   }
 
   // models/DataInvariants/sysml-names (Codex step 1 review): an enum path of a package that also
@@ -957,11 +1062,35 @@ class DataInvariantTests extends TestSuite with TestScratch {
     f.writeOver(String(text.replace(from, to)))
   }
 
-  // Hand-written producer and consumer bodies that keep every contract (plan steps 3-5): the
-  // generated stubs don't put the out data ports yet (O3), which Verus and the GUMBOX harness
-  // both need.  Returns the producer's app text.
+  // A generated initialize stub without its default puts (O3, revised 2026-12-24), so that a
+  // hand-written body's puts aren't overwritten by them
+  def dropDefaultPuts(f: Os.Path): Unit = {
+    val lines = f.read.value.split("\n", -1).toSeq
+    var kept = Vector[Predef.String]()
+    var dropped = 0
+    var i = 0
+    while (i < lines.size) {
+      if (lines(i).trim.startsWith("// TODO: the type's default, not an initial value from the model")) {
+        i += 1
+        if (i < lines.size && lines(i).trim.startsWith("proof { data_inv::")) i += 1
+        assert(i < lines.size && lines(i).trim.startsWith("api.put_"), s"$f: no put after a default's TODO")
+        i += 1
+        dropped += 1
+      } else {
+        kept :+= lines(i)
+        i += 1
+      }
+    }
+    assert(dropped > 0, s"$f has no default put")
+    f.writeOver(String(kept.mkString("\n")))
+  }
+
+  // Hand-written producer and consumer bodies that keep every contract (plan steps 3-5): they
+  // replace the generated stubs' default puts (O3) by the values Verus and the GUMBOX harness
+  // need.  Returns the producer's app text.
   def writeComponentBodies(crates: Os.Path): Predef.String = {
     val prod = app(crates, "producer_producer")
+    dropDefaultPuts(prod)
     // initialize sets the state variable and puts the out data ports (the array via its witness)
     edit(prod, "log_info(\"initialize entrypoint invoked\");",
       """self.last = Contracts::Reading { t: Contracts::Temp { degrees: 1i32 }, count: 0i32 };
@@ -991,6 +1120,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val good = prod.read.value
 
     val cons = app(crates, "consumer_consumer")
+    dropDefaultPuts(cons)
     edit(cons, "log_info(\"initialize entrypoint invoked\");", "api.put_setting(Contracts::Temp { degrees: 20i32 });")
     edit(cons, "log_info(\"compute entrypoint invoked\");",
       """let r = api.get_reading();

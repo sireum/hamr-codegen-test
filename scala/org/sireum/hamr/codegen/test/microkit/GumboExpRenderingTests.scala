@@ -157,14 +157,14 @@ class GumboExpRenderingTests extends TestSuite with TestScratch {
 
   "Verus: the generated crates verify" in {
     if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
-    // Verus checks that initialize puts every output data port (O3), and the producer's
-    // generated stub has only a TODO for `output` (no GUMBO guarantee fixes its value), so put
-    // one, as a developer would
+    // Verus checks that initialize puts every output data port (O3).  No GUMBO guarantee fixes
+    // the value of the producer's `output`, so its generated stub puts the type's default under
+    // a TODO, and verifies as generated
     val app = generated / "crates" / "producer_producer" / "src" / "component" / "producer_producer_app.rs"
-    val todo = "// TODO: put an initial value on output data port output"
     val appText = app.read.value
-    assert(appText.contains(todo), s"$app has no TODO for the output data port output")
-    app.writeOver(String(appText.replace(todo, "api.put_output([0u8, 0, 0, 0, 0, 0, 0, 0]);")))
+    assert(appText.contains("// TODO: the type's default, not an initial value from the model: choose the initial value of output data port output"),
+      s"$app has no TODO for the output data port output")
+    assert(appText.contains("api.put_output("), s"$app doesn't put the output data port output")
     // the producer crate depends on ExpLib, so verifying it also checks ExpLib's spec fns
     val r = proc"make verus".at(generated / "crates" / "producer_producer").run()
     assert(r.ok, s"make verus failed:\n${r.out}\n${r.err}")
