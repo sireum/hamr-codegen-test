@@ -129,6 +129,34 @@ public:
     }
 
     //=================================================
+    //  S t a t e   v a r i a b l e s  (GUMBO: the thread running the entry points owns them, so read and set
+    //  them between calls, or from an observer)
+    //=================================================
+    temp_control_cpp_pkg_interfaces::msg::SetPoint get_currentSetPoint() const {
+        return node_->currentSetPoint;
+    }
+
+    void put_currentSetPoint(const temp_control_cpp_pkg_interfaces::msg::SetPoint &value) {
+        node_->currentSetPoint = value;
+    }
+
+    temp_control_cpp_pkg_interfaces::msg::FanCmd get_currentFanState() const {
+        return node_->currentFanState;
+    }
+
+    void put_currentFanState(const temp_control_cpp_pkg_interfaces::msg::FanCmd &value) {
+        node_->currentFanState = value;
+    }
+
+    temp_control_cpp_pkg_interfaces::msg::Temperature get_latestTemp() const {
+        return node_->latestTemp;
+    }
+
+    void put_latestTemp(const temp_control_cpp_pkg_interfaces::msg::Temperature &value) {
+        node_->latestTemp = value;
+    }
+
+    //=================================================
     //  I n p u t s  (as an arrival on the port: a waiting event is replaced)
     //=================================================
     void put_currentTemp(const temp_control_cpp_pkg_interfaces::msg::Temperature &value) {

@@ -29,6 +29,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   msg/Samplei.msg
   msg/Widths.msg
   msg/Samples.msg
+  msg/History.msg
   msg/Empty.msg
 )
 

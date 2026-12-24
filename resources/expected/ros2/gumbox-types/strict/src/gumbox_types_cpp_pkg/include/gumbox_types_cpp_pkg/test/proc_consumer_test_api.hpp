@@ -147,6 +147,26 @@ public:
     }
 
     //=================================================
+    //  S t a t e   v a r i a b l e s  (GUMBO: the thread running the entry points owns them, so read and set
+    //  them between calls, or from an observer)
+    //=================================================
+    gumbox_types_cpp_pkg_interfaces::msg::History get_history() const {
+        return node_->history;
+    }
+
+    void put_history(const gumbox_types_cpp_pkg_interfaces::msg::History &value) {
+        node_->history = value;
+    }
+
+    gumbox_types_cpp_pkg_interfaces::msg::Unsigned32 get_seen() const {
+        return node_->seen;
+    }
+
+    void put_seen(const gumbox_types_cpp_pkg_interfaces::msg::Unsigned32 &value) {
+        node_->seen = value;
+    }
+
+    //=================================================
     //  I n p u t s  (as an arrival on the port: a waiting event is replaced)
     //=================================================
     void put_widths(const gumbox_types_cpp_pkg_interfaces::msg::Widths &value) {

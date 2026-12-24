@@ -2,6 +2,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "turtlesim/msg/pose.hpp"
+#include "gumbox_types_cpp_pkg_interfaces/msg/float32.hpp"
 #include <queue>
 #include <sstream>
 #include <vector>
@@ -40,6 +41,16 @@ protected:
     #define LOG_WARN(...) RCLCPP_WARN(this->get_logger(), __VA_ARGS__)
     #define LOG_ERROR(...) RCLCPP_ERROR(this->get_logger(), __VA_ARGS__)
 
+
+    //=================================================
+    //  G U M B O   S t a t e   V a r i a b l e s
+    //=================================================
+    // The thread's GUMBO state variables, which its contracts name: the entry points read and write them.
+    // Each starts as the default-constructed message (zero, false, the first enum literal, empty strings and
+    // unbounded arrays; element-wise in records and fixed arrays) until initialize sets it -- ART's example()
+    // but for a Character (' ' in ART) and an unbounded array (one element in ART).  A member of the same name
+    // in the node's class would hide one: the node's constructor file refuses it at compile time.
+    gumbox_types_cpp_pkg_interfaces::msg::Float32 lastX{};
 
 public:
     // Releases the initialization entry point's outputs, as ART does after initialize.  The regenerated runner

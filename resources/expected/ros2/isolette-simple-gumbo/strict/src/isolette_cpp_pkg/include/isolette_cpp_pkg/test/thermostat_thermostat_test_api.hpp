@@ -120,6 +120,18 @@ public:
     }
 
     //=================================================
+    //  S t a t e   v a r i a b l e s  (GUMBO: the thread running the entry points owns them, so read and set
+    //  them between calls, or from an observer)
+    //=================================================
+    isolette_cpp_pkg_interfaces::msg::OnOff get_lastCmd() const {
+        return node_->lastCmd;
+    }
+
+    void put_lastCmd(const isolette_cpp_pkg_interfaces::msg::OnOff &value) {
+        node_->lastCmd = value;
+    }
+
+    //=================================================
     //  I n p u t s  (as an arrival on the port: a waiting event is replaced)
     //=================================================
     void put_current_temp(const isolette_cpp_pkg_interfaces::msg::Temp &value) {

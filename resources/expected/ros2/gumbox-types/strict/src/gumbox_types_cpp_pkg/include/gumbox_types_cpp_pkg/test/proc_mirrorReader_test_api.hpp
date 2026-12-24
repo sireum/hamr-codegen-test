@@ -93,6 +93,18 @@ public:
     }
 
     //=================================================
+    //  S t a t e   v a r i a b l e s  (GUMBO: the thread running the entry points owns them, so read and set
+    //  them between calls, or from an observer)
+    //=================================================
+    gumbox_types_cpp_pkg_interfaces::msg::Float32 get_lastX() const {
+        return node_->lastX;
+    }
+
+    void put_lastX(const gumbox_types_cpp_pkg_interfaces::msg::Float32 &value) {
+        node_->lastX = value;
+    }
+
+    //=================================================
     //  I n p u t s  (as an arrival on the port: a waiting event is replaced)
     //=================================================
     void put_pose(const turtlesim::msg::Pose &value) {

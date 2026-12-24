@@ -52,6 +52,18 @@ protected:
     // Methods to be used to set initial values for data ports
     void init_currentTemp(temp_control_cpp_pkg_interfaces::msg::Temperature val);
 
+    //=================================================
+    //  G U M B O   S t a t e   V a r i a b l e s
+    //=================================================
+    // The thread's GUMBO state variables, which its contracts name: the entry points read and write them.
+    // Each starts as the default-constructed message (zero, false, the first enum literal, empty strings and
+    // unbounded arrays; element-wise in records and fixed arrays) until initialize sets it -- ART's example()
+    // but for a Character (' ' in ART) and an unbounded array (one element in ART).  A member of the same name
+    // in the node's class would hide one: the node's constructor file refuses it at compile time.
+    temp_control_cpp_pkg_interfaces::msg::SetPoint currentSetPoint{};
+    temp_control_cpp_pkg_interfaces::msg::FanCmd currentFanState{};
+    temp_control_cpp_pkg_interfaces::msg::Temperature latestTemp{};
+
 public:
     // Releases the initialization entry point's outputs, as ART does after initialize.  The regenerated runner
     // calls it once, after construction and before spinning (a later call does nothing); a custom main must

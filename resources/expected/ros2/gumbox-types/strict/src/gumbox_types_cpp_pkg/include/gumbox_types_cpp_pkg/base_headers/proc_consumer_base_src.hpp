@@ -7,6 +7,7 @@
 #include "gumbox_types_cpp_pkg_interfaces/msg/character.hpp"
 #include "gumbox_types_cpp_pkg_interfaces/msg/empty.hpp"
 #include "gumbox_types_cpp_pkg_interfaces/msg/unsigned32.hpp"
+#include "gumbox_types_cpp_pkg_interfaces/msg/history.hpp"
 #include <queue>
 #include <sstream>
 #include <vector>
@@ -53,6 +54,17 @@ protected:
 
     // Methods to be used to set initial values for data ports
     void init_widths(gumbox_types_cpp_pkg_interfaces::msg::Widths val);
+
+    //=================================================
+    //  G U M B O   S t a t e   V a r i a b l e s
+    //=================================================
+    // The thread's GUMBO state variables, which its contracts name: the entry points read and write them.
+    // Each starts as the default-constructed message (zero, false, the first enum literal, empty strings and
+    // unbounded arrays; element-wise in records and fixed arrays) until initialize sets it -- ART's example()
+    // but for a Character (' ' in ART) and an unbounded array (one element in ART).  A member of the same name
+    // in the node's class would hide one: the node's constructor file refuses it at compile time.
+    gumbox_types_cpp_pkg_interfaces::msg::History history{};
+    gumbox_types_cpp_pkg_interfaces::msg::Unsigned32 seen{};
 
 public:
     // Releases the initialization entry point's outputs, as ART does after initialize.  The regenerated runner

@@ -139,7 +139,13 @@ if(BUILD_TESTING)
     endif()
     # The C GUMBOX (include/temp_control_cpp_pkg/gumbox and src/gumbox, regenerated) of the nodes with contracts, and
     # each such node's generated property test, test/<node>_gumbox_test.cpp, built as <node>_gumbox_test
-    # (milestone 3 of doc/CppPythonTestingAndMonitoring-design.md).
+    # (milestone 3 of doc/CppPythonTestingAndMonitoring-design.md).  They fetch RapidCheck: build with
+    # -DHAMR_PROPERTY_TESTS=OFF to leave them out (an offline build without the source override below).
+    option(HAMR_PROPERTY_TESTS "Build the C GUMBOX property tests (fetches RapidCheck)" ON)
+    if(HAMR_PROPERTY_TESTS)
+    if(CMAKE_VERSION VERSION_LESS 3.15)
+        message(FATAL_ERROR "The C GUMBOX property tests need CMake 3.15 or later (FetchContent, generator expressions); build with -DHAMR_PROPERTY_TESTS=OFF")
+    endif()
     find_package(Threads REQUIRED)
     add_library(temp_control_cpp_pkg_gumbox STATIC
         src/gumbox/hamr_desc.c
@@ -157,10 +163,11 @@ if(BUILD_TESTING)
         POSITION_INDEPENDENT_CODE ON)
     target_include_directories(temp_control_cpp_pkg_gumbox PUBLIC include/temp_control_cpp_pkg/gumbox)
     target_link_libraries(temp_control_cpp_pkg_gumbox PUBLIC Threads::Threads)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        # the C GUMBOX's float semantics: no contraction of float expressions (and no -ffast-math)
-        target_compile_options(temp_control_cpp_pkg_gumbox PUBLIC -ffp-contract=off)
-    endif()
+    # the C GUMBOX's float semantics: no contraction of float expressions (and no -ffast-math), in the C GUMBOX
+    # and in the C++ that links it
+    target_compile_options(temp_control_cpp_pkg_gumbox PUBLIC
+        $<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-ffp-contract=off>
+        $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-ffp-contract=off>)
     # RapidCheck: the pinned commit's archive, hash-checked; for an offline build set
     # FETCHCONTENT_SOURCE_DIR_RAPIDCHECK to an unpacked copy of that commit.  Its tests, examples and test
     # framework integrations stay off (ament's googletest is the only one), and it is not installed.
@@ -200,6 +207,7 @@ if(BUILD_TESTING)
     target_compile_features(tcp_opInterface_gumbox_test PRIVATE cxx_std_17)
     if(DEFINED tcp_opInterface_TEST_LIBRARIES)
         target_link_libraries(tcp_opInterface_gumbox_test ${tcp_opInterface_TEST_LIBRARIES})
+    endif()
     endif()
 endif()
 

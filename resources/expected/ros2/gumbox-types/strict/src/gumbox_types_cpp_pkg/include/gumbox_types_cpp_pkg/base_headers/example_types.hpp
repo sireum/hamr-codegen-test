@@ -5,9 +5,11 @@
 
 #include "gumbox_types_cpp_pkg_interfaces/msg/samplei.hpp"
 #include "gumbox_types_cpp_pkg_interfaces/msg/widths.hpp"
+#include "gumbox_types_cpp_pkg_interfaces/msg/history.hpp"
 
 static inline gumbox_types_cpp_pkg_interfaces::msg::Samplei example_Samplei();
 static inline gumbox_types_cpp_pkg_interfaces::msg::Widths example_Widths();
+static inline gumbox_types_cpp_pkg_interfaces::msg::History example_History();
 
 static inline gumbox_types_cpp_pkg_interfaces::msg::Samplei example_Samplei() {
     gumbox_types_cpp_pkg_interfaces::msg::Samplei msg;
@@ -30,6 +32,14 @@ static inline gumbox_types_cpp_pkg_interfaces::msg::Widths example_Widths() {
     msg.f64.data = 0.0;
     msg.b.data = false;
     msg.mode.mode = gumbox_types_cpp_pkg_interfaces::msg::Mode::MODE_IDLE;
+    return msg;
+}
+
+static inline gumbox_types_cpp_pkg_interfaces::msg::History example_History() {
+    gumbox_types_cpp_pkg_interfaces::msg::History msg;
+    msg.count.data = 0;
+    msg.last_char.data = 0;
+    msg.last_text.data = "";
     return msg;
 }
 

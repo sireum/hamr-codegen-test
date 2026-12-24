@@ -808,6 +808,61 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
       "declares Queue_Size 2, but the ROS 2 backend", verbose)
   }
 
+  // A contract the C GUMBOX cannot translate (Receiver's String literal is over the String capacity of 8 bytes) does
+  // not stop the ROS 2 generation: Receiver gets no C GUMBOX and no property test (warnings), Sender keeps its own
+  // (milestone 3 of doc/CppPythonTestingAndMonitoring-design.md)
+  "gumbox-c-untranslated_strict" in {
+    val testName = "gumbox-c-untranslated"
+    val root = ros_base / testName
+    val airFile = getAir(root)
+    assert (root.exists)
+
+    testRos(testName, airFile, airFile.up, baseOptions.apply(strictAadlMode = true, invertTopicBinding = false,
+      maxStringSize = 8), T, verbose)
+    val tests = getResultsDir(testName, "strict") / "src" / "untranslated_contract_cpp_pkg" / "test"
+    assert((tests / "proc_sender_gumbox_test.cpp").exists && !(tests / "proc_receiver_gumbox_test.cpp").exists,
+      s"Sender's property test and none of Receiver's expected in ${tests.toUri}")
+  }
+
+  // A strict C++ node declares its GUMBO state variables as members, with get_/put_ in its test API (milestone 3 of
+  // doc/CppPythonTestingAndMonitoring-design.md): a state variable named like C++ or the generated node already uses
+  // is refused (RosLinter.checkStateVariableNames), one rule per state variable of the model (a state variable
+  // named like a port the GUMBO resolver refuses itself)
+  "state-variable-names-rejected_keyword" in {
+    val root = ros_base / "state-variable-names-rejected"
+    val airFile = getAir(root)
+    testRosRejected("state-variable-names-rejected_keyword", airFile, airFile.up, baseOptions.apply(strictAadlMode = true),
+      "the GUMBO state variable delete is a C++ keyword", verbose)
+  }
+
+  "state-variable-names-rejected_trailing-underscore" in {
+    val root = ros_base / "state-variable-names-rejected"
+    val airFile = getAir(root)
+    testRosRejected("state-variable-names-rejected_trailing-underscore", airFile, airFile.up, baseOptions.apply(strictAadlMode = true),
+      "the GUMBO state variable level_ ends with '_'", verbose)
+  }
+
+  "state-variable-names-rejected_member-prefix" in {
+    val root = ros_base / "state-variable-names-rejected"
+    val airFile = getAir(root)
+    testRosRejected("state-variable-names-rejected_member-prefix", airFile, airFile.up, baseOptions.apply(strictAadlMode = true),
+      "the GUMBO state variable get_level starts with get_", verbose)
+  }
+
+  "state-variable-names-rejected_member-name" in {
+    val root = ros_base / "state-variable-names-rejected"
+    val airFile = getAir(root)
+    testRosRejected("state-variable-names-rejected_member-name", airFile, airFile.up, baseOptions.apply(strictAadlMode = true),
+      "the GUMBO state variable invoke is a member the generated node defines or uses", verbose)
+  }
+
+  "state-variable-names-rejected_node-name" in {
+    val root = ros_base / "state-variable-names-rejected"
+    val airFile = getAir(root)
+    testRosRejected("state-variable-names-rejected_node-name", airFile, airFile.up, baseOptions.apply(strictAadlMode = true),
+      "the GUMBO state variable proc_sink_count starts with the node's name", verbose)
+  }
+
   // A platform-provided type as a field of a generated type is refused with an error
   // (RosUtil.getTouchedTypes); it used to crash with "Infeasible" while ordering the types
   "platform-provided-field-rejected" in {
