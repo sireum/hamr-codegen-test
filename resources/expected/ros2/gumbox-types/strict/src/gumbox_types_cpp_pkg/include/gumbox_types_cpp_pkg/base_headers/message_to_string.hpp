@@ -21,7 +21,7 @@ static inline std::string _messageToString(const gumbox_types_cpp_pkg_interfaces
 
 static inline std::string _messageToString(const gumbox_types_cpp_pkg_interfaces::msg::Samples& msg) {
     std::ostringstream oss;
-    oss << "unknown";
+    oss << [&]() { std::ostringstream _oss0; bool _first0 = true; _oss0 << "Samples["; for (const auto& _e0 : msg.arr) { if (!_first0) { _oss0 << ", "; } _first0 = false; _oss0 << "Samplei{id: " << _e0.id.data << ", level: " << _e0.level.data << "}"; } _oss0 << "]"; return _oss0.str(); }();
     return oss.str();
 }
 

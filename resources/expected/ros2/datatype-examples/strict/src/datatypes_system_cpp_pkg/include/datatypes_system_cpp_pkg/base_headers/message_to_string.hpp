@@ -110,24 +110,24 @@ static inline std::string _messageToString(const datatypes_system_cpp_pkg_interf
 
 static inline std::string _messageToString(const datatypes_system_cpp_pkg_interfaces::msg::MyStructi& msg) {
     std::ostringstream oss;
-    oss << "MyStructi{field_int64: " << msg.field_int64.data << ", field_str: " << msg.field_str.data << ", field_enum: " << enumToString(msg.field_enum) << ", field_rec: " << "MyStruct2i{field_float: " << msg.field_rec.field_float.data << ", field_s_char: " << msg.field_rec.field_s_char.data << "}" << ", field_array: " << "unknown" << ", field_array_unbounded: " << "unknown" << "}";
+    oss << "MyStructi{field_int64: " << msg.field_int64.data << ", field_str: " << msg.field_str.data << ", field_enum: " << enumToString(msg.field_enum) << ", field_rec: " << "MyStruct2i{field_float: " << msg.field_rec.field_float.data << ", field_s_char: " << msg.field_rec.field_s_char.data << "}" << ", field_array: " << [&]() { std::ostringstream _oss0; bool _first0 = true; _oss0 << "MyArrayOneDim["; for (const auto& _e0 : msg.field_array.arr) { if (!_first0) { _oss0 << ", "; } _first0 = false; _oss0 << _e0.data; } _oss0 << "]"; return _oss0.str(); }() << ", field_array_unbounded: " << [&]() { std::ostringstream _oss0; bool _first0 = true; _oss0 << "MyArrayUnbounded["; for (const auto& _e0 : msg.field_array_unbounded.arr) { if (!_first0) { _oss0 << ", "; } _first0 = false; _oss0 << _e0.data; } _oss0 << "]"; return _oss0.str(); }() << "}";
     return oss.str();
 }
 
 static inline std::string _messageToString(const datatypes_system_cpp_pkg_interfaces::msg::MyArrayOneDim& msg) {
     std::ostringstream oss;
-    oss << "unknown";
+    oss << [&]() { std::ostringstream _oss0; bool _first0 = true; _oss0 << "MyArrayOneDim["; for (const auto& _e0 : msg.arr) { if (!_first0) { _oss0 << ", "; } _first0 = false; _oss0 << _e0.data; } _oss0 << "]"; return _oss0.str(); }();
     return oss.str();
 }
 
 static inline std::string _messageToString(const datatypes_system_cpp_pkg_interfaces::msg::MyArrayUnbounded& msg) {
     std::ostringstream oss;
-    oss << "unknown";
+    oss << [&]() { std::ostringstream _oss0; bool _first0 = true; _oss0 << "MyArrayUnbounded["; for (const auto& _e0 : msg.arr) { if (!_first0) { _oss0 << ", "; } _first0 = false; _oss0 << _e0.data; } _oss0 << "]"; return _oss0.str(); }();
     return oss.str();
 }
 
 static inline std::string _messageToString(const datatypes_system_cpp_pkg_interfaces::msg::MyArrayTwoDim& msg) {
     std::ostringstream oss;
-    oss << "unknown";
+    oss << [&]() { std::ostringstream _oss0; bool _first0 = true; _oss0 << "MyArrayTwoDim["; for (const auto& _e0 : msg.arr) { if (!_first0) { _oss0 << ", "; } _first0 = false; _oss0 << _e0.data; } _oss0 << "]"; return _oss0.str(); }();
     return oss.str();
 }
