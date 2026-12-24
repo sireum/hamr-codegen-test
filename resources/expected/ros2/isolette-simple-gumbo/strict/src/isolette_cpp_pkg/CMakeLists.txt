@@ -137,6 +137,69 @@ if(BUILD_TESTING)
             target_link_libraries(heat_source_heat_source_test ${heat_source_heat_source_TEST_LIBRARIES})
         endif()
     endif()
+    # The C GUMBOX (include/isolette_cpp_pkg/gumbox and src/gumbox, regenerated) of the nodes with contracts, and
+    # each such node's generated property test, test/<node>_gumbox_test.cpp, built as <node>_gumbox_test
+    # (milestone 3 of doc/CppPythonTestingAndMonitoring-design.md).
+    find_package(Threads REQUIRED)
+    add_library(isolette_cpp_pkg_gumbox STATIC
+        src/gumbox/hamr_desc.c
+        src/gumbox/hamr_codec.c
+        src/gumbox/hamr_rawbits.c
+        src/gumbox/hamr_replay.c
+        src/gumbox/hamr_codec_sergen_json.c
+        src/gumbox/gx_Isolette_System_Instance_temp_sensor_temp_sensor_gumbox.c
+        src/gumbox/gx_Isolette_System_Instance_operator_interface_operator_interface_gumbox.c
+        src/gumbox/gx_Isolette_System_Instance_thermostat_thermostat_gumbox.c
+        src/gumbox/hamr_gumbox_desc.c
+        src/gumbox/hamr_gumbox_sergen_json.c)
+    set_target_properties(isolette_cpp_pkg_gumbox PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+        POSITION_INDEPENDENT_CODE ON)
+    target_include_directories(isolette_cpp_pkg_gumbox PUBLIC include/isolette_cpp_pkg/gumbox)
+    target_link_libraries(isolette_cpp_pkg_gumbox PUBLIC Threads::Threads)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        # the C GUMBOX's float semantics: no contraction of float expressions (and no -ffast-math)
+        target_compile_options(isolette_cpp_pkg_gumbox PUBLIC -ffp-contract=off)
+    endif()
+    # RapidCheck: the pinned commit's archive, hash-checked; for an offline build set
+    # FETCHCONTENT_SOURCE_DIR_RAPIDCHECK to an unpacked copy of that commit.  Its tests, examples and test
+    # framework integrations stay off (ament's googletest is the only one), and it is not installed.
+    include(FetchContent)
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
+    foreach(HAMR_RC_OPTION RC_ENABLE_TESTS RC_ENABLE_EXAMPLES RC_INSTALL_ALL_EXTRAS RC_ENABLE_GTEST RC_ENABLE_GMOCK
+            RC_ENABLE_CATCH RC_ENABLE_DOCTEST RC_ENABLE_BOOST RC_ENABLE_BOOST_TEST)
+        set(${HAMR_RC_OPTION} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    FetchContent_Declare(rapidcheck
+        URL https://github.com/emil-e/rapidcheck/archive/2c3c4365aca21ef4e612768fdc95b1ce8b39a651.tar.gz
+        URL_HASH SHA256=d7c87d2a728b9cd7adec09aed44f34938cd1b0928b373f9b490c5b2f6d5ab9dc)
+    FetchContent_GetProperties(rapidcheck)
+    if(NOT rapidcheck_POPULATED)
+        FetchContent_Populate(rapidcheck)
+        add_subdirectory(${rapidcheck_SOURCE_DIR} ${rapidcheck_BINARY_DIR} EXCLUDE_FROM_ALL)
+    endif()
+    ament_add_ros_isolated_gtest(temp_sensor_temp_sensor_gumbox_test test/temp_sensor_temp_sensor_gumbox_test.cpp)
+    target_link_libraries(temp_sensor_temp_sensor_gumbox_test temp_sensor_temp_sensor_lib isolette_cpp_pkg_gumbox rapidcheck)
+    ament_target_dependencies(temp_sensor_temp_sensor_gumbox_test rclcpp isolette_cpp_pkg_interfaces)
+    target_compile_features(temp_sensor_temp_sensor_gumbox_test PRIVATE cxx_std_17)
+    if(DEFINED temp_sensor_temp_sensor_TEST_LIBRARIES)
+        target_link_libraries(temp_sensor_temp_sensor_gumbox_test ${temp_sensor_temp_sensor_TEST_LIBRARIES})
+    endif()
+    ament_add_ros_isolated_gtest(operator_interface_operator_interface_gumbox_test test/operator_interface_operator_interface_gumbox_test.cpp)
+    target_link_libraries(operator_interface_operator_interface_gumbox_test operator_interface_operator_interface_lib isolette_cpp_pkg_gumbox rapidcheck)
+    ament_target_dependencies(operator_interface_operator_interface_gumbox_test rclcpp isolette_cpp_pkg_interfaces)
+    target_compile_features(operator_interface_operator_interface_gumbox_test PRIVATE cxx_std_17)
+    if(DEFINED operator_interface_operator_interface_TEST_LIBRARIES)
+        target_link_libraries(operator_interface_operator_interface_gumbox_test ${operator_interface_operator_interface_TEST_LIBRARIES})
+    endif()
+    ament_add_ros_isolated_gtest(thermostat_thermostat_gumbox_test test/thermostat_thermostat_gumbox_test.cpp)
+    target_link_libraries(thermostat_thermostat_gumbox_test thermostat_thermostat_lib isolette_cpp_pkg_gumbox rapidcheck)
+    ament_target_dependencies(thermostat_thermostat_gumbox_test rclcpp isolette_cpp_pkg_interfaces)
+    target_compile_features(thermostat_thermostat_gumbox_test PRIVATE cxx_std_17)
+    if(DEFINED thermostat_thermostat_TEST_LIBRARIES)
+        target_link_libraries(thermostat_thermostat_gumbox_test ${thermostat_thermostat_TEST_LIBRARIES})
+    endif()
 endif()
 
 ament_package()

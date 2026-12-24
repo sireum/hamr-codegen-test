@@ -138,6 +138,78 @@ if(BUILD_TESTING)
             target_link_libraries(proc_mirrorReader_test ${proc_mirrorReader_TEST_LIBRARIES})
         endif()
     endif()
+    # The C GUMBOX (include/gumbox_types_cpp_pkg/gumbox and src/gumbox, regenerated) of the nodes with contracts, and
+    # each such node's generated property test, test/<node>_gumbox_test.cpp, built as <node>_gumbox_test
+    # (milestone 3 of doc/CppPythonTestingAndMonitoring-design.md).
+    find_package(Threads REQUIRED)
+    add_library(gumbox_types_cpp_pkg_gumbox STATIC
+        src/gumbox/hamr_desc.c
+        src/gumbox/hamr_codec.c
+        src/gumbox/hamr_rawbits.c
+        src/gumbox/hamr_replay.c
+        src/gumbox/hamr_codec_sergen_json.c
+        src/gumbox/hamr_gumbox_invariants.c
+        src/gumbox/gx_TypesSystem_Instance_proc_producer_gumbox.c
+        src/gumbox/gx_TypesSystem_Instance_proc_consumer_gumbox.c
+        src/gumbox/gx_TypesSystem_Instance_proc_invariantOnly_gumbox.c
+        src/gumbox/gx_TypesSystem_Instance_proc_mirrorReader_gumbox.c
+        src/gumbox/hamr_gumbox_desc.c
+        src/gumbox/hamr_gumbox_sergen_json.c)
+    set_target_properties(gumbox_types_cpp_pkg_gumbox PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+        POSITION_INDEPENDENT_CODE ON)
+    target_include_directories(gumbox_types_cpp_pkg_gumbox PUBLIC include/gumbox_types_cpp_pkg/gumbox)
+    target_link_libraries(gumbox_types_cpp_pkg_gumbox PUBLIC Threads::Threads)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        # the C GUMBOX's float semantics: no contraction of float expressions (and no -ffast-math)
+        target_compile_options(gumbox_types_cpp_pkg_gumbox PUBLIC -ffp-contract=off)
+    endif()
+    # RapidCheck: the pinned commit's archive, hash-checked; for an offline build set
+    # FETCHCONTENT_SOURCE_DIR_RAPIDCHECK to an unpacked copy of that commit.  Its tests, examples and test
+    # framework integrations stay off (ament's googletest is the only one), and it is not installed.
+    include(FetchContent)
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
+    foreach(HAMR_RC_OPTION RC_ENABLE_TESTS RC_ENABLE_EXAMPLES RC_INSTALL_ALL_EXTRAS RC_ENABLE_GTEST RC_ENABLE_GMOCK
+            RC_ENABLE_CATCH RC_ENABLE_DOCTEST RC_ENABLE_BOOST RC_ENABLE_BOOST_TEST)
+        set(${HAMR_RC_OPTION} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    FetchContent_Declare(rapidcheck
+        URL https://github.com/emil-e/rapidcheck/archive/2c3c4365aca21ef4e612768fdc95b1ce8b39a651.tar.gz
+        URL_HASH SHA256=d7c87d2a728b9cd7adec09aed44f34938cd1b0928b373f9b490c5b2f6d5ab9dc)
+    FetchContent_GetProperties(rapidcheck)
+    if(NOT rapidcheck_POPULATED)
+        FetchContent_Populate(rapidcheck)
+        add_subdirectory(${rapidcheck_SOURCE_DIR} ${rapidcheck_BINARY_DIR} EXCLUDE_FROM_ALL)
+    endif()
+    ament_add_ros_isolated_gtest(proc_producer_gumbox_test test/proc_producer_gumbox_test.cpp)
+    target_link_libraries(proc_producer_gumbox_test proc_producer_lib gumbox_types_cpp_pkg_gumbox rapidcheck)
+    ament_target_dependencies(proc_producer_gumbox_test rclcpp gumbox_types_cpp_pkg_interfaces turtlesim)
+    target_compile_features(proc_producer_gumbox_test PRIVATE cxx_std_17)
+    if(DEFINED proc_producer_TEST_LIBRARIES)
+        target_link_libraries(proc_producer_gumbox_test ${proc_producer_TEST_LIBRARIES})
+    endif()
+    ament_add_ros_isolated_gtest(proc_consumer_gumbox_test test/proc_consumer_gumbox_test.cpp)
+    target_link_libraries(proc_consumer_gumbox_test proc_consumer_lib gumbox_types_cpp_pkg_gumbox rapidcheck)
+    ament_target_dependencies(proc_consumer_gumbox_test rclcpp gumbox_types_cpp_pkg_interfaces turtlesim)
+    target_compile_features(proc_consumer_gumbox_test PRIVATE cxx_std_17)
+    if(DEFINED proc_consumer_TEST_LIBRARIES)
+        target_link_libraries(proc_consumer_gumbox_test ${proc_consumer_TEST_LIBRARIES})
+    endif()
+    ament_add_ros_isolated_gtest(proc_invariantOnly_gumbox_test test/proc_invariantOnly_gumbox_test.cpp)
+    target_link_libraries(proc_invariantOnly_gumbox_test proc_invariantOnly_lib gumbox_types_cpp_pkg_gumbox rapidcheck)
+    ament_target_dependencies(proc_invariantOnly_gumbox_test rclcpp gumbox_types_cpp_pkg_interfaces turtlesim)
+    target_compile_features(proc_invariantOnly_gumbox_test PRIVATE cxx_std_17)
+    if(DEFINED proc_invariantOnly_TEST_LIBRARIES)
+        target_link_libraries(proc_invariantOnly_gumbox_test ${proc_invariantOnly_TEST_LIBRARIES})
+    endif()
+    ament_add_ros_isolated_gtest(proc_mirrorReader_gumbox_test test/proc_mirrorReader_gumbox_test.cpp)
+    target_link_libraries(proc_mirrorReader_gumbox_test proc_mirrorReader_lib gumbox_types_cpp_pkg_gumbox rapidcheck)
+    ament_target_dependencies(proc_mirrorReader_gumbox_test rclcpp gumbox_types_cpp_pkg_interfaces turtlesim)
+    target_compile_features(proc_mirrorReader_gumbox_test PRIVATE cxx_std_17)
+    if(DEFINED proc_mirrorReader_TEST_LIBRARIES)
+        target_link_libraries(proc_mirrorReader_gumbox_test ${proc_mirrorReader_TEST_LIBRARIES})
+    endif()
 endif()
 
 ament_package()
