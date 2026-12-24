@@ -11,6 +11,8 @@
 
 // 3d: the generated ROS adapters of the C GUMBOX (header-only)
 #include "temp_control_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
+// 3e: the generated harness of the temperature controller (links temp_control_cpp_pkg_gumbox: suite.properties)
+#include "temp_control_cpp_pkg/test/tcp_tempControl_gumbox_harness.hpp"
 
 using FanCmd = temp_control_cpp_pkg_interfaces::msg::FanCmd;
 using FanAck = temp_control_cpp_pkg_interfaces::msg::FanAck;
@@ -239,4 +241,91 @@ TEST(Adapters, EnumsBothWaysAndOutOfRange) {
     EXPECT_FALSE(ra::to_ros(hamr_TempControl_FanCmd(2), &c, &e2));
     EXPECT_EQ(e2.path, "");
     EXPECT_EQ(e2.reason, "the value 2 is outside the 2 literals of TempControl::FanCmd");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3e: the harness on hand-picked vectors of the sporadic controller: state installed (PS), each trigger, MustSend and
+// NoSend, a general guarantee, a handler guarantee
+
+namespace tc = tcp_tempControl_gumbox;
+using hamr::gumbox::harness::Kind;
+using hamr::gumbox::harness::Phase;
+
+static hamr_TempControl_Temperature degF(float d) {
+    return hamr_TempControl_Temperature{d, hamr_TempControl_TempUnit_Fahrenheit};
+}
+
+// the initialized state: set point 70..80, latest 72, fan Off; the current temperature as given
+static tc::PreState state0(float current, uint32_t fan) {
+    tc::PreState p{};
+    p.In_currentFanState = fan;
+    p.In_currentSetPoint = hamr_TempControl_SetPoint{degF(70.0f), degF(80.0f)};
+    p.In_latestTemp = degF(72.0f);
+    p.api_currentTemp = degF(current);
+    return p;
+}
+
+class ControllerHarness : public ::testing::Test {
+protected:
+    void SetUp() override { fixture::fault = Fault::None; }
+    void TearDown() override { fixture::fault = Fault::None; }
+    tc::Harness h;
+};
+
+TEST_F(ControllerHarness, InitializeHolds) {
+    const tc::Trial t = h.testInitialize();
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.post.post_latestTemp.degrees, 72.0f);
+    EXPECT_FALSE(t.post.api_fanCmd_present);
+}
+
+TEST_F(ControllerHarness, AHotReadingTurnsTheFanOnAndSendsIt) {
+    tc::PreState p = state0(85.0f, hamr_TempControl_FanCmd_Off);
+    p.api_tempChanged_present = true;
+    const tc::Trial t = h.testComputePS(tc::Trigger::tempChanged, p);
+    ASSERT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.post.post_currentFanState, static_cast<uint32_t>(hamr_TempControl_FanCmd_On));
+    ASSERT_TRUE(t.post.api_fanCmd_present);
+    EXPECT_EQ(t.post.api_fanCmd, static_cast<uint32_t>(hamr_TempControl_FanCmd_On));
+    EXPECT_EQ(t.post.post_latestTemp.degrees, 85.0f);
+}
+
+TEST_F(ControllerHarness, TheBoundaryFaultBreaksTheInRangeLaw) {
+    fixture::fault = Fault::Boundary;              // at latest == low the fan is forced Off although it was On
+    tc::PreState p = state0(70.0f, hamr_TempControl_FanCmd_On);
+    p.api_tempChanged_present = true;
+    const tc::Trial t = h.testComputePS(tc::Trigger::tempChanged, p);
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.clauseKind, "compute guarantee");
+    EXPECT_EQ(t.outcome.clauseId, "TC_Req_03");
+}
+
+TEST_F(ControllerHarness, HandlerFaults) {
+    fixture::fault = Fault::NoSendBroken;          // an acknowledgement sends a fan command
+    tc::PreState a = state0(72.0f, hamr_TempControl_FanCmd_Off);
+    a.api_fanAck_present = true;
+    a.api_fanAck = hamr_TempControl_FanAck_Ok;
+    tc::Trial t = h.testComputePS(tc::Trigger::fanAck, a);
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail) << t.outcome.describe();
+    // the general mustSendFanCmd (an unchanged fan state: NoSend) comes before the handler's noEventsSent
+    EXPECT_EQ(t.outcome.clauseKind, "compute guarantee");
+    EXPECT_EQ(t.outcome.clauseId, "mustSendFanCmd");
+
+    fixture::fault = Fault::MissedStateUpdate;     // a new set point is not stored
+    tc::PreState s = state0(72.0f, hamr_TempControl_FanCmd_Off);
+    s.api_setPoint_present = true;
+    s.api_setPoint = hamr_TempControl_SetPoint{degF(60.0f), degF(75.0f)};
+    t = h.testComputePS(tc::Trigger::setPoint, s);
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.clauseId, "setPointChanged");
+}
+
+TEST_F(ControllerHarness, TheStateAssumesDiscard) {
+    // a1: a latest temperature below the set point with the fan On contradicts the state invariant the handlers keep
+    tc::PreState p = state0(72.0f, hamr_TempControl_FanCmd_On);
+    p.In_latestTemp = degF(60.0f);
+    p.api_tempChanged_present = true;
+    const tc::Trial t = h.testComputePS(tc::Trigger::tempChanged, p);
+    EXPECT_EQ(t.outcome.kind, Kind::Pre_Condition_Unsat) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.clauseId, "a1");
 }

@@ -11,6 +11,8 @@
 
 // 3d: the generated ROS adapters of the C GUMBOX (header-only: no link to the gumbox library)
 #include "gumbox_types_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
+// 3e: the generated harness of the consumer (links gumbox_types_cpp_pkg_gumbox: suite.properties)
+#include "gumbox_types_cpp_pkg/test/proc_consumer_gumbox_harness.hpp"
 
 #include <cmath>
 #include <cstring>
@@ -431,4 +433,248 @@ TEST(Adapters, ScalarWrappers) {
     msg::Float32 f; float fv = 0;
     f.data = f32of(0x7FC00001u);                     // a quiet NaN with a payload: the bits are kept
     EXPECT_TRUE(ra::from_ros(f, &fv, &e)); EXPECT_EQ(f32bits(fv), 0x7FC00001u);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3e: the harness (proc_consumer_gumbox_harness.hpp) on hand-picked vectors: each result kind with its phase and clause,
+// the component failures (construction, exception, recorded), the data output's last value, P against PS, the JSON
+// form, invalid vectors and adapter errors.
+
+namespace cg = proc_consumer_gumbox;
+using hamr::gumbox::harness::Kind;
+using hamr::gumbox::harness::Phase;
+
+// a vector every handler accepts: nothing seen yet, u8 within the integration constraint
+static cg::PreState pre0() {
+    cg::PreState p{};
+    p.In_history.lastChar = ' ';
+    p.api_widths.i32 = 7;
+    p.api_widths.u8 = 200;
+    return p;
+}
+
+static cg::PreState withSamples(cg::PreState p, int32_t a) {
+    p.api_samples_present = true;
+    p.api_samples.elems[0].level = a;
+    p.api_samples.elems[2].id = 9;
+    return p;
+}
+
+class HarnessFixture : public ::testing::Test {
+protected:
+    void SetUp() override { fixture::fault = Fault::None; }
+    void TearDown() override { fixture::fault = Fault::None; }
+    cg::Harness h;
+};
+
+TEST_F(HarnessFixture, InitializeHolds) {
+    const cg::Trial t = h.testInitialize();
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.form, "initialize");
+    ASSERT_TRUE(t.hasPost);
+    EXPECT_EQ(t.post.post_seen, 0u);
+    EXPECT_EQ(t.post.api_seenOut, 0u);
+    EXPECT_EQ(t.post.post_history.lastChar, static_cast<uint32_t>(' '));
+    EXPECT_FALSE(t.post.api_echo_present);
+}
+
+TEST_F(HarnessFixture, EveryTriggerHoldsOnACorrectComponent) {
+    cg::PreState s = withSamples(pre0(), -5);
+    s.In_seen = 41;
+    cg::Trial t = h.testComputePS(cg::Trigger::samples, s);
+    ASSERT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.post.post_seen, 42u);
+    EXPECT_EQ(t.post.post_history.count, 42u);
+    EXPECT_EQ(t.post.post_history.last.elems[0].level, -5);
+    EXPECT_EQ(t.post.api_seenOut, 42u);
+
+    cg::PreState x = pre0();
+    x.api_text_present = true;
+    x.api_text = portable("caf\xC3\xA9");
+    t = h.testComputePS(cg::Trigger::text, x);
+    ASSERT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.post.post_history.lastText.len, 5u);
+
+    cg::PreState c = pre0();
+    c.api_ch_present = true;
+    c.api_ch = 0xE9;
+    t = h.testComputePS(cg::Trigger::ch, c);
+    ASSERT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.post.post_history.lastChar, 0xE9u);
+
+    cg::PreState k = pre0();
+    k.api_tick_present = true;
+    t = h.testComputePS(cg::Trigger::tick, k);
+    ASSERT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    ASSERT_TRUE(t.post.api_echo_present);
+    EXPECT_EQ(t.post.api_echo.i32, 7);
+    EXPECT_EQ(t.post.api_echo.u8, 200u);
+}
+
+TEST_F(HarnessFixture, EachFaultFailsItsClause) {
+    struct Case { Fault f; cg::Trigger trigger; const char *kind; const char *id; };
+    const Case cases[] = {
+        {Fault::MissedCount, cg::Trigger::samples, "handler guarantee", "counts"},
+        {Fault::NoSendBroken, cg::Trigger::samples, "handler guarantee", "noEcho"},
+        {Fault::TextDropped, cg::Trigger::text, "handler guarantee", "keepsText"},
+        {Fault::EchoMissing, cg::Trigger::tick, "handler guarantee", "echoes"},
+        {Fault::WrongPublish, cg::Trigger::ch, "compute guarantee", "publishesSeen"},  // a general guarantee, one handler
+    };
+    for (const Case &k : cases) {
+        fixture::fault = k.f;
+        cg::PreState p = pre0();
+        if (k.trigger == cg::Trigger::samples) { p = withSamples(p, 3); }
+        if (k.trigger == cg::Trigger::text) { p.api_text_present = true; p.api_text = portable("abc"); }
+        if (k.trigger == cg::Trigger::tick) { p.api_tick_present = true; }
+        if (k.trigger == cg::Trigger::ch) { p.api_ch_present = true; p.api_ch = 'z'; }
+        const cg::Trial t = h.testComputePS(k.trigger, p);
+        EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail) << k.id << ": " << t.outcome.describe();
+        EXPECT_EQ(t.outcome.phase, Phase::Post) << k.id;
+        EXPECT_EQ(t.outcome.clauseOwner, "TypesSystem_Instance.proc.consumer");
+        EXPECT_EQ(t.outcome.clauseKind, k.kind) << k.id;
+        EXPECT_EQ(t.outcome.clauseId, k.id);
+    }
+    fixture::fault = Fault::InitReadsWidths;
+    EXPECT_EQ(h.testInitialize().outcome.identity(),
+              "Component_Failure|construction||get_widths: port widths holds no value for this dispatch");
+}
+
+TEST_F(HarnessFixture, AFailureKeepsItsIdentityAcrossValues) {
+    fixture::fault = Fault::MissedCount;
+    cg::PreState a = withSamples(pre0(), 1);
+    cg::PreState b = withSamples(pre0(), -999);     // within levelRange (a datatype invariant: CEP-Pre)
+    b.In_seen = 123;
+    b.api_widths.i64 = -1;
+    const std::string ia = h.testComputePS(cg::Trigger::samples, a).outcome.identity();
+    EXPECT_EQ(ia, h.testComputePS(cg::Trigger::samples, b).outcome.identity());
+    EXPECT_EQ(ia, "Post_Condition_Fail|post|samples|TypesSystem_Instance.proc.consumer|handler guarantee|counts");
+}
+
+TEST_F(HarnessFixture, UnsatisfiedAssumesAreDiscarded) {
+    cg::PreState p = withSamples(pre0(), 0);
+    p.In_seen = 1000000;
+    cg::Trial t = h.testComputePS(cg::Trigger::samples, p);
+    EXPECT_EQ(t.outcome.kind, Kind::Pre_Condition_Unsat);
+    EXPECT_EQ(t.outcome.clauseId, "roomToCount");
+    EXPECT_TRUE(t.outcome.discarded());
+    cg::PreState q = withSamples(pre0(), 0);
+    q.api_widths.u8 = 201;
+    t = h.testComputePS(cg::Trigger::samples, q);
+    EXPECT_EQ(t.outcome.kind, Kind::Pre_Condition_Unsat);
+    EXPECT_EQ(t.outcome.clauseKind, "integration assume");
+    EXPECT_EQ(t.outcome.clauseId, "smallU8In");
+}
+
+TEST_F(HarnessFixture, ComponentFailuresAreNeverPasses) {
+    fixture::fault = Fault::TickThrows;            // its guarantees would hold: it echoes and publishes, then throws
+    cg::PreState k = pre0();
+    k.api_tick_present = true;
+    cg::Trial t = h.testComputePS(cg::Trigger::tick, k);
+    EXPECT_EQ(t.outcome.kind, Kind::Component_Failure) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.phase, Phase::Call);
+    EXPECT_EQ(t.outcome.failureKind, "threw");
+
+    fixture::fault = Fault::InitThrows;            // the construction fails: every trial of the node
+    t = h.testInitialize();
+    EXPECT_EQ(t.outcome.kind, Kind::Component_Failure);
+    EXPECT_EQ(t.outcome.phase, Phase::Construction);
+    EXPECT_EQ(t.outcome.failureKind, "threw");
+    t = h.testComputePS(cg::Trigger::tick, k);
+    EXPECT_EQ(t.outcome.identity(), "Component_Failure|construction|tick|threw");
+
+    fixture::fault = Fault::InitReadsWidths;       // a recorded failure during the construction
+    t = h.testComputePS(cg::Trigger::tick, k);
+    EXPECT_EQ(t.outcome.kind, Kind::Component_Failure);
+    EXPECT_EQ(t.outcome.phase, Phase::Construction);
+    ASSERT_EQ(t.outcome.failures.size(), 1u);
+}
+
+TEST_F(HarnessFixture, DataOutputsKeepTheirLastValue) {
+    fixture::fault = Fault::TextSilent;            // handle_text writes neither seenOut nor echo
+    cg::PreState p = pre0();
+    p.api_text_present = true;
+    p.api_text = portable("quiet");
+    cg::Trial t = h.testComputePS(cg::Trigger::text, p);
+    ASSERT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.post.api_seenOut, 0u);             // the initialization's release
+    EXPECT_FALSE(t.post.api_echo_present);         // an event output is this call's only
+    p.In_seen = 5;                                 // the stale seenOut (0) now differs from seen (5)
+    t = h.testComputePS(cg::Trigger::text, p);
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail);
+    EXPECT_EQ(t.outcome.clauseId, "publishesSeen");
+
+    fixture::fault = Fault::InitNoSeenOut;         // never written: an explicit failure, not a default
+    t = h.testInitialize();
+    EXPECT_EQ(t.outcome.kind, Kind::Component_Failure);
+    EXPECT_EQ(t.outcome.phase, Phase::Initialize);
+    EXPECT_EQ(t.outcome.failureKind, "the data output seenOut was never written");
+    cg::PreState c = pre0();
+    c.api_ch_present = true;
+    c.api_ch = 'q';
+    t = h.testComputePS(cg::Trigger::ch, c);       // handle_ch writes seenOut: then it has a value
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+}
+
+TEST_F(HarnessFixture, POrPSForm) {
+    cg::PreState in = withSamples(pre0(), 8);
+    in.In_seen = 777;                              // PS: installed; P: replaced by the initialized state's 0
+    const cg::Trial ps = h.testComputePS(cg::Trigger::samples, in);
+    ASSERT_EQ(ps.outcome.kind, Kind::Post_Condition_Pass) << ps.outcome.describe();
+    EXPECT_EQ(ps.outcome.form, "PS");
+    EXPECT_EQ(ps.post.post_seen, 778u);
+    const cg::Trial p = h.testComputeP(cg::Trigger::samples, in);
+    ASSERT_EQ(p.outcome.kind, Kind::Post_Condition_Pass) << p.outcome.describe();
+    EXPECT_EQ(p.outcome.form, "P");
+    EXPECT_EQ(p.pre.In_seen, 0u);                   // the executed vector holds the observed pre-state
+    EXPECT_EQ(p.pre.In_history.lastChar, static_cast<uint32_t>(' '));
+    EXPECT_EQ(p.post.post_seen, 1u);
+    // the executed P vector replayed as PS reproduces it
+    const cg::Trial again = h.testComputePS(cg::Trigger::samples, p.pre);
+    EXPECT_EQ(again.outcome.identity(), p.outcome.identity());
+    EXPECT_EQ(again.post.post_seen, 1u);
+}
+
+TEST_F(HarnessFixture, JsonForm) {
+    fixture::fault = Fault::MissedCount;
+    const cg::PreState p = withSamples(pre0(), 4);
+    const std::string json = cg::encodePre(p);
+    ASSERT_FALSE(json.empty());
+    const cg::Trial a = h.testComputePS(cg::Trigger::samples, p);
+    const cg::Trial b = h.testComputeJson(cg::Trigger::samples, json);
+    EXPECT_EQ(a.outcome.identity(), b.outcome.identity());
+    EXPECT_EQ(b.outcome.kind, Kind::Post_Condition_Fail);
+    EXPECT_FALSE(cg::encodePost(b.post).empty());
+    const cg::Trial bad = h.testComputeJson(cg::Trigger::samples, "{\"type\": 1}");
+    EXPECT_EQ(bad.outcome.kind, Kind::Harness_Error);
+    EXPECT_NE(bad.outcome.reason.find("does not decode"), std::string::npos) << bad.outcome.reason;
+}
+
+TEST_F(HarnessFixture, InvalidVectorsAreHarnessErrors) {
+    cg::PreState p = pre0();                       // the trigger's event absent
+    cg::Trial t = h.testComputePS(cg::Trigger::tick, p);
+    EXPECT_EQ(t.outcome.kind, Kind::Harness_Error);
+    EXPECT_EQ(t.outcome.reason, "the vector's trigger is tick, but its event is absent");
+    p.api_tick_present = true;                     // two triggers
+    p.api_ch_present = true;
+    t = h.testComputePS(cg::Trigger::tick, p);
+    EXPECT_EQ(t.outcome.kind, Kind::Harness_Error);
+    EXPECT_EQ(t.outcome.reason, "the vector's trigger is tick, but the event of ch, another dispatch trigger, is present");
+}
+
+TEST_F(HarnessFixture, UnrepresentableValuesAreAdapterErrors) {
+    cg::PreState p = pre0();
+    p.api_tick_present = true;
+    p.In_history.lastChar = 0x263A;                // a Character, but not a ROS char
+    cg::Trial t = h.testComputePS(cg::Trigger::tick, p);
+    EXPECT_EQ(t.outcome.kind, Kind::Adapter_Error) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.phase, Phase::Pre);
+    EXPECT_EQ(t.outcome.field, "In_history");
+    EXPECT_EQ(t.outcome.path, ".lastChar");
+    EXPECT_EQ(t.outcome.identity(), "Adapter_Error|pre|tick|In_history.lastChar");
+    cg::PreState c = pre0();
+    c.api_ch_present = true;
+    c.api_ch = 0x10000;
+    t = h.testComputePS(cg::Trigger::ch, c);
+    EXPECT_EQ(t.outcome.kind, Kind::Adapter_Error);
+    EXPECT_EQ(t.outcome.field, "api_ch");
 }

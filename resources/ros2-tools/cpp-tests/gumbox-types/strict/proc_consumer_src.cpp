@@ -2,6 +2,8 @@
 #include "gumbox_types_cpp_pkg/base_headers/enum_converter.hpp"
 #include "fixture_control.hpp"
 
+#include <stdexcept>
+
 // Milestone 3 fixture (3a'): the consumer meets its contracts (the Slang fixture of the JVM oracle, 3a), unless
 // fixture::fault selects one of its deliberate faults (fixture_control.hpp).
 
@@ -18,10 +20,18 @@ static Unsigned32 u32(uint32_t v) {
 //=================================================
 void proc_consumer::initialize()
 {
+    if (fixture::has(fixture::Fault::InitThrows)) {
+        throw std::runtime_error("the fixture's initialize fails");
+    }
+    if (fixture::has(fixture::Fault::InitReadsWidths)) {
+        (void) get_widths();
+    }
     seen = u32(0);
     history = gumbox_types_cpp_pkg_interfaces::msg::History();
     history.last_char.data = ' ';
-    put_seenOut(seen);
+    if (!fixture::has(fixture::Fault::InitNoSeenOut)) {
+        put_seenOut(seen);
+    }
 }
 
 //=================================================
@@ -45,7 +55,9 @@ void proc_consumer::handle_text(const gumbox_types_cpp_pkg_interfaces::msg::Stri
     if (!fixture::has(fixture::Fault::TextDropped)) {
         history.last_text = msg;
     }
-    put_seenOut(seen);
+    if (!fixture::has(fixture::Fault::TextSilent)) {
+        put_seenOut(seen);
+    }
 }
 
 void proc_consumer::handle_ch(const gumbox_types_cpp_pkg_interfaces::msg::Character msg)
@@ -60,4 +72,7 @@ void proc_consumer::handle_tick()
         put_echo(get_widths());
     }
     put_seenOut(seen);
+    if (fixture::has(fixture::Fault::TickThrows)) {
+        throw std::runtime_error("the fixture's handle_tick fails");
+    }
 }

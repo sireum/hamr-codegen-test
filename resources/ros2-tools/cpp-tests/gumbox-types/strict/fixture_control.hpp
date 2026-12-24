@@ -14,6 +14,12 @@ enum class Fault {
     EchoMissing,      // handle_tick does not echo: echoes (MustSend) broken
     NoSendBroken,     // handle_samples echoes: noEcho (NoSend) broken
     WrongPublish,     // handle_ch publishes seen + 1: the general guarantee publishesSeen broken by one handler
+    // consumer, for the harness (3e): component failures and the data output's last value
+    TickThrows,       // handle_tick echoes, then throws: a component failure although its guarantees would hold
+    InitThrows,       // initialize throws: the construction fails
+    InitReadsWidths,  // initialize reads the data input widths, which has no value yet: a recorded failure
+    InitNoSeenOut,    // initialize does not write the data output seenOut: no value for the post-state
+    TextSilent,       // handle_text writes no output: seenOut keeps the value last released
     // producer
     ProducerInitRun,  // initialize sends mode Run: idle broken
     ProducerU8,       // timeTriggered sends u8 201: smallU8 broken

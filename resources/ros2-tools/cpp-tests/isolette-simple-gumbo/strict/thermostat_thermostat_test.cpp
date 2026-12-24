@@ -9,6 +9,8 @@
 
 // 3d: the generated ROS adapters of the C GUMBOX (header-only)
 #include "isolette_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
+// 3e: the generated harness of the thermostat (links isolette_cpp_pkg_gumbox: suite.properties)
+#include "isolette_cpp_pkg/test/thermostat_thermostat_gumbox_harness.hpp"
 
 using OnOff = isolette_cpp_pkg_interfaces::msg::OnOff;
 using Temp = isolette_cpp_pkg_interfaces::msg::Temp;
@@ -172,4 +174,84 @@ TEST(Adapters, OnOffBothWaysAndOutOfRange) {
     m.on_off = 2;
     EXPECT_FALSE(ra::from_ros(m, &v, &e));
     EXPECT_EQ(e.reason, "the value 2 is outside the 2 literals of Isolette_Data_Model::On_Off");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3e: the harness on hand-picked vectors: P against PS on lastCmd (In(lastCmd) is the installed value), and the
+// fixture's faults found with their clauses
+
+namespace th = thermostat_thermostat_gumbox;
+using hamr::gumbox::harness::Kind;
+using hamr::gumbox::harness::Phase;
+
+static th::PreState vec(int32_t current, int32_t lower, int32_t upper, uint32_t lastCmd) {
+    th::PreState p{};
+    p.api_current_temp.degrees = current;
+    p.api_desired_temp.lower.degrees = lower;
+    p.api_desired_temp.upper.degrees = upper;
+    p.In_lastCmd = lastCmd;
+    return p;
+}
+
+class ThermostatHarness : public ::testing::Test {
+protected:
+    void SetUp() override { fixture::fault = Fault::None; }
+    void TearDown() override { fixture::fault = Fault::None; }
+    th::Harness h;
+};
+
+TEST_F(ThermostatHarness, InitializeAndItsFault) {
+    th::Trial t = h.testInitialize();
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(t.post.post_lastCmd, static_cast<uint32_t>(hamr_Isolette_Data_Model_On_Off_Off));
+    fixture::fault = Fault::InitOn;
+    t = h.testInitialize();
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail);
+    EXPECT_EQ(t.outcome.phase, Phase::Initialize);
+    EXPECT_EQ(t.outcome.clauseId, "REQ_THERM_1");
+}
+
+TEST_F(ThermostatHarness, PSInstallsTheStateThatPObserves) {
+    // in range: heat_control must stay In(lastCmd); initialized lastCmd is Off, the PS vector supplies Onn
+    const th::PreState in = vec(98, 97, 100, hamr_Isolette_Data_Model_On_Off_Onn);
+    const th::Trial ps = h.testComputePS(th::Trigger::timeTriggered, in);
+    ASSERT_EQ(ps.outcome.kind, Kind::Post_Condition_Pass) << ps.outcome.describe();
+    EXPECT_EQ(ps.post.api_heat_control, static_cast<uint32_t>(hamr_Isolette_Data_Model_On_Off_Onn));
+    EXPECT_EQ(ps.post.post_lastCmd, static_cast<uint32_t>(hamr_Isolette_Data_Model_On_Off_Onn));
+    const th::Trial p = h.testComputeP(th::Trigger::timeTriggered, in);
+    ASSERT_EQ(p.outcome.kind, Kind::Post_Condition_Pass) << p.outcome.describe();
+    EXPECT_EQ(p.pre.In_lastCmd, static_cast<uint32_t>(hamr_Isolette_Data_Model_On_Off_Off));
+    EXPECT_EQ(p.post.api_heat_control, static_cast<uint32_t>(hamr_Isolette_Data_Model_On_Off_Off));
+}
+
+TEST_F(ThermostatHarness, FaultsFailTheirClauses) {
+    fixture::fault = Fault::Boundary;             // at the lower bound it turns the heat on: the in-range case breaks
+    th::Trial t = h.testComputePS(th::Trigger::timeTriggered, vec(97, 97, 100, hamr_Isolette_Data_Model_On_Off_Off));
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.clauseKind, "compute case");
+    EXPECT_EQ(t.outcome.clauseId, "REQ_THERM_4");
+    fixture::fault = Fault::MissedStateUpdate;    // below: heat on, but lastCmd not updated
+    t = h.testComputePS(th::Trigger::timeTriggered, vec(96, 97, 100, hamr_Isolette_Data_Model_On_Off_Off));
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.clauseId, "lastCmd");
+    fixture::fault = Fault::WrongOutput;          // the display shows the lower set point
+    t = h.testComputePS(th::Trigger::timeTriggered, vec(99, 97, 100, hamr_Isolette_Data_Model_On_Off_Off));
+    EXPECT_EQ(t.outcome.kind, Kind::Post_Condition_Fail) << t.outcome.describe();
+    EXPECT_EQ(t.outcome.clauseId, "REQ_THERM_7");
+}
+
+TEST_F(ThermostatHarness, AssumesDiscard) {
+    th::Trial t = h.testComputePS(th::Trigger::timeTriggered, vec(98, 100, 97, hamr_Isolette_Data_Model_On_Off_Off));
+    EXPECT_EQ(t.outcome.kind, Kind::Pre_Condition_Unsat);
+    EXPECT_EQ(t.outcome.clauseId, "ASSM_LDT_LE_UDT");
+    t = h.testComputePS(th::Trigger::timeTriggered, vec(94, 97, 100, hamr_Isolette_Data_Model_On_Off_Off));
+    EXPECT_EQ(t.outcome.kind, Kind::Pre_Condition_Unsat);
+    EXPECT_EQ(t.outcome.clauseId, "ASSM_CT_Range");
+}
+
+TEST_F(ThermostatHarness, AnEnumOutsideItsLiteralsIsAnAdapterError) {
+    th::Trial t = h.testComputePS(th::Trigger::timeTriggered, vec(98, 97, 100, 2));
+    // CEP-Pre validates the state it reads first: an invalid input, not a pass
+    EXPECT_TRUE(t.outcome.kind == Kind::Evaluation_Error || t.outcome.kind == Kind::Adapter_Error) << t.outcome.describe();
+    EXPECT_TRUE(t.outcome.failed());
 }
