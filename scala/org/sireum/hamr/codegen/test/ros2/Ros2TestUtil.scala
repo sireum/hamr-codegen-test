@@ -692,7 +692,9 @@ trait  Ros2TestUtil {
 
   // A C++ fixture suite (milestone 2 of doc/CppPythonTestingAndMonitoring-design.md), suiteDir =
   // ros2-tools/cpp-tests/<test>/<mode>: user sources (*_src.cpp, replacing the generated ones), fixture_control.hpp
-  // (into include/), the test node's test/<node>_test.cpp, and suite.properties (node; tests, the number of
+  // (into include/), the test node's test/<node>_test.cpp, C GUMBOX profiles and configurations
+  // (test/<node>_gumbox_profiles.hpp, test/<node>_gumbox_configs.hpp, replacing the generated-once ones), and
+  // suite.properties (node; tests, the number of
   // gtests the suite runs; and libraries: the <node>_TEST_LIBRARIES the CMake preserved block sets, another
   // node's library for a test of two node types).  Overlaid on the generated node package pkgDir; returns the
   // node and the number of tests, or why it could not be overlaid.
@@ -711,6 +713,8 @@ trait  Ros2TestUtil {
       if (name.endsWith("_src.cpp")) f.copyOverTo(pkgDir / "src" / "user_code" / name)
       else if (name == "fixture_control.hpp") f.copyOverTo(pkgDir / "include" / name)
       else if (name.endsWith("_test.cpp")) f.copyOverTo(pkgDir / "test" / name)
+      // a suite's C GUMBOX profiles and configurations replace the generated-once ones (milestone 3, piece 3f)
+      else if (name.endsWith("_gumbox_profiles.hpp") || name.endsWith("_gumbox_configs.hpp")) f.copyOverTo(pkgDir / "test" / name)
     }
     if (!(pkgDir / "test" / s"${node}_test.cpp").exists) return scala.Left(s"$suiteDir has no ${node}_test.cpp")
     if (libraries.nonEmpty) {

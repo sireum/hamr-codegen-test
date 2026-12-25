@@ -4,6 +4,10 @@
 // interface's libraries.
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <string>
+#include <vector>
+
 #include "temp_control_cpp_pkg/test/tcp_tempControl_test_api.hpp"
 #include "temp_control_cpp_pkg/test/tcp_tempSensor_test_api.hpp"
 #include "temp_control_cpp_pkg/test/tcp_opInterface_test_api.hpp"
@@ -13,6 +17,8 @@
 #include "temp_control_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
 // 3e: the generated harness of the temperature controller (links temp_control_cpp_pkg_gumbox: suite.properties)
 #include "temp_control_cpp_pkg/test/tcp_tempControl_gumbox_harness.hpp"
+// 3f: the properties under the suite's profile (links rapidcheck: suite.properties)
+#include "tcp_tempControl_gumbox_profiles.hpp"
 
 using FanCmd = temp_control_cpp_pkg_interfaces::msg::FanCmd;
 using FanAck = temp_control_cpp_pkg_interfaces::msg::FanAck;
@@ -328,4 +334,37 @@ TEST_F(ControllerHarness, TheStateAssumesDiscard) {
     const tc::Trial t = h.testComputePS(tc::Trigger::tempChanged, p);
     EXPECT_EQ(t.outcome.kind, Kind::Pre_Condition_Unsat) << t.outcome.describe();
     EXPECT_EQ(t.outcome.clauseId, "a1");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3f: the controller's properties under the suite's profile: each holds on the correct controller, each fault is found
+// with its clause (the boundary fault too: the profile draws readings on the set points' grid)
+
+static tc::Configuration controllerConfig() {
+    return tc::Configuration::of<tcp_tempControl_gumbox_profiles::Profile>("default", "Profile");
+}
+
+TEST_F(ControllerHarness, EveryPropertyHoldsOnTheCorrectController) {
+    for (tc::Trigger t : tc::triggers()) {
+        const tc::PropertyReport r = tc::runProperty(controllerConfig(), t);
+        EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::Success) << r.describe();
+    }
+}
+
+TEST_F(ControllerHarness, PropertiesFindEachFault) {
+    struct Case { Fault f; tc::Trigger trigger; std::vector<std::string> ids; };
+    const std::vector<Case> cases = {
+        {Fault::Boundary, tc::Trigger::tempChanged, {"TC_Req_03"}},
+        {Fault::MissedStateUpdate, tc::Trigger::setPoint, {"setPointChanged"}},
+        {Fault::WrongOutput, tc::Trigger::tempChanged, {"mustSendFanCmd"}},
+        {Fault::NoSendBroken, tc::Trigger::fanAck, {"mustSendFanCmd"}},   // the general guarantee before noEventsSent
+        {Fault::GeneralBroken, tc::Trigger::setPoint, {"TC_Req_01", "TC_Req_02", "TC_Req_03", "mustSendFanCmd"}},
+    };
+    for (const Case &k : cases) {
+        fixture::fault = k.f;
+        const tc::PropertyReport r = tc::runProperty(controllerConfig(), k.trigger);
+        ASSERT_TRUE(r.hasFailure) << k.ids[0] << ": " << r.describe();
+        EXPECT_NE(std::find(k.ids.begin(), k.ids.end(), r.failure.outcome.clauseId), k.ids.end()) << r.describe();
+        EXPECT_EQ(r.failure.outcome.identity(), r.identity);
+    }
 }

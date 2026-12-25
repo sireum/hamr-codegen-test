@@ -11,6 +11,8 @@
 #include "isolette_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
 // 3e: the generated harness of the thermostat (links isolette_cpp_pkg_gumbox: suite.properties)
 #include "isolette_cpp_pkg/test/thermostat_thermostat_gumbox_harness.hpp"
+// 3f: the properties under the suite's profiles (links rapidcheck: suite.properties)
+#include "thermostat_thermostat_gumbox_profiles.hpp"
 
 using OnOff = isolette_cpp_pkg_interfaces::msg::OnOff;
 using Temp = isolette_cpp_pkg_interfaces::msg::Temp;
@@ -254,4 +256,38 @@ TEST_F(ThermostatHarness, AnEnumOutsideItsLiteralsIsAnAdapterError) {
     // CEP-Pre validates the state it reads first: an invalid input, not a pass
     EXPECT_TRUE(t.outcome.kind == Kind::Evaluation_Error || t.outcome.kind == Kind::Adapter_Error) << t.outcome.describe();
     EXPECT_TRUE(t.outcome.failed());
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3f: the thermostat's property: useful with the generated narrowing (current_temp within ASSM_CT_Range) and given up
+// without it; each fault found with its clause
+
+namespace tp = thermostat_thermostat_gumbox_profiles;
+
+static th::Configuration thermostatConfig(bool wide) {
+    return wide ? th::Configuration::of<tp::Wide>("wide", "Wide") : th::Configuration::of<tp::Profile>("default", "Profile");
+}
+
+TEST_F(ThermostatHarness, NarrowingMakesThePropertyUseful) {
+    th::PropertyReport r = th::runProperty(thermostatConfig(false), th::Trigger::timeTriggered);
+    EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::Success) << r.describe();
+    EXPECT_EQ(r.rc.numSuccess, 100);
+    r = th::runProperty(thermostatConfig(true), th::Trigger::timeTriggered);
+    EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::GaveUp) << r.describe();
+    EXPECT_GT(r.discards["Isolette_System_Instance.thermostat.thermostat integration assume ASSM_CT_Range"], 1000);
+}
+
+TEST_F(ThermostatHarness, PropertiesFindEachFault) {
+    struct Case { Fault f; const char *id; };
+    const Case cases[] = {{Fault::Boundary, "REQ_THERM_4"}, {Fault::MissedStateUpdate, "lastCmd"}, {Fault::WrongOutput, "REQ_THERM_7"}};
+    for (const Case &k : cases) {
+        fixture::fault = k.f;
+        const th::PropertyReport r = th::runProperty(thermostatConfig(false), th::Trigger::timeTriggered);
+        ASSERT_TRUE(r.hasFailure) << k.id << ": " << r.describe();
+        EXPECT_EQ(r.failure.outcome.clauseId, k.id) << r.describe();
+        EXPECT_EQ(r.failure.outcome.identity(), r.identity);
+    }
+    fixture::fault = Fault::InitOn;
+    const th::Trial init = th::runInitialize();
+    EXPECT_EQ(init.outcome.clauseId, "REQ_THERM_1");
 }

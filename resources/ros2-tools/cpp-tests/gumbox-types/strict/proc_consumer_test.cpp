@@ -13,6 +13,10 @@
 #include "gumbox_types_cpp_pkg/gumbox/hamr_gumbox_ros_adapters.hpp"
 // 3e: the generated harness of the consumer (links gumbox_types_cpp_pkg_gumbox: suite.properties)
 #include "gumbox_types_cpp_pkg/test/proc_consumer_gumbox_harness.hpp"
+// 3f: the properties and generators (links rapidcheck: suite.properties)
+#include "gumbox_types_cpp_pkg/test/proc_consumer_gumbox_properties.hpp"
+
+#include <set>
 
 #include <cmath>
 #include <cstring>
@@ -677,4 +681,185 @@ TEST_F(HarnessFixture, UnrepresentableValuesAreAdapterErrors) {
     t = h.testComputePS(cg::Trigger::ch, c);
     EXPECT_EQ(t.outcome.kind, Kind::Adapter_Error);
     EXPECT_EQ(t.outcome.field, "api_ch");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3f: the properties (proc_consumer_gumbox_properties.hpp) on the fixture: each holds on the correct consumer with its
+// configured passing trials, each fault is found with its clause, the gave-up policies and invalid configurations, the
+// P form; and the generators: inclusive bounds and singletons, enum coverage, representable values, trigger vectors,
+// reproducibility at a seed.
+
+namespace pg = hamr::gumbox::gen;
+
+template <typename T>
+static std::vector<T> sampleOf(const rc::Gen<T> &g, int n, std::uint64_t seed = 7) {
+    std::vector<T> out;
+    hamr::rc_compat::Settings s;
+    s.seed = seed;
+    s.maxSuccess = n;
+    hamr::rc_compat::check("sample", s, [&] { out.push_back(*g); });
+    return out;
+}
+
+static cg::Configuration defaults(const std::string &name = "default") {
+    return cg::Configuration::of<cg::DefaultProfile>(name, "DefaultProfile");
+}
+
+// every vector violates roomToCount
+struct AllUnsat : cg::DefaultProfile {
+    static rc::Gen<uint32_t> In_seen() { return rc::gen::just(1000000u); }
+};
+
+TEST_F(HarnessFixture, EveryPropertyHoldsOnTheCorrectConsumer) {
+    for (cg::Trigger t : cg::triggers()) {
+        const cg::PropertyReport r = cg::runProperty(defaults(), t);
+        EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::Success) << r.describe();
+        EXPECT_EQ(r.rc.numSuccess, 100) << r.describe();
+        EXPECT_TRUE(r.ok());
+        EXPECT_FALSE(r.hasFailure);
+    }
+    const cg::Trial init = cg::runInitialize();
+    EXPECT_TRUE(init.outcome.passed()) << init.outcome.describe();
+}
+
+TEST_F(HarnessFixture, PropertiesFindEachFault) {
+    struct Case { Fault f; cg::Trigger trigger; const char *id; };
+    const Case cases[] = {
+        {Fault::MissedCount, cg::Trigger::samples, "counts"},
+        {Fault::NoSendBroken, cg::Trigger::samples, "noEcho"},
+        {Fault::TextDropped, cg::Trigger::text, "keepsText"},
+        {Fault::EchoMissing, cg::Trigger::tick, "echoes"},
+        {Fault::WrongPublish, cg::Trigger::ch, "publishesSeen"},
+    };
+    for (const Case &k : cases) {
+        fixture::fault = k.f;
+        const cg::PropertyReport r = cg::runProperty(defaults(), k.trigger);
+        EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::Failure) << k.id << ": " << r.describe();
+        ASSERT_TRUE(r.hasFailure) << k.id;
+        EXPECT_EQ(r.failure.outcome.kind, Kind::Post_Condition_Fail) << k.id;
+        EXPECT_EQ(r.failure.outcome.clauseId, k.id);
+        EXPECT_EQ(r.failure.outcome.identity(), r.identity);  // the minimal case keeps the first failure's identity
+        EXPECT_FALSE(r.rc.token.empty());
+        EXPECT_FALSE(r.ok());
+    }
+    fixture::fault = Fault::TickThrows;
+    const cg::PropertyReport t = cg::runProperty(defaults(), cg::Trigger::tick);
+    EXPECT_EQ(t.identity, "Component_Failure|call|tick|threw") << t.describe();
+}
+
+TEST_F(HarnessFixture, GaveUpPolicies) {
+    cg::Configuration c = cg::Configuration::of<AllUnsat>("allUnsat", "AllUnsat");
+    c.numTests = 10;
+    c.numTestVectorGenRetries = 5;
+    cg::PropertyReport r = cg::runProperty(c, cg::Trigger::tick);
+    EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::GaveUp) << r.describe();
+    EXPECT_TRUE(r.ok());                            // a warning
+    EXPECT_EQ(r.discards.begin()->first, "TypesSystem_Instance.proc.consumer compute assume roomToCount");
+    c.failOnUnsatPreconditions = true;
+    r = cg::runProperty(c, cg::Trigger::tick);
+    EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::GaveUp);
+    EXPECT_FALSE(r.ok());                           // a failure
+    EXPECT_NE(r.describe().find("failOnUnsatPreconditions: a failure"), std::string::npos) << r.describe();
+}
+
+TEST_F(HarnessFixture, InvalidConfigurationsAreRejectedWithAMessage) {
+    cg::Configuration c = defaults("bad");
+    c.numTests = 0;
+    EXPECT_EQ(c.problem(), "configuration bad: numTests must be at least 1, not 0");
+    c = defaults("bad");
+    c.numTestVectorGenRetries = -1;
+    EXPECT_EQ(c.problem(), "configuration bad: numTestVectorGenRetries must not be negative, not -1");
+    c = defaults("bad");
+    c.form = "Q";
+    EXPECT_EQ(c.problem(), "configuration bad: form must be P or PS, not 'Q'");
+    cg::Configuration none;
+    none.name = "none";
+    EXPECT_EQ(none.problem(), "configuration none has no profile (use Configuration::of<Profile>)");
+    const cg::PropertyReport r = cg::runProperty(none, cg::Trigger::tick);
+    EXPECT_FALSE(r.ok());
+    EXPECT_NE(r.describe().find("has no profile"), std::string::npos);
+}
+
+TEST_F(HarnessFixture, ThePForm) {
+    cg::Configuration c = defaults("p");
+    c.form = "P";
+    const cg::PropertyReport r = cg::runProperty(c, cg::Trigger::samples);
+    EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::Success) << r.describe();
+}
+
+TEST(Generators, InclusiveBoundsAndSingletons) {
+    std::set<uint64_t> top;
+    for (uint64_t v : sampleOf(pg::inclusive<uint64_t>(UINT64_MAX - 2, UINT64_MAX), 300)) {
+        ASSERT_GE(v, UINT64_MAX - 2);
+        top.insert(v);
+    }
+    EXPECT_EQ(top.size(), 3u);                      // the type's maximum included
+    for (int64_t v : sampleOf(pg::inclusive<int64_t>(INT64_MIN, INT64_MIN), 20)) {
+        ASSERT_EQ(v, INT64_MIN);                    // a singleton
+    }
+    std::set<int32_t> ends;
+    for (int32_t v : sampleOf(pg::narrowed<int32_t>({-1000}, {1000}), 300)) {
+        ASSERT_GE(v, -1000);
+        ASSERT_LE(v, 1000);
+        if (v == -1000 || v == 1000) { ends.insert(v); }
+    }
+    EXPECT_EQ(ends.size(), 2u);                     // both ends reached
+    for (int32_t v : sampleOf(pg::narrowed<int32_t>({pg::after<int32_t>(5)}, {pg::before<int32_t>(7)}), 50)) {
+        ASSERT_EQ(v, 6);                            // strict bounds: 5 < v < 7
+    }
+    for (float v : sampleOf(pg::narrowed<float>({-40.0f}, {122.0f}), 300)) {
+        ASSERT_FALSE(std::isnan(v));
+        ASSERT_GE(v, -40.0f);
+        ASSERT_LE(v, 122.0f);
+    }
+    for (float v : sampleOf(pg::narrowed<float>({50.0f}, {}), 300)) {
+        ASSERT_GE(v, 50.0f);                        // one-sided: never below, never NaN
+    }
+}
+
+TEST(Generators, TypesStayWithinTheirInvariantsAndROS) {
+    std::set<uint32_t> modes;
+    for (uint32_t m : sampleOf(pg::of_GumboxTypes_Mode(), 200)) {
+        ASSERT_LT(m, 3u);
+        modes.insert(m);
+    }
+    EXPECT_EQ(modes.size(), 3u);                    // every literal
+    for (const hamr_GumboxTypes_Sample_i &x : sampleOf(pg::of_GumboxTypes_Sample_i(), 300)) {
+        ASSERT_GE(x.level, -1000);                  // levelRange, narrowed in the type's generator
+        ASSERT_LE(x.level, 1000);
+    }
+    for (uint32_t c : sampleOf(pg::of_Base_Types_Character(), 300)) {
+        ASSERT_LE(c, 255u);                         // a ROS char
+    }
+    bool longOne = false;
+    for (const hamr_String &t : sampleOf(pg::of_Base_Types_String(), 300)) {
+        ASSERT_LE(t.len, static_cast<uint32_t>(HAMR_STRING_CAPACITY));
+        ASSERT_TRUE(hamr_utf8_valid(t.bytes, t.len));
+        longOne = longOne || t.len > HAMR_STRING_CAPACITY / 2;
+    }
+    EXPECT_TRUE(longOne);                           // near the capacity too
+    bool nan = false, negZero = false, inf = false;
+    for (double d : sampleOf(pg::of_Base_Types_Float_64(), 400)) {
+        nan = nan || std::isnan(d);
+        negZero = negZero || (d == 0.0 && std::signbit(d));
+        inf = inf || std::isinf(d);
+    }
+    EXPECT_TRUE(nan && negZero && inf);             // the special values are drawn
+    for (const hamr_GumboxTypes_Widths &w : sampleOf(cg::DefaultProfile::api_widths(), 300)) {
+        ASSERT_LE(w.u8, 200u);                      // smallU8In, the integration assume, narrows api_widths
+    }
+}
+
+TEST(Generators, TriggerVectorsAndSeeds) {
+    for (const cg::PreState &p : sampleOf(cg::preState<cg::DefaultProfile>(cg::Trigger::ch), 100)) {
+        ASSERT_TRUE(p.api_ch_present);              // the trigger's event, and no other trigger's
+        ASSERT_FALSE(p.api_samples_present || p.api_text_present || p.api_tick_present);
+        ASSERT_LT(p.In_seen, 1000000u);             // roomToCount narrows the state
+    }
+    const std::vector<cg::PreState> a = sampleOf(cg::preState<cg::DefaultProfile>(cg::Trigger::samples), 30, 42);
+    const std::vector<cg::PreState> b = sampleOf(cg::preState<cg::DefaultProfile>(cg::Trigger::samples), 30, 42);
+    ASSERT_EQ(a.size(), b.size());
+    for (std::size_t i = 0; i < a.size(); i++) {
+        EXPECT_EQ(cg::encodePre(a[i]), cg::encodePre(b[i]));  // the same seed, the same vectors
+    }
 }
