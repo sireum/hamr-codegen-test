@@ -130,19 +130,38 @@ struct Configuration {
   }
 };
 
-/// The vector's sergen JSON as a C++ string literal: raw, unless the text holds the raw delimiter
-inline std::string cppLiteral(const std::string &text) {
-  if (text.find(")hamr\"") == std::string::npos) {
-    return "R\"hamr(" + text + ")hamr\"";
-  }
+/// A text as an escaped C++ string literal (a newline continues it on the next line)
+inline std::string cppEscaped(const std::string &text) {
   std::string s = "\"";
   for (char c : text) {
     if (c == '"' || c == '\\') {
       s += '\\';
+      s += c;
+    } else if (c == '\n') {
+      s += "\\n\"\n      \"";  // a newline: an escape, and the literal continued on the next line
+    } else if (c == '\r') {
+      s += "\\r";
+    } else if (c == '\t') {
+      s += "\\t";
+    } else if (static_cast<unsigned char>(c) < 0x20u) {
+      static const char *hex = "0123456789abcdef";
+      s += "\\x";
+      s += hex[(static_cast<unsigned char>(c) >> 4) & 0xF];
+      s += hex[static_cast<unsigned char>(c) & 0xF];
+      s += "\"\"";  // ends the hex escape
+    } else {
+      s += c;
     }
-    s += c;
   }
   return s + "\"";
+}
+
+/// A record or JSON as a C++ string literal: raw, unless the text holds the raw delimiter
+inline std::string cppLiteral(const std::string &text) {
+  if (text.find(")hamr\"") == std::string::npos) {
+    return "R\"hamr(" + text + ")hamr\"";
+  }
+  return cppEscaped(text);
 }
 
 /// The fingerprint (D12): the model, the thread, the contract, the semantics, the containers' schemas (milestone 1's
@@ -152,6 +171,13 @@ inline std::string fingerprint() {
          std::string(identity::kContract).substr(0, 16) + ", " + identity::kSemantics + ", pre-state schema " +
          std::string(gx_TypesSystem_Instance_proc_consumer_PreState_desc.schema).substr(0, 16) + ", implementation " +
          std::string(identity::kImplementation).substr(0, 16);
+}
+
+/// Case coverage: each compute case whose assume holds in the vector (its guarantee was then tested); a map
+/// with every case of the thread, 0 for one no trial reached
+inline void countCases(const PreState &pre, std::map<std::string, long> &cases) {
+  (void) pre;
+  (void) cases;
 }
 
 /// One property's run: RapidCheck's result, the trials, the discards by clause, and the failure found (minimized)
@@ -165,6 +191,18 @@ struct PropertyReport {
   long passed = 0;
   long otherFailures = 0;    // cases that failed otherwise than the failure: shrink candidates refused
   std::map<std::string, long> discards;  // by the clause that discarded (owner kind id)
+  std::map<std::string, long> cases;     // the trials (not discarded) in which each compute case's assume held
+
+  /// the compute cases no trial reached (their assume never held): their guarantees went untested
+  std::vector<std::string> uncoveredCases() const {
+    std::vector<std::string> u;
+    for (const auto &k : cases) {
+      if (k.second == 0) {
+        u.push_back(k.first);
+      }
+    }
+    return u;
+  }
   bool hasFailure = false;
   Trial failure;             // the final (minimal) case of the failure, which keeps the first failure's identity
   std::string identity;      // the failure's identity (not the namespace identity: the build's replay metadata)
@@ -212,7 +250,7 @@ struct PropertyReport {
          "  proc_consumer_gumbox::Harness h;\n"
          "  const proc_consumer_gumbox::Trial t = h.testReplay(proc_consumer_gumbox::Trigger::" + trigger + ",\n"
          "      " + cppLiteral(json) + ");\n"
-         "  EXPECT_EQ(t.outcome.identity(), \"" + identity + "\") << t.outcome.describe();\n"
+         "  EXPECT_EQ(t.outcome.identity(), " + cppEscaped(identity) + ") << t.outcome.describe();\n"
          "}\n";
     return s;
   }
@@ -223,7 +261,7 @@ struct PropertyReport {
     }
     switch (rc.kind) {
       case hamr::rc_compat::Kind::Success: return true;
-      case hamr::rc_compat::Kind::GaveUp: return !failOnGaveUp;
+      case hamr::rc_compat::Kind::GaveUp: return !failOnGaveUp && rc.numSuccess > 0;  // none passing: vacuous
       default: return false;
     }
   }
@@ -238,9 +276,14 @@ struct PropertyReport {
     for (const auto &d : discards) {
       s += "\n  discarded by " + d.first + ": " + std::to_string(d.second);
     }
+    for (const auto &k : cases) {
+      s += "\n  compute case " + k.first + ": its assume held in " + std::to_string(k.second) + " trials" +
+           (k.second == 0 ? " (not covered)" : "");
+    }
     if (rc.kind == hamr::rc_compat::Kind::GaveUp) {
       s += std::string("\n  gave up: too many vectors discarded") +
-           (failOnGaveUp ? " (failOnUnsatPreconditions: a failure)" : " (a warning: failOnUnsatPreconditions is off)");
+           (rc.numSuccess == 0 ? " and none passed: a failure (the property tested nothing)"
+            : failOnGaveUp ? " (failOnUnsatPreconditions: a failure)" : " (a warning: failOnUnsatPreconditions is off)");
     }
     if (hasFailure) {
       s += "\n  failure (minimized): " + failure.outcome.describe() + "\n  identity: " + identity +
@@ -285,8 +328,13 @@ inline PropertyReport runProperty(const Configuration &c, Trigger trigger, Optio
     Trial t = p ? h.testComputeP(trigger, pre) : h.testComputePS(trigger, pre);
     ++r.trials;
     if (t.outcome.discarded()) {
-      ++r.discards[t.outcome.clauseOwner + " " + t.outcome.clauseKind + " " + t.outcome.clauseId];
+      if (!r.hasFailure) {
+        ++r.discards[t.outcome.clauseOwner + " " + t.outcome.clauseKind + " " + t.outcome.clauseId];
+      }
       RC_DISCARD("Pre_Condition_Unsat");
+    }
+    if (!r.hasFailure) {
+      countCases(t.pre, r.cases);
     }
     if (t.outcome.passed()) {
       ++r.passed;

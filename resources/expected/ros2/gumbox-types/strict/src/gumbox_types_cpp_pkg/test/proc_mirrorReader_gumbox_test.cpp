@@ -22,10 +22,20 @@ TEST(proc_mirrorReader_gumbox, initialize) {
 }
 
 TEST(proc_mirrorReader_gumbox, compute_pose) {
-  for (const proc_mirrorReader_gumbox::Configuration &c : proc_mirrorReader_gumbox_configs::configurations()) {
+  const std::vector<proc_mirrorReader_gumbox::Configuration> configurations = proc_mirrorReader_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/proc_mirrorReader_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const proc_mirrorReader_gumbox::Configuration &c : configurations) {
     const proc_mirrorReader_gumbox::PropertyReport r = proc_mirrorReader_gumbox::runProperty(c, proc_mirrorReader_gumbox::Trigger::pose, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }

@@ -714,6 +714,11 @@ struct AllUnsat : cg::DefaultProfile {
     static rc::Gen<uint32_t> In_seen() { return rc::gen::just(1000000u); }
 };
 
+// most vectors violate roomToCount (seen < 1000000): 2 of the 9 values pass
+struct MostlyUnsat : cg::DefaultProfile {
+    static rc::Gen<uint32_t> In_seen() { return pg::inclusive<uint32_t>(999998u, 1000006u); }
+};
+
 TEST_F(HarnessFixture, EveryPropertyHoldsOnTheCorrectConsumer) {
     for (cg::Trigger t : cg::triggers()) {
         const cg::PropertyReport r = cg::runProperty(defaults(), t);
@@ -757,12 +762,21 @@ TEST_F(HarnessFixture, GaveUpPolicies) {
     c.numTestVectorGenRetries = 5;
     cg::PropertyReport r = cg::runProperty(c, cg::Trigger::tick);
     EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::GaveUp) << r.describe();
-    EXPECT_TRUE(r.ok());                            // a warning
+    EXPECT_EQ(r.rc.numSuccess, 0);
+    EXPECT_FALSE(r.ok());                           // none passed: vacuous, a failure whatever the policy (review P3-5)
+    EXPECT_NE(r.describe().find("none passed: a failure"), std::string::npos) << r.describe();
     EXPECT_EQ(r.discards.begin()->first, "TypesSystem_Instance.proc.consumer compute assume roomToCount");
-    c.failOnUnsatPreconditions = true;
-    r = cg::runProperty(c, cg::Trigger::tick);
+    cg::Configuration m = cg::Configuration::of<MostlyUnsat>("mostlyUnsat", "MostlyUnsat");
+    m.numTests = 20;
+    m.numTestVectorGenRetries = 1;
+    r = cg::runProperty(m, cg::Trigger::tick);
+    EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::GaveUp) << r.describe();
+    EXPECT_GT(r.rc.numSuccess, 0);
+    EXPECT_TRUE(r.ok());                            // some passed: a warning
+    m.failOnUnsatPreconditions = true;
+    r = cg::runProperty(m, cg::Trigger::tick);
     EXPECT_EQ(r.rc.kind, hamr::rc_compat::Kind::GaveUp);
-    EXPECT_FALSE(r.ok());                           // a failure
+    EXPECT_FALSE(r.ok());                           // the policy: a failure
     EXPECT_NE(r.describe().find("failOnUnsatPreconditions: a failure"), std::string::npos) << r.describe();
 }
 
@@ -896,7 +910,7 @@ TEST_F(HarnessFixture, AFailurePrintsItsReportAndReplay) {
 }
 
 TEST(FreshReplay, Run) {
-    const char *json = std::getenv("HAMR_REPLAY_JSON");
+    const char *json = std::getenv("HAMR_REPLAY_RECORD");
     const char *identity = std::getenv("HAMR_REPLAY_IDENTITY");
     const char *fault = std::getenv("HAMR_REPLAY_FAULT");
     if (json == nullptr || identity == nullptr || fault == nullptr) {
@@ -904,7 +918,7 @@ TEST(FreshReplay, Run) {
     }
     fixture::fault = static_cast<Fault>(std::atoi(fault));
     cg::Harness h;
-    const cg::Trial t = h.testComputeJson(cg::Trigger::samples, json);
+    const cg::Trial t = h.testReplay(cg::Trigger::samples, json);
     fixture::fault = Fault::None;
     EXPECT_EQ(t.outcome.identity(), identity) << t.outcome.describe();
 }
@@ -921,7 +935,7 @@ TEST_F(HarnessFixture, FreshProcessReplay) {
     const cg::PropertyReport r = cg::runProperty(defaults(), cg::Trigger::samples);
     ASSERT_TRUE(r.hasFailure);
     fixture::fault = Fault::None;
-    ASSERT_EQ(setenv("HAMR_REPLAY_JSON", cg::encodePre(r.failure.pre).c_str(), 1), 0);
+    ASSERT_EQ(setenv("HAMR_REPLAY_RECORD", r.replayRecord().c_str(), 1), 0);  // 3f3: the record, as the printed replay
     ASSERT_EQ(setenv("HAMR_REPLAY_IDENTITY", r.identity.c_str(), 1), 0);
     ASSERT_EQ(setenv("HAMR_REPLAY_FAULT", std::to_string(static_cast<int>(Fault::MissedCount)).c_str(), 1), 0);
     const std::string run = "'" + self() + "' --gtest_filter=FreshReplay.Run > fresh_replay.log 2>&1";
@@ -939,7 +953,7 @@ TEST_F(HarnessFixture, FreshProcessReplay) {
     EXPECT_EQ(rc, 0) << "the replay in a fresh process did not reproduce " << r.identity << ":\n" << out;
     ASSERT_EQ(setenv("HAMR_REPLAY_IDENTITY", "Post_Condition_Pass|post|samples", 1), 0);  // a wrong expectation fails there
     EXPECT_NE(std::system(run.c_str()), 0);
-    unsetenv("HAMR_REPLAY_JSON");
+    unsetenv("HAMR_REPLAY_RECORD");
     unsetenv("HAMR_REPLAY_IDENTITY");
     unsetenv("HAMR_REPLAY_FAULT");
 }
@@ -1084,4 +1098,73 @@ TEST_F(HarnessFixture, NanPayloadsReplayExactlyThroughTheRecord) {
     std::string why;
     ASSERT_TRUE(cg::decodePre(cg::encodePre(p), &viaJson, &why)) << why;
     EXPECT_NE(f64bits(viaJson.api_widths.f64), 0x7FF8000000000123ull);  // the plain JSON writes NaN: the payload lost
+}
+
+// review fixes (3d-3f): a CRLF record replays; the replay test's literal fallback (a text holding the raw delimiter)
+// stays one C++ string literal per line, newlines escaped
+TEST_F(HarnessFixture, ACrlfRecordReplays) {
+    fixture::fault = Fault::MissedCount;
+    const cg::PropertyReport r = cg::runProperty(defaults(), cg::Trigger::samples);
+    ASSERT_TRUE(r.hasFailure);
+    std::string crlf;
+    for (char c : r.replayRecord()) {
+        if (c == '\n') { crlf += '\r'; }
+        crlf += c;
+    }
+    cg::Harness h;
+    EXPECT_EQ(h.testReplay(cg::Trigger::samples, crlf).outcome.identity(), r.identity);
+}
+
+TEST(Replay, TheLiteralFallbackEscapesNewlines) {
+    const std::string lit = cg::cppLiteral("line one\nhas )hamr\" and \"quotes\" and a \\ and a \t\x01 control");
+    ASSERT_EQ(lit.rfind("R\"hamr(", 0), std::string::npos);   // not the raw form
+    std::size_t start = 0;
+    while (start < lit.size()) {
+        std::size_t end = lit.find('\n', start);
+        std::string line = lit.substr(start, end == std::string::npos ? std::string::npos : end - start);
+        while (!line.empty() && line[0] == ' ') { line.erase(0, 1); }
+        EXPECT_EQ(line.front(), '"') << lit;     // every line one literal: no raw newline inside quotes
+        EXPECT_EQ(line.back(), '"') << lit;
+        if (end == std::string::npos) { break; }
+        start = end + 1;
+    }
+    EXPECT_NE(lit.find("\\n"), std::string::npos);
+    EXPECT_NE(lit.find("\\\""), std::string::npos);
+    EXPECT_NE(lit.find("\\x01"), std::string::npos);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// review of 3d-3f: the 3f3 replay test (a record) as a failing property printed it (Jazzy), pasted verbatim but for the
+// lines selecting the fixture's fault: it compiles and reproduces the failure (a later edit of the fixture's source only
+// makes it warn)
+// The replay of proc_consumer.samples[default]: Post_Condition_Fail|post|samples|TypesSystem_Instance.proc.consumer|handler guarantee|counts
+// (found with seed 0, configuration default, profile DefaultProfile, form PS;
+//  RapidCheck token hamr-rc1-2c3c4365:000000000000000000000000000000000000000000000000000000000000000001000100000000080000000000000000;
+//  model TypesSystem_Instance, thread TypesSystem_Instance.proc.consumer, contract 2d6287bbb47d3532, hamr-gumbox-c semantics 1; hamr-schema 1 sha3-256, pre-state schema 8cd9c9d6410a78fd, implementation 6deff26dd71b001e)
+#include "gumbox_types_cpp_pkg/test/proc_consumer_gumbox_harness.hpp"
+TEST(Replay, proc_consumer_samples_967533d5) {
+  fixture::fault = Fault::MissedCount;  // (added to the pasted test: the fixture's fault it was found with)
+  proc_consumer_gumbox::Harness h;
+  const proc_consumer_gumbox::Trial t = h.testReplay(proc_consumer_gumbox::Trigger::samples,
+      R"hamr(hamr-replay 1
+model TypesSystem_Instance
+thread TypesSystem_Instance.proc.consumer
+contract 2d6287bbb47d353221a755cfcb3e7519c207ef9f0c8a4633ee0df10f2a29adf7
+semantics hamr-gumbox-c semantics 1; hamr-schema 1 sha3-256
+form PS
+schedule none (unit)
+configuration default seed=0 profile=DefaultProfile
+implementation 6deff26dd71b001e5fdae46d2beadff0ca047f1eca9f7eee09c5e78ac621dede
+envelope {
+  "envelope" : 1,
+  "codec" : { "id" : "sergen-json", "version" : 1, "annotations" : { "pre" : "565cb1de9cdb6e95b01360bdff702153f809e2caedb1281a2636ee3e84a4bd57" } },
+  "thread" : "TypesSystem_Instance.proc.consumer",
+  "predicate" : "CEP-Pre",
+  "schema" : { "pre" : "8cd9c9d6410a78fda8b8b080a57edfb58a04980c91e954a8770716428a6ea6d2" },
+  "pre" : {  "type" : "GumboxTypes.Consumer_proc_consumer_PreState_Container_PS","In_history" : { "type" : "GumboxTypes.History","last" : { "type" : "GumboxTypes.Samples","value" : [ { "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000}]},"count" : 0,"lastChar" : " ","lastText" : ""},"In_seen" : 0,"api_tick" : { "type" : "None"},"api_ch" : { "type" : "None"},"api_samples" : { "type" : "Some","value" : { "type" : "GumboxTypes.Samples","value" : [ { "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : 900},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000}]}},"api_text" : { "type" : "None"},"api_widths" : { "type" : "GumboxTypes.Widths","i8" : 0,"i16" : 0,"i32" : 0,"i64" : 0,"u8" : 0,"u16" : 0,"u32" : 0,"u64" : 0,"f32" : 0,"f64" : 0,"b" : false,"mode" : { "type" : "GumboxTypes.Mode","value" : "Idle"}}},
+  "rawBits" : {}
+}
+)hamr");
+  EXPECT_EQ(t.outcome.identity(), "Post_Condition_Fail|post|samples|TypesSystem_Instance.proc.consumer|handler guarantee|counts") << t.outcome.describe();
+  fixture::fault = Fault::None;  // (added)
 }

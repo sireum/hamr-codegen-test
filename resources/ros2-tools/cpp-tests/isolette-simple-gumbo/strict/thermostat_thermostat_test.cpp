@@ -333,3 +333,26 @@ TEST_F(ThermostatHarness, TwoFaultsKeepTheFirstIdentity) {
                   << std::endl;
     }
 }
+
+// review fix P2-3: case coverage -- each compute case's assume counted over the trials; one a profile never reaches is
+// reported (its guarantee untested), while the property still passes
+struct NeverAbove : tp::Profile {
+    // current_temp at most 95, the set points at least 95: current > upper (REQ_THERM_3) never holds
+    static rc::Gen<hamr_Isolette_Data_Model_Temp> api_current_temp() {
+        return rc::gen::just(hamr_Isolette_Data_Model_Temp{95});
+    }
+};
+
+TEST_F(ThermostatHarness, CaseCoverage) {
+    th::PropertyReport r = th::runProperty(thermostatConfig(false), th::Trigger::timeTriggered);
+    ASSERT_EQ(r.rc.kind, hamr::rc_compat::Kind::Success) << r.describe();
+    for (const char *k : {"REQ_THERM_2", "REQ_THERM_3", "REQ_THERM_4"}) {
+        EXPECT_GT(r.cases[k], 0) << k << "\n" << r.describe();
+    }
+    EXPECT_TRUE(r.uncoveredCases().empty());
+    r = th::runProperty(th::Configuration::of<NeverAbove>("neverAbove", "NeverAbove"), th::Trigger::timeTriggered);
+    EXPECT_TRUE(r.ok()) << r.describe();
+    ASSERT_EQ(r.uncoveredCases().size(), 1u) << r.describe();
+    EXPECT_EQ(r.uncoveredCases()[0], "REQ_THERM_3");
+    EXPECT_NE(r.describe().find("compute case REQ_THERM_3: its assume held in 0 trials (not covered)"), std::string::npos);
+}

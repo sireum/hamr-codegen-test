@@ -21,8 +21,11 @@ inline constexpr const hamr_gx_clause *compute_spec_ASSM_LDT_LE_UDT_assume_claus
 inline constexpr const hamr_gx_clause *compute_spec_lastCmd_guarantee_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_spec_lastCmd_guarantee_clause;
 inline constexpr const hamr_gx_clause *compute_spec_REQ_THERM_7_guarantee_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_spec_REQ_THERM_7_guarantee_clause;
 inline constexpr const hamr_gx_clause *compute_case_REQ_THERM_2_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_2_clause;
+inline constexpr const hamr_gx_clause *compute_case_REQ_THERM_2_assume_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_2_assume_clause;
 inline constexpr const hamr_gx_clause *compute_case_REQ_THERM_3_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_3_clause;
+inline constexpr const hamr_gx_clause *compute_case_REQ_THERM_3_assume_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_3_assume_clause;
 inline constexpr const hamr_gx_clause *compute_case_REQ_THERM_4_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_4_clause;
+inline constexpr const hamr_gx_clause *compute_case_REQ_THERM_4_assume_clause = &::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_4_assume_clause;
 
 /* I_Assm: integration constraint ASSM_CT_Range on current_temp */
 inline Result I_Assm_current_temp(const hamr_Isolette_Data_Model_Temp &api_current_temp) {
@@ -64,14 +67,29 @@ inline Result compute_case_REQ_THERM_2(const hamr_Isolette_Data_Model_Temp &api_
   return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_2(&api_current_temp, &api_desired_temp, api_heat_control));
 }
 
+/* the assume of compute case REQ_THERM_2 (case coverage) */
+inline Result compute_case_REQ_THERM_2_assume(const hamr_Isolette_Data_Model_Temp &api_current_temp, const hamr_Isolette_Data_Model_Set_Points &api_desired_temp) {
+  return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_2_assume(&api_current_temp, &api_desired_temp));
+}
+
 /* compute case REQ_THERM_3 */
 inline Result compute_case_REQ_THERM_3(const hamr_Isolette_Data_Model_Temp &api_current_temp, const hamr_Isolette_Data_Model_Set_Points &api_desired_temp, hamr_Isolette_Data_Model_On_Off api_heat_control) {
   return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_3(&api_current_temp, &api_desired_temp, api_heat_control));
 }
 
+/* the assume of compute case REQ_THERM_3 (case coverage) */
+inline Result compute_case_REQ_THERM_3_assume(const hamr_Isolette_Data_Model_Temp &api_current_temp, const hamr_Isolette_Data_Model_Set_Points &api_desired_temp) {
+  return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_3_assume(&api_current_temp, &api_desired_temp));
+}
+
 /* compute case REQ_THERM_4 */
 inline Result compute_case_REQ_THERM_4(hamr_Isolette_Data_Model_On_Off In_lastCmd, const hamr_Isolette_Data_Model_Temp &api_current_temp, const hamr_Isolette_Data_Model_Set_Points &api_desired_temp, hamr_Isolette_Data_Model_On_Off api_heat_control) {
   return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_4(In_lastCmd, &api_current_temp, &api_desired_temp, api_heat_control));
+}
+
+/* the assume of compute case REQ_THERM_4 (case coverage) */
+inline Result compute_case_REQ_THERM_4_assume(const hamr_Isolette_Data_Model_Temp &api_current_temp, const hamr_Isolette_Data_Model_Set_Points &api_desired_temp) {
+  return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_4_assume(&api_current_temp, &api_desired_temp));
 }
 
 /* I_Assm-Guard: current_temp's integration constraint, when a value is present */
@@ -129,6 +147,18 @@ inline Result compute_CEP_Pre_Container(const PreState &pre) {
 
 inline Result compute_CEP_Post_Container(const PreState &pre, const PostState &post) {
   return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_CEP_Post_Container(&pre, &post));
+}
+
+inline Result compute_case_REQ_THERM_2_assume_Container(const PreState &pre) {
+  return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_2_assume_Container(&pre));
+}
+
+inline Result compute_case_REQ_THERM_3_assume_Container(const PreState &pre) {
+  return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_3_assume_Container(&pre));
+}
+
+inline Result compute_case_REQ_THERM_4_assume_Container(const PreState &pre) {
+  return Result(::gx_Isolette_System_Instance_thermostat_thermostat_compute_case_REQ_THERM_4_assume_Container(&pre));
 }
 
 } // namespace hamr::gumbox::Isolette_System_Instance_thermostat_thermostat

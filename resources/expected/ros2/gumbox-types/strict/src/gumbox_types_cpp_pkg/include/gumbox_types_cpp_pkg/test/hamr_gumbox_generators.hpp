@@ -102,6 +102,9 @@ inline rc::Gen<F> uniformIn(F lo, F hi) {
   if (!(lo < hi)) {
     return rc::gen::just(lo);
   }
+  // an infinite end is sampled at the finite extreme (inf * t and inf - inf would make NaNs)
+  lo = std::isfinite(lo) ? lo : std::numeric_limits<F>::lowest();
+  hi = std::isfinite(hi) ? hi : std::numeric_limits<F>::max();
   return rc::gen::map(uniform(rc::gen::inRange<uint32_t>(0u, (1u << 24) + 1u)), [lo, hi](uint32_t k) {
     const F t = static_cast<F>(k) / static_cast<F>(1u << 24);
     const F v = std::isfinite(hi - lo) ? lo + (hi - lo) * t : lo * (F(1) - t) + hi * t;
@@ -118,6 +121,10 @@ inline rc::Gen<F> boundedFloat(F lo, F hi) {
   }
   const bool flo = std::isfinite(lo);
   const bool fhi = std::isfinite(hi);
+  if (!flo && !fhi) {
+    // no finite end: every non-NaN float, ends included
+    return rc::gen::weightedOneOf<F>({{6, uniformIn<F>(lo, hi)}, {1, rc::gen::element(lo, hi)}});
+  }
   // a one-sided bound: mostly within max(100, |bound|) of it (so that relations between bounded fields, such as
   // low <= high, often hold), sometimes anywhere beyond it
   const auto wide = rc::gen::map(rc::gen::arbitrary<F>(), [](F d) { return std::isnan(d) ? F(0) : std::fabs(d); });
@@ -129,11 +136,13 @@ inline rc::Gen<F> boundedFloat(F lo, F hi) {
   }
   if (flo) {
     const F span = std::fabs(lo) > F(100) ? std::fabs(lo) : F(100);
-    return rc::gen::weightedOneOf<F>({{6, uniformIn<F>(lo, lo + span)},
+    const F top = std::isfinite(lo + span) ? lo + span : std::numeric_limits<F>::max();
+    return rc::gen::weightedOneOf<F>({{6, uniformIn<F>(lo, top)},
       {1, rc::gen::map(wide, [lo](F d) { const F v = lo + d; return std::isfinite(v) ? v : lo; })}, {1, ends}});
   }
   const F span = std::fabs(hi) > F(100) ? std::fabs(hi) : F(100);
-  return rc::gen::weightedOneOf<F>({{6, uniformIn<F>(hi - span, hi)},
+  const F bottom = std::isfinite(hi - span) ? hi - span : std::numeric_limits<F>::lowest();
+  return rc::gen::weightedOneOf<F>({{6, uniformIn<F>(bottom, hi)},
     {1, rc::gen::map(wide, [hi](F d) { const F v = hi - d; return std::isfinite(v) ? v : hi; })}, {1, ends}});
 }
 

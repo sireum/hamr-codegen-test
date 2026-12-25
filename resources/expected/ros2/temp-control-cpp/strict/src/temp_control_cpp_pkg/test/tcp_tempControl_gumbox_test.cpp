@@ -22,30 +22,60 @@ TEST(tcp_tempControl_gumbox, initialize) {
 }
 
 TEST(tcp_tempControl_gumbox, compute_tempChanged) {
-  for (const tcp_tempControl_gumbox::Configuration &c : tcp_tempControl_gumbox_configs::configurations()) {
+  const std::vector<tcp_tempControl_gumbox::Configuration> configurations = tcp_tempControl_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/tcp_tempControl_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const tcp_tempControl_gumbox::Configuration &c : configurations) {
     const tcp_tempControl_gumbox::PropertyReport r = tcp_tempControl_gumbox::runProperty(c, tcp_tempControl_gumbox::Trigger::tempChanged, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }
 }
 
 TEST(tcp_tempControl_gumbox, compute_fanAck) {
-  for (const tcp_tempControl_gumbox::Configuration &c : tcp_tempControl_gumbox_configs::configurations()) {
+  const std::vector<tcp_tempControl_gumbox::Configuration> configurations = tcp_tempControl_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/tcp_tempControl_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const tcp_tempControl_gumbox::Configuration &c : configurations) {
     const tcp_tempControl_gumbox::PropertyReport r = tcp_tempControl_gumbox::runProperty(c, tcp_tempControl_gumbox::Trigger::fanAck, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }
 }
 
 TEST(tcp_tempControl_gumbox, compute_setPoint) {
-  for (const tcp_tempControl_gumbox::Configuration &c : tcp_tempControl_gumbox_configs::configurations()) {
+  const std::vector<tcp_tempControl_gumbox::Configuration> configurations = tcp_tempControl_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/tcp_tempControl_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const tcp_tempControl_gumbox::Configuration &c : configurations) {
     const tcp_tempControl_gumbox::PropertyReport r = tcp_tempControl_gumbox::runProperty(c, tcp_tempControl_gumbox::Trigger::setPoint, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }

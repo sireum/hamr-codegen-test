@@ -1015,9 +1015,11 @@ trait  Ros2TestUtil {
           "-v", s"${ros2ToolsDir}:/root/tools:ro") ++ twinMount ++ ISZ[String]("ros:jazzy", "bash", "-c",
           // the workspace's own dependencies first (e.g. turtlesim for a platform-provided payload),
           // installed the way a user would, with rosdep -- without recommended packages, which pull in
-          // desktop components (dbus, gtk) whose post-install scripts fail in a container
+          // desktop components (dbus, gtk) whose post-install scripts fail in a container; rosdep update fetches
+          // its sources lists over the network, and a read timeout there (frequent) is retried twice
           s"echo 'APT::Install-Recommends \"0\";' > /etc/apt/apt.conf.d/99-no-recommends && " +
-            s"cd /root/results && apt-get update -qq && rosdep update -q && " +
+            s"cd /root/results && apt-get update -qq && " +
+            s"{ rosdep update -q || { sleep 10; rosdep update -q; } || { sleep 30; rosdep update -q; }; } && " +
             s"rosdep install -q -y --from-paths src --ignore-src && " +
             s"colcon build --base-paths src --cmake-args -DCMAKE_CXX_FLAGS=-w" + twinBuild +
             (if (checks.nonEmpty) s" && apt-get install -y -qq ros-jazzy-rmw-cyclonedds-cpp > /dev/null && " +

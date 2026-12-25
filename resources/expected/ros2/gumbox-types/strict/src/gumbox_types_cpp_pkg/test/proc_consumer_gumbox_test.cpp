@@ -22,40 +22,80 @@ TEST(proc_consumer_gumbox, initialize) {
 }
 
 TEST(proc_consumer_gumbox, compute_samples) {
-  for (const proc_consumer_gumbox::Configuration &c : proc_consumer_gumbox_configs::configurations()) {
+  const std::vector<proc_consumer_gumbox::Configuration> configurations = proc_consumer_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/proc_consumer_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const proc_consumer_gumbox::Configuration &c : configurations) {
     const proc_consumer_gumbox::PropertyReport r = proc_consumer_gumbox::runProperty(c, proc_consumer_gumbox::Trigger::samples, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }
 }
 
 TEST(proc_consumer_gumbox, compute_text) {
-  for (const proc_consumer_gumbox::Configuration &c : proc_consumer_gumbox_configs::configurations()) {
+  const std::vector<proc_consumer_gumbox::Configuration> configurations = proc_consumer_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/proc_consumer_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const proc_consumer_gumbox::Configuration &c : configurations) {
     const proc_consumer_gumbox::PropertyReport r = proc_consumer_gumbox::runProperty(c, proc_consumer_gumbox::Trigger::text, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }
 }
 
 TEST(proc_consumer_gumbox, compute_ch) {
-  for (const proc_consumer_gumbox::Configuration &c : proc_consumer_gumbox_configs::configurations()) {
+  const std::vector<proc_consumer_gumbox::Configuration> configurations = proc_consumer_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/proc_consumer_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const proc_consumer_gumbox::Configuration &c : configurations) {
     const proc_consumer_gumbox::PropertyReport r = proc_consumer_gumbox::runProperty(c, proc_consumer_gumbox::Trigger::ch, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }
 }
 
 TEST(proc_consumer_gumbox, compute_tick) {
-  for (const proc_consumer_gumbox::Configuration &c : proc_consumer_gumbox_configs::configurations()) {
+  const std::vector<proc_consumer_gumbox::Configuration> configurations = proc_consumer_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/proc_consumer_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const proc_consumer_gumbox::Configuration &c : configurations) {
     const proc_consumer_gumbox::PropertyReport r = proc_consumer_gumbox::runProperty(c, proc_consumer_gumbox::Trigger::tick, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }

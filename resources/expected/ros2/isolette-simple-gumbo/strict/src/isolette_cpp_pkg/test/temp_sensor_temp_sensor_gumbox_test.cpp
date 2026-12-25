@@ -22,10 +22,20 @@ TEST(temp_sensor_temp_sensor_gumbox, initialize) {
 }
 
 TEST(temp_sensor_temp_sensor_gumbox, compute_timeTriggered) {
-  for (const temp_sensor_temp_sensor_gumbox::Configuration &c : temp_sensor_temp_sensor_gumbox_configs::configurations()) {
+  const std::vector<temp_sensor_temp_sensor_gumbox::Configuration> configurations = temp_sensor_temp_sensor_gumbox_configs::configurations();
+  EXPECT_FALSE(configurations.empty()) << "test/temp_sensor_temp_sensor_gumbox_configs.hpp gives no configuration: nothing is tested";
+  for (const temp_sensor_temp_sensor_gumbox::Configuration &c : configurations) {
     const temp_sensor_temp_sensor_gumbox::PropertyReport r = temp_sensor_temp_sensor_gumbox::runProperty(c, temp_sensor_temp_sensor_gumbox::Trigger::timeTriggered, options());
-    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp) {
+    const bool uncovered = r.ok() && !r.uncoveredCases().empty();
+    if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
+    }
+    if (uncovered) {
+      std::cout << "warning: " << r.property << " reached no vector of compute case(s)";
+      for (const std::string &k : r.uncoveredCases()) {
+        std::cout << " " << k;
+      }
+      std::cout << ": a profile reaching them tests their guarantees" << std::endl;
     }
     EXPECT_TRUE(r.ok()) << r.describe();
   }
