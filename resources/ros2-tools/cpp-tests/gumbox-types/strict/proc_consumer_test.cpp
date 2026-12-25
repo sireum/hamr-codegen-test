@@ -16,7 +16,11 @@
 // 3f: the properties and generators (links rapidcheck: suite.properties)
 #include "gumbox_types_cpp_pkg/test/proc_consumer_gumbox_properties.hpp"
 
+#include <cstdlib>
+#include <iostream>
 #include <set>
+
+#include <unistd.h>
 
 #include <cmath>
 #include <cstring>
@@ -862,4 +866,126 @@ TEST(Generators, TriggerVectorsAndSeeds) {
     for (std::size_t i = 0; i < a.size(); i++) {
         EXPECT_EQ(cg::encodePre(a[i]), cg::encodePre(b[i]));  // the same seed, the same vectors
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3f2: a failure's report and its replay: the printed report (minimal vector, seed, token, configuration, profile,
+// form, fingerprint) and replay test, and the replay reproducing the failure's identity in a fresh process (this binary
+// run again, filtered to FreshReplay.Run, with the vector in its environment)
+
+TEST_F(HarnessFixture, AFailurePrintsItsReportAndReplay) {
+    fixture::fault = Fault::MissedCount;
+    const cg::PropertyReport r = cg::runProperty(defaults(), cg::Trigger::samples);
+    ASSERT_TRUE(r.hasFailure) << r.describe();
+    const std::string d = r.describe();
+    for (const char *part : {"failure (minimized)", "identity: ", "pre-state: ", "post-state: ", "seed 0, configuration default",
+                             "profile DefaultProfile, form PS", "RapidCheck token: hamr-rc1-", "thread TypesSystem_Instance.proc.consumer",
+                             "pre-state schema ", "TEST(Replay, proc_consumer_samples_"}) {
+        EXPECT_NE(d.find(part), std::string::npos) << part << "\n" << d;
+    }
+    const std::string t = r.replayTest();
+    std::cout << "---- the printed replay test ----\n" << t << "---- end ----" << std::endl;
+    EXPECT_NE(t.find("#include \"gumbox_types_cpp_pkg/test/proc_consumer_gumbox_harness.hpp\""), std::string::npos) << t;
+    EXPECT_NE(t.find("h.testComputeJson(proc_consumer_gumbox::Trigger::samples,"), std::string::npos) << t;
+    EXPECT_NE(t.find("EXPECT_EQ(t.outcome.identity(), \"" + r.identity + "\")"), std::string::npos) << t;
+    EXPECT_TRUE(r.exactJson());
+    EXPECT_EQ(t.find("not exact"), std::string::npos);
+    // the same vector through the harness again, in this process
+    cg::Harness h;
+    EXPECT_EQ(h.testComputeJson(cg::Trigger::samples, cg::encodePre(r.failure.pre)).outcome.identity(), r.identity);
+}
+
+TEST(FreshReplay, Run) {
+    const char *json = std::getenv("HAMR_REPLAY_JSON");
+    const char *identity = std::getenv("HAMR_REPLAY_IDENTITY");
+    const char *fault = std::getenv("HAMR_REPLAY_FAULT");
+    if (json == nullptr || identity == nullptr || fault == nullptr) {
+        GTEST_SKIP() << "run by FreshProcessReplay";
+    }
+    fixture::fault = static_cast<Fault>(std::atoi(fault));
+    cg::Harness h;
+    const cg::Trial t = h.testComputeJson(cg::Trigger::samples, json);
+    fixture::fault = Fault::None;
+    EXPECT_EQ(t.outcome.identity(), identity) << t.outcome.describe();
+}
+
+// this test binary's path (system() runs a shell, in which /proc/self/exe is the shell)
+static std::string self() {
+    char buf[4096];
+    const ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
+    return n > 0 ? std::string(buf, static_cast<std::size_t>(n)) : std::string();
+}
+
+TEST_F(HarnessFixture, FreshProcessReplay) {
+    fixture::fault = Fault::MissedCount;
+    const cg::PropertyReport r = cg::runProperty(defaults(), cg::Trigger::samples);
+    ASSERT_TRUE(r.hasFailure);
+    fixture::fault = Fault::None;
+    ASSERT_EQ(setenv("HAMR_REPLAY_JSON", cg::encodePre(r.failure.pre).c_str(), 1), 0);
+    ASSERT_EQ(setenv("HAMR_REPLAY_IDENTITY", r.identity.c_str(), 1), 0);
+    ASSERT_EQ(setenv("HAMR_REPLAY_FAULT", std::to_string(static_cast<int>(Fault::MissedCount)).c_str(), 1), 0);
+    const std::string run = "'" + self() + "' --gtest_filter=FreshReplay.Run > fresh_replay.log 2>&1";
+    ASSERT_FALSE(self().empty());
+    const int rc = std::system(run.c_str());
+    std::string out;
+    if (FILE *f = std::fopen("fresh_replay.log", "r")) {
+        char buf[512];
+        size_t n;
+        while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) {
+            out.append(buf, n);
+        }
+        std::fclose(f);
+    }
+    EXPECT_EQ(rc, 0) << "the replay in a fresh process did not reproduce " << r.identity << ":\n" << out;
+    ASSERT_EQ(setenv("HAMR_REPLAY_IDENTITY", "Post_Condition_Pass|post|samples", 1), 0);  // a wrong expectation fails there
+    EXPECT_NE(std::system(run.c_str()), 0);
+    unsetenv("HAMR_REPLAY_JSON");
+    unsetenv("HAMR_REPLAY_IDENTITY");
+    unsetenv("HAMR_REPLAY_FAULT");
+}
+
+// 3f2: shrinking keeps the first failure's identity: TwoFaultsCh breaks keepsChar for a ch above 'm' and sameSeen for a
+// ' ' with nothing seen, which is where shrinking a keepsChar case heads (ch toward ' ', In_seen toward 0); a case
+// failing sameSeen while shrinking a keepsChar failure is refused, so the minimal case is the smallest keepsChar one
+TEST_F(HarnessFixture, TwoFaultsShrinkKeepingTheFirstIdentity) {
+    fixture::fault = Fault::TwoFaultsCh;
+    long refused = 0;
+    int keepsChar = 0;
+    for (std::uint64_t seed : {0u, 1u, 2u, 3u, 4u, 5u}) {
+        cg::Configuration c = defaults();
+        c.seed = seed;
+        const cg::PropertyReport r = cg::runProperty(c, cg::Trigger::ch);
+        ASSERT_TRUE(r.hasFailure) << r.describe();
+        EXPECT_EQ(r.failure.outcome.identity(), r.identity) << r.describe();
+        if (r.failure.outcome.clauseId == "keepsChar") {
+            ++keepsChar;
+            refused += r.otherFailures;
+            EXPECT_EQ(r.failure.pre.api_ch, static_cast<uint32_t>('n')) << r.describe();  // the smallest ch above 'm'
+        } else {
+            EXPECT_EQ(r.failure.outcome.clauseId, "sameSeen");
+            EXPECT_EQ(r.failure.pre.api_ch, static_cast<uint32_t>(' '));
+            EXPECT_EQ(r.failure.pre.In_seen, 0u);
+        }
+        std::cout << "seed " << seed << ": " << r.identity << ", " << r.otherFailures << " cases failing otherwise refused"
+                  << std::endl;
+    }
+    EXPECT_GT(keepsChar, 0);                        // some seed finds keepsChar first
+    EXPECT_GT(refused, 0);                          // and its shrinking met sameSeen and refused it
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3f2: a replay test as a failing property printed it (HarnessFixture.AFailurePrintsItsReportAndReplay, Jazzy), pasted
+// verbatim but for the two lines selecting the fixture's fault: it compiles here and reproduces the failure
+// The replay of proc_consumer.samples[default]: Post_Condition_Fail|post|samples|TypesSystem_Instance.proc.consumer|handler guarantee|counts
+// (found with seed 0, configuration default, profile DefaultProfile, form PS;
+//  RapidCheck token hamr-rc1-2c3c4365:000000000000000000000000000000000000000000000000000000000000000001000100000000080000000000000000;
+//  thread TypesSystem_Instance.proc.consumer, pre-state schema 8cd9c9d6410a78fd, post-state schema 28baf939b9d7b308)
+#include "gumbox_types_cpp_pkg/test/proc_consumer_gumbox_harness.hpp"
+TEST(Replay, proc_consumer_samples_57b24f41) {
+  fixture::fault = Fault::MissedCount;  // (added to the pasted test: the fixture's fault it was found with)
+  proc_consumer_gumbox::Harness h;
+  const proc_consumer_gumbox::Trial t = h.testComputeJson(proc_consumer_gumbox::Trigger::samples,
+      R"hamr({  "type" : "GumboxTypes.Consumer_proc_consumer_PreState_Container_PS","In_history" : { "type" : "GumboxTypes.History","last" : { "type" : "GumboxTypes.Samples","value" : [ { "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000}]},"count" : 0,"lastChar" : " ","lastText" : ""},"In_seen" : 0,"api_tick" : { "type" : "None"},"api_ch" : { "type" : "None"},"api_samples" : { "type" : "Some","value" : { "type" : "GumboxTypes.Samples","value" : [ { "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : 900},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000}]}},"api_text" : { "type" : "None"},"api_widths" : { "type" : "GumboxTypes.Widths","i8" : 0,"i16" : 0,"i32" : 0,"i64" : 0,"u8" : 0,"u16" : 0,"u32" : 0,"u64" : 0,"f32" : 0,"f64" : 0,"b" : false,"mode" : { "type" : "GumboxTypes.Mode","value" : "Idle"}}})hamr");
+  EXPECT_EQ(t.outcome.identity(), "Post_Condition_Fail|post|samples|TypesSystem_Instance.proc.consumer|handler guarantee|counts") << t.outcome.describe();
+  fixture::fault = Fault::None;  // (added)
 }

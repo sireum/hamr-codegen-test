@@ -80,18 +80,85 @@ struct Configuration {
   }
 };
 
+/// The vector's sergen JSON as a C++ string literal: raw, unless the text holds the raw delimiter
+inline std::string cppLiteral(const std::string &text) {
+  if (text.find(")hamr\"") == std::string::npos) {
+    return "R\"hamr(" + text + ")hamr\"";
+  }
+  std::string s = "\"";
+  for (char c : text) {
+    if (c == '"' || c == '\\') {
+      s += '\\';
+    }
+    s += c;
+  }
+  return s + "\"";
+}
+
+/// The containers' fingerprint: the thread and its containers' schema hashes (milestone 1's descriptors)
+inline std::string fingerprint() {
+  return std::string("thread ") + gx_TempControlSystem_Instance_tcp_tempSensor_PreState_desc.thread + ", pre-state schema " +
+         std::string(gx_TempControlSystem_Instance_tcp_tempSensor_PreState_desc.schema).substr(0, 16) + ", post-state schema " +
+         std::string(gx_TempControlSystem_Instance_tcp_tempSensor_PostState_desc.schema).substr(0, 16);
+}
+
 /// One property's run: RapidCheck's result, the trials, the discards by clause, and the failure found (minimized)
 struct PropertyReport {
   std::string property;      // <node>.<trigger>[<configuration>]
+  std::string trigger;
+  std::string configuration, profile, form;
+  std::uint64_t seed = 0;
   hamr::rc_compat::Outcome rc;
   long trials = 0;           // vectors run (passing, discarded and failing, shrink candidates included)
   long passed = 0;
+  long otherFailures = 0;    // cases that failed otherwise than the failure: shrink candidates refused
   std::map<std::string, long> discards;  // by the clause that discarded (owner kind id)
   bool hasFailure = false;
   Trial failure;             // the final (minimal) case of the failure, which keeps the first failure's identity
   std::string identity;      // the failure's identity
   std::string problem;       // the configuration's problem, if it could not run
   bool failOnGaveUp = false;
+
+  /// whether the failure's JSON holds every bit of its vector (sergen JSON writes every NaN as NaN)
+  bool exactJson() const {
+    PreState back{};
+    std::string why;
+    return decodePre(encodePre(failure.pre), &back, &why) && gx_TempControlSystem_Instance_tcp_tempSensor_PreState_equal(&failure.pre, &back);
+  }
+
+  /// A replay test of the failure to paste into test/tcp_tempSensor_test.cpp: the minimal vector's JSON through the same
+  /// harness, asserting the same identity ("" without a failure).  A P-form vector replays as PS: its pre-state is
+  /// the one the trial observed.
+  std::string replayTest() const {
+    if (!hasFailure) {
+      return "";
+    }
+    const std::string json = encodePre(failure.pre);
+    std::uint32_t h = 2166136261u;
+    for (char c : json + identity) {
+      h = (h ^ static_cast<std::uint8_t>(c)) * 16777619u;
+    }
+    static const char *hex = "0123456789abcdef";
+    std::string tag;
+    for (int i = 7; i >= 0; i--) {
+      tag += hex[(h >> (4 * i)) & 0xF];
+    }
+    std::string s = "// The replay of " + property + ": " + identity + "\n" +
+                    "// (found with seed " + std::to_string(seed) + ", configuration " + configuration + ", profile " +
+                    profile + ", form " + form + ";\n//  RapidCheck token " + rc.token + ";\n//  " +
+                    fingerprint() + ")\n";
+    if (!exactJson()) {
+      s += "// The JSON does not hold every bit of the vector (a NaN's payload): this replay is not exact.\n";
+    }
+    s += "#include \"temp_control_cpp_pkg/test/tcp_tempSensor_gumbox_harness.hpp\"\n"
+         "TEST(Replay, tcp_tempSensor_" + trigger + "_" + tag + ") {\n"
+         "  tcp_tempSensor_gumbox::Harness h;\n"
+         "  const tcp_tempSensor_gumbox::Trial t = h.testComputeJson(tcp_tempSensor_gumbox::Trigger::" + trigger + ",\n"
+         "      " + cppLiteral(json) + ");\n"
+         "  EXPECT_EQ(t.outcome.identity(), \"" + identity + "\") << t.outcome.describe();\n"
+         "}\n";
+    return s;
+  }
 
   bool ok() const {
     if (!problem.empty()) {
@@ -119,12 +186,14 @@ struct PropertyReport {
            (failOnGaveUp ? " (failOnUnsatPreconditions: a failure)" : " (a warning: failOnUnsatPreconditions is off)");
     }
     if (hasFailure) {
-      s += "\n  failure: " + failure.outcome.describe() + "\n  identity: " + identity +
+      s += "\n  failure (minimized): " + failure.outcome.describe() + "\n  identity: " + identity +
            "\n  pre-state: " + encodePre(failure.pre);
       if (failure.hasPost) {
         s += "\n  post-state: " + encodePost(failure.post);
       }
-      s += "\n  token: " + rc.token;
+      s += "\n  seed " + std::to_string(seed) + ", configuration " + configuration + ", profile " + profile + ", form " +
+           form + "\n  RapidCheck token: " + rc.token + "\n  " + fingerprint() + "\n  shrink candidates that failed " +
+           "otherwise (refused): " + std::to_string(otherFailures) + "\n" + replayTest();
     } else if (rc.kind == hamr::rc_compat::Kind::Failure || rc.kind == hamr::rc_compat::Kind::Error) {
       s += "\n  " + rc.description;
     }
@@ -137,6 +206,11 @@ struct PropertyReport {
 inline PropertyReport runProperty(const Configuration &c, Trigger trigger, Options options = Options()) {
   PropertyReport r;
   r.property = std::string("tcp_tempSensor.") + to_string(trigger) + "[" + c.name + "]";
+  r.trigger = to_string(trigger);
+  r.configuration = c.name;
+  r.profile = c.profile;
+  r.form = c.form;
+  r.seed = c.seed;
   r.problem = c.problem();
   r.failOnGaveUp = c.failOnUnsatPreconditions;
   if (!r.problem.empty()) {
@@ -165,6 +239,7 @@ inline PropertyReport runProperty(const Configuration &c, Trigger trigger, Optio
     if (!r.hasFailure) {
       r.identity = id;
     } else if (id != r.identity) {
+      ++r.otherFailures;
       return;  // another failure: not a smaller case of this one
     }
     r.hasFailure = true;

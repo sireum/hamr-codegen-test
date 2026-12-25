@@ -144,6 +144,10 @@ if(BUILD_TESTING)
     if(DEFINED tcp_opInterface_TEST_LIBRARIES)
         target_link_libraries(tcp_opInterface_gumbox_test ${tcp_opInterface_TEST_LIBRARIES})
     endif()
+    # a replay test pasted into test/tcp_opInterface_test.cpp runs the C GUMBOX harness
+    if(TARGET tcp_opInterface_test)
+        target_link_libraries(tcp_opInterface_test temp_control_mixed_u_ros_cpp_pkg_gumbox)
+    endif()
     endif()
 endif()
 

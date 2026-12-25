@@ -20,6 +20,8 @@ enum class Fault {
     InitReadsWidths,  // initialize reads the data input widths, which has no value yet: a recorded failure
     InitNoSeenOut,    // initialize does not write the data output seenOut: no value for the post-state
     TextSilent,       // handle_text writes no output: seenOut keeps the value last released
+    // consumer, for shrinking (3f2): two faults in handle_ch, the second where shrinking the first one's vectors heads
+    TwoFaultsCh,      // a ch above 'm' is kept as ch - 1 (keepsChar broken); a ' ' with nothing seen counts (sameSeen broken)
     // producer
     ProducerInitRun,  // initialize sends mode Run: idle broken
     ProducerU8,       // timeTriggered sends u8 201: smallU8 broken

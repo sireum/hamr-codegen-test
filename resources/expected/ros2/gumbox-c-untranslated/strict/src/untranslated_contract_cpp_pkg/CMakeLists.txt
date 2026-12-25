@@ -137,6 +137,10 @@ if(BUILD_TESTING)
     if(DEFINED proc_sender_TEST_LIBRARIES)
         target_link_libraries(proc_sender_gumbox_test ${proc_sender_TEST_LIBRARIES})
     endif()
+    # a replay test pasted into test/proc_sender_test.cpp runs the C GUMBOX harness
+    if(TARGET proc_sender_test)
+        target_link_libraries(proc_sender_test untranslated_contract_cpp_pkg_gumbox)
+    endif()
     endif()
 endif()
 

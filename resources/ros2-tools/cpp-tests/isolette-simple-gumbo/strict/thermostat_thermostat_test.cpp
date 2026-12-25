@@ -3,6 +3,9 @@
 // check the contracts themselves. One binary: thermostat_thermostat_TEST_LIBRARIES links the sensor's library.
 #include <gtest/gtest.h>
 
+#include <cstdint>
+#include <iostream>
+
 #include "isolette_cpp_pkg/test/thermostat_thermostat_test_api.hpp"
 #include "isolette_cpp_pkg/test/temp_sensor_temp_sensor_test_api.hpp"
 #include "fixture_control.hpp"
@@ -290,4 +293,43 @@ TEST_F(ThermostatHarness, PropertiesFindEachFault) {
     fixture::fault = Fault::InitOn;
     const th::Trial init = th::runInitialize();
     EXPECT_EQ(init.outcome.clauseId, "REQ_THERM_1");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3f2: shrinking: a boundary fault shrinks to the boundary; with two faults the minimal case keeps the first failure's
+// identity (cases failing the other way are refused), and the minimal vector stays in the generator's domain
+
+static void expectInDomain(const th::PreState &p) {
+    EXPECT_GE(p.api_current_temp.degrees, 95);      // ASSM_CT_Range, narrowed
+    EXPECT_LE(p.api_current_temp.degrees, 104);
+    EXPECT_GE(p.api_desired_temp.lower.degrees, 95);  // the profile's operating range, ordered
+    EXPECT_LE(p.api_desired_temp.lower.degrees, p.api_desired_temp.upper.degrees);
+    EXPECT_LE(p.api_desired_temp.upper.degrees, 104);
+    EXPECT_LT(p.In_lastCmd, 2u);                    // an On_Off literal
+}
+
+TEST_F(ThermostatHarness, ABoundaryFaultShrinksToTheBoundary) {
+    fixture::fault = Fault::Boundary;
+    const th::PropertyReport r = th::runProperty(thermostatConfig(false), th::Trigger::timeTriggered);
+    ASSERT_TRUE(r.hasFailure) << r.describe();
+    EXPECT_EQ(r.failure.outcome.clauseId, "REQ_THERM_4");
+    EXPECT_EQ(r.failure.pre.api_current_temp.degrees, r.failure.pre.api_desired_temp.lower.degrees) << r.describe();
+    EXPECT_GT(r.rc.shrinksAccepted, 0) << r.describe();
+    expectInDomain(r.failure.pre);
+}
+
+TEST_F(ThermostatHarness, TwoFaultsKeepTheFirstIdentity) {
+    fixture::fault = Fault::TwoFaults;              // Boundary (REQ_THERM_4) and MissedStateUpdate (lastCmd)
+    for (std::uint64_t seed : {0u, 1u, 2u, 3u}) {
+        th::Configuration c = thermostatConfig(false);
+        c.seed = seed;
+        const th::PropertyReport r = th::runProperty(c, th::Trigger::timeTriggered);
+        ASSERT_TRUE(r.hasFailure) << r.describe();
+        EXPECT_EQ(r.failure.outcome.identity(), r.identity) << r.describe();
+        expectInDomain(r.failure.pre);
+        // lastCmd, the general guarantee, comes first: with lastCmd kept, the boundary fault alone cannot break REQ_THERM_4
+        EXPECT_EQ(r.failure.outcome.clauseId, "lastCmd") << r.describe();
+        std::cout << "seed " << seed << ": " << r.identity << ", " << r.otherFailures << " cases failing otherwise refused"
+                  << std::endl;
+    }
 }

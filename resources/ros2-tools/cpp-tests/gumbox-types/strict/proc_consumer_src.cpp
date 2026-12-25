@@ -63,6 +63,14 @@ void proc_consumer::handle_text(const gumbox_types_cpp_pkg_interfaces::msg::Stri
 void proc_consumer::handle_ch(const gumbox_types_cpp_pkg_interfaces::msg::Character msg)
 {
     history.last_char = msg;
+    if (fixture::has(fixture::Fault::TwoFaultsCh)) {
+        if (msg.data > 'm') {
+            history.last_char.data = static_cast<unsigned char>(msg.data - 1);
+        }
+        if (msg.data == ' ' && seen.data == 0) {
+            seen.data = 1;
+        }
+    }
     put_seenOut(fixture::has(fixture::Fault::WrongPublish) ? u32(seen.data + 1) : seen);
 }
 
