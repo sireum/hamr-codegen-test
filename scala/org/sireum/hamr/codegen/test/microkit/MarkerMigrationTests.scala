@@ -7,7 +7,8 @@ package org.sireum.hamr.codegen.test.microkit
 // (<name>_existing.rs) and the app file codegen generates for it today, which the writer used to
 // leave next to it as a _fixme (<name>_generated.rs): Isolette's mmm (verus! syntax, compute
 // without requires), temp-control's tcp_tct (verus! syntax, notify without a contract, generated
-// in attribute syntax) and isolate-ethernet's ArduPilot (plain Rust).  The other cases are small
+// in attribute syntax) and isolate-ethernet's ArduPilot (plain Rust, which the writer leaves as it
+// is, with a warning, since 2026-12-25: MarkerMigration.plainRustSkippable).  The other cases are small
 // texts.  Results are checked to keep every existing line, in order, and, where it matters, are
 // verified with Verus when `verus` is on the PATH (cancelled otherwise).
 //
@@ -478,15 +479,48 @@ class MarkerMigrationTests extends TestSuite with TestScratch {
   }
 
   "writer: a fallback writes the _fixme and says why; a hand-added key is an error without one" in {
-    val f = scratch / "w2" / "seL4_ArduPilot_ArduPilot_app.rs"
-    val r = writeOver(f, Some(fixture("ardupilot_existing.rs")), fixture("ardupilot_generated.rs"))
-    assert(r.errors.elements.exists(m => m.text.value.contains("Copy the markers") && m.text.value.contains("is not Verus code")), r.errors.string)
-    assert((f.up / "seL4_ArduPilot_ArduPilot_app.rs_fixme").exists)
-    assert(f.read.value == fixture("ardupilot_existing.rs"))
+    // a Verus file migration doesn't read: it declares the fn twice
+    val f = scratch / "w2" / "a_app.rs"
+    (f.up / "a_app.rs_fixme").removeAll()
+    val existing = existingVerus(ensuresOnly, before = "    pub fn timeTriggered(&self) {}\n")
+    val r = writeOver(f, Some(existing), generatedVerus)
+    assert(r.errors.elements.exists(m => m.text.value.contains("Copy the markers") && m.text.value.contains("2 times")), r.errors.string)
+    assert((f.up / "a_app.rs_fixme").exists)
+    assert(f.read.value == existing)
     val c = scratch / "w2" / "Cargo.toml"
     val r2 = writeOver(c, Some("[dependencies]\ndata_inv = \"1\"\n"), generatedToml)
     assert(r2.errors.elements.exists(m => m.text.value.contains("declares `data_inv` by hand")), r2.errors.string)
     assert(!(c.up / "Cargo.toml_fixme").exists && c.read.value == "[dependencies]\ndata_inv = \"1\"\n")
+  }
+
+  // isolate-ethernet's ArduPilot and LowLevelEthernetDriver: a model with data invariants gives
+  // their compute a D-Inv requires, but their files are plain Rust, which nothing verifies
+  "writer: a plain-Rust file is left as it is, with a warning naming the clauses it goes without" in {
+    val f = scratch / "w4" / "seL4_ArduPilot_ArduPilot_app.rs"
+    (f.up / "seL4_ArduPilot_ArduPilot_app.rs_fixme").removeAll()
+    val r = writeOver(f, Some(fixture("ardupilot_existing.rs")), fixture("ardupilot_generated.rs"))
+    assert(!r.hasError, r.errors.string)
+    assert(r.warnings.elements.exists(m => m.text.value.contains("is plain Rust") && m.text.value.contains("MARKER TIME TRIGGERED REQUIRES") &&
+      m.text.value.contains("Port the component to a Verus")), r.warnings.string)
+    assert(!(f.up / "seL4_ArduPilot_ArduPilot_app.rs_fixme").exists)
+    assert(f.read.value == fixture("ardupilot_existing.rs"))
+  }
+
+  "plain Rust: a .rs file without verus!, #[verus_verify] or #[verus_spec] goes without Verus contract clauses only" in {
+    val existing = fixture("ardupilot_existing.rs")
+    val ids = MarkerMigration.plainRustSkippable("seL4_ArduPilot_ArduPilot_app.rs", existing, missingIn(existing, markersOf(fixture("ardupilot_generated.rs"))))
+    assert(ids.nonEmpty && ids.get.elements.map(_.value).toList == List("MARKER TIME TRIGGERED REQUIRES"), ids.string)
+    // any Verus code makes it a file to migrate (or to fix by hand)
+    assert(!MarkerMigration.isPlainRust("verus! {\n  fn f() {}\n}\n"))
+    assert(!MarkerMigration.isPlainRust("verus ! {\n  fn f() {}\n}\n"))
+    assert(!MarkerMigration.isPlainRust("#[verus_verify]\nimpl S {}\n"))
+    assert(!MarkerMigration.isPlainRust("#[verus_spec(requires true)]\nfn f() {}\n"))
+    assert(!MarkerMigration.isPlainRust("#[verifier::verus_verify]\nimpl S {}\n"))
+    // mentions in comments and strings don't count
+    assert(MarkerMigration.isPlainRust("// verus! { }\n/* #[verus_spec] */\nfn f() { let _s = \"#[verus_verify]\"; }\n"))
+    // a Verus file isn't skipped, nor is a region that isn't a contract clause
+    assert(MarkerMigration.plainRustSkippable("a_app.rs", existingVerus(""), missingIn(existingVerus(""), markersOf(generatedVerus))).isEmpty)
+    assert(MarkerMigration.plainRustSkippable("Cargo.toml", "[dependencies]\n", missingIn("[dependencies]\n", markersOf(generatedToml))).isEmpty)
   }
 
   "writer: a retired region (the model's last invariant went away) is an error, and the file is left alone" in {

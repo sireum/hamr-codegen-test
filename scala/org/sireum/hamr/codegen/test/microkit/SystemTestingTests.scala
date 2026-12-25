@@ -206,6 +206,7 @@ class SystemTestingTests extends TestSuite with TestScratch {
 
   "an explicit put_ ends its connection's batch, and the setters inject without ending it" in {
     val inspect = read("crates/test_controller/src/system_tests/inspect.rs")
+    // the value is checked first: a refused injection has no side effect, not even ending the batch
     assert(inspect.contains("pub fn put_srcp_src_val(value: i32) {\n" +
       "  if !preflight_srcp_src_val(&value) {\n    return;\n  }\n" +
       "  end_setup_batch_srcp_src_val();\n  inject_srcp_src_val(value);\n}"),
@@ -215,6 +216,7 @@ class SystemTestingTests extends TestSuite with TestScratch {
     for (c <- Seq("d1p_dst_val", "d2p_dst_val"))
       assert(inspect.contains(s"if SETUP_NONE_$c { test_clear_$c(sent); }"), s"$c is not re-sent its None cutoff")
     // Some: the first injects once and records itself; a different value fails the test
+    // (an injection the consumers' dequeue would drop is refused: then nothing is recorded)
     assert(inspect.contains("if !inject_srcp_src_val(value.clone()) {\n          return;\n        }\n" +
       "        SETUP_BATCH_srcp_src_val = Some((s0, value, \"d2p_dst.val\"));"),
       "the first Some on val does not inject and record the batch")
