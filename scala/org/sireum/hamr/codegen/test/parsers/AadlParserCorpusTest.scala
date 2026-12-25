@@ -4,7 +4,6 @@ import org.sireum._
 import org.sireum.hamr.codegen.common.parsers.{RegionKind, SourceText}
 import org.sireum.hamr.codegen.common.parsers.aadl._
 import org.sireum.hamr.codegen.common.parsers.gumbo.{GumboLexer, GumboTokenKind}
-import org.sireum.hamr.codegen.microkit.plugins.reporting.ReportUtil
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.message.Reporter
 import org.sireum.test.TestSuite
@@ -24,8 +23,7 @@ import scala.collection.parallel.CollectionConverters._
   * by kind, and an inventory (each input's SHA-256 and counts). The OSATE oracle (DA3 (b): OSATE's own declaration
   * model compared declaration by declaration) runs outside the test, from the review archive. Time grows linearly with
   * the size of a file; the benchmark (criterion 9) records whole-corpus and largest-file times (median, min, max after
-  * warm-up), a generated 10,000-line file against the one-second target, the old scanner (`ReportUtil.parseAadl`) on the
-  * models it reads, and lookup latency on a built index. */
+  * warm-up), a generated 10,000-line file against the one-second target, and lookup latency on a built index. */
 class AadlParserCorpusTest extends TestSuite {
 
   type SMap[K, V] = scala.collection.immutable.Map[K, V]
@@ -321,18 +319,8 @@ class AadlParserCorpusTest extends TestSuite {
       val bytes = files.map(f => new java.io.File(f).length).sum
       val newAll = rounds(() => files.foreach(f => AadlSyntax.parse(SourceText.create(Some(String(f)), String(read(f))), Reporter.create)))
       println(s"[aadlcorpus] bench resources (${files.size} files, $bytes bytes, one thread, incl. reads): new lex+parse+index+GUMBO ${stats(newAll)}")
-      // the old scanner reads a model directory (`parseAadl` walks it); the models it reads without failing, and the new
-      // parser on their files
-      val models = (testRoot / "resources" / "models").list.elements.filter(_.isDir.value)
-        .flatMap(_.list.elements.filter(_.isDir.value)).toVector
-      System.setProperty("org.sireum.silenthalt", "true")
-      val accepted = try models.filter(m => try { ReportUtil.parseAadl(m, m); true } catch { case _: Throwable => false })
-        finally System.setProperty("org.sireum.silenthalt", "false")
-      val acceptedFiles = accepted.flatMap(m => walk(m))
-      val oldT = rounds(() => accepted.foreach(m => ReportUtil.parseAadl(m, m)))
-      val newT = rounds(() => acceptedFiles.foreach(f => AadlSyntax.parse(SourceText.create(Some(String(f)), String(read(f))), Reporter.create)))
-      println(s"[aadlcorpus] bench the ${accepted.size} of ${models.size} models the old scanner reads (${acceptedFiles.size} files, " +
-        s"incl. reads and its walk): new ${stats(newT)}; old ${stats(oldT)}")
+      // (the old scanner's timing ended with the Phase 9 switch-over: its last, 3,002 ms against 278 ms for the new
+      // parser on the 121 models it read, is in RobustParsers-phase9-aadl-plan.md)
       // the largest file of every corpus, and a generated 10,000-line file, no I/O
       val all = files ++ externalRoots.flatMap(n => walk(gitHome / n))
       val big = all.maxBy(f => new java.io.File(f).length)

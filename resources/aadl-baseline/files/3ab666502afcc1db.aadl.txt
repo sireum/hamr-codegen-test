@@ -1,0 +1,14 @@
+package P
+public
+  with Base_Types;
+  thread t
+    annex GUMBO {**
+      integration
+        guarantee g1: T;
+    **};
+    annex EMV2 {**
+      use types ErrorLibrary;
+    **};
+  end t;
+
+end P;

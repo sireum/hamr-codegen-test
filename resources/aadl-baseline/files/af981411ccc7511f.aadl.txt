@@ -1,0 +1,15 @@
+package P
+public
+  with Base_Types;
+  process pr
+  end pr;
+  THREAD Up
+  end Up;
+  device d
+  end d;
+  thread t
+  end t;
+  thread group g
+  end g;
+
+end P;

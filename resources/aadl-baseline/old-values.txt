@@ -1,0 +1,2527 @@
+# 01082e5d8e8664e3	read
+P	test_event_data_port_periodic_domains
+K	emitter_t	test_event_data_port_periodic_domains.aadl|12|0|23|0|0|0	false
+K	emitter_t.impl	test_event_data_port_periodic_domains.aadl|24|0|26|0|0|0	false
+K	consumer_t	test_event_data_port_periodic_domains.aadl|42|0|55|0|0|0	false
+K	consumer_t.impl	test_event_data_port_periodic_domains.aadl|56|0|58|0|0|0	false
+K	top	test_event_data_port_periodic_domains.aadl|85|0|87|0|0|0	false
+K	top.impl	test_event_data_port_periodic_domains.aadl|88|0|103|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# 04a1caece2d9ff88	read
+P	DefaultPeriod
+K	Handler	DefaultPeriod.aadl|17|0|21|0|0|0	false
+K	Handler.impl	DefaultPeriod.aadl|22|0|26|0|0|0	false
+K	RootSystem	DefaultPeriod.aadl|41|0|54|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	2
+A	~ A2: a classifier the old scanner does not read	5
+A	~ old: a classifier inside the extent of a one-line classifier before it	1
+A	~ old: a one-line classifier read on to a later `end <name>` line	1
+# 04d9f9efacdcab35	read
+P	testdpmon
+K	source_t	testdpmon.aadl|5|0|14|0|0|0	false
+K	source_t.impl	testdpmon.aadl|15|0|17|0|0|0	false
+K	destination_t	testdpmon.aadl|18|0|26|0|0|0	false
+K	destination_t.impl	testdpmon.aadl|27|0|29|0|0|0	false
+K	top	testdpmon.aadl|47|0|49|0|0|0	false
+K	top.impl	testdpmon.aadl|50|0|61|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# 0b87857ba33919e5	read
+P	testshare
+K	Thing_t	testshare.aadl|6|0|8|0|0|0	false
+K	Thing_t.impl	testshare.aadl|9|0|16|0|0|0	false
+K	publisher	testshare.aadl|17|0|25|0|0|0	false
+K	publisher.impl	testshare.aadl|26|0|28|0|0|0	false
+K	subscriber	testshare.aadl|29|0|37|0|0|0	false
+K	subscriber.impl	testshare.aadl|38|0|40|0|0|0	false
+K	top	testshare.aadl|65|0|67|0|0|0	false
+K	top.impl	testshare.aadl|68|0|79|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	4
+# 11e864ca1287a866	read
+P	LongPeriod
+K	Producer	LongPeriod.aadl|5|0|9|0|0|0	false
+K	Producer.impl	LongPeriod.aadl|10|0|15|0|0|0	false
+K	Consumer	LongPeriod.aadl|16|0|20|0|0|0	false
+K	Consumer.impl	LongPeriod.aadl|21|0|26|0|0|0	false
+K	RootSystem	LongPeriod.aadl|42|0|51|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	3
+A	~ old: a classifier inside the extent of a one-line classifier before it	1
+A	~ old: a one-line classifier read on to a later `end <name>` line	1
+# 169aad1856a773cc	read
+P	Resolute_Isolette
+/
+P	Assertions
+/
+P	Devices
+K	Temperature_Sensor_System	aadl/aadl/packages/Devices.aadl|50|0|55|0|0|0	false
+K	Temperature_Sensor_System.impl	aadl/aadl/packages/Devices.aadl|56|0|63|0|0|0	false
+K	Temperature_Sensor	aadl/aadl/packages/Devices.aadl|78|0|88|0|0|0	false
+K	Temperature_Sensor.impl	aadl/aadl/packages/Devices.aadl|89|0|91|0|0|0	false
+K	Heat_Source_System	aadl/aadl/packages/Devices.aadl|95|0|100|0|0|0	false
+K	Heat_Source_System.impl	aadl/aadl/packages/Devices.aadl|101|0|108|0|0|0	false
+K	Heat_Source	aadl/aadl/packages/Devices.aadl|123|0|133|0|0|0	false
+K	Heat_Source.impl	aadl/aadl/packages/Devices.aadl|134|0|136|0|0|0	false
+K	Detect_Regulator_Failure_System	aadl/aadl/packages/Devices.aadl|140|0|144|0|0|0	false
+K	Detect_Regulator_Failure_System.impl	aadl/aadl/packages/Devices.aadl|145|0|151|0|0|0	false
+K	Detect_Regulator_Failure	aadl/aadl/packages/Devices.aadl|164|0|171|0|0|0	false
+K	Detect_Regulator_Failure.impl	aadl/aadl/packages/Devices.aadl|172|0|174|0|0|0	false
+K	Detect_Monitor_Failure_System	aadl/aadl/packages/Devices.aadl|178|0|182|0|0|0	false
+K	Detect_Monitor_Failure_System.impl	aadl/aadl/packages/Devices.aadl|183|0|189|0|0|0	false
+K	Detect_Monitor_Failure	aadl/aadl/packages/Devices.aadl|202|0|209|0|0|0	false
+K	Detect_Monitor_Failure.impl	aadl/aadl/packages/Devices.aadl|210|0|212|0|0|0	false
+/
+P	Isolette
+K	isolette	aadl/aadl/packages/Isolette.aadl|47|0|60|0|0|0	false
+K	isolette.single_sensor	aadl/aadl/packages/Isolette.aadl|70|0|132|0|0|0	false
+K	thermostat_single_sensor	aadl/aadl/packages/Isolette.aadl|143|0|165|0|0|0	false
+K	thermostat_single_sensor.impl	aadl/aadl/packages/Isolette.aadl|170|0|205|0|0|0	false
+K	operator_interface	aadl/aadl/packages/Isolette.aadl|217|0|239|0|0|0	false
+K	operator_interface.impl	aadl/aadl/packages/Isolette.aadl|240|0|255|0|0|0	false
+K	operator_interface_thread	aadl/aadl/packages/Isolette.aadl|286|0|305|0|0|0	false
+K	operator_interface_thread.impl	aadl/aadl/packages/Isolette.aadl|306|0|308|0|0|0	false
+/
+P	Isolette_Data_Model
+K	TempWstatus	aadl/aadl/packages/Isolette_Data_Model.aadl|28|0|30|0|0|0	false
+K	TempWstatus.impl	aadl/aadl/packages/Isolette_Data_Model.aadl|31|0|36|0|0|0	false
+K	Temp	aadl/aadl/packages/Isolette_Data_Model.aadl|44|0|46|0|0|0	false
+K	Temp.impl	aadl/aadl/packages/Isolette_Data_Model.aadl|47|0|51|0|0|0	false
+K	PhysicalTemp	aadl/aadl/packages/Isolette_Data_Model.aadl|54|0|56|0|0|0	false
+K	PhysicalTemp.impl	aadl/aadl/packages/Isolette_Data_Model.aadl|57|0|61|0|0|0	false
+K	TempSensorReading	aadl/aadl/packages/Isolette_Data_Model.aadl|63|0|65|0|0|0	false
+K	On_Off	aadl/aadl/packages/Isolette_Data_Model.aadl|68|0|73|0|0|0	false
+K	Valid_Flag	aadl/aadl/packages/Isolette_Data_Model.aadl|74|0|76|0|0|0	false
+K	Failure_Flag	aadl/aadl/packages/Isolette_Data_Model.aadl|77|0|79|0|0|0	false
+K	Failure_Flag.impl	aadl/aadl/packages/Isolette_Data_Model.aadl|80|0|84|0|0|0	false
+K	ValueStatus	aadl/aadl/packages/Isolette_Data_Model.aadl|85|0|90|0|0|0	false
+K	Status	aadl/aadl/packages/Isolette_Data_Model.aadl|92|0|97|0|0|0	false
+K	Regulator_Mode	aadl/aadl/packages/Isolette_Data_Model.aadl|99|0|104|0|0|0	false
+K	Monitor_Mode	aadl/aadl/packages/Isolette_Data_Model.aadl|106|0|111|0|0|0	false
+/
+P	Isolette_Environment
+K	Air	aadl/aadl/packages/Isolette_Environment.aadl|22|0|38|0|0|0	false
+K	Heat	aadl/aadl/packages/Isolette_Environment.aadl|67|0|73|0|0|0	false
+K	Interface_Interaction	aadl/aadl/packages/Isolette_Environment.aadl|75|0|81|0|0|0	false
+K	Air_Interaction	aadl/aadl/packages/Isolette_Environment.aadl|83|0|85|0|0|0	false
+K	Isolette_Environment	aadl/aadl/packages/Isolette_Environment.aadl|87|0|92|0|0|0	false
+K	Isolette_Environment.Normal_Operation	aadl/aadl/packages/Isolette_Environment.aadl|94|0|118|0|0|0	false
+/
+P	Monitor
+K	Manage_Monitor_Interface	aadl/aadl/packages/Monitor.aadl|92|0|120|0|0|0	false
+K	Manage_Monitor_Interface.impl	aadl/aadl/packages/Monitor.aadl|121|0|205|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Monitor.aadl|128|0|204|0|0|0
+K	Manage_Monitor_Mode	aadl/aadl/packages/Monitor.aadl|215|0|234|0|0|0	false
+K	Manage_Monitor_Mode.impl	aadl/aadl/packages/Monitor.aadl|235|0|278|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Monitor.aadl|237|0|277|0|0|0
+K	Manage_Alarm	aadl/aadl/packages/Monitor.aadl|289|0|310|0|0|0	false
+K	Manage_Alarm.impl	aadl/aadl/packages/Monitor.aadl|311|0|395|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Monitor.aadl|313|0|394|0|0|0
+K	Detect_Monitor_Failure	aadl/aadl/packages/Monitor.aadl|396|0|407|0|0|0	false
+K	Detect_Monitor_Failure.impl	aadl/aadl/packages/Monitor.aadl|408|0|410|0|0|0	false
+/
+P	Regulate
+K	Manage_Regulator_Interface	aadl/aadl/packages/Regulate.aadl|117|0|263|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Regulate.aadl|187|0|261|0|0|0
+K	Manage_Regulator_Interface.impl	aadl/aadl/packages/Regulate.aadl|264|0|266|0|0|0	false
+K	Manage_Regulator_Mode	aadl/aadl/packages/Regulate.aadl|277|0|385|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Regulate.aadl|304|0|383|0|0|0
+K	Manage_Regulator_Mode.impl	aadl/aadl/packages/Regulate.aadl|386|0|388|0|0|0	false
+K	Manage_Heat_Source	aadl/aadl/packages/Regulate.aadl|400|0|484|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Regulate.aadl|429|0|483|0|0|0
+K	Manage_Heat_Source.impl	aadl/aadl/packages/Regulate.aadl|485|0|487|0|0|0	false
+K	Detect_Regulator_Failure	aadl/aadl/packages/Regulate.aadl|488|0|499|0|0|0	false
+K	Detect_Regulator_Failure.impl	aadl/aadl/packages/Regulate.aadl|500|0|502|0|0|0	false
+/
+A	= GUMBO subclause equal	6
+A	= classifier: on its header's line (DA1), same end	61
+A	~ A2: a classifier the old scanner does not read	18
+# 1f914e472d4538a5	read
+P	P
+K	t	p.aadl|3|0|12|0|0|0	false
+G	GUMBO	p.aadl|5|0|11|0|0|0
+/
+A	= classifier: on its header's line (DA1), same end	1
+A	~ DA2: the old scanner ended the GUMBO subclause at a later annex's **};	1
+# 22e52429adfa5f54	read
+P	testevent
+K	emitter	testevent.aadl|4|0|14|0|0|0	false
+K	emitter.impl	testevent.aadl|15|0|17|0|0|0	false
+K	consumer	testevent.aadl|18|0|28|0|0|0	false
+K	consumer.impl	testevent.aadl|29|0|31|0|0|0	false
+K	top	testevent.aadl|49|0|51|0|0|0	false
+K	top.impl	testevent.aadl|52|0|63|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# 233d4b4c865cb1b2	read
+P	PFC
+K	Coordinate	PFC.aadl|4|0|6|0|0|0	false
+K	Coordinate.Impl	PFC.aadl|7|0|13|0|0|0	false
+K	Mission	PFC.aadl|14|0|23|0|0|0	false
+K	PFC_Sys	PFC.aadl|24|0|26|0|0|0	false
+K	PFC_Sys.Impl	PFC.aadl|27|0|40|0|0|0	false
+K	Producer	PFC.aadl|54|0|63|0|0|0	false
+K	Filter	PFC.aadl|64|0|76|0|0|0	false
+K	Consumer	PFC.aadl|77|0|88|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	2
+# 2497124ea6090d39	read
+P	cet_ranges
+K	ok_t	cet_ranges.aadl|8|0|13|0|0|0	false
+K	ok_t.i	cet_ranges.aadl|14|0|20|0|0|0	false
+K	zero_t	cet_ranges.aadl|35|0|40|0|0|0	false
+K	zero_t.i	cet_ranges.aadl|41|0|47|0|0|0	false
+K	top	cet_ranges.aadl|68|0|70|0|0|0	false
+K	top.i	cet_ranges.aadl|71|0|82|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# 28593c1c5544e746	read
+P	P
+K	q	b.aadl|3|0|5|0|0|0	false
+/
+A	~ ambiguous: a package declared in several files	1
+# 28a90ee761918959	read
+P	Abstract_Definitions
+K	Periodic_Thread	aadl/aadl/packages/Abstract_Definitions.aadl|4|0|13|0|0|0	false
+K	Periodic_Rust_Thread	aadl/aadl/packages/Abstract_Definitions.aadl|15|0|19|0|0|0	false
+/
+P	Assertions
+/
+P	Assurance
+/
+P	Devices
+K	Temperature_Sensor_System	aadl/aadl/packages/Devices.aadl|53|0|58|0|0|0	false
+K	Temperature_Sensor_System.i	aadl/aadl/packages/Devices.aadl|59|0|66|0|0|0	false
+K	Temperature_Sensor	aadl/aadl/packages/Devices.aadl|85|0|90|0|0|0	false
+K	Temperature_Sensor.i	aadl/aadl/packages/Devices.aadl|91|0|93|0|0|0	false
+K	Heat_Source_System	aadl/aadl/packages/Devices.aadl|97|0|102|0|0|0	false
+K	Heat_Source_System.i	aadl/aadl/packages/Devices.aadl|103|0|110|0|0|0	false
+K	Heat_Source	aadl/aadl/packages/Devices.aadl|129|0|134|0|0|0	false
+K	Heat_Source.i	aadl/aadl/packages/Devices.aadl|135|0|137|0|0|0	false
+/
+P	GUMBO_Library
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+/
+P	Isolette
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+K	Isolette	aadl/aadl/packages/Isolette.aadl|45|0|58|0|0|0	false
+K	Isolette.Single_Sensor	aadl/aadl/packages/Isolette.aadl|68|0|608|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Isolette.aadl|131|0|606|0|0|0
+/
+P	Isolette_Data_Model
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+K	TempWstatus	aadl/aadl/packages/Isolette_Data_Model.aadl|28|0|30|0|0|0	false
+K	TempWstatus.i	aadl/aadl/packages/Isolette_Data_Model.aadl|31|0|42|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Isolette_Data_Model.aadl|36|0|41|0|0|0
+K	Temp	aadl/aadl/packages/Isolette_Data_Model.aadl|50|0|52|0|0|0	false
+K	Temp.i	aadl/aadl/packages/Isolette_Data_Model.aadl|53|0|63|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Isolette_Data_Model.aadl|57|0|62|0|0|0
+K	PhysicalTemp	aadl/aadl/packages/Isolette_Data_Model.aadl|66|0|68|0|0|0	false
+K	PhysicalTemp.i	aadl/aadl/packages/Isolette_Data_Model.aadl|69|0|79|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Isolette_Data_Model.aadl|73|0|78|0|0|0
+K	TempSensorReading	aadl/aadl/packages/Isolette_Data_Model.aadl|81|0|83|0|0|0	false
+K	On_Off	aadl/aadl/packages/Isolette_Data_Model.aadl|86|0|91|0|0|0	false
+K	Valid_Flag	aadl/aadl/packages/Isolette_Data_Model.aadl|92|0|94|0|0|0	false
+K	Failure_Flag	aadl/aadl/packages/Isolette_Data_Model.aadl|95|0|97|0|0|0	false
+K	Failure_Flag.i	aadl/aadl/packages/Isolette_Data_Model.aadl|98|0|102|0|0|0	false
+K	ValueStatus	aadl/aadl/packages/Isolette_Data_Model.aadl|103|0|108|0|0|0	false
+K	Status	aadl/aadl/packages/Isolette_Data_Model.aadl|110|0|115|0|0|0	false
+K	Regulator_Mode	aadl/aadl/packages/Isolette_Data_Model.aadl|117|0|122|0|0|0	false
+K	Monitor_Mode	aadl/aadl/packages/Isolette_Data_Model.aadl|124|0|129|0|0|0	false
+/
+P	Isolette_Environment
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+K	Air	aadl/aadl/packages/Isolette_Environment.aadl|22|0|38|0|0|0	false
+K	Heat	aadl/aadl/packages/Isolette_Environment.aadl|67|0|73|0|0|0	false
+K	Interface_Interaction	aadl/aadl/packages/Isolette_Environment.aadl|75|0|81|0|0|0	false
+K	Air_Interaction	aadl/aadl/packages/Isolette_Environment.aadl|83|0|85|0|0|0	false
+K	Isolette_Environment	aadl/aadl/packages/Isolette_Environment.aadl|87|0|92|0|0|0	false
+K	Isolette_Environment.Normal_Operation	aadl/aadl/packages/Isolette_Environment.aadl|94|0|118|0|0|0	false
+/
+P	Monitor
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+K	Monitor_Temperature	aadl/aadl/packages/Monitor.aadl|18|0|34|0|0|0	false
+K	Monitor_Temperature.i	aadl/aadl/packages/Monitor.aadl|36|0|86|0|0|0	false
+K	Manage_Monitor_Interface	aadl/aadl/packages/Monitor.aadl|142|0|164|0|0|0	false
+K	Manage_Monitor_Interface.i	aadl/aadl/packages/Monitor.aadl|165|0|262|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Monitor.aadl|172|0|261|0|0|0
+K	Manage_Monitor_Mode	aadl/aadl/packages/Monitor.aadl|304|0|318|0|0|0	false
+K	Manage_Monitor_Mode.i	aadl/aadl/packages/Monitor.aadl|319|0|402|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Monitor.aadl|321|0|401|0|0|0
+K	Manage_Alarm	aadl/aadl/packages/Monitor.aadl|447|0|463|0|0|0	false
+K	Manage_Alarm.i	aadl/aadl/packages/Monitor.aadl|464|0|558|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Monitor.aadl|466|0|557|0|0|0
+K	Detect_Monitor_Failure	aadl/aadl/packages/Monitor.aadl|590|0|596|0|0|0	false
+K	Detect_Monitor_Failure.i	aadl/aadl/packages/Monitor.aadl|597|0|599|0|0|0	false
+/
+P	Operator_Interface
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+K	Operator_Interface	aadl/aadl/packages/Operator_Interface.aadl|21|0|43|0|0|0	false
+K	Operator_Interface.i	aadl/aadl/packages/Operator_Interface.aadl|44|0|59|0|0|0	false
+K	Operator_Interface_Thread	aadl/aadl/packages/Operator_Interface.aadl|94|0|154|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Operator_Interface.aadl|108|0|152|0|0|0
+K	Operator_Interface_Thread.i	aadl/aadl/packages/Operator_Interface.aadl|155|0|157|0|0|0	false
+/
+P	PROVERS_Modeling_Guidelines
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+/
+P	Regulate
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+K	Regulate_Temperature	aadl/aadl/packages/Regulate.aadl|19|0|36|0|0|0	false
+K	Regulate_Temperature.i	aadl/aadl/packages/Regulate.aadl|38|0|96|0|0|0	false
+K	Manage_Regulator_Interface	aadl/aadl/packages/Regulate.aadl|153|0|300|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Regulate.aadl|210|0|298|0|0|0
+K	Manage_Regulator_Interface.i	aadl/aadl/packages/Regulate.aadl|301|0|303|0|0|0	false
+K	Manage_Regulator_Mode	aadl/aadl/packages/Regulate.aadl|344|0|452|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Regulate.aadl|366|0|450|0|0|0
+K	Manage_Regulator_Mode.i	aadl/aadl/packages/Regulate.aadl|453|0|455|0|0|0	false
+K	Manage_Heat_Source	aadl/aadl/packages/Regulate.aadl|500|0|579|0|0|0	false
+G	GUMBO	aadl/aadl/packages/Regulate.aadl|516|0|578|0|0|0
+K	Manage_Heat_Source.i	aadl/aadl/packages/Regulate.aadl|580|0|582|0|0|0	false
+K	Detect_Regulator_Failure	aadl/aadl/packages/Regulate.aadl|615|0|622|0|0|0	false
+K	Detect_Regulator_Failure.i	aadl/aadl/packages/Regulate.aadl|623|0|625|0|0|0	false
+/
+P	Regulate_AC
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+/
+P	Resolute_Isolette
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+/
+P	Thermostat
+L	GUMBO	aadl/aadl/packages/GUMBO_Library.aadl|6|0|53|0|0|0
+K	Thermostat_Single_Sensor	aadl/aadl/packages/Thermostat.aadl|17|0|39|0|0|0	false
+K	Thermostat_Single_Sensor.i	aadl/aadl/packages/Thermostat.aadl|44|0|79|0|0|0	false
+/
+A	= GUMBO subclause equal	10
+A	= classifier: on its header's line (DA1), same end	59
+A	~ A2: a classifier the old scanner does not read	25
+A	~ DA2: the old scanner ended the GUMBO subclause at a later annex's **};	1
+# 298eec52fad883cf	read
+P	PFC
+K	Coordinate	PFC.aadl|4|0|6|0|0|0	false
+K	Coordinate.Impl	PFC.aadl|7|0|13|0|0|0	false
+K	Mission	PFC.aadl|14|0|23|0|0|0	false
+K	PFC_Sys	PFC.aadl|24|0|26|0|0|0	false
+K	PFC_Sys.Impl	PFC.aadl|27|0|40|0|0|0	false
+K	Producer	PFC.aadl|55|0|66|0|0|0	false
+K	Filter	PFC.aadl|67|0|78|0|0|0	false
+K	Consumer	PFC.aadl|79|0|89|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	2
+# 2be973d37fd9db45	read
+P	test_event_port_fan_out
+K	emitter	test_event_port_fan_out.aadl|4|0|15|0|0|0	false
+K	emitter.impl	test_event_port_fan_out.aadl|16|0|18|0|0|0	false
+K	consumer_queue_default	test_event_port_fan_out.aadl|19|0|29|0|0|0	false
+K	consumer_queue_default.impl	test_event_port_fan_out.aadl|30|0|32|0|0|0	false
+K	consumer_queue_2	test_event_port_fan_out.aadl|33|0|44|0|0|0	false
+K	consumer_queue_2.impl	test_event_port_fan_out.aadl|45|0|47|0|0|0	false
+K	consumer_queue_5	test_event_port_fan_out.aadl|48|0|59|0|0|0	false
+K	consumer_queue_5.impl	test_event_port_fan_out.aadl|60|0|62|0|0|0	false
+K	top	test_event_port_fan_out.aadl|86|0|88|0|0|0	false
+K	top.impl	test_event_port_fan_out.aadl|89|0|100|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	10
+A	~ A2: a classifier the old scanner does not read	4
+# 304d3cf085c75921	read
+P	Periodic
+K	Critical	periodic.aadl|5|0|7|0|0|0	false
+K	Critical.Impl	periodic.aadl|8|0|16|0|0|0	false
+K	Comp_A	periodic.aadl|34|0|43|0|0|0	false
+K	Comp_A.Impl	periodic.aadl|44|0|46|0|0|0	false
+K	Comp_B	periodic.aadl|47|0|56|0|0|0	false
+K	Comp_B.Impl	periodic.aadl|57|0|59|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# 3051c4b282e23df9	read
+P	Actuation
+K	CoincidenceLogic	aadl-seL4/packages/Actuation.aadl|21|0|57|0|0|0	false
+G	GUMBO	aadl-seL4/packages/Actuation.aadl|40|0|55|0|0|0
+K	CoincidenceLogic.i	aadl-seL4/packages/Actuation.aadl|58|0|60|0|0|0	false
+K	OrLogic	aadl-seL4/packages/Actuation.aadl|100|0|126|0|0|0	false
+G	GUMBO	aadl-seL4/packages/Actuation.aadl|119|0|124|0|0|0
+K	OrLogic.i	aadl-seL4/packages/Actuation.aadl|127|0|129|0|0|0	false
+K	Actuator	aadl-seL4/packages/Actuation.aadl|186|0|209|0|0|0	false
+G	GUMBO	aadl-seL4/packages/Actuation.aadl|202|0|207|0|0|0
+K	Actuator.i	aadl-seL4/packages/Actuation.aadl|210|0|212|0|0|0	false
+K	ActuationLogicUnit	aadl-seL4/packages/Actuation.aadl|259|0|302|0|0|0	false
+K	ActuationLogicUnit.i	aadl-seL4/packages/Actuation.aadl|303|0|352|0|0|0	false
+K	TempPressureActuatorUnit	aadl-seL4/packages/Actuation.aadl|375|0|393|0|0|0	false
+K	TempPressureActuatorUnit.i	aadl-seL4/packages/Actuation.aadl|394|0|416|0|0|0	false
+K	SaturationActuatorUnit	aadl-seL4/packages/Actuation.aadl|423|0|441|0|0|0	false
+K	SaturationActuatorUnit.i	aadl-seL4/packages/Actuation.aadl|442|0|464|0|0|0	false
+K	RTSActuation	aadl-seL4/packages/Actuation.aadl|480|0|567|0|0|0	false
+K	RTSActuation.i	aadl-seL4/packages/Actuation.aadl|568|0|665|0|0|0	false
+/
+P	Actuators
+K	ActuatorsMockThread	aadl-seL4/packages/Actuators.aadl|15|0|21|0|0|0	false
+K	ActuatorsMockThread.i	aadl-seL4/packages/Actuators.aadl|22|0|24|0|0|0	false
+/
+P	EventControl
+K	EventControlMockThread	aadl-seL4/packages/EventControl.aadl|15|0|35|0|0|0	false
+K	EventControlMockThread.i	aadl-seL4/packages/EventControl.aadl|36|0|38|0|0|0	false
+/
+P	Instrumentation
+K	InstrumentationMockThread	aadl-seL4/packages/Instrumentation.aadl|13|0|95|0|0|0	false
+K	InstrumentationMockThread.i	aadl-seL4/packages/Instrumentation.aadl|96|0|98|0|0|0	false
+/
+P	RTS
+K	RTS	aadl-seL4/packages/RTS.aadl|24|0|33|0|0|0	false
+K	RTS.i	aadl-seL4/packages/RTS.aadl|34|0|148|0|0|0	false
+/
+A	= GUMBO subclause equal	3
+A	= classifier: on its header's line (DA1), same end	22
+A	~ A2: a classifier the old scanner does not read	15
+# 3230a689ecf5b8ed	read
+P	test_event_port
+K	emitter	test_event_port.aadl|4|0|13|0|0|0	false
+K	emitter.impl	test_event_port.aadl|14|0|16|0|0|0	false
+K	consumer	test_event_port.aadl|17|0|27|0|0|0	false
+K	consumer.impl	test_event_port.aadl|28|0|30|0|0|0	false
+K	top	test_event_port.aadl|48|0|50|0|0|0	false
+K	top.impl	test_event_port.aadl|51|0|62|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# 3298c9fad38322b2	read
+P	wms
+K	SensorPacket	packages/wbs.aadl|8|0|10|0|0|0	false
+K	SensorPacket.impl	packages/wbs.aadl|11|0|17|0|0|0	false
+K	MonitorPacket	packages/wbs.aadl|18|0|20|0|0|0	false
+K	MonitorPacket.impl	packages/wbs.aadl|21|0|27|0|0|0	false
+K	wms	packages/wbs.aadl|40|0|42|0|0|0	false
+K	wms.impl	packages/wbs.aadl|43|0|72|0|0|0	false
+K	tire_monitor	packages/wbs.aadl|103|0|113|0|0|0	false
+K	tire_monitor.impl	packages/wbs.aadl|114|0|116|0|0|0	false
+K	sensor	packages/wbs.aadl|133|0|139|0|0|0	false
+K	sensor.impl	packages/wbs.aadl|140|0|142|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	10
+A	~ A2: a classifier the old scanner does not read	7
+# 32f0002947022b80	read
+P	test_data_port_periodic_fan_out
+K	source_t	test_data_port_periodic_fan_out.aadl|5|0|15|0|0|0	false
+K	source_t.impl	test_data_port_periodic_fan_out.aadl|16|0|18|0|0|0	false
+K	destination_t	test_data_port_periodic_fan_out.aadl|19|0|29|0|0|0	false
+K	destination_t.impl	test_data_port_periodic_fan_out.aadl|30|0|32|0|0|0	false
+K	top	test_data_port_periodic_fan_out.aadl|52|0|54|0|0|0	false
+K	top.impl	test_data_port_periodic_fan_out.aadl|55|0|66|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# 34ee0e5631179cc2	read
+P	test_event_data_port_periodic_domains
+K	emitter_t	sender_vm/test_data_port_periodic_domains.aadl|12|0|23|0|0|0	false
+K	emitter_t.impl	sender_vm/test_data_port_periodic_domains.aadl|24|0|26|0|0|0	false
+K	consumer_t	sender_vm/test_data_port_periodic_domains.aadl|43|0|54|0|0|0	false
+K	consumer_t.impl	sender_vm/test_data_port_periodic_domains.aadl|55|0|57|0|0|0	false
+K	top	sender_vm/test_data_port_periodic_domains.aadl|92|0|94|0|0|0	false
+K	top.impl	sender_vm/test_data_port_periodic_domains.aadl|95|0|111|0|0|0	false
+/
+A	~ ambiguous: a package declared in several files	1
+# 3568292b7805bebc	read
+P	microkit_sub_ms
+K	a_t	microkit_sub_ms.aadl|8|0|13|0|0|0	false
+K	a_t.i	microkit_sub_ms.aadl|14|0|20|0|0|0	false
+K	b_t	microkit_sub_ms.aadl|37|0|42|0|0|0	false
+K	b_t.i	microkit_sub_ms.aadl|43|0|49|0|0|0	false
+K	top	microkit_sub_ms.aadl|76|0|78|0|0|0	false
+K	top.i	microkit_sub_ms.aadl|79|0|90|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# 3f5f1dadd7b2c8a3	read
+P	test_event_data_port_fan_out
+K	emitter	test_event_data_port_fan_out.aadl|5|0|15|0|0|0	false
+K	emitter.impl	test_event_data_port_fan_out.aadl|16|0|18|0|0|0	false
+K	consumer_queue_default	test_event_data_port_fan_out.aadl|19|0|29|0|0|0	false
+K	consumer_queue_default.impl	test_event_data_port_fan_out.aadl|30|0|32|0|0|0	false
+K	consumer_queue_2	test_event_data_port_fan_out.aadl|33|0|44|0|0|0	false
+K	consumer_queue_2.impl	test_event_data_port_fan_out.aadl|45|0|47|0|0|0	false
+K	consumer_queue_5	test_event_data_port_fan_out.aadl|48|0|59|0|0|0	false
+K	consumer_queue_5.impl	test_event_data_port_fan_out.aadl|60|0|62|0|0|0	false
+K	top	test_event_data_port_fan_out.aadl|86|0|88|0|0|0	false
+K	top.impl	test_event_data_port_fan_out.aadl|89|0|100|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	10
+A	~ A2: a classifier the old scanner does not read	4
+# 43000f4ccfe62613	read
+P	test_data_port_periodic_domains
+K	producer_thread	case-transition-models/basic/test_data_port_periodic_domains/aadl/test_data_port_periodic_domains.aadl|17|0|28|0|0|0	false
+K	producer_thread.i	case-transition-models/basic/test_data_port_periodic_domains/aadl/test_data_port_periodic_domains.aadl|29|0|31|0|0|0	false
+K	consumer_thread	case-transition-models/basic/test_data_port_periodic_domains/aadl/test_data_port_periodic_domains.aadl|52|0|63|0|0|0	false
+K	consumer_thread.i	case-transition-models/basic/test_data_port_periodic_domains/aadl/test_data_port_periodic_domains.aadl|64|0|66|0|0|0	false
+K	top	case-transition-models/basic/test_data_port_periodic_domains/aadl/test_data_port_periodic_domains.aadl|95|0|97|0|0|0	false
+K	top.impl	case-transition-models/basic/test_data_port_periodic_domains/aadl/test_data_port_periodic_domains.aadl|98|0|112|0|0|0	false
+/
+P	test_data_port_periodic_three_domains
+K	T1	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|14|0|22|0|0|0	false
+K	T1.i	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|23|0|25|0|0|0	false
+K	T2	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|47|0|56|0|0|0	false
+K	T2.i	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|57|0|59|0|0|0	false
+K	T3	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|84|0|92|0|0|0	false
+K	T3.i	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|93|0|95|0|0|0	false
+K	top	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|125|0|127|0|0|0	false
+K	top.impl	domain-scheduling-models/three_domain_simple/aadl/test_data_port_periodic_three_domains.aadl|128|0|144|0|0|0	false
+/
+P	test_event_data_port_periodic_domains
+K	producer_t	case-transition-models/vm/test_event_data_port_periodic_domains_VM/receiver_vm/aadl/test_event_data_port_periodic_domains.aadl|12|0|23|0|0|0	false
+K	producer_t.i	case-transition-models/vm/test_event_data_port_periodic_domains_VM/receiver_vm/aadl/test_event_data_port_periodic_domains.aadl|24|0|26|0|0|0	false
+K	consumer_t	case-transition-models/vm/test_event_data_port_periodic_domains_VM/receiver_vm/aadl/test_event_data_port_periodic_domains.aadl|43|0|54|0|0|0	false
+K	consumer_t.i	case-transition-models/vm/test_event_data_port_periodic_domains_VM/receiver_vm/aadl/test_event_data_port_periodic_domains.aadl|55|0|57|0|0|0	false
+K	top	case-transition-models/vm/test_event_data_port_periodic_domains_VM/receiver_vm/aadl/test_event_data_port_periodic_domains.aadl|91|0|93|0|0|0	false
+K	top.impl	case-transition-models/vm/test_event_data_port_periodic_domains_VM/receiver_vm/aadl/test_event_data_port_periodic_domains.aadl|94|0|112|0|0|0	false
+/
+P	test_event_port_periodic_domains
+K	producer_t	case-transition-models/basic/test_event_port_periodic_domains/aadl/test_event_port_periodic_domains.aadl|11|0|22|0|0|0	false
+K	producer_t.i	case-transition-models/basic/test_event_port_periodic_domains/aadl/test_event_port_periodic_domains.aadl|23|0|25|0|0|0	false
+K	consumer_t	case-transition-models/basic/test_event_port_periodic_domains/aadl/test_event_port_periodic_domains.aadl|41|0|52|0|0|0	false
+K	consumer_t.i	case-transition-models/basic/test_event_port_periodic_domains/aadl/test_event_port_periodic_domains.aadl|53|0|55|0|0|0	false
+K	top	case-transition-models/basic/test_event_port_periodic_domains/aadl/test_event_port_periodic_domains.aadl|82|0|84|0|0|0	false
+K	top.impl	case-transition-models/basic/test_event_port_periodic_domains/aadl/test_event_port_periodic_domains.aadl|85|0|99|0|0|0	false
+/
+P	Aadl_Datatypes
+K	MyEnum	microkit/aadl_datatypes/aadl/Aadl_Datatypes.aadl|53|0|58|0|0|0	false
+K	MyStruct	microkit/aadl_datatypes/aadl/Aadl_Datatypes.aadl|68|0|72|0|0|0	false
+K	MyStruct.i	microkit/aadl_datatypes/aadl/Aadl_Datatypes.aadl|74|0|87|0|0|0	false
+K	MyStruct2	microkit/aadl_datatypes/aadl/Aadl_Datatypes.aadl|88|0|92|0|0|0	false
+K	MyStruct2.i	microkit/aadl_datatypes/aadl/Aadl_Datatypes.aadl|92|0|97|0|0|0	false
+K	MyArrayUnbounded	microkit/aadl_datatypes/aadl/Aadl_Datatypes.aadl|106|0|111|0|0|0	false
+K	MyArrayOneDim	microkit/aadl_datatypes/aadl/Aadl_Datatypes.aadl|112|0|123|0|0|0	false
+/
+P	Aadl_Datatypes_System
+K	Sys	microkit/aadl_datatypes/aadl/Aadl_Datatypes_System.aadl|40|0|42|0|0|0	false
+K	Sys.i	microkit/aadl_datatypes/aadl/Aadl_Datatypes_System.aadl|43|0|90|0|0|0	false
+K	ProducerThr	microkit/aadl_datatypes/aadl/Aadl_Datatypes_System.aadl|279|0|319|0|0|0	false
+K	ProducerThr.i	microkit/aadl_datatypes/aadl/Aadl_Datatypes_System.aadl|320|0|322|0|0|0	false
+K	ConsumerThr	microkit/aadl_datatypes/aadl/Aadl_Datatypes_System.aadl|323|0|364|0|0|0	false
+K	ConsumerThr.i	microkit/aadl_datatypes/aadl/Aadl_Datatypes_System.aadl|365|0|367|0|0|0	false
+/
+P	data_1_prod_2_cons_array
+K	struct	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|13|0|15|0|0|0	false
+K	struct.i	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|16|0|21|0|0|0	false
+K	ArrayOfStruct	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|22|0|30|0|0|0	false
+K	producer_t	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|33|0|37|0|0|0	false
+K	producer_t.p	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|38|0|44|0|0|0	false
+K	consumer_t	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|62|0|68|0|0|0	false
+K	consumer_t.p	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|77|0|82|0|0|0	false
+K	consumer_t.s	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|95|0|99|0|0|0	false
+K	top	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|122|0|124|0|0|0	false
+K	top.impl	microkit/aadl_port_types/data/array/aadl/data_1_prod_2_cons_array.aadl|125|0|140|0|0|0	false
+/
+P	data_1_prod_2_cons_base_type
+K	producer_t	microkit/aadl_port_types/data/base_type/aadl/data_1_prod_2_cons_base_type.aadl|12|0|16|0|0|0	false
+K	producer_t.p	microkit/aadl_port_types/data/base_type/aadl/data_1_prod_2_cons_base_type.aadl|17|0|23|0|0|0	false
+K	consumer_t	microkit/aadl_port_types/data/base_type/aadl/data_1_prod_2_cons_base_type.aadl|41|0|47|0|0|0	false
+K	consumer_t.p	microkit/aadl_port_types/data/base_type/aadl/data_1_prod_2_cons_base_type.aadl|56|0|61|0|0|0	false
+K	consumer_t.s	microkit/aadl_port_types/data/base_type/aadl/data_1_prod_2_cons_base_type.aadl|74|0|78|0|0|0	false
+K	top	microkit/aadl_port_types/data/base_type/aadl/data_1_prod_2_cons_base_type.aadl|101|0|103|0|0|0	false
+K	top.impl	microkit/aadl_port_types/data/base_type/aadl/data_1_prod_2_cons_base_type.aadl|104|0|119|0|0|0	false
+/
+P	data_1_prod_2_cons_struct
+K	ArrayOfInts	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|13|0|21|0|0|0	false
+K	struct	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|22|0|24|0|0|0	false
+K	struct.i	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|25|0|30|0|0|0	false
+K	producer_t	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|33|0|37|0|0|0	false
+K	producer_t.p	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|38|0|44|0|0|0	false
+K	consumer_t	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|62|0|68|0|0|0	false
+K	consumer_t.p	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|77|0|82|0|0|0	false
+K	consumer_t.s	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|95|0|99|0|0|0	false
+K	top	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|122|0|124|0|0|0	false
+K	top.impl	microkit/aadl_port_types/data/struct/aadl/data_1_prod_2_cons_struct.aadl|125|0|140|0|0|0	false
+/
+P	event_2_prod_2_cons
+K	producer_t	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|17|0|21|0|0|0	false
+K	producer_t.p1	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|24|0|30|0|0|0	false
+K	producer_t.p2	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|43|0|49|0|0|0	false
+K	consumer_t	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|62|0|69|0|0|0	false
+K	consumer_t.p	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|78|0|83|0|0|0	false
+K	consumer_t.s	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|97|0|101|0|0|0	false
+K	top	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|125|0|127|0|0|0	false
+K	top.impl	microkit/aadl_port_types/event/aadl/event_2_prod_2_cons.aadl|128|0|147|0|0|0	false
+/
+P	event_data_2_prod_2_cons_array
+K	struct	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|13|0|15|0|0|0	false
+K	struct.i	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|16|0|21|0|0|0	false
+K	ArrayOfStruct	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|22|0|30|0|0|0	false
+K	producer_t	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|38|0|42|0|0|0	false
+K	producer_t.p1	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|45|0|51|0|0|0	false
+K	producer_t.p2	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|64|0|70|0|0|0	false
+K	consumer_t	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|83|0|90|0|0|0	false
+K	consumer_t.p	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|99|0|104|0|0|0	false
+K	consumer_t.s	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|118|0|122|0|0|0	false
+K	top	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|146|0|148|0|0|0	false
+K	top.impl	microkit/aadl_port_types/event_data/array/aadl/event_data_2_prod_2_cons_array.aadl|149|0|168|0|0|0	false
+/
+P	event_data_2_prod_2_cons_base_type
+K	producer_t	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|17|0|21|0|0|0	false
+K	producer_t.p1	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|24|0|30|0|0|0	false
+K	producer_t.p2	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|43|0|49|0|0|0	false
+K	consumer_t	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|62|0|69|0|0|0	false
+K	consumer_t.p	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|78|0|83|0|0|0	false
+K	consumer_t.s	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|97|0|101|0|0|0	false
+K	top	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|125|0|127|0|0|0	false
+K	top.impl	microkit/aadl_port_types/event_data/base_type/aadl/event_data_2_prod_2_cons_base_type.aadl|128|0|147|0|0|0	false
+/
+P	event_data_2_prod_2_cons_struct
+K	ArrayOfInts	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|13|0|21|0|0|0	false
+K	struct	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|22|0|24|0|0|0	false
+K	struct.i	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|25|0|30|0|0|0	false
+K	producer_t	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|38|0|42|0|0|0	false
+K	producer_t.p1	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|45|0|51|0|0|0	false
+K	producer_t.p2	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|64|0|70|0|0|0	false
+K	consumer_t	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|83|0|90|0|0|0	false
+K	consumer_t.p	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|99|0|104|0|0|0	false
+K	consumer_t.s	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|118|0|122|0|0|0	false
+K	top	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|146|0|148|0|0|0	false
+K	top.impl	microkit/aadl_port_types/event_data/struct/aadl/event_data_2_prod_2_cons_struct.aadl|149|0|168|0|0|0	false
+/
+P	GL
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl/GL.aadl|5|0|8|0|0|0
+/
+P	Gumbo_Structs_Arrays
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl/GL.aadl|5|0|8|0|0|0
+K	MyEnum	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|33|0|38|0|0|0	false
+K	MyStructArray	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|39|0|43|0|0|0	false
+K	MyStructArray.i	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|44|0|51|0|0|0	false
+K	MyStruct2	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|52|0|56|0|0|0	false
+K	MyStruct2.i	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|57|0|61|0|0|0	false
+K	MyArrayStruct	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|62|0|70|0|0|0	false
+K	MyArrayInt32	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|71|0|79|0|0|0	false
+K	Sys	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|87|0|89|0|0|0	false
+K	Sys.i	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|90|0|104|0|0|0	false
+K	ProducerThr	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|158|0|166|0|0|0	false
+K	ProducerThr.i	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|167|0|169|0|0|0	false
+K	ConsumerThr	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|170|0|325|0|0|0	false
+G	GUMBO	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|180|0|324|0|0|0
+K	ConsumerThr.i	microkit/gumbo-verus/structs_arrays/aadl/Gumbo_Structs_Arrays.aadl|326|0|328|0|0|0	false
+/
+P	GumboLib
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+/
+P	Gubmo_Structs_Arrays
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	MyEnum	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|14|0|19|0|0|0	false
+K	MyArrayInt32	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|20|0|28|0|0|0	false
+K	MyStruct2	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|29|0|33|0|0|0	false
+K	MyStruct2.i	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|34|0|38|0|0|0	false
+K	MyArrayStruct	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|39|0|47|0|0|0	false
+K	MyStructArray	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|48|0|52|0|0|0	false
+K	MyStructArray.i	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|53|0|60|0|0|0	false
+K	Sys	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|65|0|67|0|0|0	false
+K	Sys.i	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|68|0|83|0|0|0	false
+K	ProducerThr	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|152|0|182|0|0|0	false
+G	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|165|0|181|0|0|0
+K	ProducerThr.i	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|183|0|185|0|0|0	false
+K	ConsumerThr	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|186|0|528|0|0|0	false
+G	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|199|0|527|0|0|0
+K	ConsumerThr.i	microkit/gumbo-verus/structs_arrays/aadl_sysml/Gumbo_Structs_Arrays.aadl|529|0|531|0|0|0	false
+/
+P	event_data_array_port_queues
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	struct	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|7|0|9|0|0|0	false
+K	struct.i	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|10|0|15|0|0|0	false
+K	ArrayOfStruct	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|16|0|24|0|0|0	false
+K	producer	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|27|0|35|0|0|0	false
+K	producer.p	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|36|0|38|0|0|0	false
+K	consumer_queue_1	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|63|0|70|0|0|0	false
+K	consumer_queue_1.s	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|71|0|73|0|0|0	false
+K	consumer_queue_2	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|85|0|94|0|0|0	false
+K	consumer_queue_2.s	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|95|0|97|0|0|0	false
+K	consumer_queue_5	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|109|0|118|0|0|0	false
+K	consumer_queue_5.s	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|119|0|121|0|0|0	false
+K	top	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|145|0|147|0|0|0	false
+K	top.impl	microkit/port_queues/event_data_array/aadl/event_data_array_port_queues.aadl|148|0|163|0|0|0	false
+/
+P	event_data_base_types_port_queues
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	producer	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|6|0|14|0|0|0	false
+K	producer.p	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|15|0|17|0|0|0	false
+K	consumer_queue_1	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|42|0|49|0|0|0	false
+K	consumer_queue_1.s	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|50|0|52|0|0|0	false
+K	consumer_queue_2	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|64|0|73|0|0|0	false
+K	consumer_queue_2.s	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|74|0|76|0|0|0	false
+K	consumer_queue_5	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|88|0|97|0|0|0	false
+K	consumer_queue_5.s	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|98|0|100|0|0|0	false
+K	top	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|124|0|126|0|0|0	false
+K	top.impl	microkit/port_queues/event_data_base_types/aadl/event_data_base_types_port_queues.aadl|127|0|142|0|0|0	false
+/
+P	event_data_struct_port_queues
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	ArrayOfInts	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|7|0|15|0|0|0	false
+K	struct	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|16|0|18|0|0|0	false
+K	struct.i	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|19|0|24|0|0|0	false
+K	producer	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|27|0|35|0|0|0	false
+K	producer.p	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|36|0|38|0|0|0	false
+K	consumer_queue_1	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|63|0|70|0|0|0	false
+K	consumer_queue_1.s	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|71|0|73|0|0|0	false
+K	consumer_queue_2	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|85|0|94|0|0|0	false
+K	consumer_queue_2.s	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|95|0|97|0|0|0	false
+K	consumer_queue_5	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|109|0|118|0|0|0	false
+K	consumer_queue_5.s	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|119|0|121|0|0|0	false
+K	top	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|145|0|147|0|0|0	false
+K	top.impl	microkit/port_queues/event_data_struct/aadl/event_data_struct_port_queues.aadl|148|0|163|0|0|0	false
+/
+P	Component_Monitor_C
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	Sys	microkit/r2u2_monitor/r2u2_component_monitor/aadl/c/Component_Monitor_C.aadl|7|0|9|0|0|0	false
+K	Sys.i	microkit/r2u2_monitor/r2u2_component_monitor/aadl/c/Component_Monitor_C.aadl|10|0|21|0|0|0	false
+K	ProducerThr	microkit/r2u2_monitor/r2u2_component_monitor/aadl/c/Component_Monitor_C.aadl|45|0|50|0|0|0	false
+K	ProducerThr.i	microkit/r2u2_monitor/r2u2_component_monitor/aadl/c/Component_Monitor_C.aadl|51|0|57|0|0|0	false
+K	ConsumerThr	microkit/r2u2_monitor/r2u2_component_monitor/aadl/c/Component_Monitor_C.aadl|75|0|90|0|0|0	false
+G	GUMBO	microkit/r2u2_monitor/r2u2_component_monitor/aadl/c/Component_Monitor_C.aadl|83|0|89|0|0|0
+K	ConsumerThr.i	microkit/r2u2_monitor/r2u2_component_monitor/aadl/c/Component_Monitor_C.aadl|91|0|97|0|0|0	false
+/
+P	Component_Monitor
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	Sys	microkit/r2u2_monitor/r2u2_component_monitor/aadl/rust/Component_Monitor.aadl|7|0|9|0|0|0	false
+K	Sys.i	microkit/r2u2_monitor/r2u2_component_monitor/aadl/rust/Component_Monitor.aadl|10|0|21|0|0|0	false
+K	ProducerThr	microkit/r2u2_monitor/r2u2_component_monitor/aadl/rust/Component_Monitor.aadl|45|0|50|0|0|0	false
+K	ProducerThr.i	microkit/r2u2_monitor/r2u2_component_monitor/aadl/rust/Component_Monitor.aadl|51|0|57|0|0|0	false
+K	ConsumerThr	microkit/r2u2_monitor/r2u2_component_monitor/aadl/rust/Component_Monitor.aadl|75|0|90|0|0|0	false
+G	GUMBO	microkit/r2u2_monitor/r2u2_component_monitor/aadl/rust/Component_Monitor.aadl|83|0|89|0|0|0
+K	ConsumerThr.i	microkit/r2u2_monitor/r2u2_component_monitor/aadl/rust/Component_Monitor.aadl|91|0|97|0|0|0	false
+/
+P	Exhaustive_Monitor_C
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	OperatingState	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|12|0|17|0|0|0	false
+K	Samples	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|18|0|26|0|0|0	false
+K	Telemetry	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|27|0|31|0|0|0	false
+K	Telemetry.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|32|0|39|0|0|0	false
+K	TelemetryHistory	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|40|0|48|0|0|0	false
+K	NestedTelemetry	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|49|0|53|0|0|0	false
+K	NestedTelemetry.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|54|0|59|0|0|0	false
+K	Sys	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|60|0|62|0|0|0	false
+K	Sys.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|63|0|91|0|0|0	false
+K	ProducerThr	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|138|0|154|0|0|0	false
+K	ProducerThr.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|155|0|161|0|0|0	false
+K	MonitorThr	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|215|0|457|0|0|0	false
+G	GUMBO	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|237|0|456|0|0|0
+K	MonitorThr.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|458|0|465|0|0|0	false
+K	ConsumerThr	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|487|0|494|0|0|0	false
+K	ConsumerThr.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/c/Exhaustive_Monitor_C.aadl|495|0|501|0|0|0	false
+/
+P	Exhaustive_Monitor
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	OperatingState	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|12|0|17|0|0|0	false
+K	Samples	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|18|0|26|0|0|0	false
+K	Telemetry	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|27|0|31|0|0|0	false
+K	Telemetry.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|32|0|39|0|0|0	false
+K	TelemetryHistory	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|40|0|48|0|0|0	false
+K	NestedTelemetry	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|49|0|53|0|0|0	false
+K	NestedTelemetry.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|54|0|59|0|0|0	false
+K	Sys	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|60|0|62|0|0|0	false
+K	Sys.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|63|0|91|0|0|0	false
+K	ProducerThr	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|138|0|154|0|0|0	false
+K	ProducerThr.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|155|0|161|0|0|0	false
+K	MonitorThr	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|215|0|457|0|0|0	false
+G	GUMBO	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|237|0|456|0|0|0
+K	MonitorThr.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|458|0|465|0|0|0	false
+K	ConsumerThr	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|487|0|494|0|0|0	false
+K	ConsumerThr.i	microkit/r2u2_monitor/r2u2_exhaustive_monitor/aadl/rust/Exhaustive_Monitor.aadl|495|0|501|0|0|0	false
+/
+P	System_Monitor_C
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	Sys	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|7|0|9|0|0|0	false
+K	Sys.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|10|0|24|0|0|0	false
+K	ProducerThr	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|46|0|50|0|0|0	false
+K	ProducerThr.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|51|0|57|0|0|0	false
+K	ConsumerThr	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|77|0|83|0|0|0	false
+K	ConsumerThr.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|84|0|90|0|0|0	false
+K	MonitorThr	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|112|0|133|0|0|0	false
+G	GUMBO	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|119|0|132|0|0|0
+K	MonitorThr.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/c/System_Monitor_C.aadl|134|0|140|0|0|0	false
+/
+P	System_Monitor
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	Sys	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|7|0|9|0|0|0	false
+K	Sys.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|10|0|24|0|0|0	false
+K	ProducerThr	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|46|0|50|0|0|0	false
+K	ProducerThr.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|51|0|57|0|0|0	false
+K	ConsumerThr	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|77|0|83|0|0|0	false
+K	ConsumerThr.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|84|0|90|0|0|0	false
+K	MonitorThr	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|112|0|133|0|0|0	false
+G	GUMBO	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|119|0|132|0|0|0
+K	MonitorThr.i	microkit/r2u2_monitor/r2u2_system_monitor/aadl/rust/System_Monitor.aadl|134|0|140|0|0|0	false
+/
+P	SysAssertMulti
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	Top	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|25|0|27|0|0|0	false
+K	Top.i	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|28|0|98|0|0|0	false
+G	GUMBO	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|40|0|97|0|0|0
+K	ProducerThr	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|143|0|163|0|0|0	false
+G	GUMBO	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|151|0|162|0|0|0
+K	ProducerThr.i	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|164|0|166|0|0|0	false
+K	ConsumerThr	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|167|0|174|0|0|0	false
+K	ConsumerThr.i	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|175|0|189|0|0|0	false
+G	GUMBO	microkit/system-verification/multi-composition/aadl/SysAssertMulti.aadl|177|0|188|0|0|0
+/
+P	vmR_data
+L	GUMBO	microkit/gumbo-verus/structs_arrays/aadl_sysml/GumboLib.aadl|7|0|18|0|0|0
+K	producer_t	microkit/vms/data/receiver/aadl/vmR_data.aadl|12|0|16|0|0|0	false
+K	producer_t.p	microkit/vms/data/receiver/aadl/vmR_data.aadl|17|0|23|0|0|0	false
+K	consumer_t	microkit/vms/data/receiver/aadl/vmR_data.aadl|41|0|47|0|0|0	false
+K	consumer_t.p	microkit/vms/data/receiver/aadl/vmR_data.aadl|56|0|61|0|0|0	false
+K	top	microkit/vms/data/receiver/aadl/vmR_data.aadl|90|0|92|0|0|0	false
+K	top.impl	microkit/vms/data/receiver/aadl/vmR_data.aadl|93|0|108|0|0|0	false
+/
+A	= GUMBO subclause equal	12
+A	= classifier: on its header's line (DA1), same end	222
+A	~ A2: a classifier the old scanner does not read	154
+A	~ ambiguous: a package declared in several files	2
+# 4a9d63907776ec90	read
+P	big_clock
+K	a_t	big_clock.aadl|7|0|12|0|0|0	false
+K	a_t.i	big_clock.aadl|13|0|19|0|0|0	false
+K	b_t	big_clock.aadl|36|0|41|0|0|0	false
+K	b_t.i	big_clock.aadl|42|0|48|0|0|0	false
+K	top	big_clock.aadl|75|0|77|0|0|0	false
+K	top.i	big_clock.aadl|78|0|89|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# 4bf6270c497b4c53	read
+P	microkit_frame_inexact
+K	a_t	microkit_frame_inexact.aadl|8|0|13|0|0|0	false
+K	a_t.i	microkit_frame_inexact.aadl|14|0|20|0|0|0	false
+K	top	microkit_frame_inexact.aadl|47|0|49|0|0|0	false
+K	top.i	microkit_frame_inexact.aadl|50|0|57|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# 50fb01178c01faa8	read
+P	Initialize_Entrypoint
+K	Temperature	Initialize_Entrypoint.aadl|5|0|12|0|0|0	false
+K	Temperature.i	Initialize_Entrypoint.aadl|13|0|29|0|0|0	false
+G	GUMBO	Initialize_Entrypoint.aadl|20|0|28|0|0|0
+K	SetPoint	Initialize_Entrypoint.aadl|31|0|38|0|0|0	false
+K	SetPoint.i	Initialize_Entrypoint.aadl|39|0|51|0|0|0	false
+G	GUMBO	Initialize_Entrypoint.aadl|44|0|50|0|0|0
+K	s	Initialize_Entrypoint.aadl|52|0|55|0|0|0	false
+K	s.impl	Initialize_Entrypoint.aadl|56|0|60|0|0|0	false
+K	TempControl	Initialize_Entrypoint.aadl|72|0|121|0|0|0	false
+K	tempSensor	Initialize_Entrypoint.aadl|122|0|138|0|0|0	false
+/
+A	= GUMBO subclause equal	2
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	2
+A	~ DA2: a GUMBO subclause named in another case	2
+# 51e7677551cd44e4	read
+P	P
+K	t	p.aadl|3|0|9|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	1
+A	~ DA2: a GUMBO subclause named in another case	1
+# 553d009032cecd44	rejected
+E	AssertionError: assertion failed
+# 5cd297f73c0b5c2f	read
+P	cet_below_half_tick
+K	a_t	cet_below_half_tick.aadl|7|0|12|0|0|0	false
+K	a_t.i	cet_below_half_tick.aadl|13|0|19|0|0|0	false
+K	top	cet_below_half_tick.aadl|46|0|48|0|0|0	false
+K	top.i	cet_below_half_tick.aadl|49|0|56|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# 5ef725b97536688d	read
+P	test_event_port_periodic_domains
+K	emitter_t	test_event_port_periodic_domains.aadl|11|0|22|0|0|0	false
+K	emitter_t.impl	test_event_port_periodic_domains.aadl|23|0|25|0|0|0	false
+K	consumer_t	test_event_port_periodic_domains.aadl|40|0|53|0|0|0	false
+K	consumer_t.impl	test_event_port_periodic_domains.aadl|54|0|56|0|0|0	false
+K	top	test_event_port_periodic_domains.aadl|82|0|84|0|0|0	false
+K	top.impl	test_event_port_periodic_domains.aadl|85|0|100|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# 6263c362a37f062a	read
+P	CASE_AttestationGate
+K	CASE_AttestationGate_thr	CASE_AttesationGate.aadl|12|0|38|0|0|0	false
+K	CASE_AttestationGate_thr.Impl	CASE_AttesationGate.aadl|39|0|43|0|0|0	false
+/
+P	CMASI
+K	LMCPObject	CMASI.aadl|13|0|17|0|0|0	false
+K	LMCPObject.i	CMASI.aadl|18|0|25|0|0|0	false
+K	Address	CMASI.aadl|26|0|28|0|0|0	false
+K	Address.i	CMASI.aadl|29|0|33|0|0|0	false
+K	AddressArray	CMASI.aadl|34|0|36|0|0|0	false
+K	AddressArray.i	CMASI.aadl|37|0|43|0|0|0	false
+K	AddressAttributedMessage	CMASI.aadl|44|0|46|0|0|0	false
+K	AddressAttributedMessage.i	CMASI.aadl|47|0|54|0|0|0	false
+K	AltitudeType	CMASI.aadl|55|0|64|0|0|0	false
+K	AltitudeType.i	CMASI.aadl|65|0|67|0|0|0	false
+K	AbstractGeometry	CMASI.aadl|69|0|71|0|0|0	false
+K	AbstractGeometry.i	CMASI.aadl|72|0|74|0|0|0	false
+K	Location3DArray	CMASI.aadl|75|0|81|0|0|0	false
+K	Polygon	CMASI.aadl|82|0|84|0|0|0	false
+K	Polygon.i	CMASI.aadl|85|0|91|0|0|0	false
+K	KeyValuePair	CMASI.aadl|93|0|95|0|0|0	false
+K	KeyValuePair.i	CMASI.aadl|96|0|103|0|0|0	false
+K	Location3D	CMASI.aadl|106|0|108|0|0|0	false
+K	Location3D.i	CMASI.aadl|109|0|116|0|0|0	false
+K	PayloadConfiguration	CMASI.aadl|118|0|120|0|0|0	false
+K	PayloadConfiguration.i	CMASI.aadl|121|0|131|0|0|0	false
+K	GimbalConfiguration	CMASI.aadl|132|0|134|0|0|0	false
+K	GimbalConfiguration.i	CMASI.aadl|136|0|153|0|0|0	false
+K	KeyValuePairArray	CMASI.aadl|154|0|160|0|0|0	false
+K	KeyValuePairArray.i	CMASI.aadl|161|0|163|0|0|0	false
+K	PayloadState	CMASI.aadl|165|0|167|0|0|0	false
+K	PayloadState.i	CMASI.aadl|168|0|175|0|0|0	false
+K	AutomationRequest	CMASI.aadl|187|0|189|0|0|0	false
+K	Int64Array	CMASI.aadl|190|0|196|0|0|0	false
+K	Int64Array.i	CMASI.aadl|197|0|199|0|0|0	false
+K	AutomationRequest.i	CMASI.aadl|200|0|233|0|0|0	false
+K	MissionCommandArray	CMASI.aadl|240|0|246|0|0|0	false
+K	VehicleActionCommandArray	CMASI.aadl|247|0|253|0|0|0	false
+K	AutomationResponse	CMASI.aadl|254|0|256|0|0|0	false
+K	AutomationResponse.i	CMASI.aadl|257|0|269|0|0|0	false
+K	FlightProfile	CMASI.aadl|274|0|276|0|0|0	false
+K	FlightProfile.i	CMASI.aadl|277|0|294|0|0|0	false
+K	AirVehicleConfiguration	CMASI.aadl|296|0|298|0|0|0	false
+K	AirVehicleConfiguration.i	CMASI.aadl|299|0|331|0|0|0	false
+K	AirVehicleState	CMASI.aadl|347|0|349|0|0|0	false
+K	AirVehicleState.i	CMASI.aadl|350|0|364|0|0|0	false
+K	PayloadStateArray	CMASI.aadl|365|0|371|0|0|0	false
+K	EntityState	CMASI.aadl|373|0|375|0|0|0	false
+K	EntityState.i	CMASI.aadl|376|0|445|0|0|0	false
+K	EntityConfiguration	CMASI.aadl|449|0|451|0|0|0	false
+K	EntityConfiguration.i	CMASI.aadl|452|0|485|0|0|0	false
+K	AbstractZone	CMASI.aadl|487|0|489|0|0|0	false
+K	AbstractZone.i	CMASI.aadl|490|0|522|0|0|0	false
+K	FollowPathCommand	CMASI.aadl|525|0|527|0|0|0	false
+K	FollowPathCommand.i	CMASI.aadl|528|0|547|0|0|0	false
+K	PathWaypoint	CMASI.aadl|549|0|551|0|0|0	false
+K	PathWaypoint.i	CMASI.aadl|552|0|558|0|0|0	false
+K	KeepInZone	CMASI.aadl|561|0|563|0|0|0	false
+K	KeepInZone.i	CMASI.aadl|564|0|566|0|0|0	false
+K	KeepOutZone	CMASI.aadl|570|0|572|0|0|0	false
+K	KeepOutZone.i	CMASI.aadl|573|0|581|0|0|0	false
+K	OperatingRegion	CMASI.aadl|583|0|585|0|0|0	false
+K	OperatingRegion.i	CMASI.aadl|586|0|599|0|0|0	false
+K	RemoveTasks	CMASI.aadl|605|0|607|0|0|0	false
+K	RemoveTasks.i	CMASI.aadl|608|0|612|0|0|0	false
+K	ServiceStatus	CMASI.aadl|618|0|620|0|0|0	false
+K	ServiceStatus.i	CMASI.aadl|621|0|631|0|0|0	false
+K	Task	CMASI.aadl|636|0|638|0|0|0	false
+K	Task.i	CMASI.aadl|639|0|664|0|0|0	false
+K	SearchTask	CMASI.aadl|666|0|668|0|0|0	false
+K	SearchTask.i	CMASI.aadl|669|0|678|0|0|0	false
+K	Wedge	CMASI.aadl|684|0|686|0|0|0	false
+K	Wedge.i	CMASI.aadl|687|0|700|0|0|0	false
+K	LineSearchTask	CMASI.aadl|708|0|710|0|0|0	false
+K	PointListArray	CMASI.aadl|711|0|717|0|0|0	false
+K	WedgeArray	CMASI.aadl|718|0|724|0|0|0	false
+K	LineSearchTask.i	CMASI.aadl|725|0|739|0|0|0	false
+K	VehicleAction	CMASI.aadl|746|0|748|0|0|0	false
+K	VehicleAction.i	CMASI.aadl|749|0|757|0|0|0	false
+K	PayloadAction	CMASI.aadl|759|0|761|0|0|0	false
+K	PayloadAction.i	CMASI.aadl|762|0|766|0|0|0	false
+K	GimbalStareAction	CMASI.aadl|769|0|771|0|0|0	false
+K	GimbalStareAction.i	CMASI.aadl|772|0|777|0|0|0	false
+K	VehicleActionArray	CMASI.aadl|782|0|788|0|0|0	false
+K	VehicleActionCommand	CMASI.aadl|789|0|791|0|0|0	false
+K	VehicleActionCommand.i	CMASI.aadl|792|0|804|0|0|0	false
+K	Waypoint	CMASI.aadl|805|0|807|0|0|0	false
+K	Waypoint.i	CMASI.aadl|809|0|843|0|0|0	false
+K	WaypointArray	CMASI.aadl|858|0|864|0|0|0	false
+K	MissionCommand	CMASI.aadl|865|0|867|0|0|0	false
+K	MissionCommand.i	CMASI.aadl|868|0|882|0|0|0	false
+K	NavigationMode	CMASI.aadl|883|0|894|0|0|0	false
+K	NavigationMode.i	CMASI.aadl|895|0|897|0|0|0	false
+K	SpeedType	CMASI.aadl|898|0|905|0|0|0	false
+K	SpeedType.i	CMASI.aadl|906|0|908|0|0|0	false
+K	TurnType	CMASI.aadl|909|0|916|0|0|0	false
+K	TurnType.i	CMASI.aadl|917|0|919|0|0|0	false
+K	ZoneAvoidanceType	CMASI.aadl|922|0|932|0|0|0	false
+K	ZoneAvoidanceType.i	CMASI.aadl|933|0|935|0|0|0	false
+K	ServiceStatusType	CMASI.aadl|936|0|944|0|0|0	false
+K	ServiceStatusType.i	CMASI.aadl|945|0|947|0|0|0	false
+K	LoiterType	CMASI.aadl|949|0|959|0|0|0	false
+K	LoiterType.i	CMASI.aadl|960|0|962|0|0|0	false
+K	CommandStatusType	CMASI.aadl|963|0|978|0|0|0	false
+K	CommandStatusType.i	CMASI.aadl|979|0|981|0|0|0	false
+K	WavelengthBand	CMASI.aadl|982|0|993|0|0|0	false
+K	TravelMode	CMASI.aadl|994|0|1002|0|0|0	false
+K	TravelMode.i	CMASI.aadl|1003|0|1005|0|0|0	false
+K	WavelengthBand.i	CMASI.aadl|1006|0|1008|0|0|0	false
+/
+P	Common_Data
+K	string	Common_Data.aadl|7|0|9|0|0|0	false
+K	string.i	Common_Data.aadl|10|0|12|0|0|0	false
+K	real64	Common_Data.aadl|13|0|15|0|0|0	false
+K	real64.i	Common_Data.aadl|16|0|18|0|0|0	false
+K	real32	Common_Data.aadl|19|0|21|0|0|0	false
+K	real32.i	Common_Data.aadl|22|0|24|0|0|0	false
+K	int64	Common_Data.aadl|25|0|27|0|0|0	false
+K	int64.i	Common_Data.aadl|28|0|30|0|0|0	false
+K	int32	Common_Data.aadl|31|0|33|0|0|0	false
+K	int32.i	Common_Data.aadl|34|0|36|0|0|0	false
+K	uint32	Common_Data.aadl|37|0|39|0|0|0	false
+K	uint32.i	Common_Data.aadl|40|0|42|0|0|0	false
+K	byte	Common_Data.aadl|43|0|45|0|0|0	false
+K	byte.i	Common_Data.aadl|46|0|48|0|0|0	false
+K	bool	Common_Data.aadl|49|0|51|0|0|0	false
+K	bool.i	Common_Data.aadl|52|0|54|0|0|0	false
+/
+P	RadioDriver
+K	RadioDriver_thr	RadioDriver.aadl|11|0|23|0|0|0	false
+K	RadioDriver_thr.Impl	RadioDriver.aadl|24|0|28|0|0|0	false
+/
+P	SysContext
+K	UxAS_thr	SysContext.aadl|23|0|33|0|0|0	false
+K	UxAS_thr.Impl	SysContext.aadl|34|0|36|0|0|0	false
+K	UARTDriver_thr	SysContext.aadl|55|0|64|0|0|0	false
+K	UARTDriver_thr.Impl	SysContext.aadl|65|0|67|0|0|0	false
+K	top	SysContext.aadl|85|0|87|0|0|0	false
+K	top.Impl	SysContext.aadl|88|0|112|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	130
+A	~ A2: a classifier the old scanner does not read	10
+# 65a473ede95ff6c8	read
+P	P
+K	t	p.aadl|16|0|18|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	1
+A	~ A2: a classifier the old scanner does not read	1
+# 69146627a166577a	read
+P	pacer_rounding
+K	a_t	pacer_rounding.aadl|8|0|13|0|0|0	false
+K	a_t.i	pacer_rounding.aadl|14|0|20|0|0|0	false
+K	b_t	pacer_rounding.aadl|37|0|42|0|0|0	false
+K	b_t.i	pacer_rounding.aadl|43|0|48|0|0|0	false
+K	top	pacer_rounding.aadl|75|0|77|0|0|0	false
+K	top.i	pacer_rounding.aadl|78|0|89|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# 73f501b45a63309c	read
+P	HamrIssueRepro
+K	Worker	HamrIssueRepro.aadl|5|0|11|0|0|0	false
+K	Worker.impl	HamrIssueRepro.aadl|12|0|17|0|0|0	false
+K	RootSystem	HamrIssueRepro.aadl|28|0|38|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	2
+A	~ A2: a classifier the old scanner does not read	3
+A	~ old: a classifier inside the extent of a one-line classifier before it	1
+A	~ old: a one-line classifier read on to a later `end <name>` line	1
+# 742e59e3955c9bbe	read
+P	test_data_port
+K	source_t	test_data_port.aadl|5|0|14|0|0|0	false
+K	source_t.impl	test_data_port.aadl|15|0|17|0|0|0	false
+K	destination_t	test_data_port.aadl|18|0|27|0|0|0	false
+K	destination_t.impl	test_data_port.aadl|28|0|30|0|0|0	false
+K	top	test_data_port.aadl|48|0|50|0|0|0	false
+K	top.impl	test_data_port.aadl|51|0|62|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# 770cd02af6445a53	read
+P	FC
+K	FlightController	FC.aadl|4|0|8|0|0|0	false
+K	FlightController.Impl	FC.aadl|9|0|11|0|0|0	false
+/
+P	GS
+K	GroundStation	GS.aadl|4|0|10|0|0|0	false
+K	GroundStation.Impl	GS.aadl|11|0|13|0|0|0	false
+/
+P	MC
+K	MISSING_TYPE	MC.aadl|8|0|10|0|0|0	false
+K	MISSING_TYPE.Impl	MC.aadl|11|0|15|0|0|0	false
+K	MissionComputer	MC.aadl|67|0|76|0|0|0	false
+K	MissionComputer.Impl	MC.aadl|77|0|100|0|0|0	false
+/
+P	SW
+K	Coordinate	SW.aadl|6|0|8|0|0|0	false
+K	Coordinate.Impl	SW.aadl|9|0|15|0|0|0	false
+K	Map	SW.aadl|19|0|28|0|0|0	false
+K	FlightPattern	SW.aadl|31|0|38|0|0|0	false
+K	Command	SW.aadl|41|0|43|0|0|0	false
+K	Command.Impl	SW.aadl|44|0|50|0|0|0	false
+K	Mission	SW.aadl|54|0|60|0|0|0	false
+K	MissionWindow	SW.aadl|63|0|69|0|0|0	false
+K	UART_Buffer	SW.aadl|70|0|72|0|0|0	false
+K	RadioDriver	SW.aadl|73|0|81|0|0|0	false
+K	RadioDriver.Impl	SW.aadl|82|0|84|0|0|0	false
+K	FlightPlanner	SW.aadl|85|0|100|0|0|0	false
+K	FlightPlanner.Impl	SW.aadl|101|0|103|0|0|0	false
+K	WaypointManager	SW.aadl|104|0|119|0|0|0	false
+K	WaypointManager.Impl	SW.aadl|120|0|122|0|0|0	false
+K	UARTDriver	SW.aadl|123|0|134|0|0|0	false
+K	UARTDriver.Impl	SW.aadl|135|0|137|0|0|0	false
+/
+P	UAS
+K	UAS	UAS.aadl|11|0|13|0|0|0	false
+K	UAS.Impl	UAS.aadl|14|0|23|0|0|0	false
+/
+P	UAV
+K	UAV	UAV.aadl|13|0|17|0|0|0	false
+K	UAV.Impl	UAV.aadl|18|0|30|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	29
+A	~ A2: a classifier the old scanner does not read	16
+# 7d6fb866fa1c4ccb	read
+P	P
+K	s	p.aadl|3|0|6|0|0|0	false
+K	t	p.aadl|6|0|8|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	1
+A	~ old: a classifier inside the extent of a one-line classifier before it	1
+A	~ old: a one-line classifier read on to a later `end <name>` line	1
+# 7fab3d087f77e3bc	read
+P	Resolute_Isolette
+/
+P	Assertions
+/
+P	Devices
+K	Temperature_Sensor_System	isolette-841-f23/aadl/aadl/packages/Devices.aadl|50|0|55|0|0|0	false
+K	Temperature_Sensor_System.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|56|0|63|0|0|0	false
+K	Temperature_Sensor	isolette-841-f23/aadl/aadl/packages/Devices.aadl|78|0|88|0|0|0	false
+K	Temperature_Sensor.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|89|0|91|0|0|0	false
+K	Heat_Source_System	isolette-841-f23/aadl/aadl/packages/Devices.aadl|95|0|100|0|0|0	false
+K	Heat_Source_System.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|101|0|108|0|0|0	false
+K	Heat_Source	isolette-841-f23/aadl/aadl/packages/Devices.aadl|123|0|133|0|0|0	false
+K	Heat_Source.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|134|0|136|0|0|0	false
+K	Detect_Regulator_Failure_System	isolette-841-f23/aadl/aadl/packages/Devices.aadl|140|0|144|0|0|0	false
+K	Detect_Regulator_Failure_System.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|145|0|151|0|0|0	false
+K	Detect_Regulator_Failure	isolette-841-f23/aadl/aadl/packages/Devices.aadl|164|0|171|0|0|0	false
+K	Detect_Regulator_Failure.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|172|0|174|0|0|0	false
+K	Detect_Monitor_Failure_System	isolette-841-f23/aadl/aadl/packages/Devices.aadl|178|0|182|0|0|0	false
+K	Detect_Monitor_Failure_System.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|183|0|189|0|0|0	false
+K	Detect_Monitor_Failure	isolette-841-f23/aadl/aadl/packages/Devices.aadl|202|0|209|0|0|0	false
+K	Detect_Monitor_Failure.impl	isolette-841-f23/aadl/aadl/packages/Devices.aadl|210|0|212|0|0|0	false
+/
+P	Isolette
+K	isolette	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|47|0|60|0|0|0	false
+K	isolette.single_sensor	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|70|0|132|0|0|0	false
+K	thermostat_single_sensor	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|143|0|165|0|0|0	false
+K	thermostat_single_sensor.impl	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|170|0|205|0|0|0	false
+K	operator_interface	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|217|0|239|0|0|0	false
+K	operator_interface.impl	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|240|0|255|0|0|0	false
+K	operator_interface_thread	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|286|0|305|0|0|0	false
+K	operator_interface_thread.impl	isolette-841-f23/aadl/aadl/packages/Isolette.aadl|306|0|308|0|0|0	false
+/
+P	Isolette_Data_Model
+K	TempWstatus	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|28|0|30|0|0|0	false
+K	TempWstatus.impl	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|31|0|36|0|0|0	false
+K	Temp	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|44|0|46|0|0|0	false
+K	Temp.impl	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|47|0|51|0|0|0	false
+K	PhysicalTemp	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|54|0|56|0|0|0	false
+K	PhysicalTemp.impl	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|57|0|61|0|0|0	false
+K	TempSensorReading	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|63|0|65|0|0|0	false
+K	On_Off	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|68|0|73|0|0|0	false
+K	Valid_Flag	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|74|0|76|0|0|0	false
+K	Failure_Flag	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|77|0|79|0|0|0	false
+K	Failure_Flag.impl	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|80|0|84|0|0|0	false
+K	ValueStatus	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|85|0|90|0|0|0	false
+K	Status	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|92|0|97|0|0|0	false
+K	Regulator_Mode	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|99|0|104|0|0|0	false
+K	Monitor_Mode	isolette-841-f23/aadl/aadl/packages/Isolette_Data_Model.aadl|106|0|111|0|0|0	false
+/
+P	Isolette_Environment
+K	Air	isolette-841-f23/aadl/aadl/packages/Isolette_Environment.aadl|22|0|38|0|0|0	false
+K	Heat	isolette-841-f23/aadl/aadl/packages/Isolette_Environment.aadl|67|0|73|0|0|0	false
+K	Interface_Interaction	isolette-841-f23/aadl/aadl/packages/Isolette_Environment.aadl|75|0|81|0|0|0	false
+K	Air_Interaction	isolette-841-f23/aadl/aadl/packages/Isolette_Environment.aadl|83|0|85|0|0|0	false
+K	Isolette_Environment	isolette-841-f23/aadl/aadl/packages/Isolette_Environment.aadl|87|0|92|0|0|0	false
+K	Isolette_Environment.Normal_Operation	isolette-841-f23/aadl/aadl/packages/Isolette_Environment.aadl|94|0|118|0|0|0	false
+/
+P	Monitor
+K	Manage_Monitor_Interface	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|95|0|123|0|0|0	false
+K	Manage_Monitor_Interface.impl	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|124|0|207|0|0|0	false
+G	GUMBO	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|131|0|206|0|0|0
+K	Manage_Monitor_Mode	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|219|0|238|0|0|0	false
+K	Manage_Monitor_Mode.impl	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|239|0|286|0|0|0	false
+G	GUMBO	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|241|0|285|0|0|0
+K	Manage_Alarm	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|298|0|319|0|0|0	false
+K	Manage_Alarm.impl	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|320|0|412|0|0|0	false
+G	GUMBO	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|322|0|411|0|0|0
+K	Detect_Monitor_Failure	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|426|0|437|0|0|0	false
+K	Detect_Monitor_Failure.impl	isolette-841-f23/aadl/aadl/packages/Monitor.aadl|438|0|440|0|0|0	false
+/
+P	Regulate
+K	Manage_Regulator_Interface	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|105|0|254|0|0|0	false
+G	GUMBO	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|170|0|252|0|0|0
+K	Manage_Regulator_Interface.impl	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|255|0|257|0|0|0	false
+K	Manage_Regulator_Mode	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|269|0|381|0|0|0	false
+G	GUMBO	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|296|0|379|0|0|0
+K	Manage_Regulator_Mode.impl	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|382|0|384|0|0|0	false
+K	Manage_Heat_Source	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|397|0|487|0|0|0	false
+G	GUMBO	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|426|0|486|0|0|0
+K	Manage_Heat_Source.impl	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|488|0|490|0|0|0	false
+K	Detect_Regulator_Failure	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|505|0|516|0|0|0	false
+K	Detect_Regulator_Failure.impl	isolette-841-f23/aadl/aadl/packages/Regulate.aadl|517|0|519|0|0|0	false
+/
+P	ProdConsFlows
+K	s	prod-filter-consumer/flows/aadl/ProdConsFlows.aadl|5|0|8|0|0|0	false
+K	s.i	prod-filter-consumer/flows/aadl/ProdConsFlows.aadl|9|0|13|0|0|0	false
+K	Producer	prod-filter-consumer/flows/aadl/ProdConsFlows.aadl|38|0|65|0|0|0	false
+K	Filter	prod-filter-consumer/flows/aadl/ProdConsFlows.aadl|66|0|99|0|0|0	false
+K	Filter.p	prod-filter-consumer/flows/aadl/ProdConsFlows.aadl|100|0|106|0|0|0	false
+K	Filter.s	prod-filter-consumer/flows/aadl/ProdConsFlows.aadl|107|0|112|0|0|0	false
+K	Consumer	prod-filter-consumer/flows/aadl/ProdConsFlows.aadl|113|0|132|0|0|0	false
+/
+P	CoolingFan
+L	GUMBO	temp_control_gumbo/simple_temp_aadl/aadl/packages/TempSensor.aadl|24|0|46|0|0|0
+K	Fan	temp_control_gumbo/unit_temp_aadl/aadl/packages/CoolingFan.aadl|30|0|56|0|0|0	false
+K	Fan.s	temp_control_gumbo/unit_temp_aadl/aadl/packages/CoolingFan.aadl|57|0|59|0|0|0	false
+K	FanPeriodic	temp_control_gumbo/unit_temp_aadl/aadl/packages/CoolingFan.aadl|60|0|85|0|0|0	false
+K	FanPeriodic.p	temp_control_gumbo/unit_temp_aadl/aadl/packages/CoolingFan.aadl|86|0|88|0|0|0	false
+K	FanCmd	temp_control_gumbo/unit_temp_aadl/aadl/packages/CoolingFan.aadl|107|0|112|0|0|0	false
+K	FanAck	temp_control_gumbo/unit_temp_aadl/aadl/packages/CoolingFan.aadl|119|0|124|0|0|0	false
+/
+P	ExecutionPlatform
+L	GUMBO	temp_control_gumbo/simple_temp_aadl/aadl/packages/TempSensor.aadl|24|0|46|0|0|0
+/
+P	GUMBO_Definitions
+L	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/GUMBO_Definitions.aadl|14|0|70|0|0|0
+/
+P	TempControlSoftwareSystem
+L	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/GUMBO_Definitions.aadl|14|0|70|0|0|0
+K	TempControlSoftwareSystem	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|33|0|39|0|0|0	false
+K	TempControlSoftwareSystem.s	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|60|0|81|0|0|0	false
+K	TempControl	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|118|0|383|0|0|0	false
+G	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|238|0|381|0|0|0
+K	TempControl.s	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|384|0|389|0|0|0	false
+K	OperatorInterface	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|399|0|424|0|0|0	false
+K	OperatorInterface.s	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|425|0|430|0|0|0	false
+K	TempControlSoftwareSystem.p	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|438|0|446|0|0|0	false
+K	TempControlPeriodic	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|491|0|576|0|0|0	false
+G	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|512|0|575|0|0|0
+K	TempControlPeriodic.p	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|577|0|579|0|0|0	false
+K	OperatorInterfacePeriodic	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|589|0|612|0|0|0	false
+K	OperatorInterfacePeriodic.p	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|613|0|615|0|0|0	false
+K	TempControlSoftwareSystem.isoControl	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|645|0|655|0|0|0	false
+K	SetPoint	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|726|0|733|0|0|0	false
+K	SetPoint.i	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|734|0|746|0|0|0	false
+G	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempControlSoftwareSystem.aadl|739|0|745|0|0|0
+/
+P	TempSensor
+L	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|24|0|45|0|0|0
+K	TempSensor	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|59|0|120|0|0|0	false
+G	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|78|0|119|0|0|0
+K	TempSensor.s	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|121|0|126|0|0|0	false
+K	TempSensorPeriodic	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|134|0|161|0|0|0	false
+G	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|150|0|160|0|0|0
+K	TempSensorPeriodic.p	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|162|0|167|0|0|0	false
+K	Unit	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|187|0|192|0|0|0	false
+K	Temperature	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|193|0|200|0|0|0	false
+K	Temperature.i	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|201|0|220|0|0|0	false
+G	GUMBO	temp_control_gumbo/unit_temp_aadl/aadl/packages/TempSensor.aadl|210|0|219|0|0|0
+/
+A	= GUMBO subclause equal	6
+A	= classifier: on its header's line (DA1), same end	61
+A	~ A2: a classifier the old scanner does not read	18
+A	~ ambiguous: a package declared in several files	6
+# 84d5b46041a392a1	read
+P	frame_overflow
+K	a_t	frame_overflow.aadl|7|0|12|0|0|0	false
+K	a_t.i	frame_overflow.aadl|13|0|19|0|0|0	false
+K	top	frame_overflow.aadl|46|0|48|0|0|0	false
+K	top.i	frame_overflow.aadl|49|0|56|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# 8682ce46ce01f010	read
+P	microkit_round_zero
+K	a_t	microkit_round_zero.aadl|7|0|12|0|0|0	false
+K	a_t.i	microkit_round_zero.aadl|13|0|19|0|0|0	false
+K	top	microkit_round_zero.aadl|46|0|48|0|0|0	false
+K	top.i	microkit_round_zero.aadl|49|0|56|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# 86be6608549af329	read
+P	P
+K	producer	p.aadl|3|0|11|0|0|0	false
+G	GUMBO	p.aadl|7|0|10|0|0|0
+K	producer.i	p.aadl|12|0|14|0|0|0	false
+/
+A	= GUMBO subclause equal	1
+A	= classifier: on its header's line (DA1), same end	2
+# 880c8e20b3b341f7	read
+P	CASE_Model_Transformations
+K	CASE_MsgHeader	CASE/CASE_Model_Transformations.aadl|10|0|12|0|0|0	false
+K	CASE_MsgHeader.Impl	CASE/CASE_Model_Transformations.aadl|12|0|19|0|0|0	false
+K	CASE_RF_Msg	CASE/CASE_Model_Transformations.aadl|21|0|23|0|0|0	false
+K	CASE_RF_Msg.Impl	CASE/CASE_Model_Transformations.aadl|24|0|32|0|0|0	false
+K	CASE_UART_Msg	CASE/CASE_Model_Transformations.aadl|34|0|36|0|0|0	false
+K	CASE_UART_Msg.Impl	CASE/CASE_Model_Transformations.aadl|37|0|45|0|0|0	false
+K	CASE_WIFI_Msg	CASE/CASE_Model_Transformations.aadl|47|0|49|0|0|0	false
+K	CASE_WIFI_Msg.Impl	CASE/CASE_Model_Transformations.aadl|50|0|55|0|0|0	false
+K	CASE_AttestationRequestMsg	CASE/CASE_Model_Transformations.aadl|60|0|62|0|0|0	false
+K	CASE_AttestationRequestMsg.Impl	CASE/CASE_Model_Transformations.aadl|63|0|67|0|0|0	false
+K	CASE_AttestationResponseMsg	CASE/CASE_Model_Transformations.aadl|71|0|73|0|0|0	false
+K	CASE_AttestationResponseMsg.Impl	CASE/CASE_Model_Transformations.aadl|74|0|79|0|0|0	false
+K	CASE_AttestationCacheRecord	CASE/CASE_Model_Transformations.aadl|81|0|83|0|0|0	false
+K	CASE_AttestationCacheRecord.Impl	CASE/CASE_Model_Transformations.aadl|84|0|90|0|0|0	false
+K	CASE_AttestationCache	CASE/CASE_Model_Transformations.aadl|95|0|97|0|0|0	false
+K	CASE_AttestationCache.Impl	CASE/CASE_Model_Transformations.aadl|98|0|107|0|0|0	false
+/
+P	CASEAgree
+/
+P	CASE_Requirements
+/
+P	GS
+K	GroundStation	GS/GS.aadl|51|0|57|0|0|0	false
+K	GroundStation.Impl	GS/GS.aadl|58|0|79|0|0|0	false
+/
+P	GS_SW_Pkg
+K	GSRadioDriver	GS/GS_SW.aadl|8|0|21|0|0|0	false
+K	GSRadioDriver.i	GS/GS_SW.aadl|22|0|24|0|0|0	false
+/
+P	UAS
+K	UAS	UAS/UAS.aadl|7|0|9|0|0|0	false
+K	UAS.Impl	UAS/UAS.aadl|10|0|26|0|0|0	false
+/
+P	UAS_Buses
+/
+P	Drivers
+K	RadioDriver	UAV/Drivers.aadl|7|0|26|0|0|0	false
+K	RadioDriver.Impl	UAV/Drivers.aadl|27|0|31|0|0|0	false
+K	UARTDriver	UAV/Drivers.aadl|32|0|53|0|0|0	false
+K	UARTDriver.Impl	UAV/Drivers.aadl|54|0|56|0|0|0	false
+/
+P	FC
+K	FlightController	UAV/FC.aadl|17|0|23|0|0|0	false
+K	FlightController.Impl	UAV/FC.aadl|25|0|31|0|0|0	false
+/
+P	MC
+K	MissionComputer	UAV/MC.aadl|90|0|101|0|0|0	false
+K	MissionComputer.Impl	UAV/MC.aadl|102|0|160|0|0|0	false
+/
+P	SW
+K	RadioDriver_Attestation_thr	UAV/SW.aadl|18|0|34|0|0|0	false
+K	RadioDriver_Attestation_thr.Impl	UAV/SW.aadl|35|0|37|0|0|0	false
+K	CASE_AttestationGate_thr	UAV/SW.aadl|69|0|96|0|0|0	false
+K	CASE_AttestationGate_thr.Impl	UAV/SW.aadl|97|0|99|0|0|0	false
+K	CASE_Filter_LST_thr	UAV/SW.aadl|133|0|148|0|0|0	false
+K	CASE_Filter_LST_thr.Impl	UAV/SW.aadl|149|0|151|0|0|0	false
+K	CASE_Filter_OR_thr	UAV/SW.aadl|173|0|187|0|0|0	false
+K	CASE_Filter_OR_thr.Impl	UAV/SW.aadl|188|0|190|0|0|0	false
+K	CASE_Filter_AReq_thr	UAV/SW.aadl|212|0|227|0|0|0	false
+K	CASE_Filter_AReq_thr.Impl	UAV/SW.aadl|228|0|230|0|0|0	false
+K	UxAS_thr	UAV/SW.aadl|252|0|266|0|0|0	false
+K	UxAS_thr.Impl	UAV/SW.aadl|267|0|269|0|0|0	false
+K	CASE_Monitor_Req_thr	UAV/SW.aadl|300|0|343|0|0|0	false
+K	CASE_Monitor_Req_thr.Impl	UAV/SW.aadl|344|0|346|0|0|0	false
+K	FlyZonesDatabase_thr	UAV/SW.aadl|369|0|381|0|0|0	false
+K	FlyZonesDatabase_thr.Impl	UAV/SW.aadl|382|0|384|0|0|0	false
+K	CASE_Monitor_Geo_thr	UAV/SW.aadl|406|0|470|0|0|0	false
+K	CASE_Monitor_Geo_thr.Impl	UAV/SW.aadl|471|0|473|0|0|0	false
+K	WaypointPlanManagerService_thr	UAV/SW.aadl|501|0|513|0|0|0	false
+K	WaypointPlanManagerService_thr.Impl	UAV/SW.aadl|514|0|517|0|0|0	false
+K	SW	UAV/SW.aadl|587|0|610|0|0|0	false
+K	SW.Impl	UAV/SW.aadl|611|0|688|0|0|0	false
+/
+P	UAV
+K	UAV	UAV/UAV.aadl|9|0|15|0|0|0	false
+K	UAV.Impl	UAV/UAV.aadl|16|0|46|0|0|0	false
+/
+P	CASE_Messages
+K	ZeroizeCommand	UxAS/Message_Definitions/CASE_Messages.aadl|12|0|14|0|0|0	false
+K	ZeroizeCommand.i	UxAS/Message_Definitions/CASE_Messages.aadl|15|0|22|0|0|0	false
+K	ZeroizeCondition	UxAS/Message_Definitions/CASE_Messages.aadl|26|0|28|0|0|0	false
+K	ZeroizeCondition.i	UxAS/Message_Definitions/CASE_Messages.aadl|29|0|34|0|0|0	false
+/
+P	CMASI
+K	LMCPObject	UxAS/Message_Definitions/CMASI.aadl|13|0|17|0|0|0	false
+K	LMCPObject.i	UxAS/Message_Definitions/CMASI.aadl|18|0|25|0|0|0	false
+K	Address	UxAS/Message_Definitions/CMASI.aadl|26|0|32|0|0|0	false
+K	Address.i	UxAS/Message_Definitions/CMASI.aadl|33|0|35|0|0|0	false
+K	AddressArray	UxAS/Message_Definitions/CMASI.aadl|36|0|42|0|0|0	false
+K	AddressArray.i	UxAS/Message_Definitions/CMASI.aadl|43|0|47|0|0|0	false
+K	AddressAttributedMessage	UxAS/Message_Definitions/CMASI.aadl|48|0|50|0|0|0	false
+K	AddressAttributedMessage.i	UxAS/Message_Definitions/CMASI.aadl|51|0|58|0|0|0	false
+K	AltitudeType	UxAS/Message_Definitions/CMASI.aadl|59|0|68|0|0|0	false
+K	AltitudeType.i	UxAS/Message_Definitions/CMASI.aadl|69|0|71|0|0|0	false
+K	AbstractGeometry	UxAS/Message_Definitions/CMASI.aadl|73|0|75|0|0|0	false
+K	AbstractGeometry.i	UxAS/Message_Definitions/CMASI.aadl|76|0|78|0|0|0	false
+K	Location3DArray	UxAS/Message_Definitions/CMASI.aadl|79|0|85|0|0|0	false
+K	Polygon	UxAS/Message_Definitions/CMASI.aadl|86|0|88|0|0|0	false
+K	Polygon.i	UxAS/Message_Definitions/CMASI.aadl|89|0|95|0|0|0	false
+K	KeyValuePair	UxAS/Message_Definitions/CMASI.aadl|97|0|99|0|0|0	false
+K	KeyValuePair.i	UxAS/Message_Definitions/CMASI.aadl|100|0|107|0|0|0	false
+K	Location3D	UxAS/Message_Definitions/CMASI.aadl|110|0|112|0|0|0	false
+K	Location3D.i	UxAS/Message_Definitions/CMASI.aadl|113|0|120|0|0|0	false
+K	PayloadConfiguration	UxAS/Message_Definitions/CMASI.aadl|122|0|124|0|0|0	false
+K	PayloadConfiguration.i	UxAS/Message_Definitions/CMASI.aadl|125|0|135|0|0|0	false
+K	GimbalConfiguration	UxAS/Message_Definitions/CMASI.aadl|136|0|138|0|0|0	false
+K	GimbalConfiguration.i	UxAS/Message_Definitions/CMASI.aadl|140|0|157|0|0|0	false
+K	KeyValuePairArray	UxAS/Message_Definitions/CMASI.aadl|158|0|164|0|0|0	false
+K	KeyValuePairArray.i	UxAS/Message_Definitions/CMASI.aadl|165|0|167|0|0|0	false
+K	PayloadState	UxAS/Message_Definitions/CMASI.aadl|169|0|171|0|0|0	false
+K	PayloadState.i	UxAS/Message_Definitions/CMASI.aadl|172|0|179|0|0|0	false
+K	AutomationRequest	UxAS/Message_Definitions/CMASI.aadl|191|0|193|0|0|0	false
+K	Int64Array	UxAS/Message_Definitions/CMASI.aadl|194|0|200|0|0|0	false
+K	Int64Array.i	UxAS/Message_Definitions/CMASI.aadl|201|0|203|0|0|0	false
+K	AutomationRequest.i	UxAS/Message_Definitions/CMASI.aadl|204|0|237|0|0|0	false
+K	MissionCommandArray	UxAS/Message_Definitions/CMASI.aadl|244|0|250|0|0|0	false
+K	VehicleActionCommandArray	UxAS/Message_Definitions/CMASI.aadl|251|0|257|0|0|0	false
+K	AutomationResponse	UxAS/Message_Definitions/CMASI.aadl|258|0|260|0|0|0	false
+K	AutomationResponse.i	UxAS/Message_Definitions/CMASI.aadl|261|0|273|0|0|0	false
+K	FlightProfile	UxAS/Message_Definitions/CMASI.aadl|278|0|280|0|0|0	false
+K	FlightProfile.i	UxAS/Message_Definitions/CMASI.aadl|281|0|298|0|0|0	false
+K	FlightProfileArray	UxAS/Message_Definitions/CMASI.aadl|300|0|306|0|0|0	false
+K	LoiterTypeArray	UxAS/Message_Definitions/CMASI.aadl|307|0|313|0|0|0	false
+K	TurnTypeArray	UxAS/Message_Definitions/CMASI.aadl|314|0|320|0|0|0	false
+K	AirVehicleConfiguration	UxAS/Message_Definitions/CMASI.aadl|321|0|323|0|0|0	false
+K	AirVehicleConfiguration.i	UxAS/Message_Definitions/CMASI.aadl|324|0|356|0|0|0	false
+K	AirVehicleState	UxAS/Message_Definitions/CMASI.aadl|372|0|374|0|0|0	false
+K	AirVehicleState.i	UxAS/Message_Definitions/CMASI.aadl|375|0|389|0|0|0	false
+K	PayloadStateArray	UxAS/Message_Definitions/CMASI.aadl|390|0|396|0|0|0	false
+K	EntityState	UxAS/Message_Definitions/CMASI.aadl|398|0|400|0|0|0	false
+K	EntityState.i	UxAS/Message_Definitions/CMASI.aadl|401|0|470|0|0|0	false
+K	PayloadConfigurationArray	UxAS/Message_Definitions/CMASI.aadl|475|0|481|0|0|0	false
+K	EntityConfiguration	UxAS/Message_Definitions/CMASI.aadl|482|0|484|0|0|0	false
+K	EntityConfiguration.i	UxAS/Message_Definitions/CMASI.aadl|485|0|518|0|0|0	false
+K	AbstractZone	UxAS/Message_Definitions/CMASI.aadl|520|0|522|0|0|0	false
+K	AbstractZone.i	UxAS/Message_Definitions/CMASI.aadl|523|0|555|0|0|0	false
+K	FollowPathCommand	UxAS/Message_Definitions/CMASI.aadl|558|0|560|0|0|0	false
+K	FollowPathCommand.i	UxAS/Message_Definitions/CMASI.aadl|561|0|580|0|0|0	false
+K	PathWaypoint	UxAS/Message_Definitions/CMASI.aadl|582|0|584|0|0|0	false
+K	PathWaypoint.i	UxAS/Message_Definitions/CMASI.aadl|585|0|591|0|0|0	false
+K	KeepInZone	UxAS/Message_Definitions/CMASI.aadl|594|0|596|0|0|0	false
+K	KeepInZone.i	UxAS/Message_Definitions/CMASI.aadl|597|0|599|0|0|0	false
+K	KeepOutZone	UxAS/Message_Definitions/CMASI.aadl|603|0|605|0|0|0	false
+K	KeepOutZone.i	UxAS/Message_Definitions/CMASI.aadl|606|0|614|0|0|0	false
+K	OperatingRegion	UxAS/Message_Definitions/CMASI.aadl|616|0|618|0|0|0	false
+K	OperatingRegion.i	UxAS/Message_Definitions/CMASI.aadl|619|0|632|0|0|0	false
+K	RemoveTasks	UxAS/Message_Definitions/CMASI.aadl|638|0|640|0|0|0	false
+K	RemoveTasks.i	UxAS/Message_Definitions/CMASI.aadl|641|0|645|0|0|0	false
+K	ServiceStatus	UxAS/Message_Definitions/CMASI.aadl|651|0|653|0|0|0	false
+K	ServiceStatus.i	UxAS/Message_Definitions/CMASI.aadl|654|0|664|0|0|0	false
+K	Task	UxAS/Message_Definitions/CMASI.aadl|669|0|671|0|0|0	false
+K	Task.i	UxAS/Message_Definitions/CMASI.aadl|672|0|697|0|0|0	false
+K	SearchTask	UxAS/Message_Definitions/CMASI.aadl|699|0|701|0|0|0	false
+K	SearchTask.i	UxAS/Message_Definitions/CMASI.aadl|702|0|711|0|0|0	false
+K	Wedge	UxAS/Message_Definitions/CMASI.aadl|717|0|719|0|0|0	false
+K	Wedge.i	UxAS/Message_Definitions/CMASI.aadl|720|0|733|0|0|0	false
+K	LineSearchTask	UxAS/Message_Definitions/CMASI.aadl|741|0|743|0|0|0	false
+K	PointListArray	UxAS/Message_Definitions/CMASI.aadl|744|0|750|0|0|0	false
+K	WedgeArray	UxAS/Message_Definitions/CMASI.aadl|751|0|757|0|0|0	false
+K	LineSearchTask.i	UxAS/Message_Definitions/CMASI.aadl|758|0|772|0|0|0	false
+K	VehicleAction	UxAS/Message_Definitions/CMASI.aadl|779|0|781|0|0|0	false
+K	VehicleAction.i	UxAS/Message_Definitions/CMASI.aadl|782|0|790|0|0|0	false
+K	PayloadAction	UxAS/Message_Definitions/CMASI.aadl|792|0|794|0|0|0	false
+K	PayloadAction.i	UxAS/Message_Definitions/CMASI.aadl|795|0|799|0|0|0	false
+K	GimbalStareAction	UxAS/Message_Definitions/CMASI.aadl|802|0|804|0|0|0	false
+K	GimbalStareAction.i	UxAS/Message_Definitions/CMASI.aadl|805|0|810|0|0|0	false
+K	VehicleActionArray	UxAS/Message_Definitions/CMASI.aadl|815|0|821|0|0|0	false
+K	VehicleActionCommand	UxAS/Message_Definitions/CMASI.aadl|822|0|824|0|0|0	false
+K	VehicleActionCommand.i	UxAS/Message_Definitions/CMASI.aadl|825|0|837|0|0|0	false
+K	Waypoint	UxAS/Message_Definitions/CMASI.aadl|838|0|840|0|0|0	false
+K	Waypoint.i	UxAS/Message_Definitions/CMASI.aadl|842|0|876|0|0|0	false
+K	WaypointArray	UxAS/Message_Definitions/CMASI.aadl|891|0|897|0|0|0	false
+K	MissionCommand	UxAS/Message_Definitions/CMASI.aadl|898|0|900|0|0|0	false
+K	MissionCommand.i	UxAS/Message_Definitions/CMASI.aadl|901|0|915|0|0|0	false
+K	NavigationMode	UxAS/Message_Definitions/CMASI.aadl|916|0|927|0|0|0	false
+K	NavigationMode.i	UxAS/Message_Definitions/CMASI.aadl|928|0|930|0|0|0	false
+K	SpeedType	UxAS/Message_Definitions/CMASI.aadl|931|0|938|0|0|0	false
+K	SpeedType.i	UxAS/Message_Definitions/CMASI.aadl|939|0|941|0|0|0	false
+K	TurnType	UxAS/Message_Definitions/CMASI.aadl|942|0|949|0|0|0	false
+K	TurnType.i	UxAS/Message_Definitions/CMASI.aadl|950|0|952|0|0|0	false
+K	ZoneAvoidanceType	UxAS/Message_Definitions/CMASI.aadl|955|0|965|0|0|0	false
+K	ZoneAvoidanceType.i	UxAS/Message_Definitions/CMASI.aadl|966|0|968|0|0|0	false
+K	ServiceStatusType	UxAS/Message_Definitions/CMASI.aadl|969|0|977|0|0|0	false
+K	ServiceStatusType.i	UxAS/Message_Definitions/CMASI.aadl|978|0|980|0|0|0	false
+K	LoiterType	UxAS/Message_Definitions/CMASI.aadl|982|0|992|0|0|0	false
+K	LoiterType.i	UxAS/Message_Definitions/CMASI.aadl|993|0|995|0|0|0	false
+K	CommandStatusType	UxAS/Message_Definitions/CMASI.aadl|996|0|1011|0|0|0	false
+K	CommandStatusType.i	UxAS/Message_Definitions/CMASI.aadl|1012|0|1014|0|0|0	false
+K	WavelengthBand	UxAS/Message_Definitions/CMASI.aadl|1015|0|1026|0|0|0	false
+K	TravelMode	UxAS/Message_Definitions/CMASI.aadl|1027|0|1035|0|0|0	false
+K	TravelMode.i	UxAS/Message_Definitions/CMASI.aadl|1036|0|1038|0|0|0	false
+K	WavelengthBand.i	UxAS/Message_Definitions/CMASI.aadl|1039|0|1041|0|0|0	false
+/
+P	Common_Data
+K	string	UxAS/Message_Definitions/Common_Data.aadl|7|0|9|0|0|0	false
+K	string.i	UxAS/Message_Definitions/Common_Data.aadl|10|0|12|0|0|0	false
+K	real64	UxAS/Message_Definitions/Common_Data.aadl|13|0|15|0|0|0	false
+K	real64.i	UxAS/Message_Definitions/Common_Data.aadl|16|0|18|0|0|0	false
+K	real32	UxAS/Message_Definitions/Common_Data.aadl|19|0|21|0|0|0	false
+K	real32.i	UxAS/Message_Definitions/Common_Data.aadl|22|0|24|0|0|0	false
+K	int64	UxAS/Message_Definitions/Common_Data.aadl|25|0|27|0|0|0	false
+K	int64.i	UxAS/Message_Definitions/Common_Data.aadl|28|0|30|0|0|0	false
+K	int32	UxAS/Message_Definitions/Common_Data.aadl|31|0|33|0|0|0	false
+K	int32.i	UxAS/Message_Definitions/Common_Data.aadl|34|0|36|0|0|0	false
+K	uint32	UxAS/Message_Definitions/Common_Data.aadl|37|0|39|0|0|0	false
+K	uint32.i	UxAS/Message_Definitions/Common_Data.aadl|40|0|42|0|0|0	false
+K	byte	UxAS/Message_Definitions/Common_Data.aadl|43|0|45|0|0|0	false
+K	byte.i	UxAS/Message_Definitions/Common_Data.aadl|46|0|48|0|0|0	false
+K	bool	UxAS/Message_Definitions/Common_Data.aadl|49|0|51|0|0|0	false
+K	bool.i	UxAS/Message_Definitions/Common_Data.aadl|52|0|54|0|0|0	false
+/
+P	IMPACT
+K	SpeedAltPair	UxAS/Message_Definitions/IMPACT.aadl|13|0|15|0|0|0	false
+K	SpeedAltPair.i	UxAS/Message_Definitions/IMPACT.aadl|16|0|27|0|0|0	false
+K	TaskSummary	UxAS/Message_Definitions/IMPACT.aadl|34|0|36|0|0|0	false
+K	TaskSummary.i	UxAS/Message_Definitions/IMPACT.aadl|37|0|50|0|0|0	false
+K	VehicleSummary	UxAS/Message_Definitions/IMPACT.aadl|52|0|54|0|0|0	false
+K	VehicleSummary.i	UxAS/Message_Definitions/IMPACT.aadl|55|0|80|0|0|0	false
+K	ImpactAutomationRequest	UxAS/Message_Definitions/IMPACT.aadl|82|0|84|0|0|0	false
+K	ImpactAutomationRequest.i	UxAS/Message_Definitions/IMPACT.aadl|85|0|101|0|0|0	false
+K	ImpactAutomationResponse	UxAS/Message_Definitions/IMPACT.aadl|103|0|105|0|0|0	false
+K	ImpactAutomationResponse.i	UxAS/Message_Definitions/IMPACT.aadl|106|0|123|0|0|0	false
+K	AreaOfInterest	UxAS/Message_Definitions/IMPACT.aadl|126|0|128|0|0|0	false
+K	AreaOfInterest.i	UxAS/Message_Definitions/IMPACT.aadl|129|0|136|0|0|0	false
+K	LineOfInterest	UxAS/Message_Definitions/IMPACT.aadl|138|0|140|0|0|0	false
+K	LineOfInterest.i	UxAS/Message_Definitions/IMPACT.aadl|141|0|148|0|0|0	false
+K	PointOfInterest	UxAS/Message_Definitions/IMPACT.aadl|150|0|152|0|0|0	false
+K	PointOfInterest.i	UxAS/Message_Definitions/IMPACT.aadl|153|0|160|0|0|0	false
+K	AreaSearchPattern	UxAS/Message_Definitions/IMPACT.aadl|164|0|171|0|0|0	false
+K	AreaSearchPattern.i	UxAS/Message_Definitions/IMPACT.aadl|172|0|174|0|0|0	false
+K	PowerPlant	UxAS/Message_Definitions/IMPACT.aadl|175|0|184|0|0|0	false
+K	PowerPlant.i	UxAS/Message_Definitions/IMPACT.aadl|185|0|187|0|0|0	false
+K	ImpactPayloadType	UxAS/Message_Definitions/IMPACT.aadl|188|0|212|0|0|0	false
+K	ImpactPayloadType.i	UxAS/Message_Definitions/IMPACT.aadl|213|0|215|0|0|0	false
+/
+P	ROUTE
+K	RouteConstraints	UxAS/Message_Definitions/ROUTE.aadl|12|0|14|0|0|0	false
+K	RouteConstraints.i	UxAS/Message_Definitions/ROUTE.aadl|15|0|34|0|0|0	false
+K	RouteConstraintsArray	UxAS/Message_Definitions/ROUTE.aadl|36|0|42|0|0|0	false
+K	Int64Array	UxAS/Message_Definitions/ROUTE.aadl|43|0|49|0|0|0	false
+K	RouteRequest	UxAS/Message_Definitions/ROUTE.aadl|50|0|52|0|0|0	false
+K	RouteRequest.i	UxAS/Message_Definitions/ROUTE.aadl|53|0|74|0|0|0	false
+K	RouteResponse	UxAS/Message_Definitions/ROUTE.aadl|77|0|79|0|0|0	false
+K	RouteResponse.i	UxAS/Message_Definitions/ROUTE.aadl|80|0|87|0|0|0	false
+K	RoutePlanRequest	UxAS/Message_Definitions/ROUTE.aadl|90|0|92|0|0|0	false
+K	RoutePlanRequest.i	UxAS/Message_Definitions/ROUTE.aadl|93|0|113|0|0|0	false
+K	RoutePlan	UxAS/Message_Definitions/ROUTE.aadl|115|0|117|0|0|0	false
+K	RoutePlan.i	UxAS/Message_Definitions/ROUTE.aadl|118|0|131|0|0|0	false
+K	RoutePlanResponse	UxAS/Message_Definitions/ROUTE.aadl|133|0|135|0|0|0	false
+K	RoutePlanResponse.i	UxAS/Message_Definitions/ROUTE.aadl|136|0|150|0|0|0	false
+K	EgressRouteRequest	UxAS/Message_Definitions/ROUTE.aadl|153|0|155|0|0|0	false
+K	EgressRouteRequest.i	UxAS/Message_Definitions/ROUTE.aadl|156|0|165|0|0|0	false
+K	EgressRouteResponse	UxAS/Message_Definitions/ROUTE.aadl|168|0|170|0|0|0	false
+K	EgressRouteResponse.i	UxAS/Message_Definitions/ROUTE.aadl|171|0|180|0|0|0	false
+/
+P	UXNATIVE
+K	IncrementWaypoint	UxAS/Message_Definitions/UXNATIVE.aadl|10|0|12|0|0|0	false
+K	IncrementWaypoint.i	UxAS/Message_Definitions/UXNATIVE.aadl|13|0|18|0|0|0	false
+K	EntityJoin	UxAS/Message_Definitions/UXNATIVE.aadl|19|0|21|0|0|0	false
+K	EntityJoin.i	UxAS/Message_Definitions/UXNATIVE.aadl|22|0|29|0|0|0	false
+K	EntityExit	UxAS/Message_Definitions/UXNATIVE.aadl|30|0|32|0|0|0	false
+K	EntityExit.i	UxAS/Message_Definitions/UXNATIVE.aadl|33|0|40|0|0|0	false
+K	AutopilotKeepAlive	UxAS/Message_Definitions/UXNATIVE.aadl|43|0|45|0|0|0	false
+K	AutopilotKeepAlive.i	UxAS/Message_Definitions/UXNATIVE.aadl|46|0|56|0|0|0	false
+K	OnboardStatusReport	UxAS/Message_Definitions/UXNATIVE.aadl|57|0|59|0|0|0	false
+K	StartupComplete	UxAS/Message_Definitions/UXNATIVE.aadl|61|0|63|0|0|0	false
+K	StartupComplete.i	UxAS/Message_Definitions/UXNATIVE.aadl|64|0|66|0|0|0	false
+K	VideoRecord	UxAS/Message_Definitions/UXNATIVE.aadl|68|0|70|0|0|0	false
+K	VideoRecord.i	UxAS/Message_Definitions/UXNATIVE.aadl|71|0|76|0|0|0	false
+K	KillService	UxAS/Message_Definitions/UXNATIVE.aadl|78|0|80|0|0|0	false
+K	KillService.i	UxAS/Message_Definitions/UXNATIVE.aadl|81|0|88|0|0|0	false
+K	StringArray	UxAS/Message_Definitions/UXNATIVE.aadl|90|0|96|0|0|0	false
+K	CreateNewService	UxAS/Message_Definitions/UXNATIVE.aadl|97|0|99|0|0|0	false
+K	CreateNewService.i	UxAS/Message_Definitions/UXNATIVE.aadl|100|0|109|0|0|0	false
+/
+P	UXTASK
+K	PlanningState	UxAS/Message_Definitions/UXTASK.aadl|11|0|13|0|0|0	false
+K	PlanningState.i	UxAS/Message_Definitions/UXTASK.aadl|14|0|23|0|0|0	false
+K	PlanningStateArray	UxAS/Message_Definitions/UXTASK.aadl|25|0|31|0|0|0	false
+K	UniqueAutomationRequest	UxAS/Message_Definitions/UXTASK.aadl|32|0|34|0|0|0	false
+K	UniqueAutomationRequest.i	UxAS/Message_Definitions/UXTASK.aadl|35|0|51|0|0|0	false
+K	UniqueAutomationResponse	UxAS/Message_Definitions/UXTASK.aadl|53|0|55|0|0|0	false
+K	UniqueAutomationResponse.i	UxAS/Message_Definitions/UXTASK.aadl|56|0|64|0|0|0	false
+K	TaskAssignment	UxAS/Message_Definitions/UXTASK.aadl|66|0|68|0|0|0	false
+K	TaskAssignment.i	UxAS/Message_Definitions/UXTASK.aadl|69|0|82|0|0|0	false
+K	TaskAssignmentSummary	UxAS/Message_Definitions/UXTASK.aadl|84|0|86|0|0|0	false
+K	TaskAssignmentSummary.i	UxAS/Message_Definitions/UXTASK.aadl|87|0|100|0|0|0	false
+K	TaskImplementationRequest	UxAS/Message_Definitions/UXTASK.aadl|106|0|108|0|0|0	false
+K	TaskImplementationRequest.i	UxAS/Message_Definitions/UXTASK.aadl|109|0|139|0|0|0	false
+K	TaskImplementationResponse	UxAS/Message_Definitions/UXTASK.aadl|147|0|149|0|0|0	false
+K	TaskImplementationResponse.i	UxAS/Message_Definitions/UXTASK.aadl|150|0|173|0|0|0	false
+K	TaskInitialized	UxAS/Message_Definitions/UXTASK.aadl|176|0|178|0|0|0	false
+K	TaskInitialized.i	UxAS/Message_Definitions/UXTASK.aadl|178|0|183|0|0|0	false
+K	TaskActive	UxAS/Message_Definitions/UXTASK.aadl|184|0|186|0|0|0	false
+K	TaskComplete	UxAS/Message_Definitions/UXTASK.aadl|187|0|189|0|0|0	false
+K	TaskAutomationRequest	UxAS/Message_Definitions/UXTASK.aadl|191|0|193|0|0|0	false
+K	TaskAutomationRequest.i	UxAS/Message_Definitions/UXTASK.aadl|194|0|210|0|0|0	false
+K	TaskAutomationResponse	UxAS/Message_Definitions/UXTASK.aadl|212|0|214|0|0|0	false
+K	TaskAutomationResponse.i	UxAS/Message_Definitions/UXTASK.aadl|215|0|223|0|0|0	false
+K	TaskOption	UxAS/Message_Definitions/UXTASK.aadl|226|0|228|0|0|0	false
+K	TaskOption.i	UxAS/Message_Definitions/UXTASK.aadl|229|0|250|0|0|0	false
+K	TaskPlanOptions	UxAS/Message_Definitions/UXTASK.aadl|252|0|254|0|0|0	false
+K	TaskPlanOptions.i	UxAS/Message_Definitions/UXTASK.aadl|255|0|267|0|0|0	false
+K	AssignmentCostMatrix	UxAS/Message_Definitions/UXTASK.aadl|271|0|273|0|0|0	false
+K	AssignmentCostMatrix.i	UxAS/Message_Definitions/UXTASK.aadl|274|0|289|0|0|0	false
+K	TaskOptionCost	UxAS/Message_Definitions/UXTASK.aadl|291|0|293|0|0|0	false
+K	TaskOptionCost.i	UxAS/Message_Definitions/UXTASK.aadl|294|0|312|0|0|0	false
+K	FootprintRequest	UxAS/Message_Definitions/UXTASK.aadl|316|0|318|0|0|0	false
+K	FootprintRequest.i	UxAS/Message_Definitions/UXTASK.aadl|319|0|340|0|0|0	false
+K	SensorFootprintRequests	UxAS/Message_Definitions/UXTASK.aadl|343|0|345|0|0|0	false
+K	SensorFootprintRequests.i	UxAS/Message_Definitions/UXTASK.aadl|346|0|353|0|0|0	false
+K	SensorFootprintResponse	UxAS/Message_Definitions/UXTASK.aadl|354|0|356|0|0|0	false
+K	SensorFootprint	UxAS/Message_Definitions/UXTASK.aadl|358|0|360|0|0|0	false
+K	SensorFootprint.i	UxAS/Message_Definitions/UXTASK.aadl|361|0|403|0|0|0	false
+/
+P	VEHICLES
+K	GroundVehicleConfiguration	UxAS/Message_Definitions/VEHICLES.aadl|9|0|11|0|0|0	false
+K	GroundVehicleConfiguration.i	UxAS/Message_Definitions/VEHICLES.aadl|12|0|25|0|0|0	false
+K	GroundVehicleState	UxAS/Message_Definitions/VEHICLES.aadl|27|0|29|0|0|0	false
+K	GroundVehicleState.i	UxAS/Message_Definitions/VEHICLES.aadl|30|0|32|0|0|0	false
+K	SurfaceVehicleConfiguration	UxAS/Message_Definitions/VEHICLES.aadl|34|0|36|0|0|0	false
+K	SurfaceVehicleConfiguration.i	UxAS/Message_Definitions/VEHICLES.aadl|37|0|53|0|0|0	false
+K	SurfaceVehicleState	UxAS/Message_Definitions/VEHICLES.aadl|55|0|57|0|0|0	false
+K	SurfaceVehicleState.i	UxAS/Message_Definitions/VEHICLES.aadl|58|0|65|0|0|0	false
+/
+P	AssignmentTreeBranchBoundService_Pkg
+K	AssignmentTreeBranchBoundService	UxAS/Services/AssignmentTreeBranchBoundService.aadl|8|0|26|0|0|0	false
+K	AssignmentTreeBranchBoundService.i	UxAS/Services/AssignmentTreeBranchBoundService.aadl|27|0|29|0|0|0	false
+/
+P	AutomationRequestValidatorService_Pkg
+K	AutomationRequestValidatorService	UxAS/Services/AutomationRequestValidatorService.aadl|18|0|49|0|0|0	false
+K	AutomationRequestValidatorService.i	UxAS/Services/AutomationRequestValidatorService.aadl|50|0|52|0|0|0	false
+/
+P	PlanBuilderService_Pkg
+K	PlanBuilderService	UxAS/Services/PlanBuilderService.aadl|10|0|31|0|0|0	false
+K	PlanBuilderService.i	UxAS/Services/PlanBuilderService.aadl|32|0|34|0|0|0	false
+/
+P	RouteAggregatorService_Pkg
+K	RouteAggregatorService	UxAS/Services/RouteAggregatorService.aadl|11|0|39|0|0|0	false
+K	RouteAggregatorService.i	UxAS/Services/RouteAggregatorService.aadl|40|0|42|0|0|0	false
+/
+P	RoutePlannerVisibilityService_Pkg
+K	RoutePlannerVisibilityService	UxAS/Services/RoutePlannerVisibilityService.aadl|14|0|44|0|0|0	false
+K	RoutePlannerVisibilityService.i	UxAS/Services/RoutePlannerVisibilityService.aadl|45|0|47|0|0|0	false
+/
+P	SendMessagesService_Pkg
+K	SendMessagesServiceInit	UxAS/Services/SendMessagesService.aadl|5|0|17|0|0|0	false
+K	SendMessagesServiceInit.i	UxAS/Services/SendMessagesService.aadl|18|0|20|0|0|0	false
+K	SendMessagesServiceMemory	UxAS/Services/SendMessagesService.aadl|21|0|34|0|0|0	false
+K	SendMessagesServiceMemory.i	UxAS/Services/SendMessagesService.aadl|35|0|37|0|0|0	false
+K	SendMessagesServiceGS	UxAS/Services/SendMessagesService.aadl|38|0|51|0|0|0	false
+K	SendMessagesServiceGS.i	UxAS/Services/SendMessagesService.aadl|52|0|54|0|0|0	false
+/
+P	ServiceBase_Pkg
+K	ServiceBase	UxAS/Services/ServiceBase.aadl|6|0|11|0|0|0	false
+/
+P	WaypointPlanManagerService_Pkg
+K	WaypointPlanManagerService	UxAS/Services/WaypointPlanManagerService.aadl|17|0|36|0|0|0	false
+K	WaypointPlanManagerService.i	UxAS/Services/WaypointPlanManagerService.aadl|37|0|39|0|0|0	false
+/
+P	CmasiLineSearchTaskService_Pkg
+K	CmasiLineSearchTaskService	UxAS/Tasks/CmasiLineSearchTaskService.aadl|10|0|30|0|0|0	false
+K	CmasiLineSearchTaskService.i	UxAS/Tasks/CmasiLineSearchTaskService.aadl|31|0|33|0|0|0	false
+/
+P	TaskManagerService_Pkg
+K	TaskManagerService	UxAS/Tasks/TaskManagerService.aadl|10|0|39|0|0|0	false
+K	TaskManagerService.i	UxAS/Tasks/TaskManagerService.aadl|40|0|42|0|0|0	false
+/
+P	TaskServiceBase_Pkg
+/
+P	UxAS
+/
+P	Waterways_UxAS
+/
+A	= classifier: on its header's line (DA1), same end	309
+A	~ A2: a classifier the old scanner does not read	59
+# 88988a6ca49484c5	read
+P	test_data_port_periodic_domains
+K	source_thread	test_data_port_periodic_domains.aadl|17|0|28|0|0|0	false
+K	source_thread.impl	test_data_port_periodic_domains.aadl|29|0|31|0|0|0	false
+K	destination_thread	test_data_port_periodic_domains.aadl|52|0|63|0|0|0	false
+K	destination_thread.impl	test_data_port_periodic_domains.aadl|64|0|66|0|0|0	false
+K	top	test_data_port_periodic_domains.aadl|95|0|97|0|0|0	false
+K	top.impl	test_data_port_periodic_domains.aadl|98|0|113|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# 89c473ddc03095d5	read
+P	P
+K	producer	p.aadl|3|0|11|0|0|0	false
+G	GUMBO	p.aadl|7|0|10|0|0|0
+K	producer.i	p.aadl|12|0|14|0|0|0	false
+/
+A	= GUMBO subclause equal	1
+A	= classifier: on its header's line (DA1), same end	2
+# 89f9989ce113c495	read
+P	model
+K	m	packages/model.aadl|7|0|9|0|0|0	false
+K	m.impl	packages/model.aadl|10|0|24|0|0|0	false
+K	virt_thread_1	packages/model.aadl|50|0|57|0|0|0	false
+K	virt_thread_2	packages/model.aadl|58|0|63|0|0|0	false
+K	norm_thread	packages/model.aadl|88|0|95|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	5
+A	~ A2: a classifier the old scanner does not read	6
+# 8a4becbfee0b9a28	read
+P	Datatypes
+K	MyEnum	Datatypes.aadl|69|0|74|0|0|0	false
+K	MyStruct	Datatypes.aadl|84|0|88|0|0|0	false
+K	MyStruct.i	Datatypes.aadl|90|0|101|0|0|0	false
+K	MyStruct2	Datatypes.aadl|102|0|106|0|0|0	false
+K	MyStruct2.i	Datatypes.aadl|106|0|111|0|0|0	false
+K	MyArrayUnbounded	Datatypes.aadl|120|0|125|0|0|0	false
+K	MyArrayOneDim	Datatypes.aadl|126|0|135|0|0|0	false
+/
+P	Datatypes_System
+K	Sys	Datatypes_System.aadl|36|0|38|0|0|0	false
+K	Sys.i	Datatypes_System.aadl|39|0|82|0|0|0	false
+K	ProducerThr	Datatypes_System.aadl|263|0|303|0|0|0	false
+K	ProducerThr.i	Datatypes_System.aadl|304|0|306|0|0|0	false
+K	ConsumerThr	Datatypes_System.aadl|307|0|347|0|0|0	false
+K	ConsumerThr.i	Datatypes_System.aadl|348|0|350|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	13
+A	~ A2: a classifier the old scanner does not read	4
+# 8c91f405aa3f2922	read
+P	BuildingControl
+K	BuildingControlDemo	BuildingControl.aadl|4|0|8|0|0|0	false
+K	BuildingControlDemo.i	BuildingControl.aadl|9|0|22|0|0|0	false
+K	TempSensor	BuildingControl.aadl|47|0|56|0|0|0	false
+K	TempSensor.i	BuildingControl.aadl|57|0|59|0|0|0	false
+K	Fan	BuildingControl.aadl|60|0|69|0|0|0	false
+K	Fan.i	BuildingControl.aadl|70|0|72|0|0|0	false
+K	TempControl	BuildingControl.aadl|73|0|85|0|0|0	false
+K	TempControl.i	BuildingControl.aadl|86|0|88|0|0|0	false
+K	Temperature	BuildingControl.aadl|89|0|91|0|0|0	false
+K	Temperature.impl	BuildingControl.aadl|92|0|97|0|0|0	false
+K	SetPoint	BuildingControl.aadl|98|0|100|0|0|0	false
+K	SetPoint.impl	BuildingControl.aadl|101|0|106|0|0|0	false
+K	TempUnit	BuildingControl.aadl|107|0|112|0|0|0	false
+K	FanAck	BuildingControl.aadl|113|0|118|0|0|0	false
+K	FanCmd	BuildingControl.aadl|119|0|124|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	15
+A	~ A2: a classifier the old scanner does not read	4
+# 904b6ffa9631602e	read
+P	Integration_Contracts
+K	Temperature	Integration_Contracts.aadl|5|0|12|0|0|0	false
+K	Temperature.i	Integration_Contracts.aadl|13|0|29|0|0|0	false
+G	GUMBO	Integration_Contracts.aadl|20|0|28|0|0|0
+K	SetPoint	Integration_Contracts.aadl|31|0|38|0|0|0	false
+K	SetPoint.i	Integration_Contracts.aadl|39|0|51|0|0|0	false
+G	GUMBO	Integration_Contracts.aadl|44|0|50|0|0|0
+K	s	Integration_Contracts.aadl|52|0|55|0|0|0	false
+K	s.impl	Integration_Contracts.aadl|56|0|60|0|0|0	false
+K	TempControl	Integration_Contracts.aadl|72|0|96|0|0|0	false
+K	tempSensor	Integration_Contracts.aadl|97|0|113|0|0|0	false
+/
+A	= GUMBO subclause equal	2
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	2
+A	~ DA2: a GUMBO subclause named in another case	2
+# 940b79cc3c5f702d	read
+P	zero_times
+K	a_t	zero_times.aadl|7|0|12|0|0|0	false
+K	a_t.i	zero_times.aadl|13|0|18|0|0|0	false
+K	top	zero_times.aadl|43|0|45|0|0|0	false
+K	top.i	zero_times.aadl|46|0|53|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# 95df6f4c2e0f02a0	read
+P	testsubprogram
+K	sender	testsubprogram.aadl|25|0|29|0|0|0	false
+K	sender.impl	testsubprogram.aadl|30|0|36|0|0|0	false
+K	receiver	testsubprogram.aadl|37|0|41|0|0|0	false
+K	receiver.impl	testsubprogram.aadl|42|0|46|0|0|0	false
+K	top	testsubprogram.aadl|69|0|71|0|0|0	false
+K	top.impl	testsubprogram.aadl|72|0|83|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	7
+# 962672969f854e7d	read
+P	P
+K	t	p.aadl|9|0|11|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	1
+A	~ A2: a classifier the old scanner does not read	4
+# 97587ad50c8900a4	read
+P	CASE_Modeling_Guidelines
+/
+P	SW
+K	ArduPilot	virtualize/SW.aadl|5|0|10|0|0|0	false
+K	ArduPilot.Impl	virtualize/SW.aadl|11|0|17|0|0|0	false
+K	seL4	virtualize/SW.aadl|35|0|38|0|0|0	false
+K	seL4.Impl	virtualize/SW.aadl|39|0|43|0|0|0	false
+/
+P	platform
+K	ZCU102	virtualize/platform.aadl|27|0|30|0|0|0	false
+K	ZCU102.Impl	virtualize/platform.aadl|31|0|44|0|0|0	false
+/
+A	~ ambiguous: a package declared in several files	3
+# 97a67173f85ade4e	read
+P	dispatcher_sub_ms
+K	a_t	dispatcher_sub_ms.aadl|7|0|12|0|0|0	false
+K	a_t.i	dispatcher_sub_ms.aadl|13|0|18|0|0|0	false
+K	top	dispatcher_sub_ms.aadl|39|0|41|0|0|0	false
+K	top.i	dispatcher_sub_ms.aadl|42|0|49|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# 98b931ea3c5757db	read
+P	Arrays
+K	Coordinate	arrays.aadl|4|0|6|0|0|0	false
+K	Coordinate.Impl	arrays.aadl|7|0|13|0|0|0	false
+K	Array_of_Coordinates	arrays.aadl|14|0|20|0|0|0	false
+K	Vector_of_Coordinates	arrays.aadl|21|0|26|0|0|0	false
+K	Array_of_Integers	arrays.aadl|27|0|33|0|0|0	false
+K	PC_Sys	arrays.aadl|35|0|37|0|0|0	false
+K	PC_Sys.Impl	arrays.aadl|38|0|42|0|0|0	false
+K	Producer	arrays.aadl|56|0|66|0|0|0	false
+K	Consumer	arrays.aadl|67|0|75|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	9
+A	~ A2: a classifier the old scanner does not read	2
+# 999d7cda71c62e64	read
+P	Nested_Feature_Group_Test
+K	Results	Nested_Feature_Group_Test.aadl|4|0|6|0|0|0	false
+K	Results.impl	Nested_Feature_Group_Test.aadl|7|0|13|0|0|0	false
+K	S	Nested_Feature_Group_Test.aadl|32|0|34|0|0|0	false
+K	S.impl	Nested_Feature_Group_Test.aadl|35|0|39|0|0|0	false
+K	Producer	Nested_Feature_Group_Test.aadl|52|0|59|0|0|0	false
+K	Producer.impl	Nested_Feature_Group_Test.aadl|60|0|62|0|0|0	false
+K	Calculator	Nested_Feature_Group_Test.aadl|64|0|71|0|0|0	false
+K	Calculator.impl	Nested_Feature_Group_Test.aadl|72|0|74|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	5
+# 99c4dd44143f2857	read
+P	FC
+K	FlightController	FC.aadl|4|0|8|0|0|0	false
+K	FlightController.Impl	FC.aadl|9|0|11|0|0|0	false
+/
+P	GS
+K	GroundStation	GS.aadl|4|0|10|0|0|0	false
+K	GroundStation.Impl	GS.aadl|11|0|13|0|0|0	false
+/
+P	MC
+K	MISSING_TYPE	MC.aadl|8|0|10|0|0|0	false
+K	MISSING_TYPE.Impl	MC.aadl|11|0|15|0|0|0	false
+K	MissionComputer	MC.aadl|67|0|76|0|0|0	false
+K	MissionComputer.Impl	MC.aadl|77|0|100|0|0|0	false
+/
+P	SW
+K	Coordinate	SW.aadl|6|0|8|0|0|0	false
+K	Coordinate.Impl	SW.aadl|9|0|15|0|0|0	false
+K	Map	SW.aadl|19|0|28|0|0|0	false
+K	FlightPattern	SW.aadl|31|0|38|0|0|0	false
+K	Command	SW.aadl|41|0|43|0|0|0	false
+K	Command.Impl	SW.aadl|44|0|50|0|0|0	false
+K	Mission	SW.aadl|54|0|60|0|0|0	false
+K	MissionWindow	SW.aadl|63|0|69|0|0|0	false
+K	UART_Buffer	SW.aadl|70|0|72|0|0|0	false
+K	RadioDriver	SW.aadl|73|0|81|0|0|0	false
+K	RadioDriver.Impl	SW.aadl|82|0|84|0|0|0	false
+K	FlightPlanner	SW.aadl|85|0|100|0|0|0	false
+K	FlightPlanner.Impl	SW.aadl|101|0|103|0|0|0	false
+K	WaypointManager	SW.aadl|104|0|119|0|0|0	false
+K	WaypointManager.Impl	SW.aadl|120|0|122|0|0|0	false
+K	UARTDriver	SW.aadl|123|0|134|0|0|0	false
+K	UARTDriver.Impl	SW.aadl|135|0|137|0|0|0	false
+/
+P	UAS
+K	UAS	UAS.aadl|11|0|13|0|0|0	false
+K	UAS.Impl	UAS.aadl|14|0|23|0|0|0	false
+/
+P	UAV
+K	UAV	UAV.aadl|13|0|17|0|0|0	false
+K	UAV.Impl	UAV.aadl|18|0|30|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	29
+A	~ A2: a classifier the old scanner does not read	16
+# 9ab099a471b6e678	read
+P	Arrays
+K	Coordinate	arrays.aadl|4|0|6|0|0|0	false
+K	Coordinate.Impl	arrays.aadl|7|0|13|0|0|0	false
+K	Array_of_Mission	arrays.aadl|14|0|20|0|0|0	false
+K	Larger_Array_of_Mission	arrays.aadl|21|0|27|0|0|0	false
+K	Array_of_Integer	arrays.aadl|28|0|34|0|0|0	false
+K	PC_Sys	arrays.aadl|35|0|37|0|0|0	false
+K	PC_Sys.Impl	arrays.aadl|38|0|42|0|0|0	false
+K	Producer	arrays.aadl|56|0|66|0|0|0	false
+K	Consumer	arrays.aadl|67|0|75|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	9
+A	~ A2: a classifier the old scanner does not read	2
+# 9cc4983b0e09be9a	read
+P	HAMR_Modeling_Guidelines
+/
+P	CoolingFan
+K	Fan	aadl/packages/CoolingFan.aadl|30|0|56|0|0|0	false
+K	Fan.i	aadl/packages/CoolingFan.aadl|57|0|59|0|0|0	false
+K	FanCmd	aadl/packages/CoolingFan.aadl|78|0|83|0|0|0	false
+K	FanAck	aadl/packages/CoolingFan.aadl|90|0|95|0|0|0	false
+/
+P	ExecutionPlatform
+/
+P	TempControlSoftwareSystem
+K	TempControlSoftwareSystem	aadl/packages/TempControlSoftwareSystem.aadl|33|0|39|0|0|0	false
+K	TempControlSoftwareSystem.i	aadl/packages/TempControlSoftwareSystem.aadl|40|0|61|0|0|0	false
+K	TempControl	aadl/packages/TempControlSoftwareSystem.aadl|111|0|136|0|0|0	false
+K	TempControl.i	aadl/packages/TempControlSoftwareSystem.aadl|137|0|229|0|0|0	false
+G	GUMBO	aadl/packages/TempControlSoftwareSystem.aadl|142|0|228|0|0|0
+K	OperatorInterface	aadl/packages/TempControlSoftwareSystem.aadl|239|0|264|0|0|0	false
+K	OperatorInterface.i	aadl/packages/TempControlSoftwareSystem.aadl|265|0|270|0|0|0	false
+K	SetPoint	aadl/packages/TempControlSoftwareSystem.aadl|291|0|298|0|0|0	false
+K	SetPoint.i	aadl/packages/TempControlSoftwareSystem.aadl|299|0|316|0|0|0	false
+G	GUMBO	aadl/packages/TempControlSoftwareSystem.aadl|304|0|315|0|0|0
+K	TempControlSoftwareSystem.isoControl	aadl/packages/TempControlSoftwareSystem.aadl|394|0|404|0|0|0	false
+/
+P	TempSensor
+K	TempSensor	aadl/packages/TempSensor.aadl|48|0|86|0|0|0	false
+G	GUMBO	aadl/packages/TempSensor.aadl|67|0|75|0|0|0
+K	TempSensor.i	aadl/packages/TempSensor.aadl|87|0|92|0|0|0	false
+K	Temperature	aadl/packages/TempSensor.aadl|111|0|118|0|0|0	false
+K	Temperature.i	aadl/packages/TempSensor.aadl|119|0|134|0|0|0	false
+G	GUMBO	aadl/packages/TempSensor.aadl|126|0|133|0|0|0
+/
+A	= GUMBO subclause equal	4
+A	= classifier: on its header's line (DA1), same end	17
+A	~ A2: a classifier the old scanner does not read	10
+# a01f3aef0c906fef	read
+P	testevent
+K	emitter	testevent.aadl|4|0|13|0|0|0	false
+K	emitter.impl	testevent.aadl|14|0|16|0|0|0	false
+K	consumer	testevent.aadl|17|0|27|0|0|0	false
+K	consumer.impl	testevent.aadl|28|0|30|0|0|0	false
+K	top	testevent.aadl|48|0|50|0|0|0	false
+K	top.impl	testevent.aadl|51|0|62|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# a929ecc6cf4ba903	read
+P	P
+K	t	p.aadl|5|0|7|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	1
+A	~ A2: a classifier the old scanner does not read	1
+# b14ec790145df4b2	read
+P	test_event_data_port
+K	emitter_t	test_event_data_port.aadl|5|0|14|0|0|0	false
+K	emitter_t.impl	test_event_data_port.aadl|15|0|17|0|0|0	false
+K	consumer_t	test_event_data_port.aadl|18|0|28|0|0|0	false
+K	consumer_t.impl	test_event_data_port.aadl|29|0|31|0|0|0	false
+K	top	test_event_data_port.aadl|49|0|51|0|0|0	false
+K	top.impl	test_event_data_port.aadl|52|0|63|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# b50dafda3c66b927	read
+P	testepmon
+K	emitter_t	testepmon.aadl|5|0|14|0|0|0	false
+K	emitter_t.impl	testepmon.aadl|15|0|17|0|0|0	false
+K	consumer_t	testepmon.aadl|18|0|28|0|0|0	false
+K	consumer_t.impl	testepmon.aadl|29|0|31|0|0|0	false
+K	top	testepmon.aadl|49|0|51|0|0|0	false
+K	top.impl	testepmon.aadl|52|0|63|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# b566bd62cb547482	read
+P	P
+K	t	p.aadl|3|0|5|0|0|0	false
+K	T	p.aadl|5|0|7|0|0|0	false
+/
+A	~ ambiguous: a classifier declared twice	2
+# b954a1a95cac2612	read
+P	Bit_Codec
+K	Latitude	Bit_Codec.aadl|4|0|6|0|0|0	false
+K	Longitude	Bit_Codec.aadl|7|0|11|0|0|0	false
+K	Coordinate	Bit_Codec.aadl|12|0|16|0|0|0	false
+K	Coordinate.Impl	Bit_Codec.aadl|17|0|25|0|0|0	false
+K	Mission	Bit_Codec.aadl|26|0|35|0|0|0	false
+K	Bit_Codec_Sys	Bit_Codec.aadl|36|0|38|0|0|0	false
+K	Bit_Codec_Sys.Impl	Bit_Codec.aadl|39|0|52|0|0|0	false
+K	Producer	Bit_Codec.aadl|85|0|101|0|0|0	false
+K	Filter	Bit_Codec.aadl|102|0|127|0|0|0	false
+K	Consumer	Bit_Codec.aadl|128|0|144|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	10
+A	~ A2: a classifier the old scanner does not read	2
+# ba41546c2e5ae38e	read
+P	CoolingFan
+L	GUMBO	TempControlPeriodic/aadl/packages/defs.aadl|5|0|9|0|0|0
+K	Fan	TempControlSporadic/aadl/packages/CoolingFan.aadl|31|0|57|0|0|0	false
+K	Fan.i	TempControlSporadic/aadl/packages/CoolingFan.aadl|58|0|60|0|0|0	false
+K	FanCmd	TempControlSporadic/aadl/packages/CoolingFan.aadl|81|0|86|0|0|0	false
+K	FanAck	TempControlSporadic/aadl/packages/CoolingFan.aadl|94|0|99|0|0|0	false
+/
+P	TempControlSystem
+L	GUMBO	TempControlPeriodic/aadl/packages/defs.aadl|5|0|9|0|0|0
+K	TempControlSystem	TempControlSporadic/aadl/packages/TempControlSystem.aadl|34|0|40|0|0|0	false
+K	TempControlSystem.i	TempControlSporadic/aadl/packages/TempControlSystem.aadl|41|0|59|0|0|0	false
+K	TempControl	TempControlSporadic/aadl/packages/TempControlSystem.aadl|111|0|257|0|0|0	false
+G	GUMBO	TempControlSporadic/aadl/packages/TempControlSystem.aadl|135|0|256|0|0|0
+K	TempControl.i	TempControlSporadic/aadl/packages/TempControlSystem.aadl|258|0|263|0|0|0	false
+K	OperatorInterface	TempControlSporadic/aadl/packages/TempControlSystem.aadl|273|0|302|0|0|0	false
+K	OperatorInterface.i	TempControlSporadic/aadl/packages/TempControlSystem.aadl|303|0|308|0|0|0	false
+K	SetPoint	TempControlSporadic/aadl/packages/TempControlSystem.aadl|329|0|333|0|0|0	false
+K	SetPoint.i	TempControlSporadic/aadl/packages/TempControlSystem.aadl|334|0|346|0|0|0	false
+G	GUMBO	TempControlSporadic/aadl/packages/TempControlSystem.aadl|339|0|345|0|0|0
+/
+P	TempSensor
+L	GUMBO	TempControlPeriodic/aadl/packages/defs.aadl|5|0|9|0|0|0
+K	TempSensor	TempControlSporadic/aadl/packages/TempSensor.aadl|31|0|65|0|0|0	false
+G	GUMBO	TempControlSporadic/aadl/packages/TempSensor.aadl|46|0|64|0|0|0
+K	TempSensor.i	TempControlSporadic/aadl/packages/TempSensor.aadl|66|0|71|0|0|0	false
+K	Temperature	TempControlSporadic/aadl/packages/TempSensor.aadl|92|0|99|0|0|0	false
+K	Temperature.i	TempControlSporadic/aadl/packages/TempSensor.aadl|100|0|116|0|0|0	false
+G	GUMBO	TempControlSporadic/aadl/packages/TempSensor.aadl|111|0|115|0|0|0
+K	TempUnit	TempControlSporadic/aadl/packages/TempSensor.aadl|119|0|124|0|0|0	false
+/
+P	defs
+L	GUMBO	TempControlSporadic/aadl/packages/defs.aadl|5|0|9|0|0|0
+/
+A	~ ambiguous: a package declared in several files	4
+# bfe5291a057ca4e9	read
+P	FanInFanOutSystem
+K	Sys	FanInFanOutSystem.aadl|11|0|13|0|0|0	false
+K	Sys.i	FanInFanOutSystem.aadl|14|0|19|0|0|0	false
+K	ProducerThr	FanInFanOutSystem.aadl|58|0|66|0|0|0	false
+K	ProducerThr.i	FanInFanOutSystem.aadl|67|0|69|0|0|0	false
+K	ConsumerThr	FanInFanOutSystem.aadl|70|0|78|0|0|0	false
+K	ConsumerThr.i	FanInFanOutSystem.aadl|79|0|81|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# c11c0d198354da3f	read
+P	Common_Types
+K	Integer	Data_Types/Common_Types.aadl|12|0|14|0|0|0	false
+K	Integer.i	Data_Types/Common_Types.aadl|15|0|17|0|0|0	false
+K	Float	Data_Types/Common_Types.aadl|18|0|20|0|0|0	false
+K	Float.i	Data_Types/Common_Types.aadl|21|0|23|0|0|0	false
+K	Unsigned_Char	Data_Types/Common_Types.aadl|24|0|26|0|0|0	false
+K	Unsigned_Char.i	Data_Types/Common_Types.aadl|27|0|29|0|0|0	false
+K	String	Data_Types/Common_Types.aadl|30|0|32|0|0|0	false
+K	String.i	Data_Types/Common_Types.aadl|33|0|35|0|0|0	false
+K	Float_64	Data_Types/Common_Types.aadl|36|0|38|0|0|0	false
+K	Float_64.i	Data_Types/Common_Types.aadl|39|0|41|0|0|0	false
+K	Float_32	Data_Types/Common_Types.aadl|42|0|44|0|0|0	false
+K	Float_32.i	Data_Types/Common_Types.aadl|45|0|47|0|0|0	false
+K	Integer_8	Data_Types/Common_Types.aadl|48|0|50|0|0|0	false
+K	Integer_8.i	Data_Types/Common_Types.aadl|51|0|53|0|0|0	false
+K	Integer_16	Data_Types/Common_Types.aadl|54|0|56|0|0|0	false
+K	Integer_16.i	Data_Types/Common_Types.aadl|57|0|59|0|0|0	false
+K	Integer_64	Data_Types/Common_Types.aadl|60|0|62|0|0|0	false
+K	Integer_64.i	Data_Types/Common_Types.aadl|63|0|65|0|0|0	false
+K	Integer_32	Data_Types/Common_Types.aadl|66|0|68|0|0|0	false
+K	Integer_32.i	Data_Types/Common_Types.aadl|69|0|71|0|0|0	false
+K	Unsigned_8	Data_Types/Common_Types.aadl|72|0|74|0|0|0	false
+K	Unsigned_8.i	Data_Types/Common_Types.aadl|75|0|77|0|0|0	false
+K	Unsigned_16	Data_Types/Common_Types.aadl|78|0|80|0|0|0	false
+K	Unsigned_16.i	Data_Types/Common_Types.aadl|81|0|83|0|0|0	false
+K	Unsigned_24	Data_Types/Common_Types.aadl|84|0|89|0|0|0	false
+K	Unsigned_32	Data_Types/Common_Types.aadl|90|0|94|0|0|0	false
+K	Unsigned_32.i	Data_Types/Common_Types.aadl|95|0|97|0|0|0	false
+K	Byte	Data_Types/Common_Types.aadl|98|0|100|0|0|0	false
+K	Byte.i	Data_Types/Common_Types.aadl|101|0|103|0|0|0	false
+K	Bool	Data_Types/Common_Types.aadl|104|0|106|0|0|0	false
+K	Bool.i	Data_Types/Common_Types.aadl|107|0|109|0|0|0	false
+K	Enum_Int	Data_Types/Common_Types.aadl|110|0|112|0|0|0	false
+K	Enum_Int.i	Data_Types/Common_Types.aadl|113|0|115|0|0|0	false
+K	Pad	Data_Types/Common_Types.aadl|116|0|120|0|0|0	false
+K	Pad.i	Data_Types/Common_Types.aadl|121|0|123|0|0|0	false
+/
+P	ADSB_Types
+K	MessageID_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|9|0|17|0|0|0	false
+K	HeartBeatStatus1_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|18|0|28|0|0|0	false
+K	HeartBeatStatus2_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|29|0|39|0|0|0	false
+K	TimeStamp_Message_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|40|0|46|0|0|0	false
+K	MessageCount_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|47|0|69|0|0|0	false
+K	HeartBeat_Message	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|71|0|76|0|0|0	false
+K	HeartBeat_Message.impl	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|77|0|85|0|0|0	false
+K	TrafficAlertStatus_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|87|0|110|0|0|0	false
+K	Address_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|112|0|135|0|0|0	false
+K	ParticipantAddress_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|137|0|143|0|0|0	false
+K	TargetIdentity_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|145|0|150|0|0|0	false
+K	TargetIdentity_Type.impl	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|151|0|156|0|0|0	false
+K	latitude_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|158|0|171|0|0|0	false
+K	longitude_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|173|0|188|0|0|0	false
+K	Altitude_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|190|0|203|0|0|0	false
+K	MiscField_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|205|0|224|0|0|0	false
+K	Nic_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|226|0|248|0|0|0	false
+K	NACp_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|250|0|272|0|0|0	false
+K	HorizontalVelocity_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|274|0|284|0|0|0	false
+K	VerticalVelocity_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|286|0|298|0|0|0	false
+K	TrackHeading_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|300|0|305|0|0|0	false
+K	EmitterCategory_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|307|0|336|0|0|0	false
+K	Callsign_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|338|0|346|0|0|0	false
+K	EmergencyCode_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|348|0|362|0|0|0	false
+K	Report_Type	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|364|0|375|0|0|0	false
+K	TrafficReport	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|383|0|388|0|0|0	false
+K	TrafficReport.impl	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|389|0|409|0|0|0	false
+K	TrafficReportArray	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|410|0|417|0|0|0	false
+K	ADSB_Aggregated_Message	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|418|0|423|0|0|0	false
+K	ADSB_Aggregated_Message.impl	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|424|0|432|0|0|0	false
+K	SuspectTraffic	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|433|0|438|0|0|0	false
+K	SuspectTraffic.impl	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|439|0|444|0|0|0	false
+K	SuspectTrafficArray	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|445|0|452|0|0|0	false
+K	MonitorReport	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|453|0|458|0|0|0	false
+K	MonitorReport.impl	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|459|0|468|0|0|0	false
+K	TargetIdentityArray	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|469|0|475|0|0|0	false
+K	LatitudeArray	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|476|0|482|0|0|0	false
+K	LongitudeArray	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|483|0|489|0|0|0	false
+K	AltitudeArray	Data_Types/Transmission_Data_Types/ADSB_Types.aadl|490|0|496|0|0|0	false
+/
+P	DTU_Types
+K	Request_Message	Data_Types/Transmission_Data_Types/DTU_Types.aadl|8|0|14|0|0|0	false
+K	Request_Message.impl	Data_Types/Transmission_Data_Types/DTU_Types.aadl|15|0|19|0|0|0	false
+K	Response_Message	Data_Types/Transmission_Data_Types/DTU_Types.aadl|20|0|26|0|0|0	false
+K	Response_Message.impl	Data_Types/Transmission_Data_Types/DTU_Types.aadl|27|0|31|0|0|0	false
+/
+P	Busses
+/
+P	LRUs
+K	Eth_Traffic_Type	Hardware/LRUs.aadl|6|0|8|0|0|0	false
+K	Eth_Traffic_Type.impl	Hardware/LRUs.aadl|10|0|15|0|0|0	false
+K	VPM	Hardware/LRUs.aadl|33|0|35|0|0|0	false
+K	VPM.i	Hardware/LRUs.aadl|36|0|38|0|0|0	false
+K	VPM_8600B	Hardware/LRUs.aadl|39|0|44|0|0|0	false
+K	VPM_8600B.impl	Hardware/LRUs.aadl|45|0|53|0|0|0	false
+/
+P	Memories
+/
+P	Processors
+K	Ultrascale_MPSoC_Zu7	Hardware/Processors.aadl|24|0|29|0|0|0	false
+K	Ultrascale_MPSoC_Zu7.impl	Hardware/Processors.aadl|30|0|40|0|0|0	false
+K	ARM_Cortex	Hardware/Processors.aadl|120|0|125|0|0|0	false
+K	ARM_Cortex.A53	Hardware/Processors.aadl|126|0|144|0|0|0	false
+K	ARM_Cortex.R5	Hardware/Processors.aadl|163|0|175|0|0|0	false
+/
+P	CASE_AGREE
+/
+P	CASE_Proxies
+K	WhiteList	Physical_Components/VPM/CASE_Proxies.aadl|68|0|75|0|0|0	false
+K	WhiteList.impl	Physical_Components/VPM/CASE_Proxies.aadl|76|0|80|0|0|0	false
+K	shm_queue_element	Physical_Components/VPM/CASE_Proxies.aadl|81|0|85|0|0|0	false
+K	shm_queue_header	Physical_Components/VPM/CASE_Proxies.aadl|86|0|90|0|0|0	false
+K	shm_queue_header.impl	Physical_Components/VPM/CASE_Proxies.aadl|91|0|100|0|0|0	false
+K	shm_queue_element.impl	Physical_Components/VPM/CASE_Proxies.aadl|101|0|106|0|0|0	false
+K	connection_command	Physical_Components/VPM/CASE_Proxies.aadl|107|0|111|0|0|0	false
+K	connection_command.impl	Physical_Components/VPM/CASE_Proxies.aadl|112|0|120|0|0|0	false
+K	shm_queue_adsb_Heartbeat	Physical_Components/VPM/CASE_Proxies.aadl|122|0|124|0|0|0	false
+K	shm_queue_adsb_Heartbeat.impl	Physical_Components/VPM/CASE_Proxies.aadl|125|0|129|0|0|0	false
+K	shm_queue_adsb_ownship	Physical_Components/VPM/CASE_Proxies.aadl|130|0|132|0|0|0	false
+K	shm_queue_adsb_ownship.impl	Physical_Components/VPM/CASE_Proxies.aadl|133|0|137|0|0|0	false
+K	shm_queue_adsb_traffic	Physical_Components/VPM/CASE_Proxies.aadl|138|0|140|0|0|0	false
+K	shm_queue_adsb_traffic.impl	Physical_Components/VPM/CASE_Proxies.aadl|141|0|145|0|0|0	false
+K	shm_queue_monitor_report	Physical_Components/VPM/CASE_Proxies.aadl|146|0|148|0|0|0	false
+K	shm_queue_monitor_report.impl	Physical_Components/VPM/CASE_Proxies.aadl|149|0|153|0|0|0	false
+K	shm_queue_vdtu_request	Physical_Components/VPM/CASE_Proxies.aadl|155|0|157|0|0|0	false
+K	shm_queue_vdtu_request.impl	Physical_Components/VPM/CASE_Proxies.aadl|158|0|162|0|0|0	false
+K	shm_queue_request_array	Physical_Components/VPM/CASE_Proxies.aadl|163|0|165|0|0|0	false
+K	shm_queue_request_array.impl	Physical_Components/VPM/CASE_Proxies.aadl|166|0|172|0|0|0	false
+K	shm_queue_vdtu_response	Physical_Components/VPM/CASE_Proxies.aadl|173|0|175|0|0|0	false
+K	shm_queue_vdtu_response.impl	Physical_Components/VPM/CASE_Proxies.aadl|176|0|180|0|0|0	false
+K	shm_queue_attestation_request	Physical_Components/VPM/CASE_Proxies.aadl|182|0|184|0|0|0	false
+K	shm_queue_attestation_request.impl	Physical_Components/VPM/CASE_Proxies.aadl|185|0|189|0|0|0	false
+K	shm_queue_attestation_response	Physical_Components/VPM/CASE_Proxies.aadl|190|0|192|0|0|0	false
+K	shm_queue_attestation_response.impl	Physical_Components/VPM/CASE_Proxies.aadl|193|0|197|0|0|0	false
+K	RequestArray	Physical_Components/VPM/CASE_Proxies.aadl|198|0|205|0|0|0	false
+K	RequestArray.impl	Physical_Components/VPM/CASE_Proxies.aadl|206|0|210|0|0|0	false
+/
+P	VPM
+K	adapter_high	Physical_Components/VPM/VPM.aadl|17|0|43|0|0|0	false
+K	adapter_high.impl	Physical_Components/VPM/VPM.aadl|44|0|47|0|0|0	false
+K	adapter_low	Physical_Components/VPM/VPM.aadl|48|0|88|0|0|0	false
+K	adapter_low.impl	Physical_Components/VPM/VPM.aadl|89|0|92|0|0|0	false
+K	CASE_Monitor1	Physical_Components/VPM/VPM.aadl|96|0|166|0|0|0	false
+K	CASE_Monitor1.Impl	Physical_Components/VPM/VPM.aadl|167|0|170|0|0|0	false
+K	CASE_Monitor2	Physical_Components/VPM/VPM.aadl|174|0|221|0|0|0	false
+K	CASE_Monitor2.Impl	Physical_Components/VPM/VPM.aadl|222|0|225|0|0|0	false
+K	CASE_Monitor3	Physical_Components/VPM/VPM.aadl|229|0|289|0|0|0	false
+K	CASE_Monitor3.Impl	Physical_Components/VPM/VPM.aadl|290|0|293|0|0|0	false
+K	CASE_AttestationRequestMsg	Physical_Components/VPM/VPM.aadl|295|0|302|0|0|0	false
+K	CASE_AttestationRequestMsg.impl	Physical_Components/VPM/VPM.aadl|303|0|307|0|0|0	false
+K	CASE_AttestationResponseMsg	Physical_Components/VPM/VPM.aadl|309|0|316|0|0|0	false
+K	CASE_AttestationResponseMsg.impl	Physical_Components/VPM/VPM.aadl|317|0|321|0|0|0	false
+K	CASE_AttestationManager	Physical_Components/VPM/VPM.aadl|325|0|339|0|0|0	false
+K	CASE_AttestationManager.Impl	Physical_Components/VPM/VPM.aadl|340|0|345|0|0|0	false
+K	CASE_AttestationGate	Physical_Components/VPM/VPM.aadl|349|0|364|0|0|0	false
+K	CASE_AttestationGate.Impl	Physical_Components/VPM/VPM.aadl|365|0|368|0|0|0	false
+K	VPM_8600B_Ext	Physical_Components/VPM/VPM.aadl|448|0|473|0|0|0	false
+K	VPM_8600B_Ext.impl	Physical_Components/VPM/VPM.aadl|474|0|554|0|0|0	false
+K	SW_seL4	Physical_Components/VPM/VPM.aadl|770|0|788|0|0|0	false
+K	SW_seL4.Impl	Physical_Components/VPM/VPM.aadl|789|0|836|0|0|0	false
+/
+P	CASE_Requirements
+/
+A	= classifier: on its header's line (DA1), same end	139
+A	~ A2: a classifier the old scanner does not read	59
+# c4ac3100f8d86e24	read
+P	exact_frame
+K	a_t	exact_frame.aadl|8|0|13|0|0|0	false
+K	a_t.i	exact_frame.aadl|14|0|20|0|0|0	false
+K	b_t	exact_frame.aadl|37|0|42|0|0|0	false
+K	b_t.i	exact_frame.aadl|43|0|49|0|0|0	false
+K	top	exact_frame.aadl|76|0|78|0|0|0	false
+K	top.i	exact_frame.aadl|79|0|90|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	6
+# c6acb7aacff39c26	read
+P	test_event_data_port_periodic_domains
+K	emitter_t	sender_vm/test_event_data_port_periodic_domains.aadl|12|0|23|0|0|0	false
+K	emitter_t.impl	sender_vm/test_event_data_port_periodic_domains.aadl|24|0|26|0|0|0	false
+K	consumer_t	sender_vm/test_event_data_port_periodic_domains.aadl|43|0|56|0|0|0	false
+K	consumer_t.impl	sender_vm/test_event_data_port_periodic_domains.aadl|57|0|59|0|0|0	false
+K	top	sender_vm/test_event_data_port_periodic_domains.aadl|94|0|96|0|0|0	false
+K	top.impl	sender_vm/test_event_data_port_periodic_domains.aadl|97|0|113|0|0|0	false
+/
+A	~ ambiguous: a package declared in several files	1
+# c95f203ea31ad30c	read
+P	microkit_exact_frame
+K	a_t	microkit_exact_frame.aadl|7|0|12|0|0|0	false
+K	a_t.i	microkit_exact_frame.aadl|13|0|19|0|0|0	false
+K	top	microkit_exact_frame.aadl|46|0|48|0|0|0	false
+K	top.i	microkit_exact_frame.aadl|49|0|56|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# ce625d63dcd6fd13	read
+P	Datatypes
+K	MyEnum	Datatypes.aadl|69|0|74|0|0|0	false
+K	MyStruct	Datatypes.aadl|84|0|88|0|0|0	false
+K	MyStruct.i	Datatypes.aadl|90|0|101|0|0|0	false
+K	MyStruct2	Datatypes.aadl|102|0|106|0|0|0	false
+K	MyStruct2.i	Datatypes.aadl|106|0|111|0|0|0	false
+K	MyArrayUnbounded	Datatypes.aadl|120|0|125|0|0|0	false
+K	MyArrayOneDim	Datatypes.aadl|126|0|135|0|0|0	false
+K	MyArrayTwoDim	Datatypes.aadl|136|0|142|0|0|0	false
+/
+P	Datatypes_System
+K	Sys	Datatypes_System.aadl|36|0|38|0|0|0	false
+K	Sys.i	Datatypes_System.aadl|39|0|82|0|0|0	false
+K	ProducerThr	Datatypes_System.aadl|263|0|303|0|0|0	false
+K	ProducerThr.i	Datatypes_System.aadl|304|0|306|0|0|0	false
+K	ConsumerThr	Datatypes_System.aadl|307|0|347|0|0|0	false
+K	ConsumerThr.i	Datatypes_System.aadl|348|0|350|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	14
+A	~ A2: a classifier the old scanner does not read	4
+# d0a7b530589267f5	read
+P	Urgency
+K	Sys	Urgency.aadl|2|0|4|0|0|0	false
+K	Sys.impl	Urgency.aadl|5|0|9|0|0|0	false
+K	Producer	Urgency.aadl|49|0|58|0|0|0	false
+K	Producer.impl	Urgency.aadl|59|0|61|0|0|0	false
+K	Consumer	Urgency.aadl|62|0|74|0|0|0	false
+K	Consumer.impl	Urgency.aadl|75|0|77|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	2
+# d2bbdebd311232a5	read
+P	PFC
+K	Coordinate	PFC.aadl|4|0|6|0|0|0	false
+K	Coordinate.Impl	PFC.aadl|7|0|13|0|0|0	false
+K	Mission	PFC.aadl|14|0|23|0|0|0	false
+K	PFC_Sys	PFC.aadl|24|0|26|0|0|0	false
+K	PFC_Sys.Impl	PFC.aadl|27|0|40|0|0|0	false
+K	Producer	PFC.aadl|54|0|63|0|0|0	false
+K	Filter	PFC.aadl|64|0|75|0|0|0	false
+K	Consumer	PFC.aadl|76|0|86|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	2
+# d3be6e5b8317305d	read
+P	Resolute_Isolette
+/
+P	Assertions
+/
+P	CASE_Property_Definitions
+/
+P	Devices
+K	Temperature_Sensor_System	packages/Devices.aadl|54|0|59|0|0|0	false
+K	Temperature_Sensor_System.impl	packages/Devices.aadl|60|0|67|0|0|0	false
+K	Temperature_Sensor	packages/Devices.aadl|86|0|92|0|0|0	false
+K	Temperature_Sensor.impl	packages/Devices.aadl|93|0|95|0|0|0	false
+K	Heat_Source_System	packages/Devices.aadl|99|0|104|0|0|0	false
+K	Heat_Source_System.impl	packages/Devices.aadl|105|0|112|0|0|0	false
+K	Heat_Source	packages/Devices.aadl|131|0|137|0|0|0	false
+K	Heat_Source.impl	packages/Devices.aadl|138|0|140|0|0|0	false
+K	Detect_Regulator_Failure_System	packages/Devices.aadl|144|0|148|0|0|0	false
+K	Detect_Regulator_Failure_System.impl	packages/Devices.aadl|149|0|155|0|0|0	false
+K	Detect_Regulator_Failure	packages/Devices.aadl|168|0|175|0|0|0	false
+K	Detect_Regulator_Failure.impl	packages/Devices.aadl|176|0|178|0|0|0	false
+K	Detect_Monitor_Failure_System	packages/Devices.aadl|182|0|186|0|0|0	false
+K	Detect_Monitor_Failure_System.impl	packages/Devices.aadl|187|0|193|0|0|0	false
+K	Detect_Monitor_Failure	packages/Devices.aadl|206|0|213|0|0|0	false
+K	Detect_Monitor_Failure.impl	packages/Devices.aadl|214|0|216|0|0|0	false
+/
+P	Isolette
+K	isolette	packages/Isolette.aadl|52|0|65|0|0|0	false
+K	isolette.single_sensor	packages/Isolette.aadl|75|0|138|0|0|0	false
+K	thermostat_single_sensor	packages/Isolette.aadl|149|0|171|0|0|0	false
+K	thermostat_single_sensor.impl	packages/Isolette.aadl|176|0|211|0|0|0	false
+K	operator_interface	packages/Isolette.aadl|223|0|245|0|0|0	false
+K	operator_interface.impl	packages/Isolette.aadl|246|0|262|0|0|0	false
+K	operator_interface_thread	packages/Isolette.aadl|298|0|313|0|0|0	false
+K	operator_interface_thread.impl	packages/Isolette.aadl|314|0|316|0|0|0	false
+/
+P	Isolette_Data_Model
+K	PhysicalTemp	packages/Isolette_Data_Model.aadl|7|0|9|0|0|0	false
+K	PhysicalTemp.impl	packages/Isolette_Data_Model.aadl|10|0|14|0|0|0	false
+K	TempWstatus	packages/Isolette_Data_Model.aadl|15|0|17|0|0|0	false
+K	TempWstatus.impl	packages/Isolette_Data_Model.aadl|18|0|23|0|0|0	false
+K	TempSensorReading	packages/Isolette_Data_Model.aadl|24|0|26|0|0|0	false
+K	Temp	packages/Isolette_Data_Model.aadl|27|0|29|0|0|0	false
+K	Temp.impl	packages/Isolette_Data_Model.aadl|30|0|34|0|0|0	false
+K	On_Off	packages/Isolette_Data_Model.aadl|35|0|40|0|0|0	false
+K	Valid_Flag	packages/Isolette_Data_Model.aadl|41|0|43|0|0|0	false
+K	Failure_Flag	packages/Isolette_Data_Model.aadl|44|0|46|0|0|0	false
+K	Failure_Flag.impl	packages/Isolette_Data_Model.aadl|47|0|51|0|0|0	false
+K	ValueStatus	packages/Isolette_Data_Model.aadl|52|0|57|0|0|0	false
+K	Status	packages/Isolette_Data_Model.aadl|59|0|64|0|0|0	false
+K	Regulator_Mode	packages/Isolette_Data_Model.aadl|66|0|71|0|0|0	false
+K	Monitor_Mode	packages/Isolette_Data_Model.aadl|73|0|78|0|0|0	false
+/
+P	Isolette_Environment
+K	Air	packages/Isolette_Environment.aadl|23|0|39|0|0|0	false
+K	Heat	packages/Isolette_Environment.aadl|68|0|74|0|0|0	false
+K	Interface_Interaction	packages/Isolette_Environment.aadl|76|0|82|0|0|0	false
+K	Air_Interaction	packages/Isolette_Environment.aadl|84|0|86|0|0|0	false
+K	Isolette_Environment	packages/Isolette_Environment.aadl|88|0|93|0|0|0	false
+K	Isolette_Environment.Normal_Operation	packages/Isolette_Environment.aadl|95|0|119|0|0|0	false
+/
+P	Monitor
+K	Monitor_Temperature	packages/Monitor.aadl|9|0|24|0|0|0	false
+K	Monitor_Temperature.impl	packages/Monitor.aadl|25|0|72|0|0|0	false
+K	Manage_Monitor_Interface	packages/Monitor.aadl|122|0|143|0|0|0	false
+K	Manage_Monitor_Interface.impl	packages/Monitor.aadl|144|0|146|0|0|0	false
+K	Manage_Monitor_Mode	packages/Monitor.aadl|187|0|202|0|0|0	false
+K	Manage_Monitor_Mode.impl	packages/Monitor.aadl|203|0|205|0|0|0	false
+K	Manage_Alarm	packages/Monitor.aadl|249|0|265|0|0|0	false
+K	Manage_Alarm.impl	packages/Monitor.aadl|266|0|268|0|0|0	false
+/
+P	Monitor_ORIG
+K	Manage_Monitor_Interface	packages/Monitor_ORIG.aadl|77|0|103|0|0|0	false
+K	Manage_Monitor_Interface.impl	packages/Monitor_ORIG.aadl|104|0|106|0|0|0	false
+K	Manage_Monitor_Mode	packages/Monitor_ORIG.aadl|119|0|138|0|0|0	false
+K	Manage_Monitor_Mode.impl	packages/Monitor_ORIG.aadl|139|0|141|0|0|0	false
+K	Manage_Alarm	packages/Monitor_ORIG.aadl|156|0|176|0|0|0	false
+K	Manage_Alarm.impl	packages/Monitor_ORIG.aadl|177|0|179|0|0|0	false
+/
+P	Regulate
+K	Regulate_Temperature	packages/Regulate.aadl|15|0|176|0|0|0	false
+K	Regulate_Temperature.Impl	packages/Regulate.aadl|178|0|226|0|0|0	false
+K	Manage_Regulator_Interface	packages/Regulate.aadl|275|0|323|0|0|0	false
+K	Manage_Regulator_Interface.impl	packages/Regulate.aadl|324|0|547|0|0|0	false
+K	Manage_Heat_Source	packages/Regulate.aadl|590|0|614|0|0|0	false
+K	Manage_Heat_Source.impl	packages/Regulate.aadl|615|0|732|0|0|0	false
+K	Manage_Regulator_Mode	packages/Regulate.aadl|771|0|786|0|0|0	false
+K	Manage_Regulator_Mode.impl	packages/Regulate.aadl|787|0|885|0|0|0	false
+/
+P	Regulate_ORIG
+K	Manage_Regulator_Interface	packages/Regulate_ORIG.aadl|234|0|289|0|0|0	false
+K	Manage_Regulator_Interface.impl	packages/Regulate_ORIG.aadl|290|0|514|0|0|0	false
+K	Manage_Regulator_Mode	packages/Regulate_ORIG.aadl|524|0|547|0|0|0	false
+K	Manage_Regulator_Mode.impl	packages/Regulate_ORIG.aadl|548|0|647|0|0|0	false
+K	Manage_Heat_Source	packages/Regulate_ORIG.aadl|657|0|689|0|0|0	false
+K	Manage_Heat_Source.impl	packages/Regulate_ORIG.aadl|690|0|808|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	73
+A	~ A2: a classifier the old scanner does not read	32
+# d3dca2a943c4f357	read
+P	Enum_Test
+K	Unity	Enum_Test.aadl|5|0|10|0|0|0	false
+K	Temperature	Enum_Test.aadl|11|0|18|0|0|0	false
+K	Temperature.i	Enum_Test.aadl|19|0|38|0|0|0	false
+G	GUMBO	Enum_Test.aadl|27|0|37|0|0|0
+K	SetPoint	Enum_Test.aadl|39|0|46|0|0|0	false
+K	SetPoint.i	Enum_Test.aadl|47|0|59|0|0|0	false
+G	GUMBO	Enum_Test.aadl|52|0|58|0|0|0
+K	s	Enum_Test.aadl|60|0|63|0|0|0	false
+K	s.impl	Enum_Test.aadl|64|0|68|0|0|0	false
+K	TempControl	Enum_Test.aadl|80|0|100|0|0|0	false
+K	tempSensor	Enum_Test.aadl|101|0|116|0|0|0	false
+/
+A	= GUMBO subclause equal	2
+A	= classifier: on its header's line (DA1), same end	9
+A	~ A2: a classifier the old scanner does not read	2
+A	~ DA2: a GUMBO subclause named in another case	2
+# d6bf63dd568f6381	read
+P	TriggerData
+K	Sys	TriggerData.aadl|6|0|8|0|0|0	false
+K	Sys.impl	TriggerData.aadl|9|0|13|0|0|0	false
+K	Producer	TriggerData.aadl|29|0|38|0|0|0	false
+K	Producer.impl	TriggerData.aadl|39|0|41|0|0|0	false
+K	Consumer	TriggerData.aadl|42|0|51|0|0|0	false
+K	Consumer.impl	TriggerData.aadl|52|0|54|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	2
+# d92304c398d8cbee	read
+P	Data_Invariants
+K	Temperature	Data_Invariants.aadl|5|0|12|0|0|0	false
+K	Temperature.i	Data_Invariants.aadl|13|0|85|0|0|0	false
+G	GUMBO	Data_Invariants.aadl|20|0|84|0|0|0
+K	SetPoint	Data_Invariants.aadl|87|0|94|0|0|0	false
+K	SetPoint.i	Data_Invariants.aadl|95|0|107|0|0|0	false
+G	GUMBO	Data_Invariants.aadl|100|0|106|0|0|0
+K	s	Data_Invariants.aadl|108|0|111|0|0|0	false
+K	s.impl	Data_Invariants.aadl|112|0|116|0|0|0	false
+K	t	Data_Invariants.aadl|125|0|130|0|0|0	false
+/
+A	= GUMBO subclause equal	2
+A	= classifier: on its header's line (DA1), same end	7
+A	~ A2: a classifier the old scanner does not read	2
+# da20ab73801d8c29	read
+P	FC
+K	FlightController	FC.aadl|4|0|8|0|0|0	false
+K	FlightController.Impl	FC.aadl|9|0|11|0|0|0	false
+/
+P	GS
+K	GroundStation	GS.aadl|4|0|10|0|0|0	false
+K	GroundStation.Impl	GS.aadl|11|0|13|0|0|0	false
+/
+P	MC
+K	MISSING_TYPE	MC.aadl|7|0|9|0|0|0	false
+K	MISSING_TYPE.Impl	MC.aadl|10|0|14|0|0|0	false
+K	MissionComputer	MC.aadl|62|0|71|0|0|0	false
+K	MissionComputer.Impl	MC.aadl|72|0|95|0|0|0	false
+/
+P	SW
+K	Coordinate	SW.aadl|7|0|9|0|0|0	false
+K	Coordinate.Impl	SW.aadl|10|0|16|0|0|0	false
+K	Map	SW.aadl|20|0|29|0|0|0	false
+K	FlightPattern	SW.aadl|32|0|39|0|0|0	false
+K	Command	SW.aadl|42|0|44|0|0|0	false
+K	Command.Impl	SW.aadl|45|0|51|0|0|0	false
+K	Mission	SW.aadl|55|0|61|0|0|0	false
+K	MissionWindow	SW.aadl|64|0|70|0|0|0	false
+K	UART_Buffer	SW.aadl|71|0|73|0|0|0	false
+K	RadioDriver	SW.aadl|74|0|83|0|0|0	false
+K	RadioDriver.Impl	SW.aadl|84|0|86|0|0|0	false
+K	FlightPlanner	SW.aadl|87|0|102|0|0|0	false
+K	FlightPlanner.Impl	SW.aadl|103|0|105|0|0|0	false
+K	WaypointManager	SW.aadl|106|0|123|0|0|0	false
+K	WaypointManager.Impl	SW.aadl|124|0|126|0|0|0	false
+K	UARTDriver	SW.aadl|127|0|140|0|0|0	false
+K	UARTDriver.Impl	SW.aadl|141|0|143|0|0|0	false
+/
+P	UAS
+K	UAS	UAS.aadl|11|0|13|0|0|0	false
+K	UAS.Impl	UAS.aadl|14|0|23|0|0|0	false
+/
+P	UAV
+K	UAV	UAV.aadl|13|0|17|0|0|0	false
+K	UAV.Impl	UAV.aadl|18|0|33|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	29
+A	~ A2: a classifier the old scanner does not read	16
+# da9c80c68cde470e	read
+P	Compute_Entrypoint
+K	Temperature	Compute_Entrypoint.aadl|5|0|12|0|0|0	false
+K	Temperature.i	Compute_Entrypoint.aadl|13|0|29|0|0|0	false
+G	GUMBO	Compute_Entrypoint.aadl|20|0|28|0|0|0
+K	SetPoint	Compute_Entrypoint.aadl|31|0|38|0|0|0	false
+K	SetPoint.i	Compute_Entrypoint.aadl|39|0|51|0|0|0	false
+G	GUMBO	Compute_Entrypoint.aadl|44|0|50|0|0|0
+K	s	Compute_Entrypoint.aadl|52|0|55|0|0|0	false
+K	s.impl	Compute_Entrypoint.aadl|56|0|60|0|0|0	false
+K	TempControl	Compute_Entrypoint.aadl|72|0|124|0|0|0	false
+K	tempSensor	Compute_Entrypoint.aadl|125|0|141|0|0|0	false
+/
+A	= GUMBO subclause equal	2
+A	= classifier: on its header's line (DA1), same end	8
+A	~ A2: a classifier the old scanner does not read	2
+A	~ DA2: a GUMBO subclause named in another case	2
+# df4ba0c6fa6d600d	read
+P	test_data_port_periodic
+K	source_t	test_data_port_periodic.aadl|5|0|15|0|0|0	false
+K	source_t.impl	test_data_port_periodic.aadl|16|0|18|0|0|0	false
+K	destination_t	test_data_port_periodic.aadl|19|0|29|0|0|0	false
+K	destination_t.impl	test_data_port_periodic.aadl|30|0|32|0|0|0	false
+K	top	test_data_port_periodic.aadl|50|0|52|0|0|0	false
+K	top.impl	test_data_port_periodic.aadl|53|0|64|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# e006e4c7cd91b38b	read
+P	HamrIssueRepro
+K	Worker	HamrIssueRepro.aadl|4|0|9|0|0|0	false
+K	Worker.impl	HamrIssueRepro.aadl|10|0|15|0|0|0	false
+K	RootSystem	HamrIssueRepro.aadl|26|0|36|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	2
+A	~ A2: a classifier the old scanner does not read	3
+A	~ old: a classifier inside the extent of a one-line classifier before it	1
+A	~ old: a one-line classifier read on to a later `end <name>` line	1
+# e3b0c44298fc1c14	read
+# e8f1f4bc1c8b04e7	read
+P	two_instances
+K	w_t	two_instances.aadl|7|0|12|0|0|0	false
+K	w_t.i	two_instances.aadl|13|0|18|0|0|0	false
+K	top	two_instances.aadl|39|0|41|0|0|0	false
+K	top.i	two_instances.aadl|42|0|53|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4
+# ec9363f61960a543	read
+P	testdpmon
+K	source_t	testdpmon.aadl|5|0|15|0|0|0	false
+K	source_t.impl	testdpmon.aadl|16|0|18|0|0|0	false
+K	destination_t	testdpmon.aadl|19|0|28|0|0|0	false
+K	destination_t.impl	testdpmon.aadl|29|0|31|0|0|0	false
+K	top	testdpmon.aadl|49|0|51|0|0|0	false
+K	top.impl	testdpmon.aadl|52|0|63|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	6
+A	~ A2: a classifier the old scanner does not read	4
+# ef46c0e46cc7dac9	read
+P	FC
+K	FlightController	FC.aadl|4|0|8|0|0|0	false
+K	FlightController.Impl	FC.aadl|9|0|11|0|0|0	false
+/
+P	GS
+K	GroundStation	GS.aadl|4|0|10|0|0|0	false
+K	GroundStation.Impl	GS.aadl|11|0|13|0|0|0	false
+/
+P	MC
+K	MISSING_TYPE	MC.aadl|8|0|10|0|0|0	false
+K	MISSING_TYPE.Impl	MC.aadl|11|0|15|0|0|0	false
+K	MissionComputer	MC.aadl|67|0|76|0|0|0	false
+K	MissionComputer.Impl	MC.aadl|77|0|105|0|0|0	false
+/
+P	SW
+K	Coordinate	SW.aadl|6|0|8|0|0|0	false
+K	Coordinate.Impl	SW.aadl|9|0|15|0|0|0	false
+K	Map	SW.aadl|19|0|28|0|0|0	false
+K	FlightPattern	SW.aadl|31|0|38|0|0|0	false
+K	Command	SW.aadl|41|0|43|0|0|0	false
+K	Command.Impl	SW.aadl|44|0|50|0|0|0	false
+K	Mission	SW.aadl|54|0|60|0|0|0	false
+K	MissionWindow	SW.aadl|63|0|69|0|0|0	false
+K	UART_Buffer	SW.aadl|70|0|72|0|0|0	false
+K	RadioDriver	SW.aadl|73|0|82|0|0|0	false
+K	RadioDriver.Impl	SW.aadl|83|0|85|0|0|0	false
+K	FlightPlanner	SW.aadl|86|0|98|0|0|0	false
+K	FlightPlanner.Impl	SW.aadl|99|0|101|0|0|0	false
+K	WaypointManager	SW.aadl|102|0|114|0|0|0	false
+K	WaypointManager.Impl	SW.aadl|115|0|117|0|0|0	false
+K	UARTDriver	SW.aadl|118|0|128|0|0|0	false
+K	UARTDriver.Impl	SW.aadl|129|0|131|0|0|0	false
+/
+P	UAS
+K	UAS	UAS.aadl|11|0|13|0|0|0	false
+K	UAS.Impl	UAS.aadl|14|0|23|0|0|0	false
+/
+P	UAV
+K	UAV	UAV.aadl|13|0|17|0|0|0	false
+K	UAV.Impl	UAV.aadl|18|0|30|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	29
+A	~ A2: a classifier the old scanner does not read	16
+# f7944a40987cb6fe	read
+P	clock_not_whole_ms
+K	a_t	clock_not_whole_ms.aadl|7|0|12|0|0|0	false
+K	a_t.i	clock_not_whole_ms.aadl|13|0|19|0|0|0	false
+K	top	clock_not_whole_ms.aadl|46|0|48|0|0|0	false
+K	top.i	clock_not_whole_ms.aadl|49|0|56|0|0|0	false
+/
+A	= classifier: on its header's line (DA1), same end	4
+A	~ A2: a classifier the old scanner does not read	4

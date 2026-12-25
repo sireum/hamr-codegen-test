@@ -1,0 +1,16 @@
+package P
+public
+  with Base_Types;
+  thread producer
+    features
+      a: out data port Base_Types::Integer;
+    annex GUMBO {**
+      integration
+        guarantee g1: a > 0;
+    **};
+  end producer;
+
+  thread implementation producer.i
+  end producer.i;
+
+end P;

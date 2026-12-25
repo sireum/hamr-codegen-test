@@ -1,0 +1,10 @@
+package P
+public
+  with Base_Types;
+  system s end s;
+  system implementation s.i
+  end s.i;
+  thread t
+  end t;
+
+end P;

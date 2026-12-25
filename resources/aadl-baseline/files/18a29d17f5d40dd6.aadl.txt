@@ -1,0 +1,20 @@
+package P
+public
+  with Base_Types;
+  process pr
+    features -- end pr;
+      p: in data port;
+    properties
+      Source_Text => ("end pr;");
+    annex -- the contract
+      -- (its name next)
+      GUMBO
+      {**
+      integration
+        guarantee g1: T;
+    **};
+  end pr;
+  thread t
+  end t;
+
+end P;

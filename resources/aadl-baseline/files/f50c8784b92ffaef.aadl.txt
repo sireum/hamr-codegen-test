@@ -1,0 +1,11 @@
+package P
+public
+  with Base_Types;
+  thread t
+    annex gumbo {**
+      integration
+        guarantee g1: T;
+    **};
+  end t;
+
+end P;

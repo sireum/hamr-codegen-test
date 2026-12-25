@@ -1,0 +1,9 @@
+package P
+public
+  with Base_Types;
+  process pr annex GUMBO {** integration guarantee g1: T; **};
+  end pr;
+  thread t
+  end t;
+
+end P;

@@ -1,0 +1,2 @@
+# The frozen files are stored byte for byte (a CRLF fixture among them): the replay checks their SHA-256.
+files/** -text
