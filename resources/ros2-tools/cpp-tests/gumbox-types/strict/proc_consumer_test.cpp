@@ -886,7 +886,7 @@ TEST_F(HarnessFixture, AFailurePrintsItsReportAndReplay) {
     const std::string t = r.replayTest();
     std::cout << "---- the printed replay test ----\n" << t << "---- end ----" << std::endl;
     EXPECT_NE(t.find("#include \"gumbox_types_cpp_pkg/test/proc_consumer_gumbox_harness.hpp\""), std::string::npos) << t;
-    EXPECT_NE(t.find("h.testComputeJson(proc_consumer_gumbox::Trigger::samples,"), std::string::npos) << t;
+    EXPECT_NE(t.find("h.testReplay(proc_consumer_gumbox::Trigger::samples,"), std::string::npos) << t;  // 3f3: the record
     EXPECT_NE(t.find("EXPECT_EQ(t.outcome.identity(), \"" + r.identity + "\")"), std::string::npos) << t;
     EXPECT_TRUE(r.exactJson());
     EXPECT_EQ(t.find("not exact"), std::string::npos);
@@ -988,4 +988,100 @@ TEST(Replay, proc_consumer_samples_57b24f41) {
       R"hamr({  "type" : "GumboxTypes.Consumer_proc_consumer_PreState_Container_PS","In_history" : { "type" : "GumboxTypes.History","last" : { "type" : "GumboxTypes.Samples","value" : [ { "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000}]},"count" : 0,"lastChar" : " ","lastText" : ""},"In_seen" : 0,"api_tick" : { "type" : "None"},"api_ch" : { "type" : "None"},"api_samples" : { "type" : "Some","value" : { "type" : "GumboxTypes.Samples","value" : [ { "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : 900},{ "type" : "GumboxTypes.Sample_i","id" : 0,"level" : -1000}]}},"api_text" : { "type" : "None"},"api_widths" : { "type" : "GumboxTypes.Widths","i8" : 0,"i16" : 0,"i32" : 0,"i64" : 0,"u8" : 0,"u16" : 0,"u32" : 0,"u64" : 0,"f32" : 0,"f64" : 0,"b" : false,"mode" : { "type" : "GumboxTypes.Mode","value" : "Idle"}}})hamr");
   EXPECT_EQ(t.outcome.identity(), "Post_Condition_Fail|post|samples|TypesSystem_Instance.proc.consumer|handler guarantee|counts") << t.outcome.describe();
   fixture::fault = Fault::None;  // (added)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3f3: replay records (D12): a record replays the failure; one from another model, thread, contract, semantics or
+// schedule, or with an envelope that does not fit, is rejected before any component runs; another implementation only
+// warns; a NaN's payload replays exactly through the record (its envelope's rawBits), not through the plain JSON
+
+static std::string replaceLine(const std::string &record, const std::string &key, const std::string &value) {
+    const std::size_t at = record.find("\n" + key + " ");
+    if (at == std::string::npos) {
+        return record;
+    }
+    const std::size_t end = record.find('\n', at + 1);
+    return record.substr(0, at + 1) + key + " " + value + record.substr(end);
+}
+
+TEST_F(HarnessFixture, AReplayRecordReplaysTheFailure) {
+    fixture::fault = Fault::MissedCount;
+    const cg::PropertyReport r = cg::runProperty(defaults(), cg::Trigger::samples);
+    ASSERT_TRUE(r.hasFailure);
+    const std::string record = r.replayRecord();
+    for (const char *line : {"hamr-replay 1\nmodel TypesSystem_Instance\nthread TypesSystem_Instance.proc.consumer\ncontract ",
+                             "\nsemantics hamr-gumbox-c semantics 1; hamr-schema 1 sha3-256\nform PS\nschedule none (unit)\n",
+                             "\nconfiguration default seed=0 profile=DefaultProfile\nimplementation ", "\nenvelope {"}) {
+        EXPECT_NE(record.find(line), std::string::npos) << line << "\n" << record;
+    }
+    cg::Harness h;
+    const cg::Trial t = h.testReplay(cg::Trigger::samples, record);
+    EXPECT_EQ(t.outcome.identity(), r.identity) << t.outcome.describe();
+    EXPECT_TRUE(t.warning.empty()) << t.warning;
+}
+
+TEST_F(HarnessFixture, IncompatibleRecordsAreRejectedBeforeAnyComponentRuns) {
+    fixture::fault = Fault::MissedCount;
+    const cg::PropertyReport r = cg::runProperty(defaults(), cg::Trigger::samples);
+    ASSERT_TRUE(r.hasFailure);
+    const std::string record = r.replayRecord();
+    int constructions = 0;
+    cg::Options o;
+    o.testReset = [&constructions] { ++constructions; };
+    cg::Harness h(o);
+    struct Case { std::string record; std::string reason; };
+    std::string schema = std::string(gx_TypesSystem_Instance_proc_consumer_PreState_desc.schema);
+    std::string tampered = record;
+    tampered.replace(tampered.find(schema), schema.size(), std::string(schema.size(), '0'));
+    const std::vector<Case> cases = {
+        {replaceLine(record, "contract", std::string(64, 'a')), "replay rejected: the contract differs"},
+        {replaceLine(record, "model", "Other_Instance"), "replay rejected: the model differs"},
+        {replaceLine(record, "thread", "TypesSystem_Instance.proc.producer"), "replay rejected: the thread differs"},
+        {replaceLine(record, "semantics", "hamr-gumbox-c semantics 0"), "replay rejected: the semantics differs"},
+        {replaceLine(record, "schedule", "slot 3"), "replay rejected: the schedule differs"},
+        {replaceLine(record, "form", "Q"), "replay rejected: the record's form is not P or PS"},
+        {record.substr(0, record.find("\nenvelope ")), "replay rejected: the record has no envelope"},
+        {"hamr-replay 0" + record.substr(record.find('\n')), "replay rejected: not a hamr-replay 1 record"},
+        {tampered, "replay rejected: its envelope does not fit this build"},
+    };
+    for (const Case &k : cases) {
+        const cg::Trial t = h.testReplay(cg::Trigger::samples, k.record);
+        EXPECT_EQ(t.outcome.kind, Kind::Harness_Error) << k.reason;
+        EXPECT_EQ(t.outcome.reason.rfind(k.reason, 0), 0u) << t.outcome.reason;
+    }
+    EXPECT_EQ(constructions, 0);                    // no component ran
+    const cg::Trial ok = h.testReplay(cg::Trigger::samples, record);
+    EXPECT_EQ(ok.outcome.identity(), r.identity);
+    EXPECT_EQ(constructions, 1);
+}
+
+TEST_F(HarnessFixture, AnotherImplementationOnlyWarns) {
+    fixture::fault = Fault::MissedCount;
+    const cg::PropertyReport r = cg::runProperty(defaults(), cg::Trigger::samples);
+    ASSERT_TRUE(r.hasFailure);
+    cg::Harness h;
+    const cg::Trial t = h.testReplay(cg::Trigger::samples, replaceLine(r.replayRecord(), "implementation", "0123abcd"));
+    EXPECT_EQ(t.outcome.identity(), r.identity);    // it still runs
+    EXPECT_NE(t.warning.find("the record was made against implementation 0123abcd"), std::string::npos) << t.warning;
+    EXPECT_NE(std::string(cg::identity::kImplementation), "unknown");  // CMake computed it
+}
+
+TEST_F(HarnessFixture, NanPayloadsReplayExactlyThroughTheRecord) {
+    cg::PreState p = pre0();
+    p.api_tick_present = true;
+    p.api_widths.f64 = f64of(0x7FF8000000000123ull);
+    p.api_widths.f32 = f32of(0x7FC00001u);
+    const std::string record = cg::replayRecord(p, "PS", "manual");
+    ASSERT_FALSE(record.empty());
+    EXPECT_NE(record.find("\"rawBits\" : {"), std::string::npos) << record;
+    cg::Harness h;
+    const cg::Trial t = h.testReplay(cg::Trigger::tick, record);
+    ASSERT_EQ(t.outcome.kind, Kind::Post_Condition_Pass) << t.outcome.describe();
+    EXPECT_EQ(f64bits(t.pre.api_widths.f64), 0x7FF8000000000123ull);  // the payload kept
+    EXPECT_EQ(f32bits(t.pre.api_widths.f32), 0x7FC00001u);
+    EXPECT_EQ(f64bits(t.post.api_echo.f64), 0x7FF8000000000123ull);   // and echoed, compared by bits
+    cg::PreState viaJson{};
+    std::string why;
+    ASSERT_TRUE(cg::decodePre(cg::encodePre(p), &viaJson, &why)) << why;
+    EXPECT_NE(f64bits(viaJson.api_widths.f64), 0x7FF8000000000123ull);  // the plain JSON writes NaN: the payload lost
 }

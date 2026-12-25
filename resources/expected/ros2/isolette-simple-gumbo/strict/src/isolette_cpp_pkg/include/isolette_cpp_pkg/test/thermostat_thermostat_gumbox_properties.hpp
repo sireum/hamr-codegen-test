@@ -112,11 +112,13 @@ inline std::string cppLiteral(const std::string &text) {
   return s + "\"";
 }
 
-/// The containers' fingerprint: the thread and its containers' schema hashes (milestone 1's descriptors)
+/// The fingerprint (D12): the model, the thread, the contract, the semantics, the containers' schemas (milestone 1's
+/// descriptors) and the implementation
 inline std::string fingerprint() {
-  return std::string("thread ") + gx_Isolette_System_Instance_thermostat_thermostat_PreState_desc.thread + ", pre-state schema " +
-         std::string(gx_Isolette_System_Instance_thermostat_thermostat_PreState_desc.schema).substr(0, 16) + ", post-state schema " +
-         std::string(gx_Isolette_System_Instance_thermostat_thermostat_PostState_desc.schema).substr(0, 16);
+  return std::string("model ") + identity::kModel + ", thread " + identity::kThread + ", contract " +
+         std::string(identity::kContract).substr(0, 16) + ", " + identity::kSemantics + ", pre-state schema " +
+         std::string(gx_Isolette_System_Instance_thermostat_thermostat_PreState_desc.schema).substr(0, 16) + ", implementation " +
+         std::string(identity::kImplementation).substr(0, 16);
 }
 
 /// One property's run: RapidCheck's result, the trials, the discards by clause, and the failure found (minimized)
@@ -132,7 +134,7 @@ struct PropertyReport {
   std::map<std::string, long> discards;  // by the clause that discarded (owner kind id)
   bool hasFailure = false;
   Trial failure;             // the final (minimal) case of the failure, which keeps the first failure's identity
-  std::string identity;      // the failure's identity
+  std::string identity;      // the failure's identity (not the namespace identity: the build's replay metadata)
   std::string problem;       // the configuration's problem, if it could not run
   bool failOnGaveUp = false;
 
@@ -143,14 +145,22 @@ struct PropertyReport {
     return decodePre(encodePre(failure.pre), &back, &why) && gx_Isolette_System_Instance_thermostat_thermostat_PreState_equal(&failure.pre, &back);
   }
 
-  /// A replay test of the failure to paste into test/thermostat_thermostat_test.cpp: the minimal vector's JSON through the same
-  /// harness, asserting the same identity ("" without a failure).  A P-form vector replays as PS: its pre-state is
-  /// the one the trial observed.
+  /// The failure's replay record (D12 metadata and the envelope of its minimal pre-state; "" without a failure)
+  std::string replayRecord() const {
+    if (!hasFailure) {
+      return "";
+    }
+    return thermostat_thermostat_gumbox::replayRecord(failure.pre, form, configuration + " seed=" + std::to_string(seed) + " profile=" + profile);
+  }
+
+  /// A replay test of the failure to paste into test/thermostat_thermostat_test.cpp: its replay record through the same harness,
+  /// asserting the same identity ("" without a failure).  A P-form vector replays as PS: its pre-state is the one the
+  /// trial observed.  The record's envelope carries the bits the JSON cannot (rawBits), so the replay is exact.
   std::string replayTest() const {
     if (!hasFailure) {
       return "";
     }
-    const std::string json = encodePre(failure.pre);
+    const std::string json = replayRecord();
     std::uint32_t h = 2166136261u;
     for (char c : json + identity) {
       h = (h ^ static_cast<std::uint8_t>(c)) * 16777619u;
@@ -164,13 +174,10 @@ struct PropertyReport {
                     "// (found with seed " + std::to_string(seed) + ", configuration " + configuration + ", profile " +
                     profile + ", form " + form + ";\n//  RapidCheck token " + rc.token + ";\n//  " +
                     fingerprint() + ")\n";
-    if (!exactJson()) {
-      s += "// The JSON does not hold every bit of the vector (a NaN's payload): this replay is not exact.\n";
-    }
     s += "#include \"isolette_cpp_pkg/test/thermostat_thermostat_gumbox_harness.hpp\"\n"
          "TEST(Replay, thermostat_thermostat_" + trigger + "_" + tag + ") {\n"
          "  thermostat_thermostat_gumbox::Harness h;\n"
-         "  const thermostat_thermostat_gumbox::Trial t = h.testComputeJson(thermostat_thermostat_gumbox::Trigger::" + trigger + ",\n"
+         "  const thermostat_thermostat_gumbox::Trial t = h.testReplay(thermostat_thermostat_gumbox::Trigger::" + trigger + ",\n"
          "      " + cppLiteral(json) + ");\n"
          "  EXPECT_EQ(t.outcome.identity(), \"" + identity + "\") << t.outcome.describe();\n"
          "}\n";
