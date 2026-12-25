@@ -169,4 +169,20 @@ class GumboExpRenderingTests extends TestSuite with TestScratch {
     val r = proc"make verus".at(generated / "crates" / "producer_producer").run()
     assert(r.ok, s"make verus failed:\n${r.out}\n${r.err}")
   }
+
+  // ------------------------------------------------------------------------------------------
+  // GUMBOX (the runtime checks): a clause that reads an event port's value without testing its
+  // presence is guarded with it (GumboXRustUtil.presenceGuarded; MicrokitTests' temp-control
+  // golden has the guarded clause).  Whether a clause reads or tests a port is a whole-name match.
+
+  "GUMBOX: a port is read or tested only under its whole name" in {
+    import org.sireum.hamr.codegen.microkit.plugins.gumbo.GumboXRustUtil
+    assert(GumboXRustUtil.mentions("api_x.unwrap().degrees == 72i32", "api_x.unwrap()"))
+    assert(GumboXRustUtil.mentions("(a & api_x.unwrap().v)", "api_x.unwrap()"))
+    // another port's name that ends with it, or starts with it
+    assert(!GumboXRustUtil.mentions("xapi_x.unwrap().v", "api_x.unwrap()"))
+    assert(!GumboXRustUtil.mentions("api_x2.unwrap().v", "api_x.unwrap()"))
+    assert(GumboXRustUtil.mentions("implies!(api_x.is_some(), api_x.unwrap().v > 0)", "api_x.is_some()"))
+    assert(!GumboXRustUtil.mentions("my_api_x.is_some()", "api_x.is_some()"))
+  }
 }
