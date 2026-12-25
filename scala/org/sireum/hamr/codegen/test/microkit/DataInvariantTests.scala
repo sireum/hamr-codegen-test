@@ -11,8 +11,8 @@ package org.sireum.hamr.codegen.test.microkit
 // sysml-firewall firewall-simple's enum-only invariant, sysml-indexed indexed invariants,
 // sysml-indexed-bad indexed invariants a checker can't take, and sysml-array-inv an invariant on an
 // array type (plan step 9).  sysml-stubs covers the generated initialize stubs' puts (O3, revised
-// 2026-12-24); its AIR's source paths are relative to the model's own directory, as the C
-// components' reports need.
+// 2026-12-24) and, with its C components and GUMBO contract under domain scheduling, the reports'
+// shared resolution of the AIR's source paths.
 // sysml-names and sysml-clash cover names (Codex's review of step 1): an enum path of a package
 // that also holds a GUMBO library, a nested field named `size`, colliding predicate names, and a
 // GUMBO library named data_inv.  sysml-witness and sysml-witness-infeasible cover the witness
@@ -44,6 +44,7 @@ import org.sireum.hamr.codegen.common.reporting.CodegenReporting
 import org.sireum.hamr.codegen.common.util.HamrCli
 import org.sireum.hamr.codegen.microkit.plugins.MicrokitPlugins
 import org.sireum.hamr.codegen.microkit.plugins.gumbo.VerusVCSerializer
+import org.sireum.hamr.codegen.microkit.plugins.reporting.ReportUtil
 import org.sireum.hamr.codegen.test.util.TestUtil
 import org.sireum.hamr.ir.Aadl
 import org.sireum.message.Reporter
@@ -611,6 +612,33 @@ class DataInvariantTests extends TestSuite with TestScratch {
       assert(ok, s"make verus failed with a chosen value:\n$text")
     } finally {
       crates.up.removeAll()
+    }
+  }
+
+  // The Microkit and attestation reports find a position's model file the same way
+  // (ReportUtil.resolveModelFile): before, a two-segment SysML path suited no workspace root
+  "report paths: every shape of AIR source path resolves to its model file" in {
+    val root = scratch / "report-paths"
+    root.removeAll()
+    val one = root / "Devices.sysml"
+    val two = root / "sysml-stubs" / "Stubs.sysml"
+    val osate = root / "aadl" / "packages" / "Regulate.aadl"
+    for (f <- Seq(one, two, osate)) {
+      f.up.mkdirAll()
+      f.writeOver("")
+    }
+    def resolves(path: Predef.String, f: Os.Path): Boolean =
+      ReportUtil.resolveModelFile(Os.path(path), root).canon.value == f.canon.value
+    try {
+      // checked-in SysML AIR (INSPECTA, the GumboLibrary models; the DataInvariants models)
+      assert(resolves("/Devices.sysml", one))
+      assert(resolves("/sysml-stubs/Stubs.sysml", two))
+      // OSATE's project prefix is dropped
+      assert(resolves("/isolette-artifacts-sel4/aadl/packages/Regulate.aadl", osate))
+      // SysML through the CLI
+      assert(resolves(two.toUri.value, two))
+    } finally {
+      root.removeAll()
     }
   }
 

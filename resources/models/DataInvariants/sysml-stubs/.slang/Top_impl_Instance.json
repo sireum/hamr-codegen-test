@@ -12,7 +12,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/Stubs.sysml"
+              "value" : "\/sysml-stubs\/Stubs.sysml"
             },
             "beginLine" : 169,
             "beginColumn" : 4,
@@ -48,7 +48,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 170,
                 "beginColumn" : 8,
@@ -90,7 +90,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 165,
                     "beginColumn" : 8,
@@ -125,7 +125,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 166,
                     "beginColumn" : 8,
@@ -169,7 +169,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 171,
                 "beginColumn" : 8,
@@ -203,7 +203,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 114,
                     "beginColumn" : 8,
@@ -241,7 +241,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 114,
                         "beginColumn" : 8,
@@ -278,7 +278,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 115,
                     "beginColumn" : 8,
@@ -316,7 +316,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 115,
                         "beginColumn" : 8,
@@ -353,7 +353,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 116,
                     "beginColumn" : 8,
@@ -391,7 +391,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 116,
                         "beginColumn" : 8,
@@ -428,7 +428,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 117,
                     "beginColumn" : 8,
@@ -466,7 +466,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 117,
                         "beginColumn" : 8,
@@ -505,7 +505,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 118,
                     "beginColumn" : 8,
@@ -539,7 +539,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 66,
                         "beginColumn" : 8,
@@ -577,7 +577,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 66,
                             "beginColumn" : 8,
@@ -614,7 +614,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 67,
                         "beginColumn" : 8,
@@ -652,7 +652,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 67,
                             "beginColumn" : 8,
@@ -689,7 +689,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 68,
                         "beginColumn" : 8,
@@ -727,7 +727,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 68,
                             "beginColumn" : 8,
@@ -764,7 +764,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 69,
                         "beginColumn" : 8,
@@ -802,7 +802,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 69,
                             "beginColumn" : 8,
@@ -847,7 +847,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 64,
                         "beginColumn" : 8,
@@ -878,7 +878,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 63,
                         "beginColumn" : 8,
@@ -924,7 +924,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 61,
                         "beginColumn" : 8,
@@ -955,7 +955,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 62,
                         "beginColumn" : 8,
@@ -990,7 +990,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 185,
                         "beginColumn" : 8,
@@ -1013,7 +1013,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 185,
                             "beginColumn" : 8,
@@ -1051,7 +1051,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 119,
                     "beginColumn" : 8,
@@ -1074,7 +1074,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 119,
                         "beginColumn" : 46,
@@ -1096,7 +1096,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 119,
                           "beginColumn" : 46,
@@ -1129,7 +1129,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 119,
                         "beginColumn" : 63,
@@ -1151,7 +1151,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 119,
                           "beginColumn" : 63,
@@ -1194,7 +1194,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 120,
                     "beginColumn" : 8,
@@ -1217,7 +1217,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 120,
                         "beginColumn" : 46,
@@ -1239,7 +1239,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 120,
                           "beginColumn" : 46,
@@ -1272,7 +1272,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 120,
                         "beginColumn" : 63,
@@ -1294,7 +1294,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 120,
                           "beginColumn" : 63,
@@ -1337,7 +1337,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 121,
                     "beginColumn" : 8,
@@ -1360,7 +1360,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 121,
                         "beginColumn" : 46,
@@ -1382,7 +1382,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 121,
                           "beginColumn" : 46,
@@ -1415,7 +1415,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 121,
                         "beginColumn" : 61,
@@ -1437,7 +1437,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 121,
                           "beginColumn" : 61,
@@ -1480,7 +1480,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 122,
                     "beginColumn" : 8,
@@ -1503,7 +1503,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 122,
                         "beginColumn" : 46,
@@ -1525,7 +1525,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 122,
                           "beginColumn" : 46,
@@ -1558,7 +1558,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 122,
                         "beginColumn" : 62,
@@ -1580,7 +1580,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 122,
                           "beginColumn" : 62,
@@ -1627,7 +1627,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 123,
                     "beginColumn" : 8,
@@ -1661,7 +1661,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 185,
                     "beginColumn" : 8,
@@ -1684,7 +1684,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 185,
                         "beginColumn" : 8,
@@ -1720,7 +1720,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 172,
                 "beginColumn" : 8,
@@ -1754,7 +1754,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 127,
                     "beginColumn" : 8,
@@ -1792,7 +1792,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 127,
                         "beginColumn" : 8,
@@ -1829,7 +1829,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 128,
                     "beginColumn" : 8,
@@ -1867,7 +1867,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 128,
                         "beginColumn" : 8,
@@ -1904,7 +1904,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 129,
                     "beginColumn" : 8,
@@ -1942,7 +1942,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 129,
                         "beginColumn" : 8,
@@ -1979,7 +1979,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 130,
                     "beginColumn" : 8,
@@ -2017,7 +2017,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 130,
                         "beginColumn" : 8,
@@ -2054,7 +2054,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 131,
                     "beginColumn" : 8,
@@ -2092,7 +2092,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 131,
                         "beginColumn" : 8,
@@ -2131,7 +2131,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 132,
                     "beginColumn" : 8,
@@ -2165,7 +2165,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 79,
                         "beginColumn" : 8,
@@ -2203,7 +2203,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 79,
                             "beginColumn" : 8,
@@ -2240,7 +2240,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 80,
                         "beginColumn" : 8,
@@ -2278,7 +2278,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 80,
                             "beginColumn" : 8,
@@ -2315,7 +2315,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 81,
                         "beginColumn" : 8,
@@ -2353,7 +2353,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 81,
                             "beginColumn" : 8,
@@ -2390,7 +2390,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 82,
                         "beginColumn" : 8,
@@ -2428,7 +2428,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 82,
                             "beginColumn" : 8,
@@ -2465,7 +2465,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 83,
                         "beginColumn" : 8,
@@ -2503,7 +2503,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 83,
                             "beginColumn" : 8,
@@ -2548,7 +2548,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 76,
                         "beginColumn" : 8,
@@ -2579,7 +2579,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 75,
                         "beginColumn" : 8,
@@ -2625,7 +2625,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 73,
                         "beginColumn" : 8,
@@ -2656,7 +2656,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 74,
                         "beginColumn" : 8,
@@ -2691,7 +2691,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 77,
                         "beginColumn" : 8,
@@ -2726,7 +2726,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 186,
                         "beginColumn" : 8,
@@ -2749,7 +2749,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 186,
                             "beginColumn" : 8,
@@ -2810,7 +2810,7 @@
                                         "type" : "Position",
                                         "uriOpt" : {
                                           "type" : "Some",
-                                          "value" : "\/Stubs.sysml"
+                                          "value" : "\/sysml-stubs\/Stubs.sysml"
                                         },
                                         "beginLine" : 92,
                                         "beginColumn" : 20,
@@ -2830,7 +2830,7 @@
                                       "type" : "Position",
                                       "uriOpt" : {
                                         "type" : "Some",
-                                        "value" : "\/Stubs.sysml"
+                                        "value" : "\/sysml-stubs\/Stubs.sysml"
                                       },
                                       "beginLine" : 92,
                                       "beginColumn" : 20,
@@ -2864,7 +2864,7 @@
                                           "type" : "Position",
                                           "uriOpt" : {
                                             "type" : "Some",
-                                            "value" : "\/Stubs.sysml"
+                                            "value" : "\/sysml-stubs\/Stubs.sysml"
                                           },
                                           "beginLine" : 92,
                                           "beginColumn" : 31,
@@ -2887,7 +2887,7 @@
                                       "type" : "Position",
                                       "uriOpt" : {
                                         "type" : "Some",
-                                        "value" : "\/Stubs.sysml"
+                                        "value" : "\/sysml-stubs\/Stubs.sysml"
                                       },
                                       "beginLine" : 92,
                                       "beginColumn" : 28,
@@ -2910,7 +2910,7 @@
                                     "type" : "Position",
                                     "uriOpt" : {
                                       "type" : "Some",
-                                      "value" : "\/Stubs.sysml"
+                                      "value" : "\/sysml-stubs\/Stubs.sysml"
                                     },
                                     "beginLine" : 92,
                                     "beginColumn" : 20,
@@ -2933,7 +2933,7 @@
                                   "type" : "Position",
                                   "uriOpt" : {
                                     "type" : "Some",
-                                    "value" : "\/Stubs.sysml"
+                                    "value" : "\/sysml-stubs\/Stubs.sysml"
                                   },
                                   "beginLine" : 92,
                                   "beginColumn" : 20,
@@ -2952,7 +2952,7 @@
                                   "type" : "Position",
                                   "uriOpt" : {
                                     "type" : "Some",
-                                    "value" : "\/Stubs.sysml"
+                                    "value" : "\/sysml-stubs\/Stubs.sysml"
                                   },
                                   "beginLine" : 91,
                                   "beginColumn" : 16,
@@ -2975,7 +2975,7 @@
                               "type" : "Position",
                               "uriOpt" : {
                                 "type" : "Some",
-                                "value" : "\/Stubs.sysml"
+                                "value" : "\/sysml-stubs\/Stubs.sysml"
                               },
                               "beginLine" : 90,
                               "beginColumn" : 12,
@@ -3014,7 +3014,7 @@
                                         "type" : "Position",
                                         "uriOpt" : {
                                           "type" : "Some",
-                                          "value" : "\/Stubs.sysml"
+                                          "value" : "\/sysml-stubs\/Stubs.sysml"
                                         },
                                         "beginLine" : 88,
                                         "beginColumn" : 20,
@@ -3034,7 +3034,7 @@
                                       "type" : "Position",
                                       "uriOpt" : {
                                         "type" : "Some",
-                                        "value" : "\/Stubs.sysml"
+                                        "value" : "\/sysml-stubs\/Stubs.sysml"
                                       },
                                       "beginLine" : 88,
                                       "beginColumn" : 20,
@@ -3068,7 +3068,7 @@
                                           "type" : "Position",
                                           "uriOpt" : {
                                             "type" : "Some",
-                                            "value" : "\/Stubs.sysml"
+                                            "value" : "\/sysml-stubs\/Stubs.sysml"
                                           },
                                           "beginLine" : 88,
                                           "beginColumn" : 35,
@@ -3091,7 +3091,7 @@
                                       "type" : "Position",
                                       "uriOpt" : {
                                         "type" : "Some",
-                                        "value" : "\/Stubs.sysml"
+                                        "value" : "\/sysml-stubs\/Stubs.sysml"
                                       },
                                       "beginLine" : 88,
                                       "beginColumn" : 31,
@@ -3114,7 +3114,7 @@
                                     "type" : "Position",
                                     "uriOpt" : {
                                       "type" : "Some",
-                                      "value" : "\/Stubs.sysml"
+                                      "value" : "\/sysml-stubs\/Stubs.sysml"
                                     },
                                     "beginLine" : 88,
                                     "beginColumn" : 20,
@@ -3137,7 +3137,7 @@
                                   "type" : "Position",
                                   "uriOpt" : {
                                     "type" : "Some",
-                                    "value" : "\/Stubs.sysml"
+                                    "value" : "\/sysml-stubs\/Stubs.sysml"
                                   },
                                   "beginLine" : 88,
                                   "beginColumn" : 20,
@@ -3156,7 +3156,7 @@
                                   "type" : "Position",
                                   "uriOpt" : {
                                     "type" : "Some",
-                                    "value" : "\/Stubs.sysml"
+                                    "value" : "\/sysml-stubs\/Stubs.sysml"
                                   },
                                   "beginLine" : 87,
                                   "beginColumn" : 16,
@@ -3177,7 +3177,7 @@
                               "type" : "Position",
                               "uriOpt" : {
                                 "type" : "Some",
-                                "value" : "\/Stubs.sysml"
+                                "value" : "\/sysml-stubs\/Stubs.sysml"
                               },
                               "beginLine" : 86,
                               "beginColumn" : 12,
@@ -3206,7 +3206,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 86,
                           "beginColumn" : 12,
@@ -3235,7 +3235,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 133,
                     "beginColumn" : 8,
@@ -3258,7 +3258,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 133,
                         "beginColumn" : 46,
@@ -3280,7 +3280,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 133,
                           "beginColumn" : 46,
@@ -3313,7 +3313,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 133,
                         "beginColumn" : 65,
@@ -3335,7 +3335,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 133,
                           "beginColumn" : 65,
@@ -3378,7 +3378,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 134,
                     "beginColumn" : 8,
@@ -3401,7 +3401,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 134,
                         "beginColumn" : 46,
@@ -3423,7 +3423,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 134,
                           "beginColumn" : 46,
@@ -3456,7 +3456,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 134,
                         "beginColumn" : 65,
@@ -3478,7 +3478,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 134,
                           "beginColumn" : 65,
@@ -3521,7 +3521,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 135,
                     "beginColumn" : 8,
@@ -3544,7 +3544,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 135,
                         "beginColumn" : 46,
@@ -3566,7 +3566,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 135,
                           "beginColumn" : 46,
@@ -3599,7 +3599,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 135,
                         "beginColumn" : 64,
@@ -3621,7 +3621,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 135,
                           "beginColumn" : 64,
@@ -3664,7 +3664,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 136,
                     "beginColumn" : 8,
@@ -3687,7 +3687,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 136,
                         "beginColumn" : 46,
@@ -3709,7 +3709,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 136,
                           "beginColumn" : 46,
@@ -3742,7 +3742,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 136,
                         "beginColumn" : 67,
@@ -3764,7 +3764,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 136,
                           "beginColumn" : 67,
@@ -3807,7 +3807,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 137,
                     "beginColumn" : 8,
@@ -3830,7 +3830,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 137,
                         "beginColumn" : 46,
@@ -3852,7 +3852,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 137,
                           "beginColumn" : 46,
@@ -3885,7 +3885,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 137,
                         "beginColumn" : 65,
@@ -3907,7 +3907,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 137,
                           "beginColumn" : 65,
@@ -3954,7 +3954,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 138,
                     "beginColumn" : 8,
@@ -3988,7 +3988,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 186,
                     "beginColumn" : 8,
@@ -4011,7 +4011,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 186,
                         "beginColumn" : 8,
@@ -4047,7 +4047,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 173,
                 "beginColumn" : 8,
@@ -4081,7 +4081,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 142,
                     "beginColumn" : 8,
@@ -4119,7 +4119,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 142,
                         "beginColumn" : 8,
@@ -4156,7 +4156,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 143,
                     "beginColumn" : 8,
@@ -4194,7 +4194,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 143,
                         "beginColumn" : 8,
@@ -4231,7 +4231,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 144,
                     "beginColumn" : 8,
@@ -4269,7 +4269,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 144,
                         "beginColumn" : 8,
@@ -4306,7 +4306,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 145,
                     "beginColumn" : 8,
@@ -4344,7 +4344,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 145,
                         "beginColumn" : 8,
@@ -4381,7 +4381,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 146,
                     "beginColumn" : 8,
@@ -4419,7 +4419,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 146,
                         "beginColumn" : 8,
@@ -4456,7 +4456,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 147,
                     "beginColumn" : 8,
@@ -4494,7 +4494,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 147,
                         "beginColumn" : 8,
@@ -4531,7 +4531,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 148,
                     "beginColumn" : 8,
@@ -4569,7 +4569,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 148,
                         "beginColumn" : 8,
@@ -4606,7 +4606,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 149,
                     "beginColumn" : 8,
@@ -4644,7 +4644,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 149,
                         "beginColumn" : 8,
@@ -4681,7 +4681,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 150,
                     "beginColumn" : 8,
@@ -4719,7 +4719,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 150,
                         "beginColumn" : 8,
@@ -4758,7 +4758,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 151,
                     "beginColumn" : 8,
@@ -4792,7 +4792,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 102,
                         "beginColumn" : 8,
@@ -4830,7 +4830,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 102,
                             "beginColumn" : 8,
@@ -4867,7 +4867,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 103,
                         "beginColumn" : 8,
@@ -4905,7 +4905,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 103,
                             "beginColumn" : 8,
@@ -4942,7 +4942,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 104,
                         "beginColumn" : 8,
@@ -4980,7 +4980,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 104,
                             "beginColumn" : 8,
@@ -5017,7 +5017,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 105,
                         "beginColumn" : 8,
@@ -5055,7 +5055,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 105,
                             "beginColumn" : 8,
@@ -5092,7 +5092,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 106,
                         "beginColumn" : 8,
@@ -5130,7 +5130,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 106,
                             "beginColumn" : 8,
@@ -5167,7 +5167,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 107,
                         "beginColumn" : 8,
@@ -5205,7 +5205,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 107,
                             "beginColumn" : 8,
@@ -5242,7 +5242,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 108,
                         "beginColumn" : 8,
@@ -5280,7 +5280,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 108,
                             "beginColumn" : 8,
@@ -5317,7 +5317,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 109,
                         "beginColumn" : 8,
@@ -5355,7 +5355,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 109,
                             "beginColumn" : 8,
@@ -5392,7 +5392,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 110,
                         "beginColumn" : 8,
@@ -5430,7 +5430,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 110,
                             "beginColumn" : 8,
@@ -5475,7 +5475,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 100,
                         "beginColumn" : 8,
@@ -5506,7 +5506,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 99,
                         "beginColumn" : 8,
@@ -5552,7 +5552,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 97,
                         "beginColumn" : 8,
@@ -5583,7 +5583,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 98,
                         "beginColumn" : 8,
@@ -5618,7 +5618,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 187,
                         "beginColumn" : 8,
@@ -5641,7 +5641,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 187,
                             "beginColumn" : 8,
@@ -5679,7 +5679,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 152,
                     "beginColumn" : 8,
@@ -5702,7 +5702,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 152,
                         "beginColumn" : 46,
@@ -5724,7 +5724,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 152,
                           "beginColumn" : 46,
@@ -5757,7 +5757,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 152,
                         "beginColumn" : 53,
@@ -5779,7 +5779,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 152,
                           "beginColumn" : 53,
@@ -5822,7 +5822,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 153,
                     "beginColumn" : 8,
@@ -5845,7 +5845,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 153,
                         "beginColumn" : 46,
@@ -5867,7 +5867,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 153,
                           "beginColumn" : 46,
@@ -5900,7 +5900,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 153,
                         "beginColumn" : 53,
@@ -5922,7 +5922,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 153,
                           "beginColumn" : 53,
@@ -5965,7 +5965,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 154,
                     "beginColumn" : 8,
@@ -5988,7 +5988,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 154,
                         "beginColumn" : 46,
@@ -6010,7 +6010,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 154,
                           "beginColumn" : 46,
@@ -6043,7 +6043,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 154,
                         "beginColumn" : 51,
@@ -6065,7 +6065,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 154,
                           "beginColumn" : 51,
@@ -6108,7 +6108,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 155,
                     "beginColumn" : 8,
@@ -6131,7 +6131,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 155,
                         "beginColumn" : 46,
@@ -6153,7 +6153,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 155,
                           "beginColumn" : 46,
@@ -6186,7 +6186,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 155,
                         "beginColumn" : 52,
@@ -6208,7 +6208,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 155,
                           "beginColumn" : 52,
@@ -6251,7 +6251,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 156,
                     "beginColumn" : 8,
@@ -6274,7 +6274,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 156,
                         "beginColumn" : 46,
@@ -6296,7 +6296,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 156,
                           "beginColumn" : 46,
@@ -6329,7 +6329,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 156,
                         "beginColumn" : 55,
@@ -6351,7 +6351,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 156,
                           "beginColumn" : 55,
@@ -6394,7 +6394,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 157,
                     "beginColumn" : 8,
@@ -6417,7 +6417,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 157,
                         "beginColumn" : 46,
@@ -6439,7 +6439,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 157,
                           "beginColumn" : 46,
@@ -6472,7 +6472,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 157,
                         "beginColumn" : 55,
@@ -6494,7 +6494,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 157,
                           "beginColumn" : 55,
@@ -6537,7 +6537,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 158,
                     "beginColumn" : 8,
@@ -6560,7 +6560,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 158,
                         "beginColumn" : 46,
@@ -6582,7 +6582,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 158,
                           "beginColumn" : 46,
@@ -6615,7 +6615,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 158,
                         "beginColumn" : 54,
@@ -6637,7 +6637,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 158,
                           "beginColumn" : 54,
@@ -6680,7 +6680,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 159,
                     "beginColumn" : 8,
@@ -6703,7 +6703,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 159,
                         "beginColumn" : 46,
@@ -6725,7 +6725,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 159,
                           "beginColumn" : 46,
@@ -6758,7 +6758,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 159,
                         "beginColumn" : 57,
@@ -6780,7 +6780,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 159,
                           "beginColumn" : 57,
@@ -6823,7 +6823,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 160,
                     "beginColumn" : 8,
@@ -6846,7 +6846,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 160,
                         "beginColumn" : 46,
@@ -6868,7 +6868,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 160,
                           "beginColumn" : 46,
@@ -6901,7 +6901,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 160,
                         "beginColumn" : 55,
@@ -6923,7 +6923,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 160,
                           "beginColumn" : 55,
@@ -6970,7 +6970,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 161,
                     "beginColumn" : 8,
@@ -7004,7 +7004,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 187,
                     "beginColumn" : 8,
@@ -7027,7 +7027,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 187,
                         "beginColumn" : 8,
@@ -7065,7 +7065,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 175,
                 "beginColumn" : 8,
@@ -7088,7 +7088,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 175,
                     "beginColumn" : 46,
@@ -7110,7 +7110,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 175,
                       "beginColumn" : 46,
@@ -7143,7 +7143,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 175,
                     "beginColumn" : 63,
@@ -7165,7 +7165,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 175,
                       "beginColumn" : 63,
@@ -7208,7 +7208,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 176,
                 "beginColumn" : 8,
@@ -7231,7 +7231,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 176,
                     "beginColumn" : 46,
@@ -7253,7 +7253,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 176,
                       "beginColumn" : 46,
@@ -7286,7 +7286,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 176,
                     "beginColumn" : 63,
@@ -7308,7 +7308,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 176,
                       "beginColumn" : 63,
@@ -7351,7 +7351,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 177,
                 "beginColumn" : 8,
@@ -7374,7 +7374,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 177,
                     "beginColumn" : 46,
@@ -7396,7 +7396,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 177,
                       "beginColumn" : 46,
@@ -7429,7 +7429,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 177,
                     "beginColumn" : 61,
@@ -7451,7 +7451,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 177,
                       "beginColumn" : 61,
@@ -7494,7 +7494,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 178,
                 "beginColumn" : 8,
@@ -7517,7 +7517,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 178,
                     "beginColumn" : 46,
@@ -7539,7 +7539,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 178,
                       "beginColumn" : 46,
@@ -7572,7 +7572,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 178,
                     "beginColumn" : 62,
@@ -7594,7 +7594,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 178,
                       "beginColumn" : 62,
@@ -7637,7 +7637,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 179,
                 "beginColumn" : 8,
@@ -7660,7 +7660,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 179,
                     "beginColumn" : 46,
@@ -7682,7 +7682,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 179,
                       "beginColumn" : 46,
@@ -7715,7 +7715,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 179,
                     "beginColumn" : 65,
@@ -7737,7 +7737,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 179,
                       "beginColumn" : 65,
@@ -7780,7 +7780,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 180,
                 "beginColumn" : 8,
@@ -7803,7 +7803,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 180,
                     "beginColumn" : 46,
@@ -7825,7 +7825,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 180,
                       "beginColumn" : 46,
@@ -7858,7 +7858,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 180,
                     "beginColumn" : 65,
@@ -7880,7 +7880,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 180,
                       "beginColumn" : 65,
@@ -7923,7 +7923,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 181,
                 "beginColumn" : 8,
@@ -7946,7 +7946,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 181,
                     "beginColumn" : 46,
@@ -7968,7 +7968,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 181,
                       "beginColumn" : 46,
@@ -8001,7 +8001,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 181,
                     "beginColumn" : 64,
@@ -8023,7 +8023,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 181,
                       "beginColumn" : 64,
@@ -8066,7 +8066,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 182,
                 "beginColumn" : 8,
@@ -8089,7 +8089,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 182,
                     "beginColumn" : 46,
@@ -8111,7 +8111,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 182,
                       "beginColumn" : 46,
@@ -8144,7 +8144,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 182,
                     "beginColumn" : 67,
@@ -8166,7 +8166,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 182,
                       "beginColumn" : 67,
@@ -8209,7 +8209,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 183,
                 "beginColumn" : 8,
@@ -8232,7 +8232,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 183,
                     "beginColumn" : 46,
@@ -8254,7 +8254,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 183,
                       "beginColumn" : 46,
@@ -8287,7 +8287,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 183,
                     "beginColumn" : 65,
@@ -8309,7 +8309,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 183,
                       "beginColumn" : 65,
@@ -8363,7 +8363,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 119,
                   "beginColumn" : 46,
@@ -8385,7 +8385,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 119,
                     "beginColumn" : 46,
@@ -8416,7 +8416,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 152,
                   "beginColumn" : 53,
@@ -8438,7 +8438,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 152,
                     "beginColumn" : 53,
@@ -8474,7 +8474,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 119,
                     "beginColumn" : 8,
@@ -8494,7 +8494,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 171,
                     "beginColumn" : 8,
@@ -8518,7 +8518,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 175,
                     "beginColumn" : 8,
@@ -8538,7 +8538,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -8562,7 +8562,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 152,
                     "beginColumn" : 8,
@@ -8582,7 +8582,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -8619,7 +8619,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 120,
                   "beginColumn" : 46,
@@ -8641,7 +8641,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 120,
                     "beginColumn" : 46,
@@ -8672,7 +8672,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 153,
                   "beginColumn" : 53,
@@ -8694,7 +8694,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 153,
                     "beginColumn" : 53,
@@ -8730,7 +8730,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 120,
                     "beginColumn" : 8,
@@ -8750,7 +8750,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 171,
                     "beginColumn" : 8,
@@ -8774,7 +8774,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 176,
                     "beginColumn" : 8,
@@ -8794,7 +8794,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -8818,7 +8818,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 153,
                     "beginColumn" : 8,
@@ -8838,7 +8838,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -8875,7 +8875,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 121,
                   "beginColumn" : 46,
@@ -8897,7 +8897,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 121,
                     "beginColumn" : 46,
@@ -8928,7 +8928,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 154,
                   "beginColumn" : 51,
@@ -8950,7 +8950,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 154,
                     "beginColumn" : 51,
@@ -8986,7 +8986,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 121,
                     "beginColumn" : 8,
@@ -9006,7 +9006,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 171,
                     "beginColumn" : 8,
@@ -9030,7 +9030,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 177,
                     "beginColumn" : 8,
@@ -9050,7 +9050,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -9074,7 +9074,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 154,
                     "beginColumn" : 8,
@@ -9094,7 +9094,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -9131,7 +9131,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 122,
                   "beginColumn" : 46,
@@ -9153,7 +9153,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 122,
                     "beginColumn" : 46,
@@ -9184,7 +9184,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 155,
                   "beginColumn" : 52,
@@ -9206,7 +9206,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 155,
                     "beginColumn" : 52,
@@ -9242,7 +9242,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 122,
                     "beginColumn" : 8,
@@ -9262,7 +9262,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 171,
                     "beginColumn" : 8,
@@ -9286,7 +9286,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 178,
                     "beginColumn" : 8,
@@ -9306,7 +9306,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -9330,7 +9330,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 155,
                     "beginColumn" : 8,
@@ -9350,7 +9350,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -9387,7 +9387,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 133,
                   "beginColumn" : 46,
@@ -9409,7 +9409,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 133,
                     "beginColumn" : 46,
@@ -9440,7 +9440,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 156,
                   "beginColumn" : 55,
@@ -9462,7 +9462,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 156,
                     "beginColumn" : 55,
@@ -9498,7 +9498,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 133,
                     "beginColumn" : 8,
@@ -9518,7 +9518,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 172,
                     "beginColumn" : 8,
@@ -9542,7 +9542,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 179,
                     "beginColumn" : 8,
@@ -9562,7 +9562,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -9586,7 +9586,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 156,
                     "beginColumn" : 8,
@@ -9606,7 +9606,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -9643,7 +9643,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 134,
                   "beginColumn" : 46,
@@ -9665,7 +9665,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 134,
                     "beginColumn" : 46,
@@ -9696,7 +9696,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 157,
                   "beginColumn" : 55,
@@ -9718,7 +9718,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 157,
                     "beginColumn" : 55,
@@ -9754,7 +9754,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 134,
                     "beginColumn" : 8,
@@ -9774,7 +9774,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 172,
                     "beginColumn" : 8,
@@ -9798,7 +9798,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 180,
                     "beginColumn" : 8,
@@ -9818,7 +9818,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -9842,7 +9842,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 157,
                     "beginColumn" : 8,
@@ -9862,7 +9862,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -9899,7 +9899,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 135,
                   "beginColumn" : 46,
@@ -9921,7 +9921,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 135,
                     "beginColumn" : 46,
@@ -9952,7 +9952,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 158,
                   "beginColumn" : 54,
@@ -9974,7 +9974,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 158,
                     "beginColumn" : 54,
@@ -10010,7 +10010,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 135,
                     "beginColumn" : 8,
@@ -10030,7 +10030,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 172,
                     "beginColumn" : 8,
@@ -10054,7 +10054,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 181,
                     "beginColumn" : 8,
@@ -10074,7 +10074,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -10098,7 +10098,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 158,
                     "beginColumn" : 8,
@@ -10118,7 +10118,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -10155,7 +10155,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 136,
                   "beginColumn" : 46,
@@ -10177,7 +10177,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 136,
                     "beginColumn" : 46,
@@ -10208,7 +10208,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 159,
                   "beginColumn" : 57,
@@ -10230,7 +10230,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 159,
                     "beginColumn" : 57,
@@ -10266,7 +10266,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 136,
                     "beginColumn" : 8,
@@ -10286,7 +10286,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 172,
                     "beginColumn" : 8,
@@ -10310,7 +10310,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 182,
                     "beginColumn" : 8,
@@ -10330,7 +10330,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -10354,7 +10354,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 159,
                     "beginColumn" : 8,
@@ -10374,7 +10374,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -10411,7 +10411,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 137,
                   "beginColumn" : 46,
@@ -10433,7 +10433,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 137,
                     "beginColumn" : 46,
@@ -10464,7 +10464,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 160,
                   "beginColumn" : 55,
@@ -10486,7 +10486,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 160,
                     "beginColumn" : 55,
@@ -10522,7 +10522,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 137,
                     "beginColumn" : 8,
@@ -10542,7 +10542,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 172,
                     "beginColumn" : 8,
@@ -10566,7 +10566,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 183,
                     "beginColumn" : 8,
@@ -10586,7 +10586,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 169,
                     "beginColumn" : 4,
@@ -10610,7 +10610,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 160,
                     "beginColumn" : 8,
@@ -10630,7 +10630,7 @@
                     "type" : "Position",
                     "uriOpt" : {
                       "type" : "Some",
-                      "value" : "\/Stubs.sysml"
+                      "value" : "\/sysml-stubs\/Stubs.sysml"
                     },
                     "beginLine" : 173,
                     "beginColumn" : 8,
@@ -10880,7 +10880,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/Stubs.sysml"
+              "value" : "\/sysml-stubs\/Stubs.sysml"
             },
             "beginLine" : 48,
             "beginColumn" : 4,
@@ -11208,7 +11208,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/Stubs.sysml"
+              "value" : "\/sysml-stubs\/Stubs.sysml"
             },
             "beginLine" : 55,
             "beginColumn" : 4,
@@ -11244,7 +11244,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 56,
                 "beginColumn" : 8,
@@ -11373,7 +11373,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 57,
                 "beginColumn" : 8,
@@ -11568,7 +11568,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/Stubs.sysml"
+              "value" : "\/sysml-stubs\/Stubs.sysml"
             },
             "beginLine" : 31,
             "beginColumn" : 4,
@@ -11604,7 +11604,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 32,
                 "beginColumn" : 8,
@@ -11767,7 +11767,7 @@
                               "type" : "Position",
                               "uriOpt" : {
                                 "type" : "Some",
-                                "value" : "\/Stubs.sysml"
+                                "value" : "\/sysml-stubs\/Stubs.sysml"
                               },
                               "beginLine" : 37,
                               "beginColumn" : 21,
@@ -11787,7 +11787,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 37,
                             "beginColumn" : 21,
@@ -11821,7 +11821,7 @@
                                 "type" : "Position",
                                 "uriOpt" : {
                                   "type" : "Some",
-                                  "value" : "\/Stubs.sysml"
+                                  "value" : "\/sysml-stubs\/Stubs.sysml"
                                 },
                                 "beginLine" : 37,
                                 "beginColumn" : 38,
@@ -11844,7 +11844,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 37,
                             "beginColumn" : 33,
@@ -11867,7 +11867,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 37,
                           "beginColumn" : 21,
@@ -11890,7 +11890,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 37,
                         "beginColumn" : 21,
@@ -11917,7 +11917,7 @@
                               "type" : "Position",
                               "uriOpt" : {
                                 "type" : "Some",
-                                "value" : "\/Stubs.sysml"
+                                "value" : "\/sysml-stubs\/Stubs.sysml"
                               },
                               "beginLine" : 37,
                               "beginColumn" : 47,
@@ -11937,7 +11937,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 37,
                             "beginColumn" : 47,
@@ -11971,7 +11971,7 @@
                                 "type" : "Position",
                                 "uriOpt" : {
                                   "type" : "Some",
-                                  "value" : "\/Stubs.sysml"
+                                  "value" : "\/sysml-stubs\/Stubs.sysml"
                                 },
                                 "beginLine" : 37,
                                 "beginColumn" : 63,
@@ -11994,7 +11994,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 37,
                             "beginColumn" : 58,
@@ -12017,7 +12017,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 37,
                           "beginColumn" : 47,
@@ -12040,7 +12040,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 37,
                         "beginColumn" : 47,
@@ -12059,7 +12059,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 37,
                         "beginColumn" : 21,
@@ -12082,7 +12082,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 37,
                       "beginColumn" : 21,
@@ -12101,7 +12101,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 36,
                       "beginColumn" : 16,
@@ -12136,7 +12136,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 35,
                   "beginColumn" : 12,
@@ -12163,7 +12163,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/Stubs.sysml"
+              "value" : "\/sysml-stubs\/Stubs.sysml"
             },
             "beginLine" : 41,
             "beginColumn" : 4,
@@ -12311,7 +12311,7 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/Stubs.sysml"
+              "value" : "\/sysml-stubs\/Stubs.sysml"
             },
             "beginLine" : 16,
             "beginColumn" : 4,
@@ -12347,7 +12347,7 @@
                 "type" : "Position",
                 "uriOpt" : {
                   "type" : "Some",
-                  "value" : "\/Stubs.sysml"
+                  "value" : "\/sysml-stubs\/Stubs.sysml"
                 },
                 "beginLine" : 17,
                 "beginColumn" : 8,
@@ -12508,7 +12508,7 @@
                             "type" : "Position",
                             "uriOpt" : {
                               "type" : "Some",
-                              "value" : "\/Stubs.sysml"
+                              "value" : "\/sysml-stubs\/Stubs.sysml"
                             },
                             "beginLine" : 22,
                             "beginColumn" : 20,
@@ -12528,7 +12528,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 22,
                           "beginColumn" : 20,
@@ -12562,7 +12562,7 @@
                               "type" : "Position",
                               "uriOpt" : {
                                 "type" : "Some",
-                                "value" : "\/Stubs.sysml"
+                                "value" : "\/sysml-stubs\/Stubs.sysml"
                               },
                               "beginLine" : 22,
                               "beginColumn" : 28,
@@ -12585,7 +12585,7 @@
                           "type" : "Position",
                           "uriOpt" : {
                             "type" : "Some",
-                            "value" : "\/Stubs.sysml"
+                            "value" : "\/sysml-stubs\/Stubs.sysml"
                           },
                           "beginLine" : 22,
                           "beginColumn" : 25,
@@ -12608,7 +12608,7 @@
                         "type" : "Position",
                         "uriOpt" : {
                           "type" : "Some",
-                          "value" : "\/Stubs.sysml"
+                          "value" : "\/sysml-stubs\/Stubs.sysml"
                         },
                         "beginLine" : 22,
                         "beginColumn" : 20,
@@ -12631,7 +12631,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 22,
                       "beginColumn" : 20,
@@ -12650,7 +12650,7 @@
                       "type" : "Position",
                       "uriOpt" : {
                         "type" : "Some",
-                        "value" : "\/Stubs.sysml"
+                        "value" : "\/sysml-stubs\/Stubs.sysml"
                       },
                       "beginLine" : 21,
                       "beginColumn" : 16,
@@ -12685,7 +12685,7 @@
                   "type" : "Position",
                   "uriOpt" : {
                     "type" : "Some",
-                    "value" : "\/Stubs.sysml"
+                    "value" : "\/sysml-stubs\/Stubs.sysml"
                   },
                   "beginLine" : 20,
                   "beginColumn" : 12,
