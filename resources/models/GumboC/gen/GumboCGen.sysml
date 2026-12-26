@@ -9,7 +9,7 @@ package GumboCGen {
     // a datatype with an invariant that no thread uses (only a process port): it gets its D_Inv all
     // the same, as in arsit
     part def Lone_i :> Struct {
-        part v: Base_Types::Integer_8;
+        part v: HAMR_Base_Types::Integer_8;
         language "GUMBO" /*{
             invariants
                 inv vNonNeg "v is not negative":
@@ -20,19 +20,19 @@ package GumboCGen {
     part def g_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port a: DataPort { in :>> type : Base_Types::Integer_8; }
-        port bf: EventDataPort { in :>> type : Base_Types::Boolean; }
-        port d: DataPort { out :>> type : Base_Types::Integer_8; }
-        port e: EventDataPort { out :>> type : Base_Types::Integer_8; }
-        port x: DataPort { in :>> type : Base_Types::Float_32; }
-        port dv: DataPort { in :>> type : Base_Types::Integer_8; }
+        port a: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
+        port bf: EventDataPort { in :>> type : HAMR_Base_Types::Boolean; }
+        port d: DataPort { out :>> type : HAMR_Base_Types::Integer_8; }
+        port e: EventDataPort { out :>> type : HAMR_Base_Types::Integer_8; }
+        port x: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port dv: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
         language "GUMBO" /*{
             state
-                k: Base_Types::Integer_8;
+                k: HAMR_Base_Types::Integer_8;
             functions
-                def pick(x: Base_Types::Integer_8, y: Base_Types::Integer_8): Base_Types::Integer_8 := x;
+                def pick(x: HAMR_Base_Types::Integer_8, y: HAMR_Base_Types::Integer_8): HAMR_Base_Types::Integer_8 := x;
                 // a NaN observation inside a function: its site id is distinct from the clauses' own
-                def sameF(f: Base_Types::Float_32): Base_Types::Boolean := (f + 1.0 [f32]) == f;
+                def sameF(f: HAMR_Base_Types::Float_32): HAMR_Base_Types::Boolean := (f + 1.0 [f32]) == f;
             integration
                 guarantee dNonNeg "d is not negative":
                     d >= 0 [i8];
@@ -66,7 +66,7 @@ package GumboCGen {
     part def k_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port q: DataPort { out :>> type : Base_Types::Integer_8; }
+        port q: DataPort { out :>> type : HAMR_Base_Types::Integer_8; }
         language "GUMBO" /*{
             initialize
                 guarantee kInit "constant":

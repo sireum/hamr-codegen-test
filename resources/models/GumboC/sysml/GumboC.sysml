@@ -7,7 +7,7 @@ package GumboC {
     enum def Mode { Idle; Run; }
 
     part def Arr :> Array {
-        part :>> Base_Type : Base_Types::Integer_8;
+        part :>> Base_Type : HAMR_Base_Types::Integer_8;
         attribute :>> Dimensions = 4;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
@@ -16,7 +16,7 @@ package GumboC {
     part def Rec_i :> Struct {
         part vals: Arr;
         attribute mode: Mode;
-        part t: Base_Types::Float_32;
+        part t: HAMR_Base_Types::Float_32;
         language "GUMBO" /*{
             invariants
                 inv nonNegative "t is not negative":
@@ -27,7 +27,7 @@ package GumboC {
     // invariants are recursive: Outer_i and RecArr have none of their own, but hold Rec_i's
     part def Outer_i :> Struct {
         part inner: Rec_i;
-        part n: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
     }
 
     part def RecArr :> Array {
@@ -52,8 +52,8 @@ package GumboC {
     // does not hide it.  (Two distinguishable exceptions are not expressible here: `.toU8` is not
     // rewritten inside a datatype invariant, and / and % by zero throw the same exception.)
     part def Div_i :> Struct {
-        part n: Base_Types::Integer_32;
-        part d: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
+        part d: HAMR_Base_Types::Integer_32;
         language "GUMBO" /*{
             invariants
                 inv quotient "n / d is not negative":
@@ -74,8 +74,8 @@ package GumboC {
 
     // fields named like Option's methods: selecting them is a field read, not a port operation
     part def Odd_i :> Struct {
-        part get: Base_Types::Integer_8;
-        part nonEmpty: Base_Types::Boolean;
+        part get: HAMR_Base_Types::Integer_8;
+        part nonEmpty: HAMR_Base_Types::Boolean;
     }
 
     part def Periodic_Thread :> Thread {
@@ -85,15 +85,15 @@ package GumboC {
 
     ///////////////////////////////////////////////////////////////////////////
     part def per_t :> Periodic_Thread {
-        port a: DataPort { in :>> type : Base_Types::Integer_8; }
-        port b: DataPort { in :>> type : Base_Types::Unsigned_16; }
+        port a: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
+        port b: DataPort { in :>> type : HAMR_Base_Types::Unsigned_16; }
         port r: DataPort { in :>> type : Rec_i; }
-        port o: EventDataPort { out :>> type : Base_Types::Integer_32; }
-        port z: DataPort { out :>> type : Base_Types::Integer_64; }
+        port o: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        port z: DataPort { out :>> type : HAMR_Base_Types::Integer_64; }
         // (a port named `s` crashes the SysML front end, "TODO: PortUsage": `s` is also the
         // seconds unit in `Period = 1[s]`)
-        port nm: DataPort { in :>> type : Base_Types::String; }
-        port ch: DataPort { in :>> type : Base_Types::Character; }
+        port nm: DataPort { in :>> type : HAMR_Base_Types::String; }
+        port ch: DataPort { in :>> type : HAMR_Base_Types::Character; }
         port outer: DataPort { in :>> type : Outer_i; }
         port recs: DataPort { in :>> type : RecArr; }
         port holder: DataPort { in :>> type : Holder_i; }
@@ -105,17 +105,17 @@ package GumboC {
         // a port named like Rec_i's field: a parameter named api is not the resolver's api.  (A port
         // named like an array field that is indexed, e.g. `vals`, crashes the GUMBO resolver:
         // "Can only produce object of type Exp.Ident", GclResolver SymbolFinder.)
-        port mode: DataPort { in :>> type : Base_Types::Integer_8; }
+        port mode: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
         port ea: EventDataPort { in :>> type : Arr; }
         port oa: DataPort { out :>> type : Arr; }
         out port pe: EventPort;
         language "GUMBO" /*{
             state
-                cnt: Base_Types::Integer_32;
+                cnt: HAMR_Base_Types::Integer_32;
                 sa: Arr;
             functions
-                def twice(x: Base_Types::Integer_8): Base_Types::Integer_8 := x + x;
-                def isRun(api: Rec_i): Base_Types::Boolean := api.mode == GumboC::Mode.Run;
+                def twice(x: HAMR_Base_Types::Integer_8): HAMR_Base_Types::Integer_8 := x + x;
+                def isRun(api: Rec_i): HAMR_Base_Types::Boolean := api.mode == GumboC::Mode.Run;
             integration
                 assume aSmall "a is small":
                     (a >= -10 [i8]) & (a <= 10 [i8]);
@@ -174,7 +174,7 @@ package GumboC {
     }
 
     part def per_p :> Process {
-        port o: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port o: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         part t: per_t;
         connection c1: PortConnection
             connect t.o to o;
@@ -185,11 +185,11 @@ package GumboC {
     part def spo_t :> Thread {
         attribute :>> Dispatch_Protocol = Sporadic;
         attribute :>> Period = 1[s];
-        port e: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port f: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port e: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port f: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         language "GUMBO" /*{
             state
-                last: Base_Types::Integer_32;
+                last: HAMR_Base_Types::Integer_32;
             integration
                 assume eSmall "what arrives on e is not negative":
                     e >= 0 [i32];
@@ -208,8 +208,8 @@ package GumboC {
     }
 
     part def spo_p :> Process {
-        port e: EventDataPort { in :>> type : Base_Types::Integer_32; }
-        port f: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port e: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port f: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         part t: spo_t;
         connection c1: PortConnection
             connect e to t.e;

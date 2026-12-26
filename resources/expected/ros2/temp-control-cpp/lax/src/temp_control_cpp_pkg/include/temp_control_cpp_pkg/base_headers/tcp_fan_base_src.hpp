@@ -54,6 +54,11 @@ private:
 
     temp_control_cpp_pkg_interfaces::msg::FanCmd::SharedPtr fanCmd_msg_holder;
 
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant), and
+    // timeTriggeredCaller takes the event holders at the start of a dispatch.
+    std::mutex holder_mutex_;
+
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================
@@ -71,8 +76,6 @@ private:
     // The timer's callback: one dispatch at a time (a tick that finds one running is skipped), the
     // held events handed over to it; returns whether it dispatched
     bool timeTriggeredCaller();
-    // Guards the event holders: a subscription sets one, timeTriggeredCaller takes them all
-    std::mutex holder_mutex_;
     temp_control_cpp_pkg_interfaces::msg::FanCmd::SharedPtr fanCmd_taken;  // the event this dispatch took
     // Set while timeTriggeredCaller dispatches
     std::atomic<bool> tickRunning_{false};

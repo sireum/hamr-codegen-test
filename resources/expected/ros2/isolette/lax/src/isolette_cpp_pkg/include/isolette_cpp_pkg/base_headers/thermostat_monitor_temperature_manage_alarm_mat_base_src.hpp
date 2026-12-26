@@ -69,6 +69,10 @@ private:
     isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr upper_alarm_temp_msg_holder;
     isolette_cpp_pkg_interfaces::msg::MonitorMode::SharedPtr monitor_mode_msg_holder;
 
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant).
+    std::mutex holder_mutex_;
+
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================

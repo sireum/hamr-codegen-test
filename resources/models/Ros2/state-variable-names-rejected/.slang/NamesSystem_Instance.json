@@ -123,9 +123,9 @@
                         "beginLine" : 28,
                         "beginColumn" : 8,
                         "endLine" : 28,
-                        "endColumn" : 82,
+                        "endColumn" : 87,
                         "offset" : 906,
-                        "length" : 74
+                        "length" : 79
                       }
                     }
                   },
@@ -161,9 +161,9 @@
                             "beginLine" : 28,
                             "beginColumn" : 8,
                             "endLine" : 28,
-                            "endColumn" : 82,
+                            "endColumn" : 87,
                             "offset" : 906,
-                            "length" : 74
+                            "length" : 79
                           }
                         }
                       },
@@ -207,7 +207,7 @@
                         "beginColumn" : 8,
                         "endLine" : 30,
                         "endColumn" : 50,
-                        "offset" : 991,
+                        "offset" : 996,
                         "length" : 42
                       }
                     }
@@ -238,7 +238,7 @@
                         "beginColumn" : 8,
                         "endLine" : 31,
                         "endColumn" : 40,
-                        "offset" : 1043,
+                        "offset" : 1048,
                         "length" : 32
                       }
                     }
@@ -315,9 +315,9 @@
                         "beginLine" : 35,
                         "beginColumn" : 8,
                         "endLine" : 35,
-                        "endColumn" : 80,
-                        "offset" : 1122,
-                        "length" : 72
+                        "endColumn" : 85,
+                        "offset" : 1127,
+                        "length" : 77
                       }
                     }
                   },
@@ -353,9 +353,9 @@
                             "beginLine" : 35,
                             "beginColumn" : 8,
                             "endLine" : 35,
-                            "endColumn" : 80,
-                            "offset" : 1122,
-                            "length" : 72
+                            "endColumn" : 85,
+                            "offset" : 1127,
+                            "length" : 77
                           }
                         }
                       },
@@ -399,7 +399,7 @@
                         "beginColumn" : 8,
                         "endLine" : 37,
                         "endColumn" : 50,
-                        "offset" : 1205,
+                        "offset" : 1215,
                         "length" : 42
                       }
                     }
@@ -430,7 +430,7 @@
                         "beginColumn" : 8,
                         "endLine" : 38,
                         "endColumn" : 40,
-                        "offset" : 1257,
+                        "offset" : 1267,
                         "length" : 32
                       }
                     }
@@ -477,9 +477,9 @@
                               "beginLine" : 42,
                               "beginColumn" : 16,
                               "endLine" : 42,
-                              "endColumn" : 47,
-                              "offset" : 1355,
-                              "length" : 31
+                              "endColumn" : 52,
+                              "offset" : 1365,
+                              "length" : 36
                             }
                           }
                         }
@@ -501,9 +501,9 @@
                               "beginLine" : 43,
                               "beginColumn" : 16,
                               "endLine" : 43,
-                              "endColumn" : 47,
-                              "offset" : 1404,
-                              "length" : 31
+                              "endColumn" : 52,
+                              "offset" : 1419,
+                              "length" : 36
                             }
                           }
                         }
@@ -525,9 +525,9 @@
                               "beginLine" : 44,
                               "beginColumn" : 16,
                               "endLine" : 44,
-                              "endColumn" : 50,
-                              "offset" : 1453,
-                              "length" : 34
+                              "endColumn" : 55,
+                              "offset" : 1473,
+                              "length" : 39
                             }
                           }
                         }
@@ -549,9 +549,9 @@
                               "beginLine" : 45,
                               "beginColumn" : 16,
                               "endLine" : 45,
-                              "endColumn" : 47,
-                              "offset" : 1505,
-                              "length" : 31
+                              "endColumn" : 52,
+                              "offset" : 1530,
+                              "length" : 36
                             }
                           }
                         }
@@ -573,9 +573,9 @@
                               "beginLine" : 46,
                               "beginColumn" : 16,
                               "endLine" : 46,
-                              "endColumn" : 56,
-                              "offset" : 1554,
-                              "length" : 40
+                              "endColumn" : 61,
+                              "offset" : 1584,
+                              "length" : 45
                             }
                           }
                         }
@@ -612,9 +612,9 @@
                           "beginLine" : 41,
                           "beginColumn" : 12,
                           "endLine" : 46,
-                          "endColumn" : 56,
-                          "offset" : 1333,
-                          "length" : 261
+                          "endColumn" : 61,
+                          "offset" : 1343,
+                          "length" : 286
                         }
                       }
                     }
@@ -1059,12 +1059,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 54,
-            "beginColumn" : 2,
-            "endLine" : 56,
-            "endColumn" : 2,
-            "offset" : 1171,
-            "length" : 76
+            "beginLine" : 59,
+            "beginColumn" : 4,
+            "endLine" : 61,
+            "endColumn" : 4,
+            "offset" : 1237,
+            "length" : 66
           }
         }
       },
@@ -1188,12 +1188,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 20,
-            "beginColumn" : 2,
-            "endLine" : 22,
-            "endColumn" : 2,
-            "offset" : 388,
-            "length" : 68
+            "beginLine" : 25,
+            "beginColumn" : 4,
+            "endLine" : 27,
+            "endColumn" : 4,
+            "offset" : 504,
+            "length" : 75
           }
         }
       },
@@ -1239,12 +1239,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 41,
-            "beginColumn" : 2,
-            "endLine" : 44,
-            "endColumn" : 2,
-            "offset" : 835,
-            "length" : 170
+            "beginLine" : 46,
+            "beginColumn" : 4,
+            "endLine" : 49,
+            "endColumn" : 4,
+            "offset" : 966,
+            "length" : 119
           }
         }
       },
@@ -1368,12 +1368,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 46,
-            "beginColumn" : 2,
-            "endLine" : 48,
-            "endColumn" : 2,
-            "offset" : 1010,
-            "length" : 75
+            "beginLine" : 51,
+            "beginColumn" : 4,
+            "endLine" : 53,
+            "endColumn" : 4,
+            "offset" : 1092,
+            "length" : 65
           }
         }
       },
@@ -1497,12 +1497,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 50,
-            "beginColumn" : 2,
-            "endLine" : 52,
-            "endColumn" : 2,
-            "offset" : 1090,
-            "length" : 76
+            "beginLine" : 55,
+            "beginColumn" : 4,
+            "endLine" : 57,
+            "endColumn" : 4,
+            "offset" : 1164,
+            "length" : 66
           }
         }
       },
@@ -1626,12 +1626,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 58,
-            "beginColumn" : 2,
-            "endLine" : 60,
-            "endColumn" : 2,
-            "offset" : 1252,
-            "length" : 76
+            "beginLine" : 63,
+            "beginColumn" : 4,
+            "endLine" : 65,
+            "endColumn" : 4,
+            "offset" : 1310,
+            "length" : 66
           }
         }
       },
@@ -1755,12 +1755,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 82,
-            "beginColumn" : 2,
-            "endLine" : 85,
-            "endColumn" : 2,
-            "offset" : 1828,
-            "length" : 165
+            "beginLine" : 87,
+            "beginColumn" : 4,
+            "endLine" : 90,
+            "endColumn" : 4,
+            "offset" : 1832,
+            "length" : 111
           }
         }
       },
@@ -1884,12 +1884,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 87,
-            "beginColumn" : 2,
-            "endLine" : 90,
-            "endColumn" : 2,
-            "offset" : 1998,
-            "length" : 166
+            "beginLine" : 92,
+            "beginColumn" : 4,
+            "endLine" : 95,
+            "endColumn" : 4,
+            "offset" : 1950,
+            "length" : 112
           }
         }
       },
@@ -2013,12 +2013,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 92,
-            "beginColumn" : 2,
-            "endLine" : 95,
-            "endColumn" : 2,
-            "offset" : 2173,
-            "length" : 166
+            "beginLine" : 97,
+            "beginColumn" : 4,
+            "endLine" : 100,
+            "endColumn" : 4,
+            "offset" : 2073,
+            "length" : 112
           }
         }
       },
@@ -2142,12 +2142,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 97,
-            "beginColumn" : 2,
-            "endLine" : 100,
-            "endColumn" : 2,
-            "offset" : 2348,
-            "length" : 166
+            "beginLine" : 102,
+            "beginColumn" : 4,
+            "endLine" : 105,
+            "endColumn" : 4,
+            "offset" : 2196,
+            "length" : 112
           }
         }
       },
@@ -2271,12 +2271,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 115,
-            "beginColumn" : 2,
-            "endLine" : 117,
-            "endColumn" : 2,
-            "offset" : 2783,
-            "length" : 63
+            "beginLine" : 120,
+            "beginColumn" : 1,
+            "endLine" : 122,
+            "endColumn" : 1,
+            "offset" : 2571,
+            "length" : 68
           }
         }
       },
@@ -2400,12 +2400,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 119,
-            "beginColumn" : 2,
-            "endLine" : 122,
-            "endColumn" : 2,
-            "offset" : 2851,
-            "length" : 141
+            "beginLine" : 125,
+            "beginColumn" : 1,
+            "endLine" : 128,
+            "endColumn" : 1,
+            "offset" : 2645,
+            "length" : 130
           }
         }
       },
@@ -2529,12 +2529,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 124,
-            "beginColumn" : 2,
-            "endLine" : 127,
-            "endColumn" : 2,
-            "offset" : 2997,
-            "length" : 142
+            "beginLine" : 130,
+            "beginColumn" : 1,
+            "endLine" : 133,
+            "endColumn" : 1,
+            "offset" : 2779,
+            "length" : 131
           }
         }
       },
@@ -2656,14 +2656,14 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+              "value" : "\/sysml-aadl-libraries\/hamr.aadl.library\/HAMR_Base_Types.sysml"
             },
-            "beginLine" : 141,
+            "beginLine" : 16,
             "beginColumn" : 2,
-            "endLine" : 143,
+            "endLine" : 18,
             "endColumn" : 2,
-            "offset" : 3371,
-            "length" : 72
+            "offset" : 787,
+            "length" : 77
           }
         }
       },
@@ -2709,12 +2709,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 145,
-            "beginColumn" : 2,
-            "endLine" : 147,
-            "endColumn" : 2,
-            "offset" : 3448,
-            "length" : 66
+            "beginLine" : 147,
+            "beginColumn" : 1,
+            "endLine" : 150,
+            "endColumn" : 1,
+            "offset" : 3140,
+            "length" : 74
           }
         }
       },

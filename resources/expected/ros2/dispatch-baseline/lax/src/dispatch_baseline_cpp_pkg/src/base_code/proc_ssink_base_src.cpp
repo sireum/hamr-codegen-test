@@ -43,6 +43,7 @@ proc_ssink_base::proc_ssink_base() : Node(hamr::ConstructionGuard::nodeName("pro
 }
 
 void proc_ssink_base::init_d(dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     d_msg_holder = std::make_shared<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(val);
     HAMR_HOOK("INIT_SEED", "d", val);
 }
@@ -53,11 +54,13 @@ void proc_ssink_base::init_d(dispatch_baseline_cpp_pkg_interfaces::msg::Integer3
 
 void proc_ssink_base::handle_d(const dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     d_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "d", msg);
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_ssink_base::get_d() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "d", d_msg_holder);
     return d_msg_holder;
 }

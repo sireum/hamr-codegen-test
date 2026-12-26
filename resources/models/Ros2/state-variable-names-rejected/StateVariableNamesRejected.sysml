@@ -25,25 +25,25 @@ package StateVariableNamesRejected {
     }
 
     part def Source :> Thread {
-        out port reading : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        out port reading : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
     }
 
     part def Sink :> Thread {
-        in port reading : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        in port reading : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
         attribute :>> Period = 1000 [ms];
 
         language "GUMBO" /*{
             state
-                delete : Base_Types::Integer_32;
-                level_ : Base_Types::Integer_32;
-                get_level : Base_Types::Integer_32;
-                invoke : Base_Types::Integer_32;
-                proc_sink_count : Base_Types::Integer_32;
+                delete : HAMR_Base_Types::Integer_32;
+                level_ : HAMR_Base_Types::Integer_32;
+                get_level : HAMR_Base_Types::Integer_32;
+                invoke : HAMR_Base_Types::Integer_32;
+                proc_sink_count : HAMR_Base_Types::Integer_32;
         }*/
     }
 }

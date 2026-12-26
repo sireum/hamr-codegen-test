@@ -27,13 +27,14 @@ proc_ssink_base::proc_ssink_base() : Node(hamr::ConstructionGuard::nodeName("pro
         "proc_ssink_result",
         1);
 
-    proc_ssink_done_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
-        "proc_ssink_done",
+    proc_ssink_finished_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
+        "proc_ssink_finished",
         1);
 
 }
 
 void proc_ssink_base::init_level(periodic_events_cpp_pkg_interfaces::msg::Integer32 val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     level_msg_holder = std::make_shared<periodic_events_cpp_pkg_interfaces::msg::Integer32>(val);
     HAMR_HOOK("INIT_SEED", "level", val);
 }
@@ -44,11 +45,13 @@ void proc_ssink_base::init_level(periodic_events_cpp_pkg_interfaces::msg::Intege
 
 void proc_ssink_base::handle_level(const periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     level_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "level", msg);
 }
 
 periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_ssink_base::get_level() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "level", level_msg_holder);
     return level_msg_holder;
 }
@@ -71,17 +74,17 @@ void proc_ssink_base::put_result(periodic_events_cpp_pkg_interfaces::msg::Intege
     HAMR_PUBLISH("result", 1, proc_ssink_result_publisher_, msg);
 }
 
-void proc_ssink_base::put_done()
+void proc_ssink_base::put_finished()
 {
     periodic_events_cpp_pkg_interfaces::msg::Empty msg = periodic_events_cpp_pkg_interfaces::msg::Empty();
 
     if (testMode_) {
         // Test mode: captured once, whatever the fan-out, and not published
         std::lock_guard<std::mutex> lock(test_mutex_);
-        captured_done.push_back(msg);
-        HAMR_HOOK("CAPTURE", "done", msg);
+        captured_finished.push_back(msg);
+        HAMR_HOOK("CAPTURE", "finished", msg);
         return;
     }
-    HAMR_PUBLISH("done", 1, proc_ssink_done_publisher_, msg);
+    HAMR_PUBLISH("finished", 1, proc_ssink_finished_publisher_, msg);
 }
 

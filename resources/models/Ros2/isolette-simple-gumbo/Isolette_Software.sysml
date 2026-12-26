@@ -35,7 +35,7 @@ package Isolette_Software {
     //-- I n t e r f a c e  --
     port current_temp : DataPort { in :>> type : Isolette_Data_Model::Temp; }
     port desired_temp : DataPort { in :>> type : Isolette_Data_Model::Set_Points; }
-    port heat_control : DataPort { out :>> type : Isolette_Data_Model::On_Off; }
+    port heat_control : DataPort { out :>> type : Isolette_Data_Model::Data_On_Off; }
     // Add output display temp port
     port display_temp : DataPort { out :>> type : Isolette_Data_Model::Temp; }
     
@@ -46,8 +46,8 @@ package Isolette_Software {
             
       functions
       //  -- desired bounds on temperature values in the thermostat
-      def Temp_Lower_Bound(): Base_Types::Integer_32 := 95 [i32];
-      def Temp_Upper_Bound(): Base_Types::Integer_32 := 104 [s32];
+      def Temp_Lower_Bound(): HAMR_Base_Types::Integer_32 := 95 [i32];
+      def Temp_Upper_Bound(): HAMR_Base_Types::Integer_32 := 104 [s32];
           
 	  //-- == I n t e g r a t i o n     C o n s t r a i n t s	
 	  integration

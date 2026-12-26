@@ -162,25 +162,25 @@ public:
         return node_->captured_result.back();
     }
 
-    // Every output of done since the last call (one per put_done)
-    std::vector<periodic_events_cpp_pkg_interfaces::msg::Empty> captured_done() {
+    // Every output of finished since the last call (one per put_finished)
+    std::vector<periodic_events_cpp_pkg_interfaces::msg::Empty> captured_finished() {
         std::lock_guard<std::mutex> lock(node_->test_mutex_);
-        return node_->captured_done;
+        return node_->captured_finished;
     }
 
-    // The last output of done since the last call, if any
-    std::optional<periodic_events_cpp_pkg_interfaces::msg::Empty> get_done() {
+    // The last output of finished since the last call, if any
+    std::optional<periodic_events_cpp_pkg_interfaces::msg::Empty> get_finished() {
         std::lock_guard<std::mutex> lock(node_->test_mutex_);
-        if (node_->captured_done.empty()) {
+        if (node_->captured_finished.empty()) {
             return std::nullopt;
         }
-        return node_->captured_done.back();
+        return node_->captured_finished.back();
     }
 
     void clearCaptured() {
         std::lock_guard<std::mutex> lock(node_->test_mutex_);
         node_->captured_result.clear();
-        node_->captured_done.clear();
+        node_->captured_finished.clear();
     }
 
     // Every component failure recorded so far (each call's own are in its hamr::TestResult)

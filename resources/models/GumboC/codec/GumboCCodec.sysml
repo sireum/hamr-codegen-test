@@ -1,7 +1,7 @@
 // Codec model of milestone 1, step 4 (~/devel/archive/ros2-unit-testing/m1/step4/PLAN.md): the
 // container codec against sergen's JSON and the exact replay of failures that depend on bits the
 // JSON cannot carry. Its containers hold every construct the codec handles: each bounded base type
-// (the unbounded Base_Types::Integer is outside the C GUMBOX profile), enums,
+// (the unbounded HAMR_Base_Types::Integer is outside the C GUMBOX profile), enums,
 // floats in records, arrays and arrays of records, arrays of arrays, Strings,
 // Characters, an option of a record, every port kind and state variables; a thread whose
 // containers are empty, one without GUMBO, and two threads whose containers have the same shape
@@ -13,7 +13,7 @@ package GumboCCodec {
     enum def Mode { Idle; Run; Stop; }
 
     part def FArr :> Array {
-        part :>> Base_Type : Base_Types::Float_32;
+        part :>> Base_Type : HAMR_Base_Types::Float_32;
         attribute :>> Dimensions = 3;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
@@ -28,12 +28,12 @@ package GumboCCodec {
     // in its type checker, as `part :>> Base_Type` in instantiation)
 
     part def Rec_i :> Struct {
-        part f: Base_Types::Float_32;
-        part g: Base_Types::Float_64;
+        part f: HAMR_Base_Types::Float_32;
+        part g: HAMR_Base_Types::Float_64;
         attribute mode: Mode;
-        part name: Base_Types::String;
-        part c: Base_Types::Character;
-        part ok: Base_Types::Boolean;
+        part name: HAMR_Base_Types::String;
+        part c: HAMR_Base_Types::Character;
+        part ok: HAMR_Base_Types::Boolean;
     }
 
     part def RecArr :> Array {
@@ -51,8 +51,8 @@ package GumboCCodec {
     // C and C++ keywords as names: a record's fields, a port, a state variable (C renames each with a
     // trailing _, Slang and sergen keep the model's)
     part def Kw_i :> Struct {
-        part long: Base_Types::Integer_16;
-        part register: Base_Types::Boolean;
+        part long: HAMR_Base_Types::Integer_16;
+        part register: HAMR_Base_Types::Boolean;
     }
 
     part def kw_t :> Thread {
@@ -61,7 +61,7 @@ package GumboCCodec {
         port int: DataPort { in :>> type : Kw_i; }
         language "GUMBO" /*{
             state
-                switch: Base_Types::Integer_8;
+                switch: HAMR_Base_Types::Integer_8;
             compute
                 modifies switch;
                 guarantee kwKeep "keyword names":
@@ -72,22 +72,22 @@ package GumboCCodec {
     part def cod_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port vi8: DataPort { in :>> type : Base_Types::Integer_8; }
-        port vi16: DataPort { in :>> type : Base_Types::Integer_16; }
-        port vi32: DataPort { in :>> type : Base_Types::Integer_32; }
-        port vi64: DataPort { in :>> type : Base_Types::Integer_64; }
-        port vu8: DataPort { in :>> type : Base_Types::Unsigned_8; }
-        port vu16: DataPort { in :>> type : Base_Types::Unsigned_16; }
-        port vu32: DataPort { in :>> type : Base_Types::Unsigned_32; }
-        port vu64: DataPort { in :>> type : Base_Types::Unsigned_64; }
-        port b: DataPort { in :>> type : Base_Types::Boolean; }
-        port c: DataPort { in :>> type : Base_Types::Character; }
-        port c2: DataPort { in :>> type : Base_Types::Character; }
-        port txt: DataPort { in :>> type : Base_Types::String; }
-        port f: DataPort { in :>> type : Base_Types::Float_32; }
-        port f2: DataPort { in :>> type : Base_Types::Float_32; }
-        port g: DataPort { in :>> type : Base_Types::Float_64; }
-        port g2: DataPort { in :>> type : Base_Types::Float_64; }
+        port vi8: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
+        port vi16: DataPort { in :>> type : HAMR_Base_Types::Integer_16; }
+        port vi32: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port vi64: DataPort { in :>> type : HAMR_Base_Types::Integer_64; }
+        port vu8: DataPort { in :>> type : HAMR_Base_Types::Unsigned_8; }
+        port vu16: DataPort { in :>> type : HAMR_Base_Types::Unsigned_16; }
+        port vu32: DataPort { in :>> type : HAMR_Base_Types::Unsigned_32; }
+        port vu64: DataPort { in :>> type : HAMR_Base_Types::Unsigned_64; }
+        port b: DataPort { in :>> type : HAMR_Base_Types::Boolean; }
+        port c: DataPort { in :>> type : HAMR_Base_Types::Character; }
+        port c2: DataPort { in :>> type : HAMR_Base_Types::Character; }
+        port txt: DataPort { in :>> type : HAMR_Base_Types::String; }
+        port f: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port f2: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port g: DataPort { in :>> type : HAMR_Base_Types::Float_64; }
+        port g2: DataPort { in :>> type : HAMR_Base_Types::Float_64; }
         // (no enum-typed port: the SysML front end then names Rec_i's enum attribute after the port)
         port r: DataPort { in :>> type : Rec_i; }
         port ra: DataPort { in :>> type : RecArr; }
@@ -96,14 +96,14 @@ package GumboCCodec {
         port nst: DataPort { in :>> type : Nest_i; }
         in port ev: EventPort;
         port er: EventDataPort { in :>> type : Rec_i; }
-        port ef: EventDataPort { in :>> type : Base_Types::Float_64; }
+        port ef: EventDataPort { in :>> type : HAMR_Base_Types::Float_64; }
         out port oe: EventPort;
         port oer: EventDataPort { out :>> type : Rec_i; }
         port onst: DataPort { out :>> type : Nest_i; }
-        port fo: DataPort { out :>> type : Base_Types::Float_32; }
+        port fo: DataPort { out :>> type : HAMR_Base_Types::Float_32; }
         language "GUMBO" /*{
             state
-                cnt: Base_Types::Integer_32;
+                cnt: HAMR_Base_Types::Integer_32;
                 sr: Rec_i;
                 sfa: FArr;
             // the replay shapes of the envelope: IEP-Post (post only), CEP-Pre (pre only), CEP-Post
@@ -157,7 +157,7 @@ package GumboCCodec {
     part def plain_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port x: DataPort { in :>> type : Base_Types::Integer_32; }
+        port x: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
     }
 
     // two threads whose containers have the same shape (same port names and types) but whose
@@ -166,8 +166,8 @@ package GumboCCodec {
     part def twin_a_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port x: DataPort { in :>> type : Base_Types::Float_32; }
-        port y: DataPort { in :>> type : Base_Types::Float_32; }
+        port x: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port y: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
         language "GUMBO" /*{
             compute
                 guarantee twinEq "x and y are equal":
@@ -178,8 +178,8 @@ package GumboCCodec {
     part def twin_b_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port x: DataPort { in :>> type : Base_Types::Float_32; }
-        port y: DataPort { in :>> type : Base_Types::Float_32; }
+        port x: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port y: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
         language "GUMBO" /*{
             compute
                 guarantee twinLe "x is at most y":

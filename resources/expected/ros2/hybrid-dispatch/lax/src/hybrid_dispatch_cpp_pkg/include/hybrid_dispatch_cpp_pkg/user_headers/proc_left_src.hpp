@@ -1,9 +1,14 @@
+#pragma once
+
 #include "hybrid_dispatch_cpp_pkg/base_headers/proc_left_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class proc_left : public proc_left_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class proc_left_test_access;
+
 public:
     proc_left();
 

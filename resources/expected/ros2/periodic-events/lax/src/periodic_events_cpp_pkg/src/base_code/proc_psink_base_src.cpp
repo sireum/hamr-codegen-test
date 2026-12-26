@@ -37,6 +37,7 @@ proc_psink_base::proc_psink_base() : Node(hamr::ConstructionGuard::nodeName("pro
 }
 
 void proc_psink_base::init_level(periodic_events_cpp_pkg_interfaces::msg::Integer32 val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     level_msg_holder = std::make_shared<periodic_events_cpp_pkg_interfaces::msg::Integer32>(val);
     HAMR_HOOK("INIT_SEED", "level", val);
 }
@@ -63,21 +64,25 @@ void proc_psink_base::handle_reading(const periodic_events_cpp_pkg_interfaces::m
 
 void proc_psink_base::handle_level(const periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     level_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "level", msg);
 }
 
 periodic_events_cpp_pkg_interfaces::msg::Empty::SharedPtr proc_psink_base::get_tick() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "tick", tick_taken);
     return tick_taken;
 }
 
 periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_psink_base::get_reading() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "reading", reading_taken);
     return reading_taken;
 }
 
 periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_psink_base::get_level() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "level", level_msg_holder);
     return level_msg_holder;
 }

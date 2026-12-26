@@ -58,21 +58,25 @@ operator_interface_oip_oit_base::operator_interface_oip_oit_base() : Node(hamr::
 }
 
 void operator_interface_oip_oit_base::init_regulator_status(isolette_cpp_pkg_interfaces::msg::Status val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     regulator_status_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Status>(val);
     HAMR_HOOK("INIT_SEED", "regulator_status", val);
 }
 
 void operator_interface_oip_oit_base::init_monitor_status(isolette_cpp_pkg_interfaces::msg::Status val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     monitor_status_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Status>(val);
     HAMR_HOOK("INIT_SEED", "monitor_status", val);
 }
 
 void operator_interface_oip_oit_base::init_display_temperature(isolette_cpp_pkg_interfaces::msg::Tempimpl val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     display_temperature_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::Tempimpl>(val);
     HAMR_HOOK("INIT_SEED", "display_temperature", val);
 }
 
 void operator_interface_oip_oit_base::init_alarm_control(isolette_cpp_pkg_interfaces::msg::OnOff val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     alarm_control_msg_holder = std::make_shared<isolette_cpp_pkg_interfaces::msg::OnOff>(val);
     HAMR_HOOK("INIT_SEED", "alarm_control", val);
 }
@@ -83,44 +87,52 @@ void operator_interface_oip_oit_base::init_alarm_control(isolette_cpp_pkg_interf
 
 void operator_interface_oip_oit_base::handle_regulator_status(const isolette_cpp_pkg_interfaces::msg::Status::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     regulator_status_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "regulator_status", msg);
 }
 
 void operator_interface_oip_oit_base::handle_monitor_status(const isolette_cpp_pkg_interfaces::msg::Status::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     monitor_status_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "monitor_status", msg);
 }
 
 void operator_interface_oip_oit_base::handle_display_temperature(const isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     display_temperature_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "display_temperature", msg);
 }
 
 void operator_interface_oip_oit_base::handle_alarm_control(const isolette_cpp_pkg_interfaces::msg::OnOff::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     alarm_control_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "alarm_control", msg);
 }
 
 isolette_cpp_pkg_interfaces::msg::Status::SharedPtr operator_interface_oip_oit_base::get_regulator_status() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "regulator_status", regulator_status_msg_holder);
     return regulator_status_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::Status::SharedPtr operator_interface_oip_oit_base::get_monitor_status() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "monitor_status", monitor_status_msg_holder);
     return monitor_status_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr operator_interface_oip_oit_base::get_display_temperature() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "display_temperature", display_temperature_msg_holder);
     return display_temperature_msg_holder;
 }
 
 isolette_cpp_pkg_interfaces::msg::OnOff::SharedPtr operator_interface_oip_oit_base::get_alarm_control() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "alarm_control", alarm_control_msg_holder);
     return alarm_control_msg_holder;
 }

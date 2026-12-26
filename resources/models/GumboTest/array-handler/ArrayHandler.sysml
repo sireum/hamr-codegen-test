@@ -5,7 +5,7 @@ package ArrayHandler {
     private import HAMR::*;
 
     part def Vals :> Array {
-        part :>> Base_Type : Base_Types::Integer_32;
+        part :>> Base_Type : HAMR_Base_Types::Integer_32;
         attribute :>> Dimensions = 2;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }

@@ -5,11 +5,11 @@ package GumboCTypesClash {
     private import HAMR::*;
 
     part def FRec_i :> Struct {
-        part x: Base_Types::Float_32;
+        part x: HAMR_Base_Types::Float_32;
     }
 
     part def FRec_i_has_nan :> Struct {
-        part y: Base_Types::Integer_8;
+        part y: HAMR_Base_Types::Integer_8;
     }
 
     part def h_t :> Thread {

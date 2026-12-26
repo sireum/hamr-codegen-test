@@ -37,6 +37,7 @@ proc_psink_base::proc_psink_base() : Node(hamr::ConstructionGuard::nodeName("pro
 }
 
 void proc_psink_base::init_d(dispatch_baseline_cpp_pkg_interfaces::msg::Integer32 val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     d_msg_holder = std::make_shared<dispatch_baseline_cpp_pkg_interfaces::msg::Integer32>(val);
     HAMR_HOOK("INIT_SEED", "d", val);
 }
@@ -63,21 +64,25 @@ void proc_psink_base::handle_r(const dispatch_baseline_cpp_pkg_interfaces::msg::
 
 void proc_psink_base::handle_d(const dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     d_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "d", msg);
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Empty::SharedPtr proc_psink_base::get_e() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "e", e_taken);
     return e_taken;
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_psink_base::get_r() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "r", r_taken);
     return r_taken;
 }
 
 dispatch_baseline_cpp_pkg_interfaces::msg::Integer32::SharedPtr proc_psink_base::get_d() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "d", d_msg_holder);
     return d_msg_holder;
 }

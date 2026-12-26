@@ -145,7 +145,10 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
           ("publishers", names("rcl_publisher_t (\\w+);"), Seq(names("rclc_publisher_init_default\\(\\s*&self->(\\w+)"), names("rcl_publish\\(&self->(\\w+)"))),
           ("subscriptions", names("rcl_subscription_t (\\w+);"), Seq(names("rclc_subscription_init_default\\(\\s*&self->(\\w+)"))))
         else Seq(
-          ("publishers", names("rclcpp::Publisher<[\\w:]+>::SharedPtr (\\w+);"), Seq(names("(\\w+) = this->create_publisher"), names("(\\w+)->publish\\("))),
+          // (a publisher is used through HAMR_PUBLISH, milestone 2's dispatch-hook seam around ->publish; its calls name the
+          // port with a string literal, its definition does not)
+          ("publishers", names("rclcpp::Publisher<[\\w:]+>::SharedPtr (\\w+);"), Seq(names("(\\w+) = this->create_publisher"),
+            names("(\\w+)->publish\\(") ++ names("HAMR_PUBLISH\\(\"[^\"]*\",[^,]+,\\s*(\\w+),"))),
           ("subscriptions", names("rclcpp::Subscription<[\\w:]+>::SharedPtr (\\w+);"), Seq(names("(\\w+) = this->create_subscription"))))
       for ((what, declared, others) <- endpoints) {
         assert(declared.nonEmpty, s"no $what found")
@@ -462,6 +465,8 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
       testNodeRegeneration(s"regeneration_$c", getAir(ros_base / "hybrid-dispatch"), baseOptions, "hybrid_dispatch_cpp_pkg", "proc_ctrl",
         before, m => m, added)
     }
+  }
+
   // The fixture of milestone 2 of doc/CppPythonTestingAndMonitoring-design.md: today's dispatch,
   // recorded before the test-mode refactor and replayed against it (two sporadic event-data inputs and
   // an event input, a fanned-out output, a periodic node whose initialization and dispatch write one

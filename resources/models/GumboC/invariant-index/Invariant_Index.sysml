@@ -5,7 +5,7 @@ package Invariant_Index {
     private import HAMR::*;
 
     part def Arr :> Array {
-        part :>> Base_Type : Base_Types::Integer_8;
+        part :>> Base_Type : HAMR_Base_Types::Integer_8;
         attribute :>> Dimensions = 4;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }

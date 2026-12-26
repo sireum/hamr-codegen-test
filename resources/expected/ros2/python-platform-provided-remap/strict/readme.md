@@ -23,8 +23,9 @@
 
 | Target | Description |
 |---|---|
-| `make build` | Build the ROS2 packages |
+| `make build` | Build the ROS2 packages (without their tests) |
 | `make` | Same as `make build` |
+| `make test` | Build the ROS2 packages with their tests, run them (`colcon test`) and report each result (`colcon test-result --verbose`); fails if a test fails or none ran |
 | `make launch` | Build, then bring the system up with `ros2 launch` (Python launch file) in this terminal |
 | `make launch-xml` | Same as `make launch`, using the XML launch file |
 | `make launch-terminals` | Build, then start each node in a terminal window of its own |
@@ -71,8 +72,18 @@ The Makefile targets automate the following steps.
 
 ```bash
 source /opt/ros/$ROS_DISTRO/setup.bash
-colcon build
+colcon build --cmake-args -DBUILD_TESTING=OFF
 source install/setup.bash
+```
+
+### Test
+
+```bash
+source /opt/ros/$ROS_DISTRO/setup.bash
+colcon build --cmake-args -DBUILD_TESTING=ON
+colcon test-result --delete-yes
+colcon test
+colcon test-result --verbose
 ```
 
 ### Run

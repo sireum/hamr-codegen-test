@@ -27,23 +27,23 @@ package GumboxTypes {
 
     // every fixed width (the unbounded Integer and Float are outside the C GUMBOX profile)
     part def Widths :> Struct {
-        part i8  : Base_Types::Integer_8;
-        part i16 : Base_Types::Integer_16;
-        part i32 : Base_Types::Integer_32;
-        part i64 : Base_Types::Integer_64;
-        part u8  : Base_Types::Unsigned_8;
-        part u16 : Base_Types::Unsigned_16;
-        part u32 : Base_Types::Unsigned_32;
-        part u64 : Base_Types::Unsigned_64;
-        part f32 : Base_Types::Float_32;
-        part f64 : Base_Types::Float_64;
-        part b   : Base_Types::Boolean;
+        part i8  : HAMR_Base_Types::Integer_8;
+        part i16 : HAMR_Base_Types::Integer_16;
+        part i32 : HAMR_Base_Types::Integer_32;
+        part i64 : HAMR_Base_Types::Integer_64;
+        part u8  : HAMR_Base_Types::Unsigned_8;
+        part u16 : HAMR_Base_Types::Unsigned_16;
+        part u32 : HAMR_Base_Types::Unsigned_32;
+        part u64 : HAMR_Base_Types::Unsigned_64;
+        part f32 : HAMR_Base_Types::Float_32;
+        part f64 : HAMR_Base_Types::Float_64;
+        part b   : HAMR_Base_Types::Boolean;
         attribute mode : Mode;
     }
 
     part def Sample_i :> Struct {
-        part id    : Base_Types::Unsigned_16;
-        part level : Base_Types::Integer_32;
+        part id    : HAMR_Base_Types::Unsigned_16;
+        part level : HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -61,9 +61,9 @@ package GumboxTypes {
     // used only by the state variable consumer.history: no port carries it
     part def History :> Struct {
         part last     : Samples;
-        part count    : Base_Types::Unsigned_32;
-        part lastChar : Base_Types::Character;
-        part lastText : Base_Types::String;
+        part count    : HAMR_Base_Types::Unsigned_32;
+        part lastChar : HAMR_Base_Types::Character;
+        part lastText : HAMR_Base_Types::String;
     }
 
     part def TypesSystem :> System {
@@ -88,8 +88,8 @@ package GumboxTypes {
     part def Producer :> Thread {
         out port widths  : DataPort { out :>> type : Widths; }
         out port samples : EventDataPort { out :>> type : Samples; }
-        out port text    : EventDataPort { out :>> type : Base_Types::String; }
-        out port ch      : EventDataPort { out :>> type : Base_Types::Character; }
+        out port text    : EventDataPort { out :>> type : HAMR_Base_Types::String; }
+        out port ch      : EventDataPort { out :>> type : HAMR_Base_Types::Character; }
         out port tick    : EventPort;
         out port one     : DataPort { out :>> type : Sample_i; }
         out port pose    : EventDataPort { out :>> type : turtlesim::Pose; }
@@ -111,11 +111,11 @@ package GumboxTypes {
     part def Consumer :> Thread {
         in port widths  : DataPort { in :>> type : Widths; }
         in port samples : EventDataPort { in :>> type : Samples; }
-        in port text    : EventDataPort { in :>> type : Base_Types::String; }
-        in port ch      : EventDataPort { in :>> type : Base_Types::Character; }
+        in port text    : EventDataPort { in :>> type : HAMR_Base_Types::String; }
+        in port ch      : EventDataPort { in :>> type : HAMR_Base_Types::Character; }
         in port tick    : EventPort;
         out port echo   : EventDataPort { out :>> type : Widths; }
-        out port seenOut : DataPort { out :>> type : Base_Types::Unsigned_32; }
+        out port seenOut : DataPort { out :>> type : HAMR_Base_Types::Unsigned_32; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
         attribute :>> Period = 1000 [ms];
@@ -123,7 +123,7 @@ package GumboxTypes {
         language "GUMBO" /*{
             state
                 history : History;
-                seen    : Base_Types::Unsigned_32;
+                seen    : HAMR_Base_Types::Unsigned_32;
 
             integration
                 assume smallU8In "the consumer's u8 stays at or below 200":
@@ -185,7 +185,7 @@ package GumboxTypes {
     // no GUMBO subclause: the only contract is Sample_i's invariant
     part def InvariantOnly :> Thread {
         in port one    : DataPort { in :>> type : Sample_i; }
-        out port level : DataPort { out :>> type : Base_Types::Integer_32; }
+        out port level : DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
@@ -199,7 +199,7 @@ package GumboxTypes {
 
         language "GUMBO" /*{
             state
-                lastX : Base_Types::Float_32;
+                lastX : HAMR_Base_Types::Float_32;
 
             initialize
                 modifies lastX;

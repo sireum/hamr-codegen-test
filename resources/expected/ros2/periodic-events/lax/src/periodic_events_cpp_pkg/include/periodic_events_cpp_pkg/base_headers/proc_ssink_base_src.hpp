@@ -35,7 +35,7 @@ protected:
     #define LOG_ERROR(...) RCLCPP_ERROR(this->get_logger(), __VA_ARGS__)
 
     void put_result(periodic_events_cpp_pkg_interfaces::msg::Integer32 msg);
-    void put_done();
+    void put_finished();
 
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr get_level();
 
@@ -59,6 +59,10 @@ private:
 
     periodic_events_cpp_pkg_interfaces::msg::Integer32::SharedPtr level_msg_holder;
 
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant).
+    std::mutex holder_mutex_;
+
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================
@@ -67,7 +71,7 @@ private:
     rclcpp::Subscription<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_level_subscription_;
 
     rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Integer32>::SharedPtr proc_ssink_result_publisher_;
-    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_done_publisher_;
+    rclcpp::Publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>::SharedPtr proc_ssink_finished_publisher_;
 
     //=================================================
     //  T e s t   m o d e
@@ -84,7 +88,7 @@ private:
     // the entry point (an event port's name, or timeTriggered)
     std::function<void(bool, const char *)> testObserver_;
     std::vector<periodic_events_cpp_pkg_interfaces::msg::Integer32> captured_result;
-    std::vector<periodic_events_cpp_pkg_interfaces::msg::Empty> captured_done;
+    std::vector<periodic_events_cpp_pkg_interfaces::msg::Empty> captured_finished;
 
     void testFailure(const std::string& what) {
         if (testMode_) {

@@ -5,7 +5,7 @@ package GumboCNeg {
     private import HAMR::*;
 
     part def Arr :> Array {
-        part :>> Base_Type : Base_Types::Integer_8;
+        part :>> Base_Type : HAMR_Base_Types::Integer_8;
         attribute :>> Dimensions = 4;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
@@ -29,26 +29,26 @@ package GumboCNeg {
     language "GUMBO" /*{
         library
           functions
-            def libReal(x: Base_Types::Float): Base_Types::Boolean := x == x;
-            def libPos(x: Base_Types::Integer_32): Base_Types::Boolean := x >= 0 [i32];
+            def libReal(x: HAMR_Base_Types::Float): HAMR_Base_Types::Boolean := x == x;
+            def libPos(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := x >= 0 [i32];
             // mutual recursion: valid GUMBO, rejected by the C GUMBOX (an unbounded C stack)
-            def libEven(n: Base_Types::Integer_32): Base_Types::Boolean := if n == 0 [i32] ? true else libOdd(n - 1 [i32]);
-            def libOdd(n: Base_Types::Integer_32): Base_Types::Boolean := if n == 0 [i32] ? false else libEven(n - 1 [i32]);
+            def libEven(n: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := if n == 0 [i32] ? true else libOdd(n - 1 [i32]);
+            def libOdd(n: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := if n == 0 [i32] ? false else libEven(n - 1 [i32]);
     }*/
 
     part def q_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port a: DataPort { in :>> type : Base_Types::Integer_8; }
-        port fl: DataPort { in :>> type : Base_Types::Float; }
-        port zi: DataPort { in :>> type : Base_Types::Integer; }
-        port nm: DataPort { in :>> type : Base_Types::String; }
+        port a: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
+        port fl: DataPort { in :>> type : HAMR_Base_Types::Float; }
+        port zi: DataPort { in :>> type : HAMR_Base_Types::Integer; }
+        port nm: DataPort { in :>> type : HAMR_Base_Types::String; }
         language "GUMBO" /*{
             state
-                k: Base_Types::Integer_32;
+                k: HAMR_Base_Types::Integer_32;
                 sa: Arr;
             functions
-                def fr(x: Base_Types::Float): Base_Types::Boolean := x == x;
+                def fr(x: HAMR_Base_Types::Float): HAMR_Base_Types::Boolean := x == x;
             initialize
                 modifies k, sa;
                 guarantee initIn "no pre-state in initialize":
@@ -81,10 +81,10 @@ package GumboCNeg {
     part def idx_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port a: DataPort { in :>> type : Base_Types::Integer_8; }
+        port a: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
         language "GUMBO" /*{
             state
-                k: Base_Types::Integer_32;
+                k: HAMR_Base_Types::Integer_32;
                 sa: Arr;
                 gr: Grid;
                 cs: Cells;

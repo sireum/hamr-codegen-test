@@ -20,7 +20,6 @@
 
 package DispatchBaseline {
     private import HAMR::*;
-    private import AADL::*;
 
     part def BaselineSystem :> System {
         part proc : BaselineProcess;
@@ -43,21 +42,21 @@ package DispatchBaseline {
     }
 
     part def Source :> Thread {
-        out port a : EventDataPort { out :>> type : Base_Types::Integer_32; }
-        out port b : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        out port a : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        out port b : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         out port e : EventPort;
-        out port d : DataPort { out :>> type : Base_Types::Integer_32; }
+        out port d : DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
     }
 
     part def SporadicSink :> Thread {
-        in port a : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        in port b : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        in port a : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        in port b : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         in port e : EventPort;
-        in port d : DataPort { in :>> type : Base_Types::Integer_32; }
-        out port res  : EventDataPort { out :>> type : Base_Types::Integer_32; }
+        in port d : DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        out port res  : EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         out port done : EventPort;
 
         attribute :>> Dispatch_Protocol = Sporadic;
@@ -65,16 +64,16 @@ package DispatchBaseline {
 
     part def PeriodicSink :> Thread {
         in port e : EventPort;
-        in port r : EventDataPort { in :>> type : Base_Types::Integer_32; }
-        in port d : DataPort { in :>> type : Base_Types::Integer_32; }
-        out port echo : DataPort { out :>> type : Base_Types::Integer_32; }
+        in port r : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        in port d : DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        out port echo : DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 500 [ms];
     }
 
     part def Monitor :> Thread {
-        in port r : EventDataPort { in :>> type : Base_Types::Integer_32; }
+        in port r : EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
     }

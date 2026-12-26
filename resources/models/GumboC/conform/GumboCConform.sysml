@@ -9,7 +9,7 @@ package GumboCConform {
     private import HAMR::*;
 
     part def Arr4 :> Array {
-        part :>> Base_Type : Base_Types::Integer_8;
+        part :>> Base_Type : HAMR_Base_Types::Integer_8;
         attribute :>> Dimensions = 4;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
@@ -17,8 +17,8 @@ package GumboCConform {
     // an invariant with two distinguishable errors: division by zero when k is 0, an index outside
     // the array otherwise -- an array of them tells which element is checked first
     part def E_i :> Struct {
-        part k: Base_Types::Integer_8;
-        part d: Base_Types::Integer_8;
+        part k: HAMR_Base_Types::Integer_8;
+        part d: HAMR_Base_Types::Integer_8;
         part a: Arr4;
         language "GUMBO" /*{
             invariants
@@ -36,16 +36,16 @@ package GumboCConform {
     part def c_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port idx: DataPort { in :>> type : Base_Types::Integer_32; }
+        port idx: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         port arr: DataPort { in :>> type : Arr4; }
-        port ch: DataPort { in :>> type : Base_Types::Character; }
-        port w8: DataPort { in :>> type : Base_Types::Unsigned_8; }
-        port w16: DataPort { in :>> type : Base_Types::Unsigned_16; }
-        port f: DataPort { in :>> type : Base_Types::Float_32; }
-        port f2: DataPort { in :>> type : Base_Types::Float_32; }
-        port g: DataPort { in :>> type : Base_Types::Float_64; }
+        port ch: DataPort { in :>> type : HAMR_Base_Types::Character; }
+        port w8: DataPort { in :>> type : HAMR_Base_Types::Unsigned_8; }
+        port w16: DataPort { in :>> type : HAMR_Base_Types::Unsigned_16; }
+        port f: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port f2: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port g: DataPort { in :>> type : HAMR_Base_Types::Float_64; }
         port es: DataPort { in :>> type : EArr; }
-        port o: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port o: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         language "GUMBO" /*{
             integration
                 assume idxSmall "idx is within a few of the array":
@@ -94,8 +94,8 @@ package GumboCConform {
     part def h_t :> Thread {
         attribute :>> Dispatch_Protocol = Sporadic;
         attribute :>> Period = 1[s];
-        port e: EventDataPort { in :>> type : Base_Types::Integer_16; }
-        port q: EventDataPort { out :>> type : Base_Types::Integer_16; }
+        port e: EventDataPort { in :>> type : HAMR_Base_Types::Integer_16; }
+        port q: EventDataPort { out :>> type : HAMR_Base_Types::Integer_16; }
         language "GUMBO" /*{
             compute
                 handle e:

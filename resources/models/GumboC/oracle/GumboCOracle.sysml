@@ -12,14 +12,14 @@ package GumboCOracle {
     private import HAMR::*;
 
     part def Arr :> Array {
-        part :>> Base_Type : Base_Types::Integer_8;
+        part :>> Base_Type : HAMR_Base_Types::Integer_8;
         attribute :>> Dimensions = 4;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
     }
 
     part def FRec_i :> Struct {
-        part t: Base_Types::Float_32;
-        part s: Base_Types::Integer_8;
+        part t: HAMR_Base_Types::Float_32;
+        part s: HAMR_Base_Types::Integer_8;
     }
 
     part def AH_i :> Struct {
@@ -34,30 +34,30 @@ package GumboCOracle {
     part def o_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port x: DataPort { in :>> type : Base_Types::Integer_32; }
-        port y: DataPort { in :>> type : Base_Types::Integer_32; }
-        port w: DataPort { in :>> type : Base_Types::Integer_64; }
-        port u: DataPort { in :>> type : Base_Types::Unsigned_64; }
-        port v: DataPort { in :>> type : Base_Types::Unsigned_8; }
-        port sb: DataPort { in :>> type : Base_Types::Integer_8; }
-        port d: DataPort { in :>> type : Base_Types::Float_64; }
-        port f: DataPort { in :>> type : Base_Types::Float_32; }
-        port ch: DataPort { in :>> type : Base_Types::Character; }
-        port nm: DataPort { in :>> type : Base_Types::String; }
+        port x: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port y: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port w: DataPort { in :>> type : HAMR_Base_Types::Integer_64; }
+        port u: DataPort { in :>> type : HAMR_Base_Types::Unsigned_64; }
+        port v: DataPort { in :>> type : HAMR_Base_Types::Unsigned_8; }
+        port sb: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
+        port d: DataPort { in :>> type : HAMR_Base_Types::Float_64; }
+        port f: DataPort { in :>> type : HAMR_Base_Types::Float_32; }
+        port ch: DataPort { in :>> type : HAMR_Base_Types::Character; }
+        port nm: DataPort { in :>> type : HAMR_Base_Types::String; }
         port arr: DataPort { in :>> type : Arr; }
         port p: DataPort { in :>> type : FRec_i; }
         port q: DataPort { in :>> type : FRec_i; }
-        port ev: EventDataPort { in :>> type : Base_Types::Integer_32; }
+        port ev: EventDataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         port ah: DataPort { in :>> type : AH_i; }
-        port o: EventDataPort { out :>> type : Base_Types::Integer_32; }
+        port o: EventDataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         language "GUMBO" /*{
             state
-                k: Base_Types::Integer_32;
+                k: HAMR_Base_Types::Integer_32;
             functions
-                def f3(a: Base_Types::Integer_32, b: Base_Types::Integer_32): Base_Types::Integer_32 := a / b;
-                def f2(a: Base_Types::Integer_32, b: Base_Types::Integer_32): Base_Types::Integer_32 := f3(a, b) * 2 [i32];
-                def f1(a: Base_Types::Integer_32, b: Base_Types::Integer_32): Base_Types::Integer_32 := f2(a, b) + 1 [i32];
-                def fnan(t: Base_Types::Float_32): Base_Types::Float_32 := t + 1.0 [f32];
+                def f3(a: HAMR_Base_Types::Integer_32, b: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Integer_32 := a / b;
+                def f2(a: HAMR_Base_Types::Integer_32, b: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Integer_32 := f3(a, b) * 2 [i32];
+                def f1(a: HAMR_Base_Types::Integer_32, b: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Integer_32 := f2(a, b) + 1 [i32];
+                def fnan(t: HAMR_Base_Types::Float_32): HAMR_Base_Types::Float_32 := t + 1.0 [f32];
             integration
                 assume evPos "an integration constraint on an event port":
                     ev > 0 [i32];

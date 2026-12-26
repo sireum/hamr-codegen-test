@@ -39,6 +39,7 @@ void tcp_fan_base::handle_fanCmd(const temp_control_mixed_u_ros_cpp_pkg_interfac
 }
 
 temp_control_mixed_u_ros_cpp_pkg_interfaces::msg::FanCmd::SharedPtr tcp_fan_base::get_fanCmd() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "fanCmd", fanCmd_taken);
     return fanCmd_taken;
 }

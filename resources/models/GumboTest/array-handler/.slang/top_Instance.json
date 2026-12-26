@@ -18,7 +18,7 @@
             "beginColumn" : 4,
             "endLine" : 46,
             "endColumn" : 4,
-            "offset" : 1541,
+            "offset" : 1546,
             "length" : 46
           }
         }
@@ -54,7 +54,7 @@
                 "beginColumn" : 8,
                 "endLine" : 45,
                 "endColumn" : 17,
-                "offset" : 1572,
+                "offset" : 1577,
                 "length" : 9
               }
             }
@@ -90,7 +90,7 @@
                     "beginColumn" : 8,
                     "endLine" : 39,
                     "endColumn" : 31,
-                    "offset" : 1400,
+                    "offset" : 1405,
                     "length" : 23
                   }
                 }
@@ -124,7 +124,7 @@
                         "beginColumn" : 8,
                         "endLine" : 16,
                         "endColumn" : 56,
-                        "offset" : 660,
+                        "offset" : 665,
                         "length" : 48
                       }
                     }
@@ -162,7 +162,7 @@
                             "beginColumn" : 8,
                             "endLine" : 16,
                             "endColumn" : 56,
-                            "offset" : 660,
+                            "offset" : 665,
                             "length" : 48
                           }
                         }
@@ -207,7 +207,7 @@
                         "beginColumn" : 8,
                         "endLine" : 14,
                         "endColumn" : 50,
-                        "offset" : 571,
+                        "offset" : 576,
                         "length" : 42
                       }
                     }
@@ -238,7 +238,7 @@
                         "beginColumn" : 8,
                         "endLine" : 15,
                         "endColumn" : 35,
-                        "offset" : 623,
+                        "offset" : 628,
                         "length" : 27
                       }
                     }
@@ -282,7 +282,7 @@
                     "beginColumn" : 8,
                     "endLine" : 40,
                     "endColumn" : 27,
-                    "offset" : 1433,
+                    "offset" : 1438,
                     "length" : 19
                   }
                 }
@@ -316,7 +316,7 @@
                         "beginColumn" : 8,
                         "endLine" : 22,
                         "endColumn" : 55,
-                        "offset" : 846,
+                        "offset" : 851,
                         "length" : 47
                       }
                     }
@@ -354,7 +354,7 @@
                             "beginColumn" : 8,
                             "endLine" : 22,
                             "endColumn" : 55,
-                            "offset" : 846,
+                            "offset" : 851,
                             "length" : 47
                           }
                         }
@@ -399,7 +399,7 @@
                         "beginColumn" : 8,
                         "endLine" : 20,
                         "endColumn" : 50,
-                        "offset" : 757,
+                        "offset" : 762,
                         "length" : 42
                       }
                     }
@@ -430,7 +430,7 @@
                         "beginColumn" : 8,
                         "endLine" : 21,
                         "endColumn" : 35,
-                        "offset" : 809,
+                        "offset" : 814,
                         "length" : 27
                       }
                     }
@@ -478,7 +478,7 @@
                               "beginColumn" : 16,
                               "endLine" : 25,
                               "endColumn" : 26,
-                              "offset" : 958,
+                              "offset" : 963,
                               "length" : 10
                             }
                           }
@@ -513,7 +513,7 @@
                                     "beginColumn" : 25,
                                     "endLine" : 27,
                                     "endColumn" : 28,
-                                    "offset" : 1018,
+                                    "offset" : 1023,
                                     "length" : 4
                                   }
                                 }
@@ -533,7 +533,7 @@
                                   "beginColumn" : 25,
                                   "endLine" : 27,
                                   "endColumn" : 28,
-                                  "offset" : 1018,
+                                  "offset" : 1023,
                                   "length" : 4
                                 }
                               },
@@ -582,7 +582,7 @@
                                             "beginColumn" : 21,
                                             "endLine" : 29,
                                             "endColumn" : 24,
-                                            "offset" : 1103,
+                                            "offset" : 1108,
                                             "length" : 4
                                           }
                                         }
@@ -602,7 +602,7 @@
                                           "beginColumn" : 21,
                                           "endLine" : 29,
                                           "endColumn" : 24,
-                                          "offset" : 1103,
+                                          "offset" : 1108,
                                           "length" : 4
                                         }
                                       },
@@ -636,7 +636,7 @@
                                             "beginColumn" : 27,
                                             "endLine" : 29,
                                             "endColumn" : 27,
-                                            "offset" : 1109,
+                                            "offset" : 1114,
                                             "length" : 0
                                           }
                                         }
@@ -657,7 +657,7 @@
                                         "beginColumn" : 21,
                                         "endLine" : 29,
                                         "endColumn" : 28,
-                                        "offset" : 1103,
+                                        "offset" : 1108,
                                         "length" : 7
                                       }
                                     },
@@ -691,7 +691,7 @@
                                             "beginColumn" : 36,
                                             "endLine" : 29,
                                             "endColumn" : 38,
-                                            "offset" : 1118,
+                                            "offset" : 1123,
                                             "length" : 3
                                           }
                                         }
@@ -714,7 +714,7 @@
                                         "beginColumn" : 33,
                                         "endLine" : 29,
                                         "endColumn" : 39,
-                                        "offset" : 1115,
+                                        "offset" : 1120,
                                         "length" : 6
                                       }
                                     },
@@ -737,7 +737,7 @@
                                       "beginColumn" : 21,
                                       "endLine" : 29,
                                       "endColumn" : 39,
-                                      "offset" : 1103,
+                                      "offset" : 1108,
                                       "length" : 18
                                     }
                                   },
@@ -760,7 +760,7 @@
                                     "beginColumn" : 21,
                                     "endLine" : 29,
                                     "endColumn" : 39,
-                                    "offset" : 1103,
+                                    "offset" : 1108,
                                     "length" : 18
                                   }
                                 }
@@ -792,7 +792,7 @@
                                             "beginColumn" : 45,
                                             "endLine" : 29,
                                             "endColumn" : 48,
-                                            "offset" : 1127,
+                                            "offset" : 1132,
                                             "length" : 4
                                           }
                                         }
@@ -812,7 +812,7 @@
                                           "beginColumn" : 45,
                                           "endLine" : 29,
                                           "endColumn" : 48,
-                                          "offset" : 1127,
+                                          "offset" : 1132,
                                           "length" : 4
                                         }
                                       },
@@ -846,7 +846,7 @@
                                             "beginColumn" : 51,
                                             "endLine" : 29,
                                             "endColumn" : 51,
-                                            "offset" : 1133,
+                                            "offset" : 1138,
                                             "length" : 0
                                           }
                                         }
@@ -867,7 +867,7 @@
                                         "beginColumn" : 45,
                                         "endLine" : 29,
                                         "endColumn" : 52,
-                                        "offset" : 1127,
+                                        "offset" : 1132,
                                         "length" : 7
                                       }
                                     },
@@ -901,7 +901,7 @@
                                             "beginColumn" : 60,
                                             "endLine" : 29,
                                             "endColumn" : 62,
-                                            "offset" : 1142,
+                                            "offset" : 1147,
                                             "length" : 3
                                           }
                                         }
@@ -924,7 +924,7 @@
                                         "beginColumn" : 57,
                                         "endLine" : 29,
                                         "endColumn" : 63,
-                                        "offset" : 1139,
+                                        "offset" : 1144,
                                         "length" : 6
                                       }
                                     },
@@ -947,7 +947,7 @@
                                       "beginColumn" : 45,
                                       "endLine" : 29,
                                       "endColumn" : 63,
-                                      "offset" : 1127,
+                                      "offset" : 1132,
                                       "length" : 18
                                     }
                                   },
@@ -970,7 +970,7 @@
                                     "beginColumn" : 45,
                                     "endLine" : 29,
                                     "endColumn" : 63,
-                                    "offset" : 1127,
+                                    "offset" : 1132,
                                     "length" : 18
                                   }
                                 }
@@ -989,7 +989,7 @@
                                     "beginColumn" : 21,
                                     "endLine" : 29,
                                     "endColumn" : 63,
-                                    "offset" : 1103,
+                                    "offset" : 1108,
                                     "length" : 42
                                   }
                                 },
@@ -1012,7 +1012,7 @@
                                   "beginColumn" : 21,
                                   "endLine" : 29,
                                   "endColumn" : 63,
-                                  "offset" : 1103,
+                                  "offset" : 1108,
                                   "length" : 42
                                 }
                               }
@@ -1031,7 +1031,7 @@
                                   "beginColumn" : 16,
                                   "endLine" : 29,
                                   "endColumn" : 65,
-                                  "offset" : 1040,
+                                  "offset" : 1045,
                                   "length" : 107
                                 }
                               }
@@ -1054,7 +1054,7 @@
                               "beginColumn" : 12,
                               "endLine" : 29,
                               "endColumn" : 65,
-                              "offset" : 982,
+                              "offset" : 987,
                               "length" : 165
                             }
                           }
@@ -1098,7 +1098,7 @@
                                       "beginColumn" : 16,
                                       "endLine" : 34,
                                       "endColumn" : 36,
-                                      "offset" : 1185,
+                                      "offset" : 1190,
                                       "length" : 158
                                     }
                                   }
@@ -1118,7 +1118,7 @@
                                     "beginColumn" : 16,
                                     "endLine" : 34,
                                     "endColumn" : 36,
-                                    "offset" : 1185,
+                                    "offset" : 1190,
                                     "length" : 158
                                   }
                                 },
@@ -1150,7 +1150,7 @@
                                         "beginColumn" : 29,
                                         "endLine" : 32,
                                         "endColumn" : 32,
-                                        "offset" : 1227,
+                                        "offset" : 1232,
                                         "length" : 4
                                       }
                                     }
@@ -1170,7 +1170,7 @@
                                       "beginColumn" : 29,
                                       "endLine" : 32,
                                       "endColumn" : 32,
-                                      "offset" : 1227,
+                                      "offset" : 1232,
                                       "length" : 4
                                     }
                                   },
@@ -1214,7 +1214,7 @@
                                             "beginColumn" : 24,
                                             "endLine" : 34,
                                             "endColumn" : 27,
-                                            "offset" : 1331,
+                                            "offset" : 1336,
                                             "length" : 4
                                           }
                                         }
@@ -1234,7 +1234,7 @@
                                           "beginColumn" : 24,
                                           "endLine" : 34,
                                           "endColumn" : 27,
-                                          "offset" : 1331,
+                                          "offset" : 1336,
                                           "length" : 4
                                         }
                                       },
@@ -1266,7 +1266,7 @@
                                             "beginColumn" : 32,
                                             "endLine" : 34,
                                             "endColumn" : 35,
-                                            "offset" : 1339,
+                                            "offset" : 1344,
                                             "length" : 4
                                           }
                                         }
@@ -1286,7 +1286,7 @@
                                           "beginColumn" : 32,
                                           "endLine" : 34,
                                           "endColumn" : 35,
-                                          "offset" : 1339,
+                                          "offset" : 1344,
                                           "length" : 4
                                         }
                                       },
@@ -1312,7 +1312,7 @@
                                         "beginColumn" : 24,
                                         "endLine" : 34,
                                         "endColumn" : 35,
-                                        "offset" : 1331,
+                                        "offset" : 1336,
                                         "length" : 12
                                       }
                                     },
@@ -1335,7 +1335,7 @@
                                       "beginColumn" : 24,
                                       "endLine" : 34,
                                       "endColumn" : 35,
-                                      "offset" : 1331,
+                                      "offset" : 1336,
                                       "length" : 12
                                     }
                                   }
@@ -1354,7 +1354,7 @@
                                       "beginColumn" : 20,
                                       "endLine" : 34,
                                       "endColumn" : 36,
-                                      "offset" : 1253,
+                                      "offset" : 1258,
                                       "length" : 90
                                     }
                                   }
@@ -1377,7 +1377,7 @@
                                   "beginColumn" : 16,
                                   "endLine" : 34,
                                   "endColumn" : 36,
-                                  "offset" : 1185,
+                                  "offset" : 1190,
                                   "length" : 158
                                 }
                               }
@@ -1400,7 +1400,7 @@
                               "beginColumn" : 12,
                               "endLine" : 34,
                               "endColumn" : 36,
-                              "offset" : 1161,
+                              "offset" : 1166,
                               "length" : 182
                             }
                           }
@@ -1426,7 +1426,7 @@
                           "beginColumn" : 12,
                           "endLine" : 34,
                           "endColumn" : 36,
-                          "offset" : 936,
+                          "offset" : 941,
                           "length" : 407
                         }
                       }
@@ -1455,7 +1455,7 @@
                     "beginColumn" : 8,
                     "endLine" : 41,
                     "endColumn" : 74,
-                    "offset" : 1462,
+                    "offset" : 1467,
                     "length" : 66
                   }
                 }
@@ -1478,7 +1478,7 @@
                         "beginColumn" : 46,
                         "endLine" : 41,
                         "endColumn" : 53,
-                        "offset" : 1500,
+                        "offset" : 1505,
                         "length" : 8
                       }
                     }
@@ -1500,7 +1500,7 @@
                           "beginColumn" : 46,
                           "endLine" : 41,
                           "endColumn" : 53,
-                          "offset" : 1500,
+                          "offset" : 1505,
                           "length" : 8
                         }
                       }
@@ -1533,7 +1533,7 @@
                         "beginColumn" : 63,
                         "endLine" : 41,
                         "endColumn" : 68,
-                        "offset" : 1517,
+                        "offset" : 1522,
                         "length" : 6
                       }
                     }
@@ -1555,7 +1555,7 @@
                           "beginColumn" : 63,
                           "endLine" : 41,
                           "endColumn" : 68,
-                          "offset" : 1517,
+                          "offset" : 1522,
                           "length" : 6
                         }
                       }
@@ -1609,7 +1609,7 @@
                       "beginColumn" : 46,
                       "endLine" : 41,
                       "endColumn" : 53,
-                      "offset" : 1500,
+                      "offset" : 1505,
                       "length" : 8
                     }
                   }
@@ -1631,7 +1631,7 @@
                         "beginColumn" : 46,
                         "endLine" : 41,
                         "endColumn" : 53,
-                        "offset" : 1500,
+                        "offset" : 1505,
                         "length" : 8
                       }
                     }
@@ -1662,7 +1662,7 @@
                       "beginColumn" : 63,
                       "endLine" : 41,
                       "endColumn" : 68,
-                      "offset" : 1517,
+                      "offset" : 1522,
                       "length" : 6
                     }
                   }
@@ -1684,7 +1684,7 @@
                         "beginColumn" : 63,
                         "endLine" : 41,
                         "endColumn" : 68,
-                        "offset" : 1517,
+                        "offset" : 1522,
                         "length" : 6
                       }
                     }
@@ -1720,7 +1720,7 @@
                         "beginColumn" : 8,
                         "endLine" : 41,
                         "endColumn" : 74,
-                        "offset" : 1462,
+                        "offset" : 1467,
                         "length" : 66
                       }
                     }
@@ -1740,7 +1740,7 @@
                         "beginColumn" : 8,
                         "endLine" : 45,
                         "endColumn" : 17,
-                        "offset" : 1572,
+                        "offset" : 1577,
                         "length" : 9
                       }
                     }
@@ -1872,12 +1872,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 54,
-            "beginColumn" : 2,
-            "endLine" : 56,
-            "endColumn" : 2,
-            "offset" : 1171,
-            "length" : 76
+            "beginLine" : 59,
+            "beginColumn" : 4,
+            "endLine" : 61,
+            "endColumn" : 4,
+            "offset" : 1237,
+            "length" : 66
           }
         }
       },
@@ -2006,7 +2006,7 @@
             "endLine" : 11,
             "endColumn" : 4,
             "offset" : 341,
-            "length" : 185
+            "length" : 190
           }
         }
       },
@@ -2127,12 +2127,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 20,
-            "beginColumn" : 2,
-            "endLine" : 22,
-            "endColumn" : 2,
-            "offset" : 388,
-            "length" : 68
+            "beginLine" : 25,
+            "beginColumn" : 4,
+            "endLine" : 27,
+            "endColumn" : 4,
+            "offset" : 504,
+            "length" : 75
           }
         }
       },
@@ -2178,12 +2178,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 41,
-            "beginColumn" : 2,
-            "endLine" : 44,
-            "endColumn" : 2,
-            "offset" : 835,
-            "length" : 170
+            "beginLine" : 46,
+            "beginColumn" : 4,
+            "endLine" : 49,
+            "endColumn" : 4,
+            "offset" : 966,
+            "length" : 119
           }
         }
       },
@@ -2307,12 +2307,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 46,
-            "beginColumn" : 2,
-            "endLine" : 48,
-            "endColumn" : 2,
-            "offset" : 1010,
-            "length" : 75
+            "beginLine" : 51,
+            "beginColumn" : 4,
+            "endLine" : 53,
+            "endColumn" : 4,
+            "offset" : 1092,
+            "length" : 65
           }
         }
       },
@@ -2436,12 +2436,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 50,
-            "beginColumn" : 2,
-            "endLine" : 52,
-            "endColumn" : 2,
-            "offset" : 1090,
-            "length" : 76
+            "beginLine" : 55,
+            "beginColumn" : 4,
+            "endLine" : 57,
+            "endColumn" : 4,
+            "offset" : 1164,
+            "length" : 66
           }
         }
       },
@@ -2565,12 +2565,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 58,
-            "beginColumn" : 2,
-            "endLine" : 60,
-            "endColumn" : 2,
-            "offset" : 1252,
-            "length" : 76
+            "beginLine" : 63,
+            "beginColumn" : 4,
+            "endLine" : 65,
+            "endColumn" : 4,
+            "offset" : 1310,
+            "length" : 66
           }
         }
       },
@@ -2694,12 +2694,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 82,
-            "beginColumn" : 2,
-            "endLine" : 85,
-            "endColumn" : 2,
-            "offset" : 1828,
-            "length" : 165
+            "beginLine" : 87,
+            "beginColumn" : 4,
+            "endLine" : 90,
+            "endColumn" : 4,
+            "offset" : 1832,
+            "length" : 111
           }
         }
       },
@@ -2823,12 +2823,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 87,
-            "beginColumn" : 2,
-            "endLine" : 90,
-            "endColumn" : 2,
-            "offset" : 1998,
-            "length" : 166
+            "beginLine" : 92,
+            "beginColumn" : 4,
+            "endLine" : 95,
+            "endColumn" : 4,
+            "offset" : 1950,
+            "length" : 112
           }
         }
       },
@@ -2952,12 +2952,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 92,
-            "beginColumn" : 2,
-            "endLine" : 95,
-            "endColumn" : 2,
-            "offset" : 2173,
-            "length" : 166
+            "beginLine" : 97,
+            "beginColumn" : 4,
+            "endLine" : 100,
+            "endColumn" : 4,
+            "offset" : 2073,
+            "length" : 112
           }
         }
       },
@@ -3081,12 +3081,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 97,
-            "beginColumn" : 2,
-            "endLine" : 100,
-            "endColumn" : 2,
-            "offset" : 2348,
-            "length" : 166
+            "beginLine" : 102,
+            "beginColumn" : 4,
+            "endLine" : 105,
+            "endColumn" : 4,
+            "offset" : 2196,
+            "length" : 112
           }
         }
       },
@@ -3210,12 +3210,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 115,
-            "beginColumn" : 2,
-            "endLine" : 117,
-            "endColumn" : 2,
-            "offset" : 2783,
-            "length" : 63
+            "beginLine" : 120,
+            "beginColumn" : 1,
+            "endLine" : 122,
+            "endColumn" : 1,
+            "offset" : 2571,
+            "length" : 68
           }
         }
       },
@@ -3339,12 +3339,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 119,
-            "beginColumn" : 2,
-            "endLine" : 122,
-            "endColumn" : 2,
-            "offset" : 2851,
-            "length" : 141
+            "beginLine" : 125,
+            "beginColumn" : 1,
+            "endLine" : 128,
+            "endColumn" : 1,
+            "offset" : 2645,
+            "length" : 130
           }
         }
       },
@@ -3468,12 +3468,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 124,
-            "beginColumn" : 2,
-            "endLine" : 127,
-            "endColumn" : 2,
-            "offset" : 2997,
-            "length" : 142
+            "beginLine" : 130,
+            "beginColumn" : 1,
+            "endLine" : 133,
+            "endColumn" : 1,
+            "offset" : 2779,
+            "length" : 131
           }
         }
       },
@@ -3595,14 +3595,14 @@
             "type" : "Position",
             "uriOpt" : {
               "type" : "Some",
-              "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
+              "value" : "\/sysml-aadl-libraries\/hamr.aadl.library\/HAMR_Base_Types.sysml"
             },
-            "beginLine" : 141,
+            "beginLine" : 16,
             "beginColumn" : 2,
-            "endLine" : 143,
+            "endLine" : 18,
             "endColumn" : 2,
-            "offset" : 3371,
-            "length" : 72
+            "offset" : 787,
+            "length" : 77
           }
         }
       },
@@ -3648,12 +3648,12 @@
               "type" : "Some",
               "value" : "\/sysml-aadl-libraries\/aadl.library\/Base_Types.sysml"
             },
-            "beginLine" : 145,
-            "beginColumn" : 2,
-            "endLine" : 147,
-            "endColumn" : 2,
-            "offset" : 3448,
-            "length" : 66
+            "beginLine" : 147,
+            "beginColumn" : 1,
+            "endLine" : 150,
+            "endColumn" : 1,
+            "offset" : 3140,
+            "length" : 74
           }
         }
       },

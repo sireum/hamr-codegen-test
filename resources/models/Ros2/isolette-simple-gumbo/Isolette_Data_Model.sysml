@@ -15,7 +15,7 @@ package Isolette_Data_Model {
     private import HAMR::*;
 
     part def Temp :> Data {
-        part degrees : Base_Types::Integer_32;
+        part degrees : HAMR_Base_Types::Integer_32;
     }
 
     part def Set_Points :> Data {
@@ -27,5 +27,6 @@ package Isolette_Data_Model {
         enum Onn;
         enum Off;
     }
+    part def Data_On_Off :> AADL::Data { :> value : On_Off; }
  
 }

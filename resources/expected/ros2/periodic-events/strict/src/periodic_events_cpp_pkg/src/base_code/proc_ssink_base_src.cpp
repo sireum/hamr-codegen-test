@@ -27,8 +27,8 @@ proc_ssink_base::proc_ssink_base() : Node(hamr::ConstructionGuard::nodeName("pro
         "proc_ssink_result",
         1);
 
-    proc_ssink_done_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
-        "proc_ssink_done",
+    proc_ssink_finished_publisher_ = this->create_publisher<periodic_events_cpp_pkg_interfaces::msg::Empty>(
+        "proc_ssink_finished",
         1);
 
     // Used by receiveInputs
@@ -39,7 +39,7 @@ proc_ssink_base::proc_ssink_base() : Node(hamr::ConstructionGuard::nodeName("pro
     // Used by sendOutputs
     outPortTupleVector = {
         {&applicationOut_result, &infrastructureOut_result, &proc_ssink_base::sendOut_result},
-        {&applicationOut_done, &infrastructureOut_done, &proc_ssink_base::sendOut_done}
+        {&applicationOut_finished, &infrastructureOut_finished, &proc_ssink_base::sendOut_finished}
     };
 
 }
@@ -151,19 +151,19 @@ void proc_ssink_base::sendOut_result(MsgType msg)
     }
 }
 
-void proc_ssink_base::sendOut_done(MsgType msg)
+void proc_ssink_base::sendOut_finished(MsgType msg)
 {
     if (auto typedMsg = std::get_if<periodic_events_cpp_pkg_interfaces::msg::Empty>(&msg)) {
         if (testMode_) {
             // Test mode: captured once, whatever the fan-out, and not published
             std::lock_guard<std::mutex> lock(test_mutex_);
-            captured_done.push_back(*typedMsg);
-            HAMR_HOOK("CAPTURE", "done", *typedMsg);
+            captured_finished.push_back(*typedMsg);
+            HAMR_HOOK("CAPTURE", "finished", *typedMsg);
             return;
         }
-        HAMR_PUBLISH("done", 1, proc_ssink_done_publisher_, *typedMsg);
+        HAMR_PUBLISH("finished", 1, proc_ssink_finished_publisher_, *typedMsg);
     } else {
-        LOG_ERROR("Sending out wrong type of variable on port done.\nThis shouldn't be possible.  If you are seeing this message, please notify this tool's current maintainer.");
+        LOG_ERROR("Sending out wrong type of variable on port finished.\nThis shouldn't be possible.  If you are seeing this message, please notify this tool's current maintainer.");
     }
 }
 
@@ -175,12 +175,12 @@ void proc_ssink_base::put_result(periodic_events_cpp_pkg_interfaces::msg::Intege
     HAMR_HOOK("PUT", "result", msg);
 }
 
-void proc_ssink_base::put_done()
+void proc_ssink_base::put_finished()
 {
     // Called from the compute entry point, which runs without state_mutex_ held.
     std::lock_guard<std::mutex> lock(state_mutex_);
-    enqueue(applicationOut_done, periodic_events_cpp_pkg_interfaces::msg::Empty());
-    HAMR_HOOK("PUT", "done", periodic_events_cpp_pkg_interfaces::msg::Empty());
+    enqueue(applicationOut_finished, periodic_events_cpp_pkg_interfaces::msg::Empty());
+    HAMR_HOOK("PUT", "finished", periodic_events_cpp_pkg_interfaces::msg::Empty());
 }
 
 auto proc_ssink_base::queuesOf(InPort port) -> PortQueues {

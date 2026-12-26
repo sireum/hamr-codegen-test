@@ -8,13 +8,13 @@ package GumboCCollide {
     language "GUMBO" /*{
         library
           functions
-            def libEven(n: Base_Types::Integer_32): Base_Types::Boolean := if n == 0 [i32] ? true else libOdd(n - 1 [i32]);
-            def libOdd(n: Base_Types::Integer_32): Base_Types::Boolean := if n == 0 [i32] ? false else libEven(n - 1 [i32]);
+            def libEven(n: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := if n == 0 [i32] ? true else libOdd(n - 1 [i32]);
+            def libOdd(n: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean := if n == 0 [i32] ? false else libEven(n - 1 [i32]);
     }*/
 
     // used only by a process port: no thread's error would mention it
     part def Rec2_i :> Struct {
-        part n: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
         language "GUMBO" /*{
             invariants
                 inv even "n is even, recursively":
@@ -25,7 +25,7 @@ package GumboCCollide {
     part def t_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port a: DataPort { in :>> type : Base_Types::Integer_8; }
+        port a: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
         language "GUMBO" /*{
             compute
                 guarantee g "a is not the minimum":
@@ -36,7 +36,7 @@ package GumboCCollide {
     part def c_t :> Thread {
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1[s];
-        port a: DataPort { in :>> type : Base_Types::Integer_8; }
+        port a: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
         language "GUMBO" /*{
             compute
                 compute_cases

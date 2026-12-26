@@ -46,7 +46,7 @@ package Devices {
   //===============================================================================
   part def HeatSource :> Thread {
     //-- I n t e r f a c e  --
-    port heat_control : DataPort { in :>> type : Isolette_Data_Model::On_Off; }
+    port heat_control : DataPort { in :>> type : Isolette_Data_Model::Data_On_Off; }
 
     //-- P r o p e r t i e s  --
     attribute :>> Period = 1000 [ms];

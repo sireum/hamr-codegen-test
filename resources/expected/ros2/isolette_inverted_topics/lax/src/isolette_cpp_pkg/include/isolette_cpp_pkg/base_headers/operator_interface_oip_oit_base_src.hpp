@@ -72,6 +72,10 @@ private:
     isolette_cpp_pkg_interfaces::msg::Tempimpl::SharedPtr display_temperature_msg_holder;
     isolette_cpp_pkg_interfaces::msg::OnOff::SharedPtr alarm_control_msg_holder;
 
+    // Guards the holders above: a subscription handler stores one while get_<port> may
+    // read it on another executor thread (the callback group is Reentrant).
+    std::mutex holder_mutex_;
+
     //=================================================
     //  C o m m u n i c a t i o n
     //=================================================

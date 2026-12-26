@@ -27,6 +27,7 @@ tcp_opInterface_base::tcp_opInterface_base() : Node(hamr::ConstructionGuard::nod
 }
 
 void tcp_opInterface_base::init_currentTemp(temp_control_cpp_pkg_interfaces::msg::Temperature val) {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     currentTemp_msg_holder = std::make_shared<temp_control_cpp_pkg_interfaces::msg::Temperature>(val);
     HAMR_HOOK("INIT_SEED", "currentTemp", val);
 }
@@ -37,11 +38,13 @@ void tcp_opInterface_base::init_currentTemp(temp_control_cpp_pkg_interfaces::msg
 
 void tcp_opInterface_base::handle_currentTemp(const temp_control_cpp_pkg_interfaces::msg::Temperature::SharedPtr msg)
 {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     currentTemp_msg_holder = msg;
     HAMR_HOOK("ACCEPT", "currentTemp", msg);
 }
 
 temp_control_cpp_pkg_interfaces::msg::Temperature::SharedPtr tcp_opInterface_base::get_currentTemp() {
+    std::lock_guard<std::mutex> lock(holder_mutex_);
     HAMR_HOOK("GET", "currentTemp", currentTemp_msg_holder);
     return currentTemp_msg_holder;
 }

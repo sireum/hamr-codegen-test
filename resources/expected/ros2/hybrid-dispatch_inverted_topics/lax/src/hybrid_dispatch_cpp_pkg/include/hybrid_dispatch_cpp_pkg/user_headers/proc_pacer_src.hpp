@@ -1,9 +1,14 @@
+#pragma once
+
 #include "hybrid_dispatch_cpp_pkg/base_headers/proc_pacer_base_src.hpp"
 
 // Content between markers will be preserved if codegen is rerun
 
 class proc_pacer : public proc_pacer_base
 {
+    // test code's access to the node's internals (milestone 2 of the testing design)
+    friend class proc_pacer_test_access;
+
 public:
     proc_pacer();
 

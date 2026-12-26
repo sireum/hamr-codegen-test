@@ -221,7 +221,7 @@ private:
     // the entry point (an event port's name, or timeTriggered)
     std::function<void(bool, const char *)> testObserver_;
     std::vector<periodic_events_cpp_pkg_interfaces::msg::Integer32> captured_result;
-    std::vector<periodic_events_cpp_pkg_interfaces::msg::Empty> captured_done;
+    std::vector<periodic_events_cpp_pkg_interfaces::msg::Empty> captured_finished;
 
     void testFailure(const std::string& what) {
         if (testMode_) {

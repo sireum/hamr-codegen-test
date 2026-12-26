@@ -70,7 +70,7 @@ package Isolette {
   //===============================================================================
   part def HeatSource_Process :> Process {
     //-- I n t e r f a c e  --
-    port heat_control : DataPort { in :>> type : Isolette_Data_Model::On_Off; }
+    port heat_control : DataPort { in :>> type : Isolette_Data_Model::Data_On_Off; }
 
     //-- P r o p e r t i e s  --
     attribute :>> Domain = Isolette_Properties::Domain_HS;
@@ -110,7 +110,7 @@ package Isolette {
     //-- I n t e r f a c e  --
     port current_temp : DataPort { in :>> type : Isolette_Data_Model::Temp; }
     port desired_temp : DataPort { in :>> type : Isolette_Data_Model::Set_Points; }
-    port heat_control : DataPort { out :>> type : Isolette_Data_Model::On_Off; }
+    port heat_control : DataPort { out :>> type : Isolette_Data_Model::Data_On_Off; }
     // Add output display temp port
     port display_temp : DataPort { out :>> type : Isolette_Data_Model::Temp; }
 

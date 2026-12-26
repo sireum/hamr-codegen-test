@@ -26,8 +26,8 @@ package UntranslatedContract {
     }
 
     part def Sender :> Thread {
-        out port text  : EventDataPort { out :>> type : Base_Types::String; }
-        out port level : DataPort { out :>> type : Base_Types::Integer_32; }
+        out port text  : EventDataPort { out :>> type : HAMR_Base_Types::String; }
+        out port level : DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Periodic;
         attribute :>> Period = 1000 [ms];
@@ -40,8 +40,8 @@ package UntranslatedContract {
     }
 
     part def Receiver :> Thread {
-        in port text  : EventDataPort { in :>> type : Base_Types::String; }
-        in port level : DataPort { in :>> type : Base_Types::Integer_32; }
+        in port text  : EventDataPort { in :>> type : HAMR_Base_Types::String; }
+        in port level : DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
 
         attribute :>> Dispatch_Protocol = Sporadic;
         attribute :>> Period = 1000 [ms];

@@ -25,12 +25,43 @@ find_package(turtlesim REQUIRED)
 
 include_directories(include)
 
-add_executable(proc_pilot_exe src/base_code/proc_pilot_runner.cpp src/user_code/proc_pilot_src.cpp src/base_code/proc_pilot_base_src.cpp)
+add_library(proc_pilot_lib STATIC src/base_code/proc_pilot_base_src.cpp src/base_code/proc_pilot_ctor.cpp src/user_code/proc_pilot_src.cpp)
+set_target_properties(proc_pilot_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ament_target_dependencies(proc_pilot_lib rclcpp platform_provided_remap_cpp_pkg_interfaces geometry_msgs turtlesim)
+target_include_directories(proc_pilot_lib PUBLIC include)
+if(DEFINED proc_pilot_EXTRA_SOURCES)
+    target_sources(proc_pilot_lib PRIVATE ${proc_pilot_EXTRA_SOURCES})
+endif()
+if(DEFINED proc_pilot_EXTRA_LIBRARIES)
+    target_link_libraries(proc_pilot_lib ${proc_pilot_EXTRA_LIBRARIES})
+endif()
+add_executable(proc_pilot_exe src/base_code/proc_pilot_runner.cpp)
+target_link_libraries(proc_pilot_exe proc_pilot_lib)
 ament_target_dependencies(proc_pilot_exe rclcpp platform_provided_remap_cpp_pkg_interfaces geometry_msgs turtlesim)
 
 install(TARGETS
     proc_pilot_exe
     DESTINATION lib/${PROJECT_NAME}
 )
+
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    find_package(ament_cmake_ros REQUIRED)
+    # A node's test, test/<node>_test.cpp, is built when the file exists (adding or deleting one
+    # reconfigures): a gtest run in an isolated ROS domain (an inherited ROS_DOMAIN_ID turns the isolation
+    # off) that links the node's library and includes its test API,
+    # platform_provided_remap_cpp_pkg/test/<node>_test_api.hpp.  Define no <node>_test target yourself.
+    # <node>_TEST_LIBRARIES, set in the preserved block above, adds libraries (another node's, for a test of
+    # two node types).
+    file(GLOB HAMR_NODE_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*_test.cpp")
+    if("${CMAKE_CURRENT_SOURCE_DIR}/test/proc_pilot_test.cpp" IN_LIST HAMR_NODE_TESTS)
+        ament_add_ros_isolated_gtest(proc_pilot_test test/proc_pilot_test.cpp)
+        target_link_libraries(proc_pilot_test proc_pilot_lib)
+        ament_target_dependencies(proc_pilot_test rclcpp platform_provided_remap_cpp_pkg_interfaces geometry_msgs turtlesim)
+        if(DEFINED proc_pilot_TEST_LIBRARIES)
+            target_link_libraries(proc_pilot_test ${proc_pilot_TEST_LIBRARIES})
+        endif()
+    endif()
+endif()
 
 ament_package()
