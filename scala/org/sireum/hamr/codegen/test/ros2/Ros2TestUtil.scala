@@ -973,7 +973,11 @@ trait  Ros2TestUtil {
       // The C++ node package's gtest suite, from its fixture suite (cppSuite): as the Python package's tests, and
       // the test node's gtest results must show the suite's number of tests run (colcon succeeds with none, as
       // when the test is not registered); then every C GUMBOX property must have run as many passing trials as its
-      // configuration wants (ros2-tools/check_property_trials.py: a property that gave up passes otherwise)
+      // configuration wants (ros2-tools/check_property_trials.py: a property that gave up passes otherwise), when the
+      // package has property tests (a <node>_gumbox_test.cpp, which C GUMBOX nodes get): a suite of a package
+      // without GUMBO contracts has none, and the checker fails a package without them
+      val hasPropertyTests: B = B((destDir / "src" / pkgName / "test").exists &&
+        (destDir / "src" / pkgName / "test").list.elements.exists(p => p.name.value.endsWith("_gumbox_test.cpp")))
       def colconCppTest(ws: Predef.String, tools: Predef.String): Seq[Predef.String] = cppSuite match {
         case scala.None => Seq()
         case scala.Some((node, tests)) =>
@@ -983,8 +987,8 @@ trait  Ros2TestUtil {
             s"> colcon-cpp-test.log 2>&1; tested=$$?; colcon test-result --verbose --test-result-base build/$pkgName; " +
             s"reported=$$?; [ $$tested -eq 0 ] && [ $$reported -eq 0 ] || { tail -60 colcon-cpp-test.log; false; }; } && " +
             s"{ grep -q '<testsuites tests=$q$tests$q failures=${q}0$q disabled=${q}0$q errors=${q}0$q' $results || " +
-            s"{ echo 'the C++ suite did not run its $tests tests:'; head -3 $results; false; }; } && " +
-            s"python3 $tools/check_property_trials.py . $pkgName)")
+            s"{ echo 'the C++ suite did not run its $tests tests:'; head -3 $results; false; }; }" +
+            (if (hasPropertyTests) s" && python3 $tools/check_property_trials.py . $pkgName)" else ")"))
       }
       def checkCommands(ws: Predef.String, tools: Predef.String, twin: scala.Option[Predef.String]): Seq[Predef.String] = {
         val checks = (if (hasPyNodePkg) Seq(s"python3 $tools/validate_python_workspace.py $ws") else Seq()) ++
