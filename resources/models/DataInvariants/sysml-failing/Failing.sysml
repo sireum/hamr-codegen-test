@@ -16,7 +16,10 @@
 // - Warm: only an integration guarantee (a contract whose parts are all integration constraints);
 // - Odd: state variables named like the companions' locals and the harness's message helper;
 // - Shadow: a Boolean state variable named like the contracts' own locals (`r0`), read by a
-//   guarantee and a case after the first (which binds `r0`).
+//   guarantee and a case after the first (which binds `r0`);
+// - Getter: a state variable named like the harness's getter of its out port (`get_o`, port `o`);
+// - Paired: an in port of Pairs, whose invariant calls a library function (FailLib) inside a
+//   quantifier nested in one over `arg__0`, the name of the checker's first argument local.
 // See DataInvariantTests.
 
 package Failing {
@@ -30,6 +33,27 @@ package Failing {
             invariants
                 inv Bounds "within the temperatures recorded on Earth":
                     (degrees >= -128 [i32]) & (degrees <= 134 [i32]);
+        }*/
+    }
+
+    part def Pair :> Array {
+        part :>> Base_Type : Base_Types::Integer_32;
+        attribute :>> Dimensions = 2;
+        attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
+        attribute :>> Data_Size = 8[byte];
+    }
+
+    part def Pairs :> Struct {
+        part xs: Pair;
+
+        language "GUMBO" /*{
+            invariants
+                // the inner quantifier's helper takes arg__0 as a parameter, and the library call's
+                // first argument goes into a local: one named arg__0 would make the second argument
+                // index xs with the first's value (out of bounds for [5, 6])
+                inv Apart:
+                    (0 .. 1) -> forAll {in arg__0; xs#(arg__0) >= 0 [i32] &
+                        ((0 .. 1) -> forAll {in j; FailLib::GUMBO__Library::okPair(xs#(j) + 0 [i32], xs#(arg__0))})};
         }*/
     }
 
@@ -213,6 +237,25 @@ package Failing {
         }*/
     }
 
+    part def Getter :> Periodic_Rust_Thread {
+        port o: DataPort { out :>> type : Base_Types::Integer_32; }
+
+        language "GUMBO" /*{
+            state
+                get_o: Base_Types::Integer_32;
+
+            initialize
+                modifies get_o;
+
+                guarantee oInit:
+                    get_o == 0 [i32];
+        }*/
+    }
+
+    part def Paired :> Periodic_Rust_Thread {
+        port ps: DataPort { in :>> type : Pairs; }
+    }
+
     part def Sender_p :> Process {
         port cmd: EventDataPort { out :>> type : Temp; }
         port level: DataPort { out :>> type : Base_Types::Integer_32; }
@@ -262,6 +305,20 @@ package Failing {
         attribute :>> Domain = 8;
     }
 
+    part def Getter_p :> Process {
+        port o: DataPort { out :>> type : Base_Types::Integer_32; }
+        part getter: Getter;
+        connection c1: PortConnection connect getter.o to o;
+        attribute :>> Domain = 9;
+    }
+
+    part def Paired_p :> Process {
+        port ps: DataPort { in :>> type : Pairs; }
+        part paired: Paired;
+        connection c1: PortConnection connect ps to paired.ps;
+        attribute :>> Domain = 10;
+    }
+
     part def Proc :> Processor {
         attribute :>> Frame_Period = 1000 [ms];
         attribute :>> Clock_Period = 1 [ms];
@@ -276,6 +333,8 @@ package Failing {
         part warm: Warm_p;
         part odd: Odd_p;
         part shadow: Shadow_p;
+        part getter: Getter_p;
+        part paired: Paired_p;
 
         connection c1: PortConnection connect sender.cmd to receiver.cmd;
         connection c2: PortConnection connect sender.level to receiver.level;
@@ -288,7 +347,21 @@ package Failing {
         allocation pb4: Deployment_Properties::Actual_Processor_Binding allocate warm to proc;
         allocation pb5: Deployment_Properties::Actual_Processor_Binding allocate odd to proc;
         allocation pb6: Deployment_Properties::Actual_Processor_Binding allocate shadow to proc;
+        allocation pb7: Deployment_Properties::Actual_Processor_Binding allocate getter to proc;
+        allocation pb8: Deployment_Properties::Actual_Processor_Binding allocate paired to proc;
 
         attribute :>> Scheduling = MCS;
     }
+}
+
+package FailLib {
+    private import HAMR::*;
+
+    language "GUMBO" /*{
+        library
+
+        functions
+            def okPair(a: Base_Types::Integer_32, b: Base_Types::Integer_32): Base_Types::Boolean :=
+                (a >= 0 [i32]) & (b >= 0 [i32]);
+    }*/
 }

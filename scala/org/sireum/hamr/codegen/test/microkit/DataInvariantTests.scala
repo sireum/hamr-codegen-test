@@ -1676,6 +1676,14 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val shadow = squash(failingGumbox("shadow_shadow"))
     assert(shadow.contains("let r_0: bool = compute_spec_keeps_guarantee(In_r0, r0); let r_1: bool = compute_spec_set_guarantee(r0); return r_0 && r_1;") &&
       shadow.contains("let r_0: bool = compute_case_Was(In_r0, r0); let r_1: bool = compute_case_Now(In_r0, r0); return r_0 && r_1;"), shadow)
+    // a state variable named like its out port's getter: the harness calls its helpers through the
+    // module there (name audit F1), and only there
+    val getterCbs = squash(failingCrates / "getter_getter" / "src" / "test" / "util" / "cb_apis.rs")
+    assert(getterCbs.contains("let get_o = self::get_get_o(); let api_o = self::get_o();"), getterCbs)
+    assert(!cbs.contains("self::get_") && !cbs.contains("self::put_"), cbs)
+    // the checker's argument local is fresh against the quantified variable arg__0 (name audit F2)
+    val pairs = squash(failingCrates / "data_inv_exec" / "src" / "Failing.rs")
+    assert(pairs.contains("let arg__0_: i128 = ") && !pairs.contains("let arg__0: i128 = "), pairs)
     val oddCbs = squash(failingCrates / "odd_odd" / "src" / "test" / "util" / "cb_apis.rs")
     assert(oddCbs.contains("let failing_message = get_failing_message();") &&
       oddCbs.contains("self::failing_message(\"Postcondition failed\", &names[..n], \"incorrect output behavior\")"), oddCbs)
@@ -1818,8 +1826,36 @@ class DataInvariantTests extends TestSuite with TestScratch {
         |    assert!(!compute_CEP_T_Guar(false, false));
         |    assert_eq!(names(compute_CEP_Post_failing(false, false)), vec!["guarantee set"]);
         |  }""".stripMargin)
+    // a state variable named like its out port's getter (whose harness, compiled by `make test`, must
+    // still fetch the port)
+    addTests("getter_getter",
+      """  #[test]
+        |  fn failing_getter() {
+        |    // get_o, o
+        |    assert!(names(initialize_IEP_Post_failing(0, 0)).is_empty());
+        |    assert_eq!(names(initialize_IEP_Post_failing(1, 0)), vec!["guarantee oInit"]);
+        |  }""".stripMargin)
+    // an inlined library call's argument local beside a quantified variable named like it: with the
+    // first argument's value read for arg__0, the second would index xs out of bounds for [5, 6]
+    val execLib = crates / "data_inv_exec" / "src" / "lib.rs"
+    execLib.writeOver(String(execLib.read.value +
+      """
+        |#[cfg(test)]
+        |mod arg_locals {
+        |  #[test]
+        |  fn quantified_variable_not_shadowed() {
+        |    assert!(crate::Failing::D_Inv_Pairs(data::Failing::Pairs { xs: [5, 6] }));
+        |    assert!(!crate::Failing::D_Inv_Pairs(data::Failing::Pairs { xs: [-1, 6] }));
+        |  }
+        |}
+        |""".stripMargin))
     try {
-      for (comp <- ISZ[Predef.String]("sender_sender", "receiver_receiver", "plain_plain", "many_many", "warm_warm", "odd_odd", "shadow_shadow")) {
+      val e = Os.proc(ISZ[String]("cargo", "test", "arg_locals")).at(crates / "data_inv_exec")
+        .env(ISZ[(String, String)]((String("RUSTC_BOOTSTRAP"), String("1")))).run()
+      val eOut = s"${e.out}${e.err}"
+      assert(e.ok && eOut.contains("test arg_locals::quantified_variable_not_shadowed ... ok"), s"cargo test in data_inv_exec failed:\n$eOut")
+      for (comp <- ISZ[Predef.String]("sender_sender", "receiver_receiver", "plain_plain", "many_many", "warm_warm", "odd_odd", "shadow_shadow",
+                                       "getter_getter")) {
         val r = proc"make test args=failing_tests".at(crates / comp).run()
         val out = s"${r.out}\n${r.err}"
         assert(r.ok && out.contains("test result: ok") && !out.contains("0 passed"), s"cargo test of $comp's failing companions:\n$out")
@@ -1853,6 +1889,29 @@ class DataInvariantTests extends TestSuite with TestScratch {
     } finally {
       crates.up.removeAll()
     }
+  }
+
+  "names the generated Rust can't use are positioned linter errors (name audit F3-F5)" in {
+    val dir = modelDir / "sysml-badnames"
+    val r = runCodegen(dir = dir, packageName = "dibn", out = scratch / "badnames")
+    val lines = (dir / "BadNames.sysml").read.value.split('\n').toList
+    def lineOf(decl: Predef.String): Int = {
+      val i = lines.indexWhere(_.contains(decl))
+      assert(i >= 0, s"$decl is not in BadNames.sysml")
+      i + 1
+    }
+    val errs = r.errors.elements.map(m => (m.text.value, m.posOpt))
+    def has(text: Predef.String, decl: Predef.String): Unit = {
+      val line = lineOf(decl)
+      assert(errs.exists(e => e._1.contains(text) && e._2.nonEmpty && e._2.get.beginLine == Z(line)),
+        s"no error '$text' at line $line ($decl):\n${errs.mkString("\n")}")
+    }
+    has("'impl' is a Rust keyword, so it can't name a port of the Rust component bad", "port impl:")
+    has("A port of the Rust component bad can't be named 'api'", "port api:")
+    has("'dyn' is a Rust keyword, so it can't name a GUMBO state variable of bad", "dyn: Base_Types::Integer_32;")
+    has("The GUMBO state variable 'initialize_start' of bad has the name of a function of its GUMBOX module", "initialize_start: Base_Types::Integer_32;")
+    has("'unsafe' is a Rust keyword, so it can't name a field of the data type BadNames::Rec", "part unsafe:")
+    assert(errs.size == 5, errs.mkString("\n"))
   }
 
   // with runtime monitoring: the observers crate the monitors and the test controller share
