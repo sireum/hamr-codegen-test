@@ -321,6 +321,19 @@ class SystemTestingTests extends TestSuite with TestScratch {
       "rewind_cursors does not restore src's latched ack")
   }
 
+  "the test controller decides an explanation before the companions run: never for an expected violation, a bounded number per test" in {
+    // the observers evaluate a violation's GUMBOX companions only if the sink's explain says so
+    // (Codex's review of the observer messages: deciding at print time bounded the output, not the work)
+    val observe = read("crates/test_controller/src/system_tests/observe.rs")
+    val i = observe.stringIndexOf("fn explain(&mut self, thread: Thread, check: observers::Check) -> bool {")
+    assert(i >= 0, "TestSink has no explain")
+    val body = ops.StringOps(observe.substring(i, observe.s.size))
+    val explain = ops.StringOps(body.substring(0, body.stringIndexOf("\n  }\n")))
+    assert(explain.contains("if !in_window() {") && explain.contains("if is_expected(k, thread) {") &&
+      explain.contains("if n < EXPLAIN_BUDGET {"), s"explain does not decide on the window, the expectations and the budget:\n${explain.s}")
+    assert(observe.contains("EXPLAINED = [0; observers::NUM_THREADS * observers::NUM_CHECKS];"), "the budget is not reset per test")
+  }
+
   "the checks' switches are restored when a test ends, before the runner's normalization" in {
     // normalization dispatches, and so rejects, as the build says -- not as the last test left
     // the switches
@@ -1144,10 +1157,14 @@ class SystemTestingTests extends TestSuite with TestScratch {
     assert(d.has("DONE  matched=46 passed=33 failed=13 init=ok"), "unexpected totals")
     passes(d, "checks::nominal_frame")
     // one FAIL for two violations: src's guarantee and the composition's assertion
+    // an unexpected violation says which part of the contract failed (src sends 14 for 13: echo)
     failsWith(d, "checks::thread_and_system_violation",
-      "VIOLATION CEP_Post srcp_src", "VIOLATION SysAssert nominal/Echoed", "contract violation (2 in this test)")
+      "VIOLATION CEP_Post srcp_src", "VIOLATION SysAssert nominal/Echoed", "contract violation (2 in this test)",
+      "TEST | INFO  srcp_src: guarantee echo is false")
     passes(d, "checks::expected_violations_pass",
       "expected violation: CEP_Post srcp_src", "expected violation: SysAssert nominal/Echoed")
+    // an expected one, like its pre/post values, is not explained
+    assert(!d("checks::expected_violations_pass").has("is false"), "an expected violation was explained")
     failsWith(d, "checks::expected_but_absent", "expected violation did not occur: CepPost(srcp_src)")
     // identical expectations are each met by an occurrence of their own
     passes(d, "checks::expected_twice_occurs_twice", "expected violation: CEP_Post srcp_src")
@@ -1166,7 +1183,8 @@ class SystemTestingTests extends TestSuite with TestScratch {
       "expected violation: CEP_Pre srcp_src", "not dispatched at hp=")
     assert(!d("checks::assumption_not_met_rejects_the_dispatch").has("CEP_Post srcp_src"),
       "a rejected dispatch was checked for its guarantee")
-    failsWith(d, "checks::assumption_not_met_fails", "VIOLATION CEP_Pre srcp_src", "not dispatched at hp=")
+    failsWith(d, "checks::assumption_not_met_fails", "VIOLATION CEP_Pre srcp_src", "not dispatched at hp=",
+      "TEST | INFO  srcp_src: assume nonNegative is false")
     // the C thread's guarantee, through the second consumer's own cursor
     failsWith(d, "checks::c_thread_violation", "VIOLATION CEP_Post d2p_dst")
     // src's first dispatch after its rejected ones: the ack it did not consume then is still

@@ -63,11 +63,13 @@ class DataInvariantTests extends TestSuite with TestScratch {
     TestUtil.getModel(Some(dir / ".slang" / "Top_impl_Instance.json"), None(), dir, ISZ(), packageName, F)
 
   // userLand: UserLand scheduling, which a model with a GUMBO composition needs for its system proof;
-  // editModel: a change to the loaded model, for what the SysML frontend can't express
+  // editModel: a change to the loaded model, for what the SysML frontend can't express;
+  // runtimeMonitoring: the monitors and the observers crate they share
   def runCodegen(dir: Os.Path, packageName: String, out: Os.Path, clean: Boolean = true,
                  plugins: ISZ[org.sireum.hamr.codegen.common.plugin.Plugin] =
                    ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
-                 userLand: Boolean = false, editModel: Aadl => Aadl = m => m): Reporter = {
+                 userLand: Boolean = false, editModel: Aadl => Aadl = m => m,
+                 runtimeMonitoring: Boolean = false): Reporter = {
     if (clean) {
       out.removeAll()
     }
@@ -78,7 +80,8 @@ class DataInvariantTests extends TestSuite with TestScratch {
       slangOutputDir = Some((out / "slang").value),
       slangOutputCDir = Some((out / "c").value),
       sel4OutputDir = Some((out / "microkit").value))
-    val opts = if (userLand) opts0(scheduling = HamrCli.CodegenScheduling.UserLand) else opts0
+    val opts1 = if (userLand) opts0(scheduling = HamrCli.CodegenScheduling.UserLand) else opts0
+    val opts = if (runtimeMonitoring) opts1(runtimeMonitoring = T) else opts1
     val reporter = Reporter.create
     val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT,
       CodegenReporting.emptyToolReport, Map.empty)
@@ -1293,7 +1296,8 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(cbs.contains("if !GUMBOX::compute_CEP_Pre_State_DInv(In_band, In_last, In_same) { return HarnessResult::FailedPostcondition("), cbs)
     // (plan step 7: rejected with the reason when the companion names one)
     assert(cbs.contains("if !GUMBOX::compute_CEP_Pre_State_DInv(In_band, In_last, In_same) { if let Some((what, f)) = GUMBOX::compute_CEP_Pre_State_DInv_failure(In_band, In_last, In_same) { " +
-      "return HarnessResult::RejectedDInv(format!(\"Precondition failed: {} breaks {}\", what, f.without_indices())); } return HarnessResult::RejectedPrecondition; }"), cbs)
+      "return HarnessResult::RejectedDInv(format!(\"Precondition failed: {} breaks {}\", what, f.without_indices())); } " +
+      "return HarnessResult::RejectedPrecondition(\"Precondition failed: a state variable breaks its data invariant\".to_string()); }"), cbs)
     val cons = squash(contractCrates / "consumer_consumer" / "src" / "bridge" / "consumer_consumer_GUMBOX.rs")
     assert(cons.contains("if !(data_inv_exec::Contracts::D_Inv_Reading(api_reading) && data_inv_exec::Contracts::D_Inv_Temps(api_temps)) { return false; }"), cons)
   }
@@ -1613,6 +1617,375 @@ class DataInvariantTests extends TestSuite with TestScratch {
       val focus = proc"make levelloop".at(proof).run()
       val focusOut = s"${focus.out}\n${focus.err}"
       assert(!focus.ok && verusErrors(focusOut) == 2, focusOut)
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  // ---- the `_failing` companions: which parts of a contract are false (plan 13, R1-R6) ----
+
+  // models/DataInvariants/sysml-failing (see Failing.sysml)
+  lazy val failingRun: (Reporter, Os.Path) = {
+    val out = scratch / "failing"
+    val r = runCodegen(dir = modelDir / "sysml-failing", packageName = "difl", out = out)
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/DataInvariants/sysml-failing reported errors")
+    (r, out / "microkit")
+  }
+
+  lazy val failingCrates: Os.Path = failingRun._2 / "crates"
+
+  def failingGumbox(comp: Predef.String): Os.Path = failingCrates / comp / "src" / "bridge" / s"${comp}_GUMBOX.rs"
+
+  "GUMBOX: `_failing` names a contract's false parts, evaluating what the contract evaluates, and the harness's messages use it" in {
+    val sender = squash(failingGumbox("sender_sender"))
+    // IEP-Post: the integration guarantees, all evaluated, then IEP-Guar's `&&` chain, which stops at
+    // its first false part (divides, guarded by nonZero, is never evaluated after nonZero failed)
+    assert(sender.contains(
+      "if !I_Guar_Guard_cmd(api_cmd) { failing_names[failing_n] = \"integration guarantee CmdWarm on cmd\"; failing_n += 1; } if failing_n > 0 { return (failing_names, failing_n); } " +
+        "if !initialize_nonZero(x) { failing_names[failing_n] = \"guarantee nonZero\"; failing_n += 1; return (failing_names, failing_n); } " +
+        "if !initialize_divides(x) { failing_names[failing_n] = \"guarantee divides\"; failing_n += 1; return (failing_names, failing_n); }"), sender)
+    // a data invariant stops it before any part, as it stops the contract
+    assert(sender.contains("-> ([&'static str; 4], usize) { let mut failing_names: [&'static str; 4] = [\"\"; 4]; let mut failing_n: usize = 0; " +
+      "if !(data_inv_exec::Failing::D_Inv_Guard_Temp(api_cmd) && data_inv_exec::Failing::D_Inv_Temp(api_t)) { return (failing_names, failing_n); }"), sender)
+    // CEP-Post: every part, in its order, each case as a whole
+    assert(sender.contains("if !compute_spec_keepsX_guarantee(In_x, x) { failing_names[failing_n] = \"guarantee keepsX\"; failing_n += 1; } " +
+      "if !compute_case_Up(In_count, In_x, count) { failing_names[failing_n] = \"case Up\"; failing_n += 1; } " +
+      "if !compute_case_Down(In_count, In_x, count) { failing_names[failing_n] = \"case Down\"; failing_n += 1; } (failing_names, failing_n) }"), sender)
+    val receiver = squash(failingGumbox("receiver_receiver"))
+    assert(receiver.contains("if !I_Assm_Guard_cmd(api_cmd) { failing_names[failing_n] = \"integration assume CmdCold on cmd\"; failing_n += 1; } " +
+      "if !compute_spec_levelPositive_assume(api_level) { failing_names[failing_n] = \"assume levelPositive\"; failing_n += 1; } (failing_names, failing_n) }"), receiver)
+    // a contract with no named parts (only a data invariant)
+    val plain = squash(failingGumbox("plain_plain"))
+    assert(plain.contains("pub fn compute_CEP_Pre_failing(api_t: Failing::Temp) -> ([&'static str; 0], usize) { ([], 0) }"), plain)
+    // the harness: a rejection carries the parts' names as its reason, a failure names them
+    val cbs = squash(failingCrates / "sender_sender" / "src" / "test" / "util" / "cb_apis.rs")
+    assert(cbs.contains("RejectedPrecondition(String),") && cbs.contains("fn failing_message(what: &str, names: &[&'static str], fallback: &str) -> String {"), cbs)
+    assert(cbs.contains("return HarnessResult::RejectedPrecondition({ let (names, n) = GUMBOX::compute_CEP_Pre_failing(In_count, In_x); " +
+      "self::failing_message(\"Precondition failed\", &names[..n], \"invalid input combination\") });"), cbs)
+    assert(cbs.contains("HarnessResult::RejectedPrecondition(reason) => { return Err(proptest::test_runner::TestCaseError::reject(reason)) }"), cbs)
+    assert(cbs.contains("HarnessResult::RejectedPrecondition(_) => { unreachable!(\"This branch is infeasible\") }"), cbs)
+    assert(cbs.contains("None => { let (names, n) = GUMBOX::compute_CEP_Post_failing(In_count, In_x, count, x, api_cmd, api_level, api_t); " +
+      "self::failing_message(\"Postcondition failed\", &names[..n], \"incorrect output behavior\") },"), cbs)
+    // the companion's locals are names no parameter has, and the harness's helper is qualified:
+    // Odd's state variables are named like them (Codex's implementation review)
+    val odd = squash(failingGumbox("odd_odd"))
+    assert(odd.contains("let mut failing_names_: [&'static str; 3] = [\"\"; 3]; let mut failing_n_: usize = 0; " +
+      "if !initialize_namesZero(failing_names) { failing_names_[failing_n_] = \"guarantee namesZero\"; failing_n_ += 1; return (failing_names_, failing_n_); }"), odd)
+    val oddCbs = squash(failingCrates / "odd_odd" / "src" / "test" / "util" / "cb_apis.rs")
+    assert(oddCbs.contains("let failing_message = get_failing_message();") &&
+      oddCbs.contains("self::failing_message(\"Postcondition failed\", &names[..n], \"incorrect output behavior\")"), oddCbs)
+  }
+
+  "Cargo: the `_failing` companions agree with their contracts, name the false parts in order, and never evaluate a part the contract doesn't" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "failing-host" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    failingCrates.copyOverTo(crates)
+    def addTests(comp: Predef.String, body: Predef.String): Unit = {
+      val f = crates / comp / "src" / "bridge" / s"${comp}_GUMBOX.rs"
+      f.writeOver(String(f.read.value +
+        s"""
+           |#[cfg(test)]
+           |mod failing_tests {
+           |  use super::*;
+           |  fn t(d: i32) -> Failing::Temp { Failing::Temp { degrees: d } }
+           |  fn names<const N: usize>(r: ([&'static str; N], usize)) -> Vec<&'static str> { r.0[..r.1].to_vec() }
+           |$body
+           |}
+           |""".stripMargin))
+    }
+    addTests("sender_sender",
+      """  #[test]
+        |  fn failing_initialize() {
+        |    // count, x, cmd, level, t
+        |    assert!(initialize_IEP_Post(0, 5, None, 0, t(0)) && names(initialize_IEP_Post_failing(0, 5, None, 0, t(0))).is_empty());
+        |    // nonZero is false, and divides (100 / x) isn't evaluated: in a debug build it would panic
+        |    assert_eq!(names(initialize_IEP_Post_failing(1, 0, None, 0, t(0))), vec!["guarantee nonZero"]);
+        |    assert_eq!(names(initialize_IEP_Post_failing(1, 500, None, 0, t(0))), vec!["guarantee divides"]);
+        |    assert_eq!(names(initialize_IEP_Post_failing(1, 5, None, 0, t(0))), vec!["guarantee countZero"]);
+        |    // a false integration guarantee stops it before IEP-Guar, as IEP-Post's `&&` does
+        |    assert_eq!(names(initialize_IEP_Post_failing(1, 0, Some(t(-5)), 0, t(0))), vec!["integration guarantee CmdWarm on cmd"]);
+        |    // a broken data invariant: no part is named (its _DInv_failure companion names the value)
+        |    assert!(names(initialize_IEP_Post_failing(1, 0, None, 0, t(500))).is_empty());
+        |  }
+        |  #[test]
+        |  fn failing_compute() {
+        |    assert!(names(compute_CEP_Pre_failing(0, 1)).is_empty());
+        |    assert_eq!(names(compute_CEP_Pre_failing(0, 0)), vec!["assume xPositive"]);
+        |    // In_count, In_x, count, x, cmd, level, t
+        |    assert!(compute_CEP_Post(0, 3, 1, 3, Some(t(20)), 0, t(0)) && names(compute_CEP_Post_failing(0, 3, 1, 3, Some(t(20)), 0, t(0))).is_empty());
+        |    // nothing sent: cmdSent reads the absent value and is false; the integration guarantee is vacuous
+        |    assert_eq!(names(compute_CEP_Post_failing(0, 3, 1, 3, None, 0, t(0))), vec!["guarantee cmdSent"]);
+        |    assert_eq!(names(compute_CEP_Post_failing(0, 3, 1, 3, Some(t(-5)), 0, t(0))), vec!["integration guarantee CmdWarm on cmd", "guarantee cmdSent"]);
+        |    // pre- and post-state apart: x changed; Up's assumption (the pre-state's x) holds, its guarantee doesn't
+        |    assert_eq!(names(compute_CEP_Post_failing(0, 3, 0, 4, Some(t(20)), 0, t(0))), vec!["guarantee keepsX", "case Up"]);
+        |    // Up's assumption is false, so it holds; Down's holds and its guarantee doesn't
+        |    assert_eq!(names(compute_CEP_Post_failing(5, -1, 5, -1, Some(t(20)), 0, t(0))), vec!["case Down"]);
+        |    assert!(names(compute_CEP_Post_failing(5, -1, 4, -1, Some(t(20)), 0, t(0))).is_empty());
+        |    assert!(names(compute_CEP_Post_failing(0, 3, 0, 4, Some(t(500)), 0, t(0))).is_empty());
+        |  }
+        |  #[test]
+        |  fn failing_agrees() {
+        |    let cmds = [None, Some(t(-5)), Some(t(20)), Some(t(30)), Some(t(500))];
+        |    for count in [-1, 0, 1] { for x in [-1, 0, 1, 5, 500] { for cmd in cmds { for tt in [t(0), t(500)] {
+        |      let named = names(initialize_IEP_Post_failing(count, x, cmd, 0, tt));
+        |      let dinv = initialize_IEP_Post_DInv_failure(cmd, tt);
+        |      assert_eq!(initialize_IEP_Post(count, x, cmd, 0, tt), named.is_empty() && dinv.is_none());
+        |      assert!(dinv.is_none() || named.is_empty());
+        |    }}}}
+        |    for in_count in [-1, 0, 5] { for in_x in [-2, 0, 3] { for count in [-1, 0, 1, 4, 6] { for x in [-2, 0, 3, 4] {
+        |      for cmd in cmds { for tt in [t(0), t(500)] {
+        |        let named = names(compute_CEP_Post_failing(in_count, in_x, count, x, cmd, 0, tt));
+        |        let dinv = compute_CEP_Post_DInv_failure(cmd, tt);
+        |        assert_eq!(compute_CEP_Post(in_count, in_x, count, x, cmd, 0, tt), named.is_empty() && dinv.is_none());
+        |        assert!(dinv.is_none() || named.is_empty());
+        |      }}
+        |      assert_eq!(compute_CEP_Pre(in_count, in_x), names(compute_CEP_Pre_failing(in_count, in_x)).is_empty());
+        |    }}}}
+        |  }""".stripMargin)
+    addTests("receiver_receiver",
+      """  #[test]
+        |  fn failing_receiver() {
+        |    // In_last, cmd, level; nothing arrived: the integration assume is vacuous
+        |    assert!(names(compute_CEP_Pre_failing(t(0), None, 1)).is_empty());
+        |    assert_eq!(names(compute_CEP_Pre_failing(t(0), None, 0)), vec!["assume levelPositive"]);
+        |    assert_eq!(names(compute_CEP_Pre_failing(t(0), Some(t(60)), 0)), vec!["integration assume CmdCold on cmd", "assume levelPositive"]);
+        |    assert!(names(compute_CEP_Pre_failing(t(0), Some(t(500)), 0)).is_empty());
+        |    for cmd in [None, Some(t(-5)), Some(t(50)), Some(t(60)), Some(t(500))] { for level in [-1, 0, 1] {
+        |      let named = names(compute_CEP_Pre_failing(t(0), cmd, level));
+        |      let dinv = compute_CEP_Pre_DInv_failure(cmd);
+        |      assert_eq!(compute_CEP_Pre(t(0), cmd, level), named.is_empty() && dinv.is_none());
+        |    }}
+        |  }""".stripMargin)
+    // a contract whose only parts are an integration constraint
+    addTests("warm_warm",
+      """  #[test]
+        |  fn failing_warm() {
+        |    assert_eq!(names(compute_CEP_Post_failing(Some(t(-5)))), vec!["integration guarantee WarmOut on w"]);
+        |    assert_eq!(names(initialize_IEP_Post_failing(Some(t(-5)))), vec!["integration guarantee WarmOut on w"]);
+        |    // nothing sent: vacuous
+        |    assert!(compute_CEP_Post(None) && names(compute_CEP_Post_failing(None)).is_empty());
+        |    assert!(!compute_CEP_Post(Some(t(500))) && names(compute_CEP_Post_failing(Some(t(500)))).is_empty());
+        |    for w in [None, Some(t(-5)), Some(t(0)), Some(t(500))] {
+        |      assert_eq!(compute_CEP_Post(w), names(compute_CEP_Post_failing(w)).is_empty() && compute_CEP_Post_DInv_failure(w).is_none());
+        |    }
+        |  }""".stripMargin)
+    // state variables named like the companion's locals (and the harness's helper, which this
+    // crate's harness, compiled by `make test`, must still call)
+    addTests("odd_odd",
+      """  #[test]
+        |  fn failing_odd() {
+        |    // failing_message, failing_n, failing_names
+        |    assert!(names(initialize_IEP_Post_failing(0, 0, 0)).is_empty());
+        |    assert_eq!(names(initialize_IEP_Post_failing(0, 5, 0)), vec!["guarantee nZero"]);
+        |    assert_eq!(names(initialize_IEP_Post_failing(7, 0, 0)), vec!["guarantee messageZero"]);
+        |    assert_eq!(names(compute_CEP_Post_failing(1, 2, 3, 1, 9, 3)), vec!["guarantee keepsN"]);
+        |    assert_eq!(names(compute_CEP_Post_failing(1, 2, 3, 0, 2, 4)), vec!["guarantee keepsNames", "guarantee keepsMessage"]);
+        |  }""".stripMargin)
+    addTests("plain_plain",
+      """  #[test]
+        |  fn failing_plain() {
+        |    assert!(names(compute_CEP_Pre_failing(t(500))).is_empty() && !compute_CEP_Pre(t(500)) && compute_CEP_Pre_DInv_failure(t(500)).is_some());
+        |    assert!(compute_CEP_Pre(t(0)));
+        |  }""".stripMargin)
+    addTests("many_many",
+      """  #[test]
+        |  fn failing_many() {
+        |    assert_eq!(names(compute_CEP_Post_failing(0, 3)), vec!["guarantee n1", "guarantee n2", "guarantee n4", "guarantee n5",
+        |      "guarantee n6", "guarantee n7", "guarantee n8", "guarantee n9", "guarantee n10"]);
+        |    // the state variable n is a parameter: the companion's own counter doesn't shadow it
+        |    assert!(names(initialize_IEP_Post_failing(0)).is_empty());
+        |    assert_eq!(names(initialize_IEP_Post_failing(7)), vec!["guarantee nInit"]);
+        |  }""".stripMargin)
+    try {
+      for (comp <- ISZ[Predef.String]("sender_sender", "receiver_receiver", "plain_plain", "many_many", "warm_warm", "odd_odd")) {
+        val r = proc"make test args=failing_tests".at(crates / comp).run()
+        val out = s"${r.out}\n${r.err}"
+        assert(r.ok && out.contains("test result: ok") && !out.contains("0 passed"), s"cargo test of $comp's failing companions:\n$out")
+      }
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "Cargo: the harness names a contract's false parts, in a failure and in a rejection's reason" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "failing-harness" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    failingCrates.copyOverTo(crates)
+    try {
+      // the stub leaves x at 0: nonZero is false, and divides isn't evaluated (it would panic)
+      val s = proc"make test args=prop_testInitializeCB".at(crates / "sender_sender").run()
+      val sOut = s"${s.out}\n${s.err}"
+      assert(!s.ok && sOut.contains("Postcondition failed: guarantee nonZero is false") && !sOut.contains("divide by zero"), sOut)
+      // generated inputs that break levelPositive are rejected with it as the reason; the generated
+      // strategies keep to what the assumes allow, so widen them first
+      val tests = crates / "receiver_receiver" / "src" / "test" / "tests.rs"
+      edit(tests, "api_level: (1i32..=i32::MAX)", "api_level: generators::i32_strategy_default()")
+      edit(tests, "(i32::MIN..=50i32)", "(-128i32..=134i32)")
+      // the test passes, so its output (proptest's rejections) shows only without capture
+      val r = Os.proc(ISZ[String]("make", "test", "args=prop_testComputeCB -- --nocapture")).at(crates / "receiver_receiver").run()
+      val rOut = s"${r.out}\n${r.err}"
+      assert(rOut.contains("Test case rejected: Precondition failed: assume levelPositive is false") &&
+        !rOut.contains("invalid input combination"), rOut)
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  // with runtime monitoring: the observers crate the monitors and the test controller share
+  lazy val failingMonCrates: Os.Path = {
+    val out = scratch / "failing-mon"
+    val r = runCodegen(dir = modelDir / "sysml-failing", packageName = "diflm", out = out, runtimeMonitoring = true)
+    r.printMessages()
+    assert(!r.hasError, "codegen of models/DataInvariants/sysml-failing with runtime monitoring reported errors")
+    out / "microkit" / "crates"
+  }
+
+  "observers: a violation's Why names the false parts or the broken value, at most 8 parts a line each, and only if the sink asks" in {
+    val lib = squash(failingMonCrates / "observers" / "src" / "lib.rs")
+    assert(lib.contains("IepPostViolation { thread: &'static str, post: &'a dyn core::fmt::Debug, why: Why<'a> },") &&
+      lib.contains("fn explain(&mut self, _thread: Thread, _check: Check) -> bool { true }"), lib)
+    val comps = squash(failingMonCrates / "observers" / "src" / "components.rs")
+    assert(comps.contains("let explain = out.explain(crate::Thread::sender_sender, crate::Check::IepPost); " +
+      "let dinv = if explain { crate::gumbox::sender_sender_GUMBOX::initialize_IEP_Post_DInv_failure(post_sender_sender.api_cmd, post_sender_sender.api_t) } else { None }; " +
+      "let failing = if explain { Some(crate::gumbox::sender_sender_GUMBOX::initialize_IEP_Post_failing("), comps)
+    // an input that breaks its data invariant: the skipped CEP_Pre says which
+    assert(comps.contains("out.report(crate::Event::CepPreSkippedInvalidPre { thread: \"receiver_receiver\", why: crate::Why { dinv: crate::dinv_of(&dinv), failing: &[] } });"), comps)
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "failing-observers" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    failingMonCrates.copyOverTo(crates)
+    val libRs = crates / "observers" / "src" / "lib.rs"
+    // a view whose every getter returns a field of its name (Default: the type's default)
+    val sigs = "(?m)^  fn (get_\\w+)\\(&mut self\\) -> ([^;]+);".r.findAllMatchIn(libRs.read.value).map(m => (m.group(1), m.group(2))).toList
+    assert(sigs.nonEmpty, "no getters in the observers' lib.rs")
+    val viewFields = sigs.map { case (g, t) => s"    $g: $t," }.mkString("\n")
+    val viewGetters = sigs.map { case (g, t) => s"    fn $g(&mut self) -> $t { self.$g.clone() }" }.mkString("\n")
+    libRs.writeOver(String(libRs.read.value +
+      s"""
+         |#[cfg(test)]
+         |mod why_tests {
+         |  use super::*;
+         |  use data::*;
+         |  fn t(d: i32) -> Failing::Temp { Failing::Temp { degrees: d } }
+         |  #[derive(Default)]
+         |  struct View {
+         |$viewFields
+         |  }
+         |  impl SystemView for View {
+         |$viewGetters
+         |  }
+         |  // every event's label, and its explanation's lines
+         |  struct Rec { explain: bool, asked: Vec<(Thread, Check)>, events: Vec<String>, lines: Vec<String> }
+         |  fn rec(explain: bool) -> Rec { Rec { explain: explain, asked: Vec::new(), events: Vec::new(), lines: Vec::new() } }
+         |  impl ViolationSink for Rec {
+         |    fn report(&mut self, e: Event) {
+         |      let (label, why) = match e {
+         |        Event::IepPostViolation { thread, why, .. } => (format!("IEP_Post {}", thread), Some(why)),
+         |        Event::CepPreViolation { thread, why, .. } => (format!("CEP_Pre {}", thread), Some(why)),
+         |        Event::CepPostViolation { thread, why, .. } => (format!("CEP_Post {}", thread), Some(why)),
+         |        Event::StateDInvViolation { thread, why, .. } => (format!("State D-Inv {}", thread), Some(why)),
+         |        Event::CepPreSkippedInvalidPre { thread, why } => (format!("CEP_Pre skipped {}", thread), Some(why)),
+         |        Event::CepPostSkippedInvalidPre { thread } => (format!("CEP_Post skipped {}", thread), None),
+         |        _ => (String::from("other"), None),
+         |      };
+         |      self.events.push(label);
+         |      if let Some(w) = why {
+         |        let lines = &mut self.lines;
+         |        w.lines(|l| lines.push(format!("{}", l)));
+         |      }
+         |    }
+         |    fn explain(&mut self, t: Thread, c: Check) -> bool { self.asked.push((t, c)); self.explain }
+         |  }
+         |  // the sender's x is 0, so nonZero is false (and divides, which divides by x, must not be
+         |  // evaluated); every other initialize guarantee holds
+         |  fn init_view() -> View {
+         |    let mut v = View::default();
+         |    v.get_receiver_receiver_sv_last = t(0);
+         |    v
+         |  }
+         |  #[test]
+         |  fn explained() {
+         |    let mut r = rec(true);
+         |    components::ComponentContracts::new().on_init(&mut init_view(), &mut r);
+         |    assert_eq!(r.asked, vec![(Thread::sender_sender, Check::IepPost)]);
+         |    assert_eq!(r.events, vec!["IEP_Post sender_sender"]);
+         |    assert_eq!(r.lines, vec!["guarantee nonZero is false"]);
+         |  }
+         |  #[test]
+         |  fn declined() {
+         |    let mut r = rec(false);
+         |    components::ComponentContracts::new().on_init(&mut init_view(), &mut r);
+         |    assert_eq!(r.events, vec!["IEP_Post sender_sender"]);
+         |    assert!(r.lines.is_empty());
+         |  }
+         |  #[test]
+         |  fn completion_routes_pre_and_post() {
+         |    // dispatched with x = 3, completed with x = 4 and count unchanged: keepsX, and Up (whose
+         |    // assumption reads the pre-state's x) is false
+         |    let mut c = components::ComponentContracts::new();
+         |    let mut v = View::default();
+         |    v.get_sender_sender_sv_x = 3;
+         |    let mut r = rec(true);
+         |    c.on_dispatch(Thread::sender_sender, &mut v, &mut r);
+         |    assert!(r.events.is_empty());
+         |    v.get_sender_sender_sv_x = 4;
+         |    v.get_sender_sender_cmd = Some(t(20));
+         |    c.on_complete(Thread::sender_sender, &mut v, &mut r);
+         |    assert_eq!(r.events, vec!["CEP_Post sender_sender"]);
+         |    assert_eq!(r.lines, vec!["guarantee keepsX is false", "case Up is false"]);
+         |  }
+         |  #[test]
+         |  fn invalid_input_is_named() {
+         |    let mut v = View::default();
+         |    v.get_receiver_receiver_sv_last = t(0);
+         |    v.get_sender_sender_cmd = Some(t(500));
+         |    let mut r = rec(true);
+         |    components::ComponentContracts::new().on_dispatch(Thread::receiver_receiver, &mut v, &mut r);
+         |    assert_eq!(r.events, vec!["CEP_Pre skipped receiver_receiver"]);
+         |    assert_eq!(r.lines, vec!["in port cmd breaks the data invariant Failing::Temp::Bounds"]);
+         |  }
+         |  #[test]
+         |  fn invalid_state_is_named_once() {
+         |    // the state's violation says why; the skipped CEP_Pre names no input (none broke)
+         |    let mut v = View::default();
+         |    v.get_receiver_receiver_sv_last = t(500);
+         |    let mut r = rec(true);
+         |    components::ComponentContracts::new().on_dispatch(Thread::receiver_receiver, &mut v, &mut r);
+         |    assert_eq!(r.events, vec!["State D-Inv receiver_receiver", "CEP_Pre skipped receiver_receiver"]);
+         |    assert_eq!(r.lines, vec!["state variable last breaks the data invariant Failing::Temp::Bounds"]);
+         |    // declined: the same events, no explanation
+         |    let mut d = rec(false);
+         |    components::ComponentContracts::new().on_dispatch(Thread::receiver_receiver, &mut v, &mut d);
+         |    assert_eq!(d.events, r.events);
+         |    assert!(d.lines.is_empty());
+         |  }
+         |  #[test]
+         |  fn bounded() {
+         |    let (names, n) = gumbox::many_many_GUMBOX::compute_CEP_Post_failing(0, 3);
+         |    assert_eq!(n, 9);
+         |    let mut lines: Vec<String> = Vec::new();
+         |    Why { dinv: None, failing: &names[..n] }.lines(|l| lines.push(format!("{}", l)));
+         |    assert_eq!(lines.len(), 9);
+         |    assert_eq!(lines[0], "guarantee n1 is false");
+         |    assert_eq!(lines[7], "guarantee n9 is false");
+         |    assert_eq!(lines[8], ".. and 1 more");
+         |  }
+         |}
+         |""".stripMargin))
+    try {
+      val r = Os.proc(ISZ[String]("cargo", "test", "why_tests")).at(crates / "observers")
+        .env(ISZ[(String, String)]((String("RUSTC_BOOTSTRAP"), String("1")))).run()
+      val out = s"${r.out}${r.err}"
+      for (name <- ISZ[Predef.String]("explained", "declined", "completion_routes_pre_and_post", "invalid_input_is_named",
+                                       "invalid_state_is_named_once", "bounded")) {
+        assert(r.ok && out.contains(s"test why_tests::$name ... ok"), s"cargo test in observers failed ($name):\n$out")
+      }
     } finally {
       crates.up.removeAll()
     }

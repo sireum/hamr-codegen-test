@@ -1,0 +1,255 @@
+// Regression model for the GUMBOX `<contract>_failing` companions, which name the false parts of a
+// contract for the runtime observers' and the unit-test harness's messages (2026-12-26;
+// hamr/codegen/doc/GumboVerusInvariants-design.md, section 4.4, "Messages that say what failed"):
+// - Sender: initialize guarantees where an earlier one guards a later division (the companion must
+//   stop where IEP-Post's `&&` chain stops), an integration guarantee on an out event data port
+//   (vacuous when nothing is sent), a compute guarantee that reads the out event's value (false
+//   when nothing is sent), a guarantee relating pre- and post-state, an assume, and two cases (one
+//   whose assumption is false, one whose assumption holds);
+// - Receiver: an integration assume on an in event data port of a type with a data invariant, an
+//   assume on an in data port, and a state variable of that type (a broken state is reported
+//   apart from a broken input);
+// - Plain: no GUMBO subclause, an in data port of a type with a data invariant (a CEP-Pre with
+//   no named parts);
+// - Many: ten compute guarantees, at most one of which holds (more false parts than an
+//   explanation lists);
+// - Warm: only an integration guarantee (a contract whose parts are all integration constraints);
+// - Odd: state variables named like the companions' locals and the harness's message helper.
+// See DataInvariantTests.
+
+package Failing {
+
+    private import HAMR::*;
+
+    part def Temp :> Struct {
+        part degrees: Base_Types::Integer_32;
+
+        language "GUMBO" /*{
+            invariants
+                inv Bounds "within the temperatures recorded on Earth":
+                    (degrees >= -128 [i32]) & (degrees <= 134 [i32]);
+        }*/
+    }
+
+    part def Periodic_Rust_Thread :> Thread {
+        attribute :>> Dispatch_Protocol = Periodic;
+        attribute :>> Period = 1000 [ms];
+        attribute :>> Compute_Execution_Time = 10 [ms] .. 10 [ms];
+        attribute :>> Implementation_Language = Rust;
+        attribute :>> Stack_Size = 1048576[byte] as Size;
+    }
+
+    part def Sender :> Periodic_Rust_Thread {
+        port cmd: EventDataPort { out :>> type : Temp; }
+        port level: DataPort { out :>> type : Base_Types::Integer_32; }
+        port t: DataPort { out :>> type : Temp; }
+
+        language "GUMBO" /*{
+            state
+                x: Base_Types::Integer_32;
+                count: Base_Types::Integer_32;
+
+            integration
+                guarantee CmdWarm:
+                    cmd.degrees >= 0 [i32];
+
+            initialize
+                modifies x, count;
+
+                guarantee nonZero:
+                    x != 0 [i32];
+                guarantee divides "guarded by nonZero":
+                    100 [i32] / x > 0 [i32];
+                guarantee countZero:
+                    count == 0 [i32];
+
+            compute
+                modifies x, count;
+
+                assume xPositive:
+                    x > 0 [i32];
+
+                guarantee cmdSent "reads the value sent on cmd":
+                    cmd.degrees == 20 [i32];
+                guarantee keepsX:
+                    x == In(x);
+
+                compute_cases
+                    case Up "counts up while x is positive":
+                        assume x > 0 [i32];
+                        guarantee count == In(count) + 1 [i32];
+
+                    case Down "counts down while x is negative":
+                        assume x < 0 [i32];
+                        guarantee count == In(count) - 1 [i32];
+        }*/
+    }
+
+    part def Receiver :> Periodic_Rust_Thread {
+        port cmd: EventDataPort { in :>> type : Temp; }
+        port level: DataPort { in :>> type : Base_Types::Integer_32; }
+
+        language "GUMBO" /*{
+            state
+                last: Temp;
+
+            integration
+                assume CmdCold:
+                    cmd.degrees <= 50 [i32];
+
+            initialize
+                modifies last;
+
+                guarantee lastInit:
+                    last.degrees == 0 [i32];
+
+            compute
+                modifies last;
+
+                assume levelPositive:
+                    level > 0 [i32];
+        }*/
+    }
+
+    part def Plain :> Periodic_Rust_Thread {
+        port t: DataPort { in :>> type : Temp; }
+    }
+
+    part def Many :> Periodic_Rust_Thread {
+        language "GUMBO" /*{
+            state
+                n: Base_Types::Integer_32;
+
+            initialize
+                modifies n;
+
+                guarantee nInit:
+                    n == 0 [i32];
+
+            compute
+                modifies n;
+
+                guarantee n1: n == 1 [i32];
+                guarantee n2: n == 2 [i32];
+                guarantee n3: n == 3 [i32];
+                guarantee n4: n == 4 [i32];
+                guarantee n5: n == 5 [i32];
+                guarantee n6: n == 6 [i32];
+                guarantee n7: n == 7 [i32];
+                guarantee n8: n == 8 [i32];
+                guarantee n9: n == 9 [i32];
+                guarantee n10: n == 10 [i32];
+        }*/
+    }
+
+    part def Warm :> Periodic_Rust_Thread {
+        port w: EventDataPort { out :>> type : Temp; }
+
+        language "GUMBO" /*{
+            integration
+                guarantee WarmOut:
+                    w.degrees >= 0 [i32];
+        }*/
+    }
+
+    part def Odd :> Periodic_Rust_Thread {
+        language "GUMBO" /*{
+            state
+                failing_names: Base_Types::Integer_32;
+                failing_n: Base_Types::Integer_32;
+                failing_message: Base_Types::Integer_32;
+
+            initialize
+                modifies failing_names, failing_n, failing_message;
+
+                guarantee namesZero:
+                    failing_names == 0 [i32];
+                guarantee nZero:
+                    failing_n == 0 [i32];
+                guarantee messageZero:
+                    failing_message == 0 [i32];
+
+            compute
+                modifies failing_names, failing_n, failing_message;
+
+                guarantee keepsNames:
+                    failing_names == In(failing_names);
+                guarantee keepsN:
+                    failing_n == In(failing_n);
+                guarantee keepsMessage:
+                    failing_message == In(failing_message);
+        }*/
+    }
+
+    part def Sender_p :> Process {
+        port cmd: EventDataPort { out :>> type : Temp; }
+        port level: DataPort { out :>> type : Base_Types::Integer_32; }
+        port t: DataPort { out :>> type : Temp; }
+        part sender: Sender;
+        connection c1: PortConnection connect sender.cmd to cmd;
+        connection c2: PortConnection connect sender.level to level;
+        connection c3: PortConnection connect sender.t to t;
+        attribute :>> Domain = 2;
+    }
+
+    part def Receiver_p :> Process {
+        port cmd: EventDataPort { in :>> type : Temp; }
+        port level: DataPort { in :>> type : Base_Types::Integer_32; }
+        part receiver: Receiver;
+        connection c1: PortConnection connect cmd to receiver.cmd;
+        connection c2: PortConnection connect level to receiver.level;
+        attribute :>> Domain = 3;
+    }
+
+    part def Plain_p :> Process {
+        port t: DataPort { in :>> type : Temp; }
+        part plain: Plain;
+        connection c1: PortConnection connect t to plain.t;
+        attribute :>> Domain = 4;
+    }
+
+    part def Many_p :> Process {
+        part many: Many;
+        attribute :>> Domain = 5;
+    }
+
+    part def Warm_p :> Process {
+        port w: EventDataPort { out :>> type : Temp; }
+        part warm: Warm;
+        connection c1: PortConnection connect warm.w to w;
+        attribute :>> Domain = 6;
+    }
+
+    part def Odd_p :> Process {
+        part odd: Odd;
+        attribute :>> Domain = 7;
+    }
+
+    part def Proc :> Processor {
+        attribute :>> Frame_Period = 1000 [ms];
+        attribute :>> Clock_Period = 1 [ms];
+    }
+
+    part def Top_impl :> System {
+        part proc: Proc;
+        part sender: Sender_p;
+        part receiver: Receiver_p;
+        part plain: Plain_p;
+        part many: Many_p;
+        part warm: Warm_p;
+        part odd: Odd_p;
+
+        connection c1: PortConnection connect sender.cmd to receiver.cmd;
+        connection c2: PortConnection connect sender.level to receiver.level;
+        connection c3: PortConnection connect sender.t to plain.t;
+
+        allocation pb0: Deployment_Properties::Actual_Processor_Binding allocate sender to proc;
+        allocation pb1: Deployment_Properties::Actual_Processor_Binding allocate receiver to proc;
+        allocation pb2: Deployment_Properties::Actual_Processor_Binding allocate plain to proc;
+        allocation pb3: Deployment_Properties::Actual_Processor_Binding allocate many to proc;
+        allocation pb4: Deployment_Properties::Actual_Processor_Binding allocate warm to proc;
+        allocation pb5: Deployment_Properties::Actual_Processor_Binding allocate odd to proc;
+
+        attribute :>> Scheduling = MCS;
+    }
+}
