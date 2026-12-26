@@ -3,7 +3,8 @@
 // the component's generated code uses itself (api), a GUMBO state variable that is a Rust keyword
 // (dyn), one that is a Verus keyword (tracked) and one named like a function of its GUMBOX module
 // (initialize_start, for the initialize guarantee start), and a field of a data type that is a Rust
-// keyword (unsafe).  Each is a positioned linter error.  See DataInvariantTests.
+// keyword (unsafe), and a port named like another port's count accessor (r_num_invalid).  Each is a
+// positioned linter error.  See DataInvariantTests.
 
 package BadNames {
 
@@ -23,6 +24,7 @@ package BadNames {
         port impl: DataPort { out :>> type : Base_Types::Integer_32; }
         port api: DataPort { out :>> type : Base_Types::Integer_32; }
         port r: DataPort { out :>> type : Rec; }
+        port r_num_invalid: DataPort { out :>> type : Base_Types::Integer_32; }
 
         language "GUMBO" /*{
             state
@@ -42,10 +44,12 @@ package BadNames {
         port impl: DataPort { out :>> type : Base_Types::Integer_32; }
         port api: DataPort { out :>> type : Base_Types::Integer_32; }
         port r: DataPort { out :>> type : Rec; }
+        port r_num_invalid: DataPort { out :>> type : Base_Types::Integer_32; }
         part bad: Bad;
         connection c1: PortConnection connect bad.impl to impl;
         connection c2: PortConnection connect bad.api to api;
         connection c3: PortConnection connect bad.r to r;
+        connection c4: PortConnection connect bad.r_num_invalid to r_num_invalid;
         attribute :>> Domain = 2;
     }
 

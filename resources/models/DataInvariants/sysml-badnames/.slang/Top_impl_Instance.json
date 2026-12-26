@@ -14,11 +14,11 @@
               "type" : "Some",
               "value" : "\/sysml-badnames\/BadNames.sysml"
             },
-            "beginLine" : 57,
+            "beginLine" : 61,
             "beginColumn" : 4,
-            "endLine" : 64,
+            "endLine" : 68,
             "endColumn" : 4,
-            "offset" : 2186,
+            "offset" : 2500,
             "length" : 220
           }
         }
@@ -50,11 +50,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-badnames\/BadNames.sysml"
                 },
-                "beginLine" : 58,
+                "beginLine" : 62,
                 "beginColumn" : 8,
-                "endLine" : 58,
+                "endLine" : 62,
                 "endColumn" : 23,
-                "offset" : 2224,
+                "offset" : 2538,
                 "length" : 15
               }
             }
@@ -92,11 +92,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 53,
+                    "beginLine" : 57,
                     "beginColumn" : 8,
-                    "endLine" : 53,
+                    "endLine" : 57,
                     "endColumn" : 46,
-                    "offset" : 2090,
+                    "offset" : 2404,
                     "length" : 38
                   }
                 }
@@ -127,11 +127,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 54,
+                    "beginLine" : 58,
                     "beginColumn" : 8,
-                    "endLine" : 54,
+                    "endLine" : 58,
                     "endColumn" : 43,
-                    "offset" : 2138,
+                    "offset" : 2452,
                     "length" : 35
                   }
                 }
@@ -171,11 +171,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-badnames\/BadNames.sysml"
                 },
-                "beginLine" : 59,
+                "beginLine" : 63,
                 "beginColumn" : 8,
-                "endLine" : 59,
+                "endLine" : 63,
                 "endColumn" : 23,
-                "offset" : 2249,
+                "offset" : 2563,
                 "length" : 15
               }
             }
@@ -205,11 +205,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 42,
+                    "beginLine" : 44,
                     "beginColumn" : 8,
-                    "endLine" : 42,
+                    "endLine" : 44,
                     "endColumn" : 69,
-                    "offset" : 1619,
+                    "offset" : 1771,
                     "length" : 61
                   }
                 }
@@ -243,11 +243,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 42,
+                        "beginLine" : 44,
                         "beginColumn" : 8,
-                        "endLine" : 42,
+                        "endLine" : 44,
                         "endColumn" : 69,
-                        "offset" : 1619,
+                        "offset" : 1771,
                         "length" : 61
                       }
                     }
@@ -280,11 +280,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 43,
+                    "beginLine" : 45,
                     "beginColumn" : 8,
-                    "endLine" : 43,
+                    "endLine" : 45,
                     "endColumn" : 68,
-                    "offset" : 1690,
+                    "offset" : 1842,
                     "length" : 60
                   }
                 }
@@ -318,11 +318,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 43,
+                        "beginLine" : 45,
                         "beginColumn" : 8,
-                        "endLine" : 43,
+                        "endLine" : 45,
                         "endColumn" : 68,
-                        "offset" : 1690,
+                        "offset" : 1842,
                         "length" : 60
                       }
                     }
@@ -355,11 +355,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 44,
+                    "beginLine" : 46,
                     "beginColumn" : 8,
-                    "endLine" : 44,
+                    "endLine" : 46,
                     "endColumn" : 47,
-                    "offset" : 1760,
+                    "offset" : 1912,
                     "length" : 39
                   }
                 }
@@ -393,12 +393,87 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 44,
+                        "beginLine" : 46,
                         "beginColumn" : 8,
-                        "endLine" : 44,
+                        "endLine" : 46,
                         "endColumn" : 47,
-                        "offset" : 1760,
+                        "offset" : 1912,
                         "length" : 39
+                      }
+                    }
+                  },
+                  "propertyValues" : [
+                    {
+                      "type" : "UnitProp",
+                      "value" : "1",
+                      "unit" : {
+                        "type" : "None"
+                      }
+                    }
+                  ],
+                  "appliesTo" : [
+                  ]
+                }
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "FeatureEnd",
+              "identifier" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "bad", "r_num_invalid"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/sysml-badnames\/BadNames.sysml"
+                    },
+                    "beginLine" : 47,
+                    "beginColumn" : 8,
+                    "endLine" : 47,
+                    "endColumn" : 78,
+                    "offset" : 1961,
+                    "length" : 70
+                  }
+                }
+              },
+              "direction" : {
+                "type" : "Direction",
+                "value" : "Out"
+              },
+              "category" : {
+                "type" : "FeatureCategory",
+                "value" : "DataPort"
+              },
+              "classifier" : {
+                "type" : "Some",
+                "value" : {
+                  "type" : "Classifier",
+                  "name" : "Base_Types::Integer_32"
+                }
+              },
+              "properties" : [
+                {
+                  "type" : "Property",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Communication_Properties::Queue_Size"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 47,
+                        "beginColumn" : 8,
+                        "endLine" : 47,
+                        "endColumn" : 78,
+                        "offset" : 1961,
+                        "length" : 70
                       }
                     }
                   },
@@ -432,11 +507,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 45,
+                    "beginLine" : 48,
                     "beginColumn" : 8,
-                    "endLine" : 45,
+                    "endLine" : 48,
                     "endColumn" : 21,
-                    "offset" : 1809,
+                    "offset" : 2041,
                     "length" : 13
                   }
                 }
@@ -466,87 +541,12 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 23,
-                        "beginColumn" : 8,
-                        "endLine" : 23,
-                        "endColumn" : 69,
-                        "offset" : 1014,
-                        "length" : 61
-                      }
-                    }
-                  },
-                  "direction" : {
-                    "type" : "Direction",
-                    "value" : "Out"
-                  },
-                  "category" : {
-                    "type" : "FeatureCategory",
-                    "value" : "DataPort"
-                  },
-                  "classifier" : {
-                    "type" : "Some",
-                    "value" : {
-                      "type" : "Classifier",
-                      "name" : "Base_Types::Integer_32"
-                    }
-                  },
-                  "properties" : [
-                    {
-                      "type" : "Property",
-                      "name" : {
-                        "type" : "Name",
-                        "name" : ["Communication_Properties::Queue_Size"],
-                        "pos" : {
-                          "type" : "Some",
-                          "value" : {
-                            "type" : "Position",
-                            "uriOpt" : {
-                              "type" : "Some",
-                              "value" : "\/sysml-badnames\/BadNames.sysml"
-                            },
-                            "beginLine" : 23,
-                            "beginColumn" : 8,
-                            "endLine" : 23,
-                            "endColumn" : 69,
-                            "offset" : 1014,
-                            "length" : 61
-                          }
-                        }
-                      },
-                      "propertyValues" : [
-                        {
-                          "type" : "UnitProp",
-                          "value" : "1",
-                          "unit" : {
-                            "type" : "None"
-                          }
-                        }
-                      ],
-                      "appliesTo" : [
-                      ]
-                    }
-                  ],
-                  "uriFrag" : ""
-                },
-                {
-                  "type" : "FeatureEnd",
-                  "identifier" : {
-                    "type" : "Name",
-                    "name" : ["Top_impl_Instance", "bad", "bad", "api"],
-                    "pos" : {
-                      "type" : "Some",
-                      "value" : {
-                        "type" : "Position",
-                        "uriOpt" : {
-                          "type" : "Some",
-                          "value" : "\/sysml-badnames\/BadNames.sysml"
-                        },
                         "beginLine" : 24,
                         "beginColumn" : 8,
                         "endLine" : 24,
-                        "endColumn" : 68,
-                        "offset" : 1085,
-                        "length" : 60
+                        "endColumn" : 69,
+                        "offset" : 1086,
+                        "length" : 61
                       }
                     }
                   },
@@ -582,8 +582,83 @@
                             "beginLine" : 24,
                             "beginColumn" : 8,
                             "endLine" : 24,
+                            "endColumn" : 69,
+                            "offset" : 1086,
+                            "length" : 61
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad", "bad", "api"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 25,
+                        "beginColumn" : 8,
+                        "endLine" : 25,
+                        "endColumn" : 68,
+                        "offset" : 1157,
+                        "length" : 60
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-badnames\/BadNames.sysml"
+                            },
+                            "beginLine" : 25,
+                            "beginColumn" : 8,
+                            "endLine" : 25,
                             "endColumn" : 68,
-                            "offset" : 1085,
+                            "offset" : 1157,
                             "length" : 60
                           }
                         }
@@ -616,11 +691,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 25,
+                        "beginLine" : 26,
                         "beginColumn" : 8,
-                        "endLine" : 25,
+                        "endLine" : 26,
                         "endColumn" : 47,
-                        "offset" : 1155,
+                        "offset" : 1227,
                         "length" : 39
                       }
                     }
@@ -654,12 +729,87 @@
                               "type" : "Some",
                               "value" : "\/sysml-badnames\/BadNames.sysml"
                             },
-                            "beginLine" : 25,
+                            "beginLine" : 26,
                             "beginColumn" : 8,
-                            "endLine" : 25,
+                            "endLine" : 26,
                             "endColumn" : 47,
-                            "offset" : 1155,
+                            "offset" : 1227,
                             "length" : 39
+                          }
+                        }
+                      },
+                      "propertyValues" : [
+                        {
+                          "type" : "UnitProp",
+                          "value" : "1",
+                          "unit" : {
+                            "type" : "None"
+                          }
+                        }
+                      ],
+                      "appliesTo" : [
+                      ]
+                    }
+                  ],
+                  "uriFrag" : ""
+                },
+                {
+                  "type" : "FeatureEnd",
+                  "identifier" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad", "bad", "r_num_invalid"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 27,
+                        "beginColumn" : 8,
+                        "endLine" : 27,
+                        "endColumn" : 78,
+                        "offset" : 1276,
+                        "length" : 70
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  },
+                  "category" : {
+                    "type" : "FeatureCategory",
+                    "value" : "DataPort"
+                  },
+                  "classifier" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Classifier",
+                      "name" : "Base_Types::Integer_32"
+                    }
+                  },
+                  "properties" : [
+                    {
+                      "type" : "Property",
+                      "name" : {
+                        "type" : "Name",
+                        "name" : ["Communication_Properties::Queue_Size"],
+                        "pos" : {
+                          "type" : "Some",
+                          "value" : {
+                            "type" : "Position",
+                            "uriOpt" : {
+                              "type" : "Some",
+                              "value" : "\/sysml-badnames\/BadNames.sysml"
+                            },
+                            "beginLine" : 27,
+                            "beginColumn" : 8,
+                            "endLine" : 27,
+                            "endColumn" : 78,
+                            "offset" : 1276,
+                            "length" : 70
                           }
                         }
                       },
@@ -699,11 +849,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 20,
+                        "beginLine" : 21,
                         "beginColumn" : 8,
-                        "endLine" : 20,
+                        "endLine" : 21,
                         "endColumn" : 52,
-                        "offset" : 901,
+                        "offset" : 973,
                         "length" : 44
                       }
                     }
@@ -730,11 +880,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 19,
+                        "beginLine" : 20,
                         "beginColumn" : 8,
-                        "endLine" : 19,
+                        "endLine" : 20,
                         "endColumn" : 65,
-                        "offset" : 834,
+                        "offset" : 906,
                         "length" : 57
                       }
                     }
@@ -776,11 +926,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 17,
+                        "beginLine" : 18,
                         "beginColumn" : 8,
-                        "endLine" : 17,
+                        "endLine" : 18,
                         "endColumn" : 50,
-                        "offset" : 740,
+                        "offset" : 812,
                         "length" : 42
                       }
                     }
@@ -807,11 +957,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 18,
+                        "beginLine" : 19,
                         "beginColumn" : 8,
-                        "endLine" : 18,
+                        "endLine" : 19,
                         "endColumn" : 40,
-                        "offset" : 792,
+                        "offset" : 864,
                         "length" : 32
                       }
                     }
@@ -842,11 +992,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 21,
+                        "beginLine" : 22,
                         "beginColumn" : 8,
-                        "endLine" : 21,
+                        "endLine" : 22,
                         "endColumn" : 56,
-                        "offset" : 955,
+                        "offset" : 1027,
                         "length" : 48
                       }
                     }
@@ -877,11 +1027,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 61,
+                        "beginLine" : 65,
                         "beginColumn" : 8,
-                        "endLine" : 61,
+                        "endLine" : 65,
                         "endColumn" : 92,
-                        "offset" : 2275,
+                        "offset" : 2589,
                         "length" : 84
                       }
                     }
@@ -900,11 +1050,11 @@
                               "type" : "Some",
                               "value" : "\/sysml-badnames\/BadNames.sysml"
                             },
-                            "beginLine" : 61,
+                            "beginLine" : 65,
                             "beginColumn" : 8,
-                            "endLine" : 61,
+                            "endLine" : 65,
                             "endColumn" : 92,
-                            "offset" : 2275,
+                            "offset" : 2589,
                             "length" : 84
                           }
                         }
@@ -940,11 +1090,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-badnames\/BadNames.sysml"
                               },
-                              "beginLine" : 29,
+                              "beginLine" : 31,
                               "beginColumn" : 16,
-                              "endLine" : 29,
+                              "endLine" : 31,
                               "endColumn" : 43,
-                              "offset" : 1260,
+                              "offset" : 1412,
                               "length" : 27
                             }
                           }
@@ -964,11 +1114,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-badnames\/BadNames.sysml"
                               },
-                              "beginLine" : 30,
+                              "beginLine" : 32,
                               "beginColumn" : 16,
-                              "endLine" : 30,
+                              "endLine" : 32,
                               "endColumn" : 47,
-                              "offset" : 1305,
+                              "offset" : 1457,
                               "length" : 31
                             }
                           }
@@ -988,11 +1138,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-badnames\/BadNames.sysml"
                               },
-                              "beginLine" : 31,
+                              "beginLine" : 33,
                               "beginColumn" : 16,
-                              "endLine" : 31,
+                              "endLine" : 33,
                               "endColumn" : 56,
-                              "offset" : 1354,
+                              "offset" : 1506,
                               "length" : 40
                             }
                           }
@@ -1023,11 +1173,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-badnames\/BadNames.sysml"
                                     },
-                                    "beginLine" : 34,
+                                    "beginLine" : 36,
                                     "beginColumn" : 25,
-                                    "endLine" : 34,
+                                    "endLine" : 36,
                                     "endColumn" : 27,
-                                    "offset" : 1445,
+                                    "offset" : 1597,
                                     "length" : 3
                                   }
                                 }
@@ -1043,11 +1193,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-badnames\/BadNames.sysml"
                                   },
-                                  "beginLine" : 34,
+                                  "beginLine" : 36,
                                   "beginColumn" : 25,
-                                  "endLine" : 34,
+                                  "endLine" : 36,
                                   "endColumn" : 27,
-                                  "offset" : 1445,
+                                  "offset" : 1597,
                                   "length" : 3
                                 }
                               },
@@ -1074,11 +1224,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-badnames\/BadNames.sysml"
                                     },
-                                    "beginLine" : 34,
+                                    "beginLine" : 36,
                                     "beginColumn" : 30,
-                                    "endLine" : 34,
+                                    "endLine" : 36,
                                     "endColumn" : 36,
-                                    "offset" : 1450,
+                                    "offset" : 1602,
                                     "length" : 7
                                   }
                                 }
@@ -1094,11 +1244,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-badnames\/BadNames.sysml"
                                   },
-                                  "beginLine" : 34,
+                                  "beginLine" : 36,
                                   "beginColumn" : 30,
-                                  "endLine" : 34,
+                                  "endLine" : 36,
                                   "endColumn" : 36,
-                                  "offset" : 1450,
+                                  "offset" : 1602,
                                   "length" : 7
                                 }
                               },
@@ -1125,11 +1275,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-badnames\/BadNames.sysml"
                                     },
-                                    "beginLine" : 34,
+                                    "beginLine" : 36,
                                     "beginColumn" : 39,
-                                    "endLine" : 34,
+                                    "endLine" : 36,
                                     "endColumn" : 54,
-                                    "offset" : 1459,
+                                    "offset" : 1611,
                                     "length" : 16
                                   }
                                 }
@@ -1145,11 +1295,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-badnames\/BadNames.sysml"
                                   },
-                                  "beginLine" : 34,
+                                  "beginLine" : 36,
                                   "beginColumn" : 39,
-                                  "endLine" : 34,
+                                  "endLine" : 36,
                                   "endColumn" : 54,
-                                  "offset" : 1459,
+                                  "offset" : 1611,
                                   "length" : 16
                                 }
                               },
@@ -1186,11 +1336,11 @@
                                           "type" : "Some",
                                           "value" : "\/sysml-badnames\/BadNames.sysml"
                                         },
-                                        "beginLine" : 37,
+                                        "beginLine" : 39,
                                         "beginColumn" : 20,
-                                        "endLine" : 37,
+                                        "endLine" : 39,
                                         "endColumn" : 35,
-                                        "offset" : 1531,
+                                        "offset" : 1683,
                                         "length" : 16
                                       }
                                     }
@@ -1206,11 +1356,11 @@
                                         "type" : "Some",
                                         "value" : "\/sysml-badnames\/BadNames.sysml"
                                       },
-                                      "beginLine" : 37,
+                                      "beginLine" : 39,
                                       "beginColumn" : 20,
-                                      "endLine" : 37,
+                                      "endLine" : 39,
                                       "endColumn" : 35,
-                                      "offset" : 1531,
+                                      "offset" : 1683,
                                       "length" : 16
                                     }
                                   },
@@ -1240,11 +1390,11 @@
                                             "type" : "Some",
                                             "value" : "\/sysml-badnames\/BadNames.sysml"
                                           },
-                                          "beginLine" : 37,
+                                          "beginLine" : 39,
                                           "beginColumn" : 43,
-                                          "endLine" : 37,
+                                          "endLine" : 39,
                                           "endColumn" : 45,
-                                          "offset" : 1554,
+                                          "offset" : 1706,
                                           "length" : 3
                                         }
                                       }
@@ -1263,11 +1413,11 @@
                                         "type" : "Some",
                                         "value" : "\/sysml-badnames\/BadNames.sysml"
                                       },
-                                      "beginLine" : 37,
+                                      "beginLine" : 39,
                                       "beginColumn" : 40,
-                                      "endLine" : 37,
+                                      "endLine" : 39,
                                       "endColumn" : 46,
-                                      "offset" : 1551,
+                                      "offset" : 1703,
                                       "length" : 6
                                     }
                                   },
@@ -1286,11 +1436,11 @@
                                       "type" : "Some",
                                       "value" : "\/sysml-badnames\/BadNames.sysml"
                                     },
-                                    "beginLine" : 37,
+                                    "beginLine" : 39,
                                     "beginColumn" : 20,
-                                    "endLine" : 37,
+                                    "endLine" : 39,
                                     "endColumn" : 46,
-                                    "offset" : 1531,
+                                    "offset" : 1683,
                                     "length" : 26
                                   }
                                 },
@@ -1309,11 +1459,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-badnames\/BadNames.sysml"
                                   },
-                                  "beginLine" : 37,
+                                  "beginLine" : 39,
                                   "beginColumn" : 20,
-                                  "endLine" : 37,
+                                  "endLine" : 39,
                                   "endColumn" : 46,
-                                  "offset" : 1531,
+                                  "offset" : 1683,
                                   "length" : 26
                                 }
                               }
@@ -1328,11 +1478,11 @@
                                     "type" : "Some",
                                     "value" : "\/sysml-badnames\/BadNames.sysml"
                                   },
-                                  "beginLine" : 36,
+                                  "beginLine" : 38,
                                   "beginColumn" : 16,
-                                  "endLine" : 37,
+                                  "endLine" : 39,
                                   "endColumn" : 47,
-                                  "offset" : 1494,
+                                  "offset" : 1646,
                                   "length" : 64
                                 }
                               }
@@ -1351,11 +1501,11 @@
                                 "type" : "Some",
                                 "value" : "\/sysml-badnames\/BadNames.sysml"
                               },
-                              "beginLine" : 33,
+                              "beginLine" : 35,
                               "beginColumn" : 12,
-                              "endLine" : 37,
+                              "endLine" : 39,
                               "endColumn" : 47,
-                              "offset" : 1409,
+                              "offset" : 1561,
                               "length" : 149
                             }
                           }
@@ -1383,11 +1533,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-badnames\/BadNames.sysml"
                           },
-                          "beginLine" : 28,
+                          "beginLine" : 30,
                           "beginColumn" : 12,
-                          "endLine" : 37,
+                          "endLine" : 39,
                           "endColumn" : 47,
-                          "offset" : 1238,
+                          "offset" : 1390,
                           "length" : 320
                         }
                       }
@@ -1412,11 +1562,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 46,
+                    "beginLine" : 49,
                     "beginColumn" : 8,
-                    "endLine" : 46,
+                    "endLine" : 49,
                     "endColumn" : 62,
-                    "offset" : 1832,
+                    "offset" : 2064,
                     "length" : 54
                   }
                 }
@@ -1435,11 +1585,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 46,
+                        "beginLine" : 49,
                         "beginColumn" : 46,
-                        "endLine" : 46,
+                        "endLine" : 49,
                         "endColumn" : 48,
-                        "offset" : 1870,
+                        "offset" : 2102,
                         "length" : 3
                       }
                     }
@@ -1457,11 +1607,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-badnames\/BadNames.sysml"
                           },
-                          "beginLine" : 46,
+                          "beginLine" : 49,
                           "beginColumn" : 46,
-                          "endLine" : 46,
+                          "endLine" : 49,
                           "endColumn" : 48,
-                          "offset" : 1870,
+                          "offset" : 2102,
                           "length" : 3
                         }
                       }
@@ -1490,11 +1640,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 46,
+                        "beginLine" : 49,
                         "beginColumn" : 58,
-                        "endLine" : 46,
+                        "endLine" : 49,
                         "endColumn" : 61,
-                        "offset" : 1882,
+                        "offset" : 2114,
                         "length" : 4
                       }
                     }
@@ -1512,11 +1662,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-badnames\/BadNames.sysml"
                           },
-                          "beginLine" : 46,
+                          "beginLine" : 49,
                           "beginColumn" : 58,
-                          "endLine" : 46,
+                          "endLine" : 49,
                           "endColumn" : 61,
-                          "offset" : 1882,
+                          "offset" : 2114,
                           "length" : 4
                         }
                       }
@@ -1555,11 +1705,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 47,
+                    "beginLine" : 50,
                     "beginColumn" : 8,
-                    "endLine" : 47,
+                    "endLine" : 50,
                     "endColumn" : 60,
-                    "offset" : 1896,
+                    "offset" : 2128,
                     "length" : 52
                   }
                 }
@@ -1578,11 +1728,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 50,
                         "beginColumn" : 46,
-                        "endLine" : 47,
+                        "endLine" : 50,
                         "endColumn" : 48,
-                        "offset" : 1934,
+                        "offset" : 2166,
                         "length" : 3
                       }
                     }
@@ -1600,11 +1750,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-badnames\/BadNames.sysml"
                           },
-                          "beginLine" : 47,
+                          "beginLine" : 50,
                           "beginColumn" : 46,
-                          "endLine" : 47,
+                          "endLine" : 50,
                           "endColumn" : 48,
-                          "offset" : 1934,
+                          "offset" : 2166,
                           "length" : 3
                         }
                       }
@@ -1633,11 +1783,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 50,
                         "beginColumn" : 57,
-                        "endLine" : 47,
+                        "endLine" : 50,
                         "endColumn" : 59,
-                        "offset" : 1945,
+                        "offset" : 2177,
                         "length" : 3
                       }
                     }
@@ -1655,11 +1805,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-badnames\/BadNames.sysml"
                           },
-                          "beginLine" : 47,
+                          "beginLine" : 50,
                           "beginColumn" : 57,
-                          "endLine" : 47,
+                          "endLine" : 50,
                           "endColumn" : 59,
-                          "offset" : 1945,
+                          "offset" : 2177,
                           "length" : 3
                         }
                       }
@@ -1698,11 +1848,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 48,
+                    "beginLine" : 51,
                     "beginColumn" : 8,
-                    "endLine" : 48,
+                    "endLine" : 51,
                     "endColumn" : 56,
-                    "offset" : 1958,
+                    "offset" : 2190,
                     "length" : 48
                   }
                 }
@@ -1721,11 +1871,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 48,
+                        "beginLine" : 51,
                         "beginColumn" : 46,
-                        "endLine" : 48,
+                        "endLine" : 51,
                         "endColumn" : 48,
-                        "offset" : 1996,
+                        "offset" : 2228,
                         "length" : 3
                       }
                     }
@@ -1743,11 +1893,11 @@
                             "type" : "Some",
                             "value" : "\/sysml-badnames\/BadNames.sysml"
                           },
-                          "beginLine" : 48,
+                          "beginLine" : 51,
                           "beginColumn" : 46,
-                          "endLine" : 48,
+                          "endLine" : 51,
                           "endColumn" : 48,
-                          "offset" : 1996,
+                          "offset" : 2228,
                           "length" : 3
                         }
                       }
@@ -1776,11 +1926,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 48,
+                        "beginLine" : 51,
                         "beginColumn" : 55,
-                        "endLine" : 48,
+                        "endLine" : 51,
                         "endColumn" : 55,
-                        "offset" : 2005,
+                        "offset" : 2237,
                         "length" : 1
                       }
                     }
@@ -1798,12 +1948,155 @@
                             "type" : "Some",
                             "value" : "\/sysml-badnames\/BadNames.sysml"
                           },
-                          "beginLine" : 48,
+                          "beginLine" : 51,
                           "beginColumn" : 55,
-                          "endLine" : 48,
+                          "endLine" : 51,
                           "endColumn" : 55,
-                          "offset" : 2005,
+                          "offset" : 2237,
                           "length" : 1
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "isBiDirectional" : false,
+              "connectionInstances" : [
+              ],
+              "properties" : [
+              ],
+              "uriFrag" : ""
+            },
+            {
+              "type" : "Connection",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance", "bad", "c4"],
+                "pos" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Position",
+                    "uriOpt" : {
+                      "type" : "Some",
+                      "value" : "\/sysml-badnames\/BadNames.sysml"
+                    },
+                    "beginLine" : 52,
+                    "beginColumn" : 8,
+                    "endLine" : 52,
+                    "endColumn" : 80,
+                    "offset" : 2248,
+                    "length" : 72
+                  }
+                }
+              },
+              "src" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad", "bad"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 52,
+                        "beginColumn" : 46,
+                        "endLine" : 52,
+                        "endColumn" : 48,
+                        "offset" : 2286,
+                        "length" : 3
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["Top_impl_Instance", "bad", "bad", "r_num_invalid"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-badnames\/BadNames.sysml"
+                          },
+                          "beginLine" : 52,
+                          "beginColumn" : 46,
+                          "endLine" : 52,
+                          "endColumn" : 48,
+                          "offset" : 2286,
+                          "length" : 3
+                        }
+                      }
+                    }
+                  },
+                  "direction" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Direction",
+                      "value" : "Out"
+                    }
+                  }
+                }
+              ],
+              "dst" : [
+                {
+                  "type" : "EndPoint",
+                  "component" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 52,
+                        "beginColumn" : 67,
+                        "endLine" : 52,
+                        "endColumn" : 79,
+                        "offset" : 2307,
+                        "length" : 13
+                      }
+                    }
+                  },
+                  "feature" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Name",
+                      "name" : ["Top_impl_Instance", "bad", "r_num_invalid"],
+                      "pos" : {
+                        "type" : "Some",
+                        "value" : {
+                          "type" : "Position",
+                          "uriOpt" : {
+                            "type" : "Some",
+                            "value" : "\/sysml-badnames\/BadNames.sysml"
+                          },
+                          "beginLine" : 52,
+                          "beginColumn" : 67,
+                          "endLine" : 52,
+                          "endColumn" : 79,
+                          "offset" : 2307,
+                          "length" : 13
                         }
                       }
                     }
@@ -1852,11 +2145,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-badnames\/BadNames.sysml"
                       },
-                      "beginLine" : 46,
+                      "beginLine" : 49,
                       "beginColumn" : 46,
-                      "endLine" : 46,
+                      "endLine" : 49,
                       "endColumn" : 48,
-                      "offset" : 1870,
+                      "offset" : 2102,
                       "length" : 3
                     }
                   }
@@ -1874,11 +2167,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 46,
+                        "beginLine" : 49,
                         "beginColumn" : 46,
-                        "endLine" : 46,
+                        "endLine" : 49,
                         "endColumn" : 48,
-                        "offset" : 1870,
+                        "offset" : 2102,
                         "length" : 3
                       }
                     }
@@ -1905,11 +2198,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-badnames\/BadNames.sysml"
                       },
-                      "beginLine" : 46,
+                      "beginLine" : 49,
                       "beginColumn" : 58,
-                      "endLine" : 46,
+                      "endLine" : 49,
                       "endColumn" : 61,
-                      "offset" : 1882,
+                      "offset" : 2114,
                       "length" : 4
                     }
                   }
@@ -1927,11 +2220,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 46,
+                        "beginLine" : 49,
                         "beginColumn" : 58,
-                        "endLine" : 46,
+                        "endLine" : 49,
                         "endColumn" : 61,
-                        "offset" : 1882,
+                        "offset" : 2114,
                         "length" : 4
                       }
                     }
@@ -1963,11 +2256,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 46,
+                        "beginLine" : 49,
                         "beginColumn" : 8,
-                        "endLine" : 46,
+                        "endLine" : 49,
                         "endColumn" : 62,
-                        "offset" : 1832,
+                        "offset" : 2064,
                         "length" : 54
                       }
                     }
@@ -1983,11 +2276,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 63,
                         "beginColumn" : 8,
-                        "endLine" : 59,
+                        "endLine" : 63,
                         "endColumn" : 23,
-                        "offset" : 2249,
+                        "offset" : 2563,
                         "length" : 15
                       }
                     }
@@ -2020,11 +2313,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-badnames\/BadNames.sysml"
                       },
-                      "beginLine" : 47,
+                      "beginLine" : 50,
                       "beginColumn" : 46,
-                      "endLine" : 47,
+                      "endLine" : 50,
                       "endColumn" : 48,
-                      "offset" : 1934,
+                      "offset" : 2166,
                       "length" : 3
                     }
                   }
@@ -2042,11 +2335,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 50,
                         "beginColumn" : 46,
-                        "endLine" : 47,
+                        "endLine" : 50,
                         "endColumn" : 48,
-                        "offset" : 1934,
+                        "offset" : 2166,
                         "length" : 3
                       }
                     }
@@ -2073,11 +2366,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-badnames\/BadNames.sysml"
                       },
-                      "beginLine" : 47,
+                      "beginLine" : 50,
                       "beginColumn" : 57,
-                      "endLine" : 47,
+                      "endLine" : 50,
                       "endColumn" : 59,
-                      "offset" : 1945,
+                      "offset" : 2177,
                       "length" : 3
                     }
                   }
@@ -2095,11 +2388,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 50,
                         "beginColumn" : 57,
-                        "endLine" : 47,
+                        "endLine" : 50,
                         "endColumn" : 59,
-                        "offset" : 1945,
+                        "offset" : 2177,
                         "length" : 3
                       }
                     }
@@ -2131,11 +2424,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 47,
+                        "beginLine" : 50,
                         "beginColumn" : 8,
-                        "endLine" : 47,
+                        "endLine" : 50,
                         "endColumn" : 60,
-                        "offset" : 1896,
+                        "offset" : 2128,
                         "length" : 52
                       }
                     }
@@ -2151,11 +2444,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 63,
                         "beginColumn" : 8,
-                        "endLine" : 59,
+                        "endLine" : 63,
                         "endColumn" : 23,
-                        "offset" : 2249,
+                        "offset" : 2563,
                         "length" : 15
                       }
                     }
@@ -2188,11 +2481,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-badnames\/BadNames.sysml"
                       },
-                      "beginLine" : 48,
+                      "beginLine" : 51,
                       "beginColumn" : 46,
-                      "endLine" : 48,
+                      "endLine" : 51,
                       "endColumn" : 48,
-                      "offset" : 1996,
+                      "offset" : 2228,
                       "length" : 3
                     }
                   }
@@ -2210,11 +2503,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 48,
+                        "beginLine" : 51,
                         "beginColumn" : 46,
-                        "endLine" : 48,
+                        "endLine" : 51,
                         "endColumn" : 48,
-                        "offset" : 1996,
+                        "offset" : 2228,
                         "length" : 3
                       }
                     }
@@ -2241,11 +2534,11 @@
                         "type" : "Some",
                         "value" : "\/sysml-badnames\/BadNames.sysml"
                       },
-                      "beginLine" : 48,
+                      "beginLine" : 51,
                       "beginColumn" : 55,
-                      "endLine" : 48,
+                      "endLine" : 51,
                       "endColumn" : 55,
-                      "offset" : 2005,
+                      "offset" : 2237,
                       "length" : 1
                     }
                   }
@@ -2263,11 +2556,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 48,
+                        "beginLine" : 51,
                         "beginColumn" : 55,
-                        "endLine" : 48,
+                        "endLine" : 51,
                         "endColumn" : 55,
-                        "offset" : 2005,
+                        "offset" : 2237,
                         "length" : 1
                       }
                     }
@@ -2299,11 +2592,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 48,
+                        "beginLine" : 51,
                         "beginColumn" : 8,
-                        "endLine" : 48,
+                        "endLine" : 51,
                         "endColumn" : 56,
-                        "offset" : 1958,
+                        "offset" : 2190,
                         "length" : 48
                       }
                     }
@@ -2319,11 +2612,179 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 59,
+                        "beginLine" : 63,
                         "beginColumn" : 8,
-                        "endLine" : 59,
+                        "endLine" : 63,
                         "endColumn" : 23,
-                        "offset" : 2249,
+                        "offset" : 2563,
+                        "length" : 15
+                      }
+                    }
+                  },
+                  "isParent" : true
+                }
+              ],
+              "properties" : [
+              ]
+            },
+            {
+              "type" : "ConnectionInstance",
+              "name" : {
+                "type" : "Name",
+                "name" : ["Top_impl_Instance.bad.bad.r_num_invalid -> Top_impl_Instance.bad.r_num_invalid"],
+                "pos" : {
+                  "type" : "None"
+                }
+              },
+              "src" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["Top_impl_Instance", "bad", "bad"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/sysml-badnames\/BadNames.sysml"
+                      },
+                      "beginLine" : 52,
+                      "beginColumn" : 46,
+                      "endLine" : 52,
+                      "endColumn" : 48,
+                      "offset" : 2286,
+                      "length" : 3
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad", "bad", "r_num_invalid"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 52,
+                        "beginColumn" : 46,
+                        "endLine" : 52,
+                        "endColumn" : 48,
+                        "offset" : 2286,
+                        "length" : 3
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "dst" : {
+                "type" : "EndPoint",
+                "component" : {
+                  "type" : "Name",
+                  "name" : ["Top_impl_Instance", "bad"],
+                  "pos" : {
+                    "type" : "Some",
+                    "value" : {
+                      "type" : "Position",
+                      "uriOpt" : {
+                        "type" : "Some",
+                        "value" : "\/sysml-badnames\/BadNames.sysml"
+                      },
+                      "beginLine" : 52,
+                      "beginColumn" : 67,
+                      "endLine" : 52,
+                      "endColumn" : 79,
+                      "offset" : 2307,
+                      "length" : 13
+                    }
+                  }
+                },
+                "feature" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad", "r_num_invalid"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 52,
+                        "beginColumn" : 67,
+                        "endLine" : 52,
+                        "endColumn" : 79,
+                        "offset" : 2307,
+                        "length" : 13
+                      }
+                    }
+                  }
+                },
+                "direction" : {
+                  "type" : "Some",
+                  "value" : {
+                    "type" : "Direction",
+                    "value" : "Out"
+                  }
+                }
+              },
+              "kind" : {
+                "type" : "ConnectionKind",
+                "value" : "Port"
+              },
+              "connectionRefs" : [
+                {
+                  "type" : "ConnectionReference",
+                  "name" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad", "c4"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 52,
+                        "beginColumn" : 8,
+                        "endLine" : 52,
+                        "endColumn" : 80,
+                        "offset" : 2248,
+                        "length" : 72
+                      }
+                    }
+                  },
+                  "context" : {
+                    "type" : "Name",
+                    "name" : ["Top_impl_Instance", "bad"],
+                    "pos" : {
+                      "type" : "Some",
+                      "value" : {
+                        "type" : "Position",
+                        "uriOpt" : {
+                          "type" : "Some",
+                          "value" : "\/sysml-badnames\/BadNames.sysml"
+                        },
+                        "beginLine" : 63,
+                        "beginColumn" : 8,
+                        "endLine" : 63,
+                        "endColumn" : 23,
+                        "offset" : 2563,
                         "length" : 15
                       }
                     }
@@ -2349,11 +2810,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 49,
+                    "beginLine" : 53,
                     "beginColumn" : 8,
-                    "endLine" : 49,
+                    "endLine" : 53,
                     "endColumn" : 32,
-                    "offset" : 2016,
+                    "offset" : 2330,
                     "length" : 24
                   }
                 }
@@ -2383,11 +2844,11 @@
                       "type" : "Some",
                       "value" : "\/sysml-badnames\/BadNames.sysml"
                     },
-                    "beginLine" : 61,
+                    "beginLine" : 65,
                     "beginColumn" : 8,
-                    "endLine" : 61,
+                    "endLine" : 65,
                     "endColumn" : 92,
-                    "offset" : 2275,
+                    "offset" : 2589,
                     "length" : 84
                   }
                 }
@@ -2406,11 +2867,11 @@
                           "type" : "Some",
                           "value" : "\/sysml-badnames\/BadNames.sysml"
                         },
-                        "beginLine" : 61,
+                        "beginLine" : 65,
                         "beginColumn" : 8,
-                        "endLine" : 61,
+                        "endLine" : 65,
                         "endColumn" : 92,
-                        "offset" : 2275,
+                        "offset" : 2589,
                         "length" : 84
                       }
                     }
@@ -2448,11 +2909,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-badnames\/BadNames.sysml"
                 },
-                "beginLine" : 63,
+                "beginLine" : 67,
                 "beginColumn" : 8,
-                "endLine" : 63,
+                "endLine" : 67,
                 "endColumn" : 38,
-                "offset" : 2370,
+                "offset" : 2684,
                 "length" : 30
               }
             }
@@ -2699,11 +3160,11 @@
               "type" : "Some",
               "value" : "\/sysml-badnames\/BadNames.sysml"
             },
-            "beginLine" : 12,
+            "beginLine" : 13,
             "beginColumn" : 4,
-            "endLine" : 14,
+            "endLine" : 15,
             "endColumn" : 4,
-            "offset" : 626,
+            "offset" : 698,
             "length" : 74
           }
         }
@@ -2735,11 +3196,11 @@
                   "type" : "Some",
                   "value" : "\/sysml-badnames\/BadNames.sysml"
                 },
-                "beginLine" : 13,
+                "beginLine" : 14,
                 "beginColumn" : 8,
-                "endLine" : 13,
+                "endLine" : 14,
                 "endColumn" : 43,
-                "offset" : 659,
+                "offset" : 731,
                 "length" : 35
               }
             }

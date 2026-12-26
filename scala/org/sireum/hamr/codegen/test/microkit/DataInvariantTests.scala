@@ -1569,6 +1569,13 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(!md.contains("components below") && md.contains("trust no component's GUMBO contract, only the data invariants below"), md)
     val json = (sysProof / "TRUSTED_ASSUMPTIONS.json").read.value
     assert(json.contains("\"trustedDataInvariants\"") && json.contains("\"writer\": \"environment\""), json)
+    // design section 4.6 (Codex's wording): still trusted; the Rust input getters that read ext and c_env
+    // count and log a value breaking the invariant when built with DINV_CHECKS=on
+    assert(md.contains("**Trusted; optional receive diagnostics available** where a field lists its Rust input getters.") &&
+      md.contains("This does not discharge the proof assumption."), md)
+    assert("- `ext`: D-Inv of `SysVC::Level` \\(receive diagnostics with `DINV_CHECKS=on`: `[a-z_]+\\.ext`\\)".r.findFirstIn(md).nonEmpty &&
+      "- `c_env`: D-Inv of `SysVC::Level` \\(receive diagnostics with `DINV_CHECKS=on`: `[a-z_]+\\.env`\\)".r.findFirstIn(md).nonEmpty, md)
+    assert("\"receiveDiagnostics\": \\[\"[a-z_]+\\.ext\"\\]".r.findFirstIn(json).nonEmpty, json)
     val mk = squash(sysProof / "Makefile")
     assert(mk.contains("all: trust-notice verify-witnesses") && mk.contains("levelloop: trust-notice verify-witnesses"), mk)
     assert(mk.contains("data invariants of ext (SysVC::Level): written by src") &&
@@ -1891,6 +1898,122 @@ class DataInvariantTests extends TestSuite with TestScratch {
     }
   }
 
+  // ---- receive diagnostics: DINV_CHECKS=on (design section 4.6) ----
+
+  "receive diagnostics: a checked getter notes what it returns, counted and logged only when built with DINV_CHECKS=on" in {
+    val api = squash(contractCrates / "consumer_consumer" / "src" / "bridge" / "consumer_consumer_api.rs")
+    assert(api.contains("let received = extern_api::unsafe_get_reading(); " +
+      "// counted and logged if it breaks its data invariant when built with DINV_CHECKS=on; " +
+      "// delivered either way (GumboVerusInvariants-design.md \u00a74.6) extern_api::note_dinv_reading(&received); return received;"), api)
+    assert(api.contains("pub fn get_reading_num_dinv_failures(&self) -> u64 { unverified_get_reading_num_dinv_failures() }"), api)
+    val ext = squash(contractCrates / "consumer_consumer" / "src" / "bridge" / "extern_c_api.rs")
+    assert(ext.contains("#[cfg(hamr_dinv_checks)] #[allow(unexpected_cfgs)] pub(crate) fn note_dinv_reading(received: &Contracts::Reading) { " +
+      "if let Some(f) = data_inv_exec::Contracts::D_Inv_Failure_Reading(*received) {"), ext)
+    assert(ext.contains("#[cfg(not(hamr_dinv_checks))] #[allow(unexpected_cfgs)] pub(crate) fn note_dinv_reading(_received: &Contracts::Reading) {}"), ext)
+    // an atomic count (Codex's review: host tests may call from several threads)
+    assert(ext.contains("static DINV_FAILURES_reading: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);") &&
+      ext.contains("let n = DINV_FAILURES_reading.fetch_add(1, core::sync::atomic::Ordering::Relaxed) + 1; if n <= 3 {") &&
+      ext.contains("log::warn!(\"consumer_consumer: in port reading received a value that breaks {}\", f);"), ext)
+    // an event data port: only a value that arrived
+    val wext = squash(contractCrates / "watcher_watcher" / "src" / "bridge" / "extern_c_api.rs")
+    assert(wext.contains("pub(crate) fn note_dinv_alarm(received: &Option<Contracts::Temp>) { if let Some(v) = received { " +
+      "if let Some(f) = data_inv_exec::Contracts::D_Inv_Failure_Temp(*v) {"), wext)
+    // in ports only, and only of a type with a data invariant
+    val pext = squash(contractCrates / "producer_producer" / "src" / "bridge" / "extern_c_api.rs")
+    assert(pext.contains("note_dinv_setting") && !pext.contains("note_dinv_reading") && !pext.contains("note_dinv_alarm"), pext)
+    // the switch: a rustc cfg the top build exports, and an error for a RUSTFLAGS make argument, which make
+    // would hand to the crate builds without it (Codex's review)
+    val mk = (contractsRun._2 / "system.mk").read.value
+    assert(mk.contains("ifeq ($(DINV_CHECKS),on)\nifeq ($(origin RUSTFLAGS),command line)\n$(error DINV_CHECKS=on: set RUSTFLAGS in the environment") &&
+      mk.contains("endif\nexport RUSTFLAGS += --cfg hamr_dinv_checks\nendif"), mk)
+  }
+
+  "Cargo: the receive check counts with --cfg hamr_dinv_checks, and is a no-op without" in {
+    if (!proc"which cargo".run().ok) cancel("cargo is not on the PATH")
+    val crates = scratch / "dinv-receive" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    contractCrates.copyOverTo(crates)
+    val ext = crates / "consumer_consumer" / "src" / "bridge" / "extern_c_api.rs"
+    // through the generated getter, from the test API's input, and the API's count (Codex's review); one
+    // test, as the count is process-wide
+    ext.writeOver(String(ext.read.value +
+      """
+        |#[cfg(test)]
+        |mod dinv_receive {
+        |  use super::*;
+        |  use data::*;
+        |  fn reading(count: i32) -> Contracts::Reading { Contracts::Reading { t: Contracts::Temp { degrees: 20 }, count: count } }
+        |  #[test]
+        |  fn counts() {
+        |    let on: u64 = if cfg!(hamr_dinv_checks) { 1 } else { 0 };
+        |    let mut api = crate::bridge::consumer_consumer_api::compute_api();
+        |    // an invalid value is delivered unchanged, and counted
+        |    crate::test::util::test_apis::put_reading(reading(9));
+        |    assert_eq!(api.get_reading().count, 9);
+        |    assert_eq!(api.get_reading_num_dinv_failures(), on);
+        |    // a valid one is not counted
+        |    crate::test::util::test_apis::put_reading(reading(2));
+        |    assert_eq!(api.get_reading().count, 2);
+        |    assert_eq!(api.get_reading_num_dinv_failures(), on);
+        |    // another invalid one is
+        |    crate::test::util::test_apis::put_reading(reading(-1));
+        |    let _ = api.get_reading();
+        |    assert_eq!(api.get_reading_num_dinv_failures(), 2 * on);
+        |  }
+        |}
+        |""".stripMargin))
+    try {
+      for (on <- Seq(true, false)) {
+        val label = if (on) "on" else "off"
+        val env: ISZ[(String, String)] =
+          if (on) ISZ[(String, String)]((String("RUSTFLAGS"), String("--cfg hamr_dinv_checks")))
+          else ISZ[(String, String)]()
+        val r = Os.proc(ISZ[String]("make", "test", "args=dinv_receive")).at(crates / "consumer_consumer").env(env).run()
+        val out = s"${r.out}\n${r.err}"
+        assert(r.ok && out.contains("dinv_receive::counts ... ok"), s"DINV_CHECKS $label:\n$out")
+      }
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "receive diagnostics: DINV_CHECKS reaches nested crate builds, keeping a RUSTFLAGS from the environment; a RUSTFLAGS make argument is an error" in {
+    if (!proc"which make".run().ok) cancel("make is not on the PATH")
+    // the generated block, in a top make that runs system.mk, which runs a crate's make (as the generated
+    // ones do); the crate's make prints what cargo would see (Codex's review: a RUSTFLAGS make argument would
+    // reach it unchanged)
+    val mk = (contractsRun._2 / "system.mk").read.value
+    val end = "export RUSTFLAGS += --cfg hamr_dinv_checks\nendif"
+    val block = mk.substring(mk.indexOf("ifeq ($(DINV_CHECKS),on)"), mk.indexOf(end) + end.length)
+    val dir = scratch / "dinv-make"
+    dir.removeAll()
+    (dir / "sub").mkdirAll()
+    (dir / "system.mk").writeOver(String(block + "\nall:\n\t@$(MAKE) --no-print-directory -C sub\n"))
+    (dir / "sub" / "Makefile").writeOver(String("all:\n\t@echo \"RUSTFLAGS=[$$RUSTFLAGS]\"\n"))
+    (dir / "Makefile").writeOver(String("all:\n\t@$(MAKE) --no-print-directory -f system.mk\n"))
+    def run(env: ISZ[(String, String)], args: ISZ[String]): (Boolean, Predef.String) = {
+      val r = Os.proc(ISZ[String]("make", "-s") ++ args).at(dir).env(env).run()
+      (r.ok, s"${r.out}${r.err}")
+    }
+    val noEnv = ISZ[(String, String)]()
+    val userEnv = ISZ[(String, String)]((String("RUSTFLAGS"), String("-Cdebug-assertions=on")))
+    try {
+      val on = run(noEnv, ISZ[String]("DINV_CHECKS=on"))
+      assert(on._1 && on._2.contains("RUSTFLAGS=[--cfg hamr_dinv_checks]"), on._2)
+      val kept = run(userEnv, ISZ[String]("DINV_CHECKS=on"))
+      assert(kept._1 && kept._2.contains("RUSTFLAGS=[-Cdebug-assertions=on --cfg hamr_dinv_checks]"), kept._2)
+      val arg = run(noEnv, ISZ[String]("DINV_CHECKS=on", "RUSTFLAGS=-Cdebug-assertions=on"))
+      assert(!arg._1 && arg._2.contains("DINV_CHECKS=on: set RUSTFLAGS in the environment"), arg._2)
+      val off = run(noEnv, ISZ[String]())
+      assert(off._1 && off._2.contains("RUSTFLAGS=[]"), off._2)
+      val offArg = run(noEnv, ISZ[String]("RUSTFLAGS=-Cdebug-assertions=on"))
+      assert(offArg._1 && offArg._2.contains("RUSTFLAGS=[-Cdebug-assertions=on]"), offArg._2)
+    } finally {
+      dir.removeAll()
+    }
+  }
+
   "names the generated Rust or Verus can't use are positioned linter errors (name audit F3-F5)" in {
     val dir = modelDir / "sysml-badnames"
     val r = runCodegen(dir = dir, packageName = "dibn", out = scratch / "badnames")
@@ -1912,7 +2035,8 @@ class DataInvariantTests extends TestSuite with TestScratch {
     has("The GUMBO state variable 'initialize_start' of bad has the name of a function of its GUMBOX module", "initialize_start: Base_Types::Integer_32;")
     has("'unsafe' is a Rust keyword, so it can't name a field of the data type BadNames::Rec", "part unsafe:")
     has("'tracked' is a Verus keyword, so it can't name a GUMBO state variable of bad", "tracked: Base_Types::Integer_32;")
-    assert(errs.size == 6, errs.mkString("\n"))
+    has("can't be named 'r_num_invalid': the generated API's get_r_num_invalid() is the count accessor of its port r", "port r_num_invalid:")
+    assert(errs.size == 7, errs.mkString("\n"))
   }
 
   // with runtime monitoring: the observers crate the monitors and the test controller share
