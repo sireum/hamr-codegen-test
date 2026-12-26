@@ -1672,6 +1672,10 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val odd = squash(failingGumbox("odd_odd"))
     assert(odd.contains("let mut failing_names_: [&'static str; 3] = [\"\"; 3]; let mut failing_n_: usize = 0; " +
       "if !initialize_namesZero(failing_names) { failing_names_[failing_n_] = \"guarantee namesZero\"; failing_n_ += 1; return (failing_names_, failing_n_); }"), odd)
+    // the combining contracts' own locals don't shadow a state variable named like them (r0)
+    val shadow = squash(failingGumbox("shadow_shadow"))
+    assert(shadow.contains("let r_0: bool = compute_spec_keeps_guarantee(In_r0, r0); let r_1: bool = compute_spec_set_guarantee(r0); return r_0 && r_1;") &&
+      shadow.contains("let r_0: bool = compute_case_Was(In_r0, r0); let r_1: bool = compute_case_Now(In_r0, r0); return r_0 && r_1;"), shadow)
     val oddCbs = squash(failingCrates / "odd_odd" / "src" / "test" / "util" / "cb_apis.rs")
     assert(oddCbs.contains("let failing_message = get_failing_message();") &&
       oddCbs.contains("self::failing_message(\"Postcondition failed\", &names[..n], \"incorrect output behavior\")"), oddCbs)
@@ -1799,8 +1803,23 @@ class DataInvariantTests extends TestSuite with TestScratch {
         |    assert!(names(initialize_IEP_Post_failing(0)).is_empty());
         |    assert_eq!(names(initialize_IEP_Post_failing(7)), vec!["guarantee nInit"]);
         |  }""".stripMargin)
+    // a state variable named r0, read after the first part binds the contract's own local
+    addTests("shadow_shadow",
+      """  #[test]
+        |  fn failing_shadow() {
+        |    let bs = [false, true];
+        |    for a in bs { for b in bs {
+        |      // In_r0, r0: each combination is the conjunction of its own parts, on the parameters
+        |      assert_eq!(compute_CEP_T_Guar(a, b), compute_spec_keeps_guarantee(a, b) && compute_spec_set_guarantee(b));
+        |      assert_eq!(compute_CEP_T_Case(a, b), compute_case_Was(a, b) && compute_case_Now(a, b));
+        |      assert_eq!(compute_CEP_Post(a, b), names(compute_CEP_Post_failing(a, b)).is_empty());
+        |    }}
+        |    // keeps holds, set (r0) doesn't: the guarantees fail
+        |    assert!(!compute_CEP_T_Guar(false, false));
+        |    assert_eq!(names(compute_CEP_Post_failing(false, false)), vec!["guarantee set"]);
+        |  }""".stripMargin)
     try {
-      for (comp <- ISZ[Predef.String]("sender_sender", "receiver_receiver", "plain_plain", "many_many", "warm_warm", "odd_odd")) {
+      for (comp <- ISZ[Predef.String]("sender_sender", "receiver_receiver", "plain_plain", "many_many", "warm_warm", "odd_odd", "shadow_shadow")) {
         val r = proc"make test args=failing_tests".at(crates / comp).run()
         val out = s"${r.out}\n${r.err}"
         assert(r.ok && out.contains("test result: ok") && !out.contains("0 passed"), s"cargo test of $comp's failing companions:\n$out")

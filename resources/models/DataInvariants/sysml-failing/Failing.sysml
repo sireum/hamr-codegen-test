@@ -14,7 +14,9 @@
 // - Many: ten compute guarantees, at most one of which holds (more false parts than an
 //   explanation lists);
 // - Warm: only an integration guarantee (a contract whose parts are all integration constraints);
-// - Odd: state variables named like the companions' locals and the harness's message helper.
+// - Odd: state variables named like the companions' locals and the harness's message helper;
+// - Shadow: a Boolean state variable named like the contracts' own locals (`r0`), read by a
+//   guarantee and a case after the first (which binds `r0`).
 // See DataInvariantTests.
 
 package Failing {
@@ -181,6 +183,36 @@ package Failing {
         }*/
     }
 
+    part def Shadow :> Periodic_Rust_Thread {
+        language "GUMBO" /*{
+            state
+                r0: Base_Types::Boolean;
+
+            initialize
+                modifies r0;
+
+                guarantee r0Init:
+                    not r0;
+
+            compute
+                modifies r0;
+
+                guarantee keeps:
+                    r0 == In(r0);
+                guarantee set "reads the state variable r0 after keeps":
+                    r0;
+
+                compute_cases
+                    case Was "when r0 was false":
+                        assume not r0;
+                        guarantee not r0;
+
+                    case Now "reads the state variable r0 after Was":
+                        assume r0;
+                        guarantee r0;
+        }*/
+    }
+
     part def Sender_p :> Process {
         port cmd: EventDataPort { out :>> type : Temp; }
         port level: DataPort { out :>> type : Base_Types::Integer_32; }
@@ -225,6 +257,11 @@ package Failing {
         attribute :>> Domain = 7;
     }
 
+    part def Shadow_p :> Process {
+        part shadow: Shadow;
+        attribute :>> Domain = 8;
+    }
+
     part def Proc :> Processor {
         attribute :>> Frame_Period = 1000 [ms];
         attribute :>> Clock_Period = 1 [ms];
@@ -238,6 +275,7 @@ package Failing {
         part many: Many_p;
         part warm: Warm_p;
         part odd: Odd_p;
+        part shadow: Shadow_p;
 
         connection c1: PortConnection connect sender.cmd to receiver.cmd;
         connection c2: PortConnection connect sender.level to receiver.level;
@@ -249,6 +287,7 @@ package Failing {
         allocation pb3: Deployment_Properties::Actual_Processor_Binding allocate many to proc;
         allocation pb4: Deployment_Properties::Actual_Processor_Binding allocate warm to proc;
         allocation pb5: Deployment_Properties::Actual_Processor_Binding allocate odd to proc;
+        allocation pb6: Deployment_Properties::Actual_Processor_Binding allocate shadow to proc;
 
         attribute :>> Scheduling = MCS;
     }
