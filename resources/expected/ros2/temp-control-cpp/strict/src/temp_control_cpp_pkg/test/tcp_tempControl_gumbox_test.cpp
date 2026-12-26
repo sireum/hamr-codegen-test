@@ -4,10 +4,12 @@
 // One test per entry point (the initialization, each dispatch trigger or the periodic entry point), each running
 // every configuration of test/tcp_tempControl_gumbox_configs.hpp (your profiles: test/tcp_tempControl_gumbox_profiles.hpp).  Each trial runs on a
 // fresh node; what your code keeps outside the node is reset by test_reset() there.  The binary runs under the
-// crash supervisor (hamr_gumbox_supervisor.hpp): a crash is reported with its vector as a replay test.
+// crash supervisor (hamr_gumbox_supervisor.hpp): a crash is reported with its vector as a replay test.  Each
+// configuration's passing trials are in the test's result (hamr_trials_<i>).
 #include <gtest/gtest.h>
 
 #include <iostream>
+#include <string>
 
 #include "hamr_gumbox_supervisor_gtest.hpp"
 #include "tcp_tempControl_gumbox_configs.hpp"
@@ -18,6 +20,14 @@ static tcp_tempControl_gumbox::Options options() {
   return o;
 }
 
+// the passing trials of configuration i in the test's result (gtest XML: hamr_trials_<i>), so that a property that
+// passes having run fewer trials than wanted (RapidCheck gave up and failOnUnsatPreconditions is off) shows there
+static void recordTrials(int i, const tcp_tempControl_gumbox::Configuration &c, const tcp_tempControl_gumbox::PropertyReport &r) {
+  ::testing::Test::RecordProperty("hamr_trials_" + std::to_string(i), c.name + ": " + std::to_string(r.rc.numSuccess) +
+                                  " of " + std::to_string(c.numTests) + " passing trials, " +
+                                  hamr::rc_compat::kindName(r.rc.kind));
+}
+
 TEST(tcp_tempControl_gumbox, initialize) {
   const tcp_tempControl_gumbox::Trial t = tcp_tempControl_gumbox::runInitialize(options());
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << tcp_tempControl_gumbox::encodePost(t.post);
@@ -26,8 +36,10 @@ TEST(tcp_tempControl_gumbox, initialize) {
 TEST(tcp_tempControl_gumbox, compute_tempChanged) {
   const std::vector<tcp_tempControl_gumbox::Configuration> configurations = tcp_tempControl_gumbox_configs::configurations();
   EXPECT_FALSE(configurations.empty()) << "test/tcp_tempControl_gumbox_configs.hpp gives no configuration: nothing is tested";
+  int i = 0;
   for (const tcp_tempControl_gumbox::Configuration &c : configurations) {
     const tcp_tempControl_gumbox::PropertyReport r = tcp_tempControl_gumbox::runProperty(c, tcp_tempControl_gumbox::Trigger::tempChanged, options());
+    recordTrials(i++, c, r);
     const bool uncovered = r.ok() && !r.uncoveredCases().empty();
     if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
@@ -46,8 +58,10 @@ TEST(tcp_tempControl_gumbox, compute_tempChanged) {
 TEST(tcp_tempControl_gumbox, compute_fanAck) {
   const std::vector<tcp_tempControl_gumbox::Configuration> configurations = tcp_tempControl_gumbox_configs::configurations();
   EXPECT_FALSE(configurations.empty()) << "test/tcp_tempControl_gumbox_configs.hpp gives no configuration: nothing is tested";
+  int i = 0;
   for (const tcp_tempControl_gumbox::Configuration &c : configurations) {
     const tcp_tempControl_gumbox::PropertyReport r = tcp_tempControl_gumbox::runProperty(c, tcp_tempControl_gumbox::Trigger::fanAck, options());
+    recordTrials(i++, c, r);
     const bool uncovered = r.ok() && !r.uncoveredCases().empty();
     if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;
@@ -66,8 +80,10 @@ TEST(tcp_tempControl_gumbox, compute_fanAck) {
 TEST(tcp_tempControl_gumbox, compute_setPoint) {
   const std::vector<tcp_tempControl_gumbox::Configuration> configurations = tcp_tempControl_gumbox_configs::configurations();
   EXPECT_FALSE(configurations.empty()) << "test/tcp_tempControl_gumbox_configs.hpp gives no configuration: nothing is tested";
+  int i = 0;
   for (const tcp_tempControl_gumbox::Configuration &c : configurations) {
     const tcp_tempControl_gumbox::PropertyReport r = tcp_tempControl_gumbox::runProperty(c, tcp_tempControl_gumbox::Trigger::setPoint, options());
+    recordTrials(i++, c, r);
     const bool uncovered = r.ok() && !r.uncoveredCases().empty();
     if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;

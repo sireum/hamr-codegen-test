@@ -4,10 +4,12 @@
 // One test per entry point (the initialization, each dispatch trigger or the periodic entry point), each running
 // every configuration of test/proc_mirrorReader_gumbox_configs.hpp (your profiles: test/proc_mirrorReader_gumbox_profiles.hpp).  Each trial runs on a
 // fresh node; what your code keeps outside the node is reset by test_reset() there.  The binary runs under the
-// crash supervisor (hamr_gumbox_supervisor.hpp): a crash is reported with its vector as a replay test.
+// crash supervisor (hamr_gumbox_supervisor.hpp): a crash is reported with its vector as a replay test.  Each
+// configuration's passing trials are in the test's result (hamr_trials_<i>).
 #include <gtest/gtest.h>
 
 #include <iostream>
+#include <string>
 
 #include "hamr_gumbox_supervisor_gtest.hpp"
 #include "proc_mirrorReader_gumbox_configs.hpp"
@@ -18,6 +20,14 @@ static proc_mirrorReader_gumbox::Options options() {
   return o;
 }
 
+// the passing trials of configuration i in the test's result (gtest XML: hamr_trials_<i>), so that a property that
+// passes having run fewer trials than wanted (RapidCheck gave up and failOnUnsatPreconditions is off) shows there
+static void recordTrials(int i, const proc_mirrorReader_gumbox::Configuration &c, const proc_mirrorReader_gumbox::PropertyReport &r) {
+  ::testing::Test::RecordProperty("hamr_trials_" + std::to_string(i), c.name + ": " + std::to_string(r.rc.numSuccess) +
+                                  " of " + std::to_string(c.numTests) + " passing trials, " +
+                                  hamr::rc_compat::kindName(r.rc.kind));
+}
+
 TEST(proc_mirrorReader_gumbox, initialize) {
   const proc_mirrorReader_gumbox::Trial t = proc_mirrorReader_gumbox::runInitialize(options());
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << proc_mirrorReader_gumbox::encodePost(t.post);
@@ -26,8 +36,10 @@ TEST(proc_mirrorReader_gumbox, initialize) {
 TEST(proc_mirrorReader_gumbox, compute_pose) {
   const std::vector<proc_mirrorReader_gumbox::Configuration> configurations = proc_mirrorReader_gumbox_configs::configurations();
   EXPECT_FALSE(configurations.empty()) << "test/proc_mirrorReader_gumbox_configs.hpp gives no configuration: nothing is tested";
+  int i = 0;
   for (const proc_mirrorReader_gumbox::Configuration &c : configurations) {
     const proc_mirrorReader_gumbox::PropertyReport r = proc_mirrorReader_gumbox::runProperty(c, proc_mirrorReader_gumbox::Trigger::pose, options());
+    recordTrials(i++, c, r);
     const bool uncovered = r.ok() && !r.uncoveredCases().empty();
     if (c.verbose || !r.ok() || r.rc.kind == hamr::rc_compat::Kind::GaveUp || uncovered) {
       std::cout << r.describe() << std::endl;

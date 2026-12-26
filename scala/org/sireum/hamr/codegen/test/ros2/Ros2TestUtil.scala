@@ -528,6 +528,97 @@ trait  Ros2TestUtil {
     }
   }
 
+  // A strict C++ thread gains GUMBO contracts, then one more guarantee, after the user has written their own files
+  // (milestone 3 of doc/CppPythonTestingAndMonitoring-design.md).  stages: the models in order, each regenerated
+  // into the same workspace; the first leaves the node without contracts.  After the first, the user writes
+  // test/<node>_test.cpp; at the second the node must get its property test, one TEST per entry point (triggers),
+  // and its generated-once configurations and profiles, while the user's test survives; the user then edits the
+  // configurations; at the third the C GUMBOX must check `clause` (absent before) and the edit must survive.  Every
+  // regenerated file must be as in a fresh generation of the last model.
+  def testContractRegeneration(testName: String, airFile: Os.Path, config: CodegenOption, pkg: Predef.String,
+                               node: Predef.String, cGumbox: Predef.String, triggers: Seq[Predef.String], clause: Predef.String,
+                               stages: Seq[ir.Aadl => ir.Aadl]): Unit = {
+    assert(stages.size == 3)
+    val root = resultsRoot / testName / "regen" / "strict"
+    root.removeAll()
+    val edited = root / "edited"
+    val fresh = root / "fresh"
+    val model = TestUtil.getModel(airFile = Some(airFile), phantomOptions = None(), rootAadlDir = airFile.up, testModes = ISZ(), testName = testName, verbose = F)
+    def generate(m: ir.Aadl, dest: Os.Path): Seq[IResource] = {
+      val reporter = Reporter.create
+      val (results, _) = CodeGen.codeGen(
+        model = m, shouldWriteOutResources = T,
+        options = config(workspaceRootDir = Some(airFile.up.canon.value), ros2OutputWorkspaceDir = Some(dest.value)),
+        plugins = ISZ(), store = Map.empty, reporter = reporter,
+        transpilerCallback = (_, _) => 0,
+        proyekIveCallback = _ => 0,
+        sergenCallback = (_, _) => 0,
+        slangCheckCallback = (_, _) => 0)
+      assert(!reporter.hasError, s"$testName: generating into $dest reported ${reporter.errors.map(_.text)}")
+      results.resources.elements.collect { case r: IResource => r }
+    }
+    val tests = edited / "src" / pkg / "test"
+    val propertyTest = tests / s"${node}_gumbox_test.cpp"
+    val configs = tests / s"${node}_gumbox_configs.hpp"
+    val profiles = tests / s"${node}_gumbox_profiles.hpp"
+    val userTest = tests / s"${node}_test.cpp"
+    val cFile = edited / "src" / pkg / "src" / "gumbox" / cGumbox
+
+    generate(stages(0)(model), edited)
+    for (f <- Seq(propertyTest, configs, profiles, userTest, cFile)) {
+      assert(!f.exists, s"$f exists for a node without contracts")
+    }
+    val userText = "// the user's own test\n#include <gtest/gtest.h>\n"
+    userTest.writeOver(String(userText))
+
+    generate(stages(1)(model), edited)
+    assert(propertyTest.exists && configs.exists && profiles.exists && cFile.exists, s"$node got no property test in $tests")
+    val propertyText = propertyTest.read.value
+    for (t <- triggers) {
+      assert(propertyText.contains(s"TEST(${node}_gumbox, $t)"), s"$propertyTest has no property for $t")
+    }
+    assert(userTest.read.value == userText, s"$userTest changed")
+    assert(!cFile.read.value.contains(clause), s"$cFile checks $clause before it is added")
+    val defaultTrials = "  c.numTests = 100;\n"
+    val configsText = configs.read.value
+    assert(configsText.contains(defaultTrials), s"$configs does not set numTests to 100")
+    val editedConfigs = configsText.replace(defaultTrials, "  c.numTests = 7;\n")
+    configs.writeOver(String(editedConfigs))
+
+    val resources = generate(stages(2)(model), edited)
+    generate(stages(2)(model), fresh)
+    assert(cFile.read.value.contains(clause), s"$cFile does not check the added $clause")
+    assert(configs.read.value == editedConfigs, s"the user's edit of $configs did not survive")
+    assert(userTest.read.value == userText, s"$userTest changed")
+    var compared = 0
+    for (res <- resources if res.overwrite) {
+      val rel = edited.relativize(Os.path(res.dstPath))
+      assert((edited / rel.value).read.value == (fresh / rel.value).read.value, s"$rel differs from a fresh generation")
+      compared = compared + 1
+    }
+    assert(compared > 5, s"only $compared regenerated files were compared")
+  }
+
+  // A thread's GUMBO subclause altered by f (and kept), every other annex unchanged
+  def alterGumbo(model: ir.Aadl, thread: Predef.String)(f: ir.GclSubclause => Option[ir.GclSubclause]): ir.Aadl =
+    alterComponent(model, thread)(c => c(annexes = ISZ(c.annexes.elements.flatMap(a => a.clause match {
+      case g: ir.GclSubclause => f(g) match {
+        case Some(n) => Seq(a(clause = n))
+        case _ => Seq()
+      }
+      case _ => Seq(a)
+    }): _*)))
+
+  // The model without its datatypes' GUMBO invariants (a record's fields carry copies of their types')
+  def withoutDatatypeInvariants(model: ir.Aadl): ir.Aadl = {
+    def visit(d: ir.Component): ir.Component =
+      d(subComponents = for (s <- d.subComponents) yield visit(s), annexes = ISZ(d.annexes.elements.filter(a => a.clause match {
+        case _: ir.GclSubclause => false
+        case _ => true
+      }): _*))
+    model(dataComponents = for (d <- model.dataComponents) yield visit(d))
+  }
+
   // The model without a port of a component, and without its connections
   def withoutPort(model: ir.Aadl, component: Predef.String, port: Predef.String): ir.Aadl = {
     def isPort(n: ir.Name): Boolean = n.name.size >= 2 && n.name(n.name.size - 1) == String(port) && n.name(n.name.size - 2) == String(component)
@@ -881,8 +972,9 @@ trait  Ros2TestUtil {
           s"reported=$$?; [ $$tested -eq 0 ] && [ $$reported -eq 0 ] || { tail -40 colcon-test.log; false; }; })")
       // The C++ node package's gtest suite, from its fixture suite (cppSuite): as the Python package's tests, and
       // the test node's gtest results must show the suite's number of tests run (colcon succeeds with none, as
-      // when the test is not registered)
-      def colconCppTest(ws: Predef.String): Seq[Predef.String] = cppSuite match {
+      // when the test is not registered); then every C GUMBOX property must have run as many passing trials as its
+      // configuration wants (ros2-tools/check_property_trials.py: a property that gave up passes otherwise)
+      def colconCppTest(ws: Predef.String, tools: Predef.String): Seq[Predef.String] = cppSuite match {
         case scala.None => Seq()
         case scala.Some((node, tests)) =>
           val results = s"build/$pkgName/test_results/$pkgName/${node}_test.gtest.xml"
@@ -891,11 +983,12 @@ trait  Ros2TestUtil {
             s"> colcon-cpp-test.log 2>&1; tested=$$?; colcon test-result --verbose --test-result-base build/$pkgName; " +
             s"reported=$$?; [ $$tested -eq 0 ] && [ $$reported -eq 0 ] || { tail -60 colcon-cpp-test.log; false; }; } && " +
             s"{ grep -q '<testsuites tests=$q$tests$q failures=${q}0$q disabled=${q}0$q errors=${q}0$q' $results || " +
-            s"{ echo 'the C++ suite did not run its $tests tests:'; head -3 $results; false; }; })")
+            s"{ echo 'the C++ suite did not run its $tests tests:'; head -3 $results; false; }; } && " +
+            s"python3 $tools/check_property_trials.py . $pkgName)")
       }
       def checkCommands(ws: Predef.String, tools: Predef.String, twin: scala.Option[Predef.String]): Seq[Predef.String] = {
         val checks = (if (hasPyNodePkg) Seq(s"python3 $tools/validate_python_workspace.py $ws") else Seq()) ++
-          colconTest(ws) ++ colconCppTest(ws) ++
+          colconTest(ws) ++ colconCppTest(ws, tools) ++
           (if (hasDispatchTests) Seq(s"python3 $tools/dispatch_semantics_test.py $ws") else Seq()) ++
           (if (hasTimingTests) Seq(s"python3 $tools/timing_test.py $ws") else Seq()) ++
           (if (hasHybridTests) Seq(s"$tools/hybrid_dispatch_test.sh $ws") else Seq()) ++

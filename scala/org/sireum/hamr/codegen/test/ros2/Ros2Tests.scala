@@ -829,6 +829,19 @@ class Ros2Tests extends TestSuite with Ros2TestUtil {
       s"Sender's property test and none of Receiver's expected in ${tests.toUri}")
   }
 
+  // Regeneration with contracts added (milestone 3): the controller without its GUMBO subclause (and the model without
+  // the invariants of its datatypes, which the controller's ports carry and the C GUMBOX checks), then with both but
+  // without the setPoint handler's guarantee setPointChanged, then as modelled
+  "regeneration_gumbo-contracts-added_strict" in {
+    val withoutSetPointChanged: ir.Aadl => ir.Aadl = m => alterGumbo(m, "tempControl")(g => Some(g(compute = g.compute.map(c =>
+      c(handlers = for (h <- c.handlers) yield h(guarantees = h.guarantees.filter(x => x.id != String("setPointChanged"))))))))
+    testContractRegeneration("regeneration_gumbo-contracts-added", getAir(ros_base / "temp-control-cpp"),
+      baseOptions.apply(strictAadlMode = true, invertTopicBinding = false), "temp_control_cpp_pkg", "tcp_tempControl",
+      "gx_TempControlSystem_Instance_tcp_tempControl_gumbox.c",
+      Seq("initialize", "compute_tempChanged", "compute_fanAck", "compute_setPoint"), "setPointChanged",
+      Seq(m => withoutDatatypeInvariants(alterGumbo(m, "tempControl")(_ => None())), withoutSetPointChanged, m => m))
+  }
+
   // A strict C++ node declares its GUMBO state variables as members, with get_/put_ in its test API (milestone 3 of
   // doc/CppPythonTestingAndMonitoring-design.md): a state variable named like C++ or the generated node already uses
   // is refused (RosLinter.checkStateVariableNames), one rule per state variable of the model (a state variable

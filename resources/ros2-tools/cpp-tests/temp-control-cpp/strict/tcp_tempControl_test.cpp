@@ -536,6 +536,144 @@ TEST(Supervisor, UnsupervisedTheProcessJustDies) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// 3h: the supervisor's reading of the pipe, on bytes made here (Watch, judge): frames split across reads, a truncated
+// frame at the child's end, an oversized or zero length, a field overrunning its frame, an unknown frame type, and a
+// child that ends before writing anything (as one whose exec failed: status 127)
+
+namespace frames {
+
+namespace sv = hamr::gumbox::supervisor;
+
+// the wait status of a child that exits with code, or dies by signal sig
+int statusOf(int code, int sig = 0) {
+    const pid_t pid = fork();
+    if (pid == 0) {
+        if (sig != 0) {
+            signal(sig, SIG_DFL);
+            raise(sig);
+        }
+        _exit(code);
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    return status;
+}
+
+sv::Invocation invocation() {
+    sv::Invocation v;
+    v.property = "tcp_tempControl.tempChanged[default]";
+    v.form = "PS";
+    v.trigger = "tempChanged";
+    v.phase = "construction";
+    v.record = "a record";
+    v.fingerprint = "a fingerprint";
+    return v;
+}
+
+// a whole run's frames: a test with one completed invocation, then the end of the tests
+std::string wholeRun() {
+    return sv::frame::make('T', {"tcp_tempControl_gumbox.compute_tempChanged"}) + sv::frame::make('B', invocation().fields()) +
+           sv::frame::make('P', {"call", "0", ""}) + sv::frame::make('E', {}) +
+           sv::frame::make('t', {"tcp_tempControl_gumbox.compute_tempChanged", "passed", "3"}) + sv::frame::make('X', {"0"});
+}
+
+// judge's report (its standard output) and result
+std::string judged(const sv::Watch &w, int status, int *code) {
+    testing::internal::CaptureStdout();
+    *code = sv::judge(w, status, "");
+    return testing::internal::GetCapturedStdout();
+}
+
+bool has(const std::string &s, const std::string &part) { return s.find(part) != std::string::npos; }
+
+}  // namespace frames
+
+TEST(SupervisorFrames, ARunReadByteByByteIsWhole) {
+    const std::string bytes = frames::wholeRun();
+    hamr::gumbox::supervisor::Watch w;
+    for (char c : bytes) {
+        w.take(&c, 1);
+    }
+    EXPECT_FALSE(w.malformed);
+    EXPECT_TRUE(w.finished);
+    EXPECT_FALSE(w.open);
+    EXPECT_TRUE(w.hasCompleted);
+    EXPECT_EQ(w.lastCompleted.phase, "call");
+    ASSERT_EQ(w.tests.size(), 1u);
+    EXPECT_EQ(w.tests[0].result, "passed");
+    int code = -1;
+    EXPECT_EQ(frames::judged(w, frames::statusOf(0), &code), "");
+    EXPECT_EQ(code, 0);
+    EXPECT_EQ(frames::judged(w, frames::statusOf(3), &code), "");
+    EXPECT_EQ(code, 3);  // the child's own status, passed on
+}
+
+TEST(SupervisorFrames, AFrameTruncatedByTheChildsEndIsACrashDuringTheInvocation) {
+    const std::string begin = hamr::gumbox::supervisor::frame::make('B', frames::invocation().fields());
+    const std::string phase = hamr::gumbox::supervisor::frame::make('P', {"call", "0", ""});
+    hamr::gumbox::supervisor::Watch w;
+    const std::string bytes = begin + phase.substr(0, phase.size() - 2);  // the child ended in the middle of a frame
+    w.take(bytes.data(), bytes.size());
+    EXPECT_FALSE(w.malformed);
+    EXPECT_TRUE(w.open);
+    EXPECT_EQ(w.current.phase, "construction");  // the truncated phase change was not taken
+    int code = -1;
+    const std::string report = frames::judged(w, frames::statusOf(0), &code);
+    EXPECT_EQ(code, 1);
+    EXPECT_TRUE(frames::has(report, "CRASH: the test process exited with status 0 during an invocation")) << report;
+    EXPECT_TRUE(frames::has(report, "phase construction")) << report;
+    EXPECT_TRUE(frames::has(report, "TEST(Replay, ")) << report;
+}
+
+TEST(SupervisorFrames, OversizedAndZeroLengthsAreMalformed) {
+    for (std::uint32_t len : {hamr::gumbox::supervisor::kMaxFrame + 1u, 0u}) {
+        std::string bytes;
+        hamr::gumbox::supervisor::frame::putU32(bytes, len);
+        bytes += "X";
+        hamr::gumbox::supervisor::Watch w;
+        w.take(bytes.data(), bytes.size());
+        EXPECT_TRUE(w.malformed) << len;
+        const std::string after = hamr::gumbox::supervisor::frame::make('X', {"0"});
+        w.take(after.data(), after.size());  // nothing more is read
+        EXPECT_FALSE(w.finished) << len;
+        int code = -1;
+        const std::string report = frames::judged(w, frames::statusOf(0), &code);
+        EXPECT_EQ(code, 1) << len;
+        EXPECT_TRUE(frames::has(report, "after writing a record the supervisor could not read")) << report;
+    }
+}
+
+TEST(SupervisorFrames, AFieldOverrunningItsFrameAndAnUnknownTypeAreMalformed) {
+    std::string body = "T";
+    hamr::gumbox::supervisor::frame::putU32(body, 10);  // a 10-byte field in a frame that holds 3
+    body += "abc";
+    std::string overrun;
+    hamr::gumbox::supervisor::frame::putU32(overrun, static_cast<std::uint32_t>(body.size()));
+    overrun += body;
+    for (const std::string &bytes : {overrun, hamr::gumbox::supervisor::frame::make('Q', {"?"}),
+                                     hamr::gumbox::supervisor::frame::make('X', {"0", "1"})}) {
+        hamr::gumbox::supervisor::Watch w;
+        w.take(bytes.data(), bytes.size());
+        EXPECT_TRUE(w.malformed);
+        int code = -1;
+        (void) frames::judged(w, frames::statusOf(0), &code);
+        EXPECT_EQ(code, 1);
+    }
+}
+
+TEST(SupervisorFrames, AChildThatEndsBeforeWritingAnythingIsReported) {
+    hamr::gumbox::supervisor::Watch w;  // as a child whose exec failed: nothing read, status 127
+    int code = -1;
+    const std::string report = frames::judged(w, frames::statusOf(127), &code);
+    EXPECT_EQ(code, 1);
+    EXPECT_TRUE(frames::has(report, "CRASH: the test process exited with status 127 before its tests finished, before any invocation"))
+        << report;
+    const std::string killed = frames::judged(w, frames::statusOf(0, SIGKILL), &code);
+    EXPECT_EQ(code, 1);
+    EXPECT_TRUE(frames::has(killed, "killed by signal 9")) << killed;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // 3g: a crash's replay test as the supervisor printed it (Supervisor.ACrashInATrial, Jazzy), pasted verbatim: on the
 // correct controller the vector runs and meets its contract, so it passes (as it will once a crash is fixed)
 // The replay of a crash of tcp_tempControl.tempChanged[default]: killed by signal 11 (Segmentation fault), phase call
