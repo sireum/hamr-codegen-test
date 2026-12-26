@@ -21,6 +21,7 @@
 #include "gumbox_types_cpp_pkg/gumbox/gx_TypesSystem_Instance_proc_invariantOnly_codec.h"
 #include "gumbox_types_cpp_pkg/gumbox/hamr_gumbox_sergen_json.h"
 #include "gumbox_types_cpp_pkg/gumbox/hamr_replay.h"
+#include "gumbox_types_cpp_pkg/gumbox/hamr_gumbox_supervisor.hpp"
 #include "gumbox_types_cpp_pkg/test/proc_invariantOnly_test_api.hpp"
 
 namespace proc_invariantOnly_gumbox {
@@ -152,6 +153,18 @@ struct Options {
   std::function<void()> testReset;
 };
 
+/// Who runs the trials, for the crash supervisor's records (hamr_gumbox_supervisor.hpp): the property, its
+/// configuration, the case and whether it is a shrink candidate; runProperty and runInitialize set it, a test's own
+/// trials go without
+struct Context {
+  std::string property;
+  std::string configuration, profile;
+  std::uint64_t seed = 0;
+  bool shrinking = false;
+  long ordinal = 0;
+  std::string fingerprint;
+};
+
 /// A replay record of a pre-state (its header, then milestone 1's envelope of the CEP-Pre container with the rawBits
 /// sidecar, so that every bit replays): "" if it cannot be written
 inline std::string replayRecord(const PreState &pre, const std::string &form, const std::string &configuration) {
@@ -216,12 +229,16 @@ class Harness {
  public:
   explicit Harness(Options options = Options()) : options_(std::move(options)) {}
 
+  /// the context of the trials that follow (runProperty's)
+  void setContext(const Context &c) { context_ = c; }
+
   /// The initialization: the construction, then IEP-Post on the released outputs and the state
   Trial testInitialize() {
     Trial t;
-    t.outcome = guarded("initialize", "", [&](Outcome &o) {
+    t.outcome = guarded("initialize", "", nullptr, [&](Outcome &o) {
       hamr::TestContext ctx;
       std::unique_ptr<proc_invariantOnly_test_access> a = construct(ctx, o);
+      Teardown teardown;
       if (!a) {
         return;
       }
@@ -239,12 +256,13 @@ class Harness {
   Trial testComputePS(Trigger trigger, const PreState &pre) {
     Trial t;
     t.pre = pre;
-    t.outcome = guarded("PS", to_string(trigger), [&](Outcome &o) {
+    t.outcome = guarded("PS", to_string(trigger), &t.pre, [&](Outcome &o) {
       if (!checkVector(trigger, t.pre, o) || !precondition(t.pre, o)) {
         return;
       }
       hamr::TestContext ctx;
       std::unique_ptr<proc_invariantOnly_test_access> a = construct(ctx, o);
+      Teardown teardown;
       if (!a || !seedLastValues(*a) || !installState(*a, t.pre, o)) {
         return;
       }
@@ -257,13 +275,18 @@ class Harness {
   Trial testComputeP(Trigger trigger, const PreState &inputs) {
     Trial t;
     t.pre = inputs;
-    t.outcome = guarded("P", to_string(trigger), [&](Outcome &o) {
+    t.outcome = guarded("P", to_string(trigger), &t.pre, [&](Outcome &o) {
       if (!checkVector(trigger, t.pre, o)) {
         return;
       }
       hamr::TestContext ctx;
       std::unique_ptr<proc_invariantOnly_test_access> a = construct(ctx, o);
-      if (!a || !seedLastValues(*a) || !observeState(*a, t.pre, o) || !precondition(t.pre, o)) {
+      Teardown teardown;
+      if (!a || !seedLastValues(*a) || !observeState(*a, t.pre, o)) {
+        return;
+      }
+      observed(t.pre);
+      if (!precondition(t.pre, o)) {
         return;
       }
       compute(*a, trigger, t, o);
@@ -313,8 +336,12 @@ class Harness {
   Options options_;
   std::optional<gumbox_types_cpp_pkg_interfaces::msg::Integer32> last_level_;
 
+  Context context_;
+
+  /// a trial (or the initialization: pre is null) between the crash supervisor's begin and completion records
   template <class Body>
-  Outcome guarded(const char *form, const char *trigger, Body body) {
+  Outcome guarded(const char *form, const char *trigger, const PreState *pre, Body body) {
+    beginRecord(form, trigger, pre);
     Outcome o = Outcome::harnessError(Phase::None, "the trial ended without an outcome");
     try {
       body(o);
@@ -325,8 +352,68 @@ class Harness {
     }
     o.form = form;
     o.trigger = trigger;
+    endRecord();
     return o;
   }
+
+  // The crash supervisor's records (hamr_gumbox_supervisor.hpp): nothing is encoded when none listens
+
+  std::string recordConfiguration() const {
+    return context_.property.empty() ? std::string()
+                                     : context_.configuration + " seed=" + std::to_string(context_.seed) +
+                                           " profile=" + context_.profile;
+  }
+
+  void beginRecord(const char *form, const char *trigger, const PreState *pre) const {
+    hamr::gumbox::supervisor::Channel &ch = hamr::gumbox::supervisor::Channel::get();
+    if (!ch.active()) {
+      return;
+    }
+    hamr::gumbox::supervisor::Invocation v;
+    v.property = !context_.property.empty() ? context_.property
+                                             : std::string("proc_invariantOnly.") + (std::string(trigger).empty() ? "initialize" : trigger);
+    v.phase = pre != nullptr ? "pre" : "construction";
+    v.form = form;
+    v.trigger = trigger;
+    v.configuration = context_.configuration;
+    v.profile = context_.profile;
+    v.seed = context_.property.empty() || pre == nullptr ? std::string() : std::to_string(context_.seed);
+    v.shrinking = context_.shrinking;
+    v.ordinal = context_.ordinal > 0 ? std::to_string(context_.ordinal) : std::string();
+    v.fingerprint = context_.fingerprint;
+    v.harness = "proc_invariantOnly_gumbox";
+    v.include = "gumbox_types_cpp_pkg/test/proc_invariantOnly_gumbox_harness.hpp";
+    v.record = pre != nullptr ? replayRecord(*pre, form, recordConfiguration()) : std::string();
+    ch.begin(v);
+  }
+
+  static void endRecord() {
+    hamr::gumbox::supervisor::Channel &ch = hamr::gumbox::supervisor::Channel::get();
+    if (ch.active()) {
+      ch.end();
+    }
+  }
+
+  static void mark(const char *phase) {
+    hamr::gumbox::supervisor::Channel &ch = hamr::gumbox::supervisor::Channel::get();
+    if (ch.active()) {
+      ch.phase(phase);
+    }
+  }
+
+  /// a P-form trial's vector: the inputs with the state it observed
+  void observed(const PreState &pre) const {
+    hamr::gumbox::supervisor::Channel &ch = hamr::gumbox::supervisor::Channel::get();
+    if (ch.active()) {
+      ch.phaseAndVector("pre", replayRecord(pre, "P", recordConfiguration()));
+    }
+  }
+
+  /// marks the teardown as it goes out of scope: declared after the node, it does so before the node and its
+  /// context are destroyed
+  struct Teardown {
+    ~Teardown() { mark("teardown"); }
+  };
 
   static bool checkVector(Trigger trigger, const PreState &pre, Outcome &o) {
     const std::string why = vectorProblem(trigger, pre);
@@ -369,6 +456,7 @@ class Harness {
   /// the node, or none with the construction's failure in o
   std::unique_ptr<proc_invariantOnly_test_access> construct(hamr::TestContext &ctx, Outcome &o) {
     o.phase = Phase::Construction;
+    mark("construction");
     if (options_.testReset) {
       options_.testReset();
     }
@@ -473,6 +561,7 @@ class Harness {
   /// the inputs, the entry point, the post-state, CEP-Post
   void compute(proc_invariantOnly_test_access &a, Trigger trigger, Trial &t, Outcome &o) {
     o.phase = Phase::Call;
+    mark("call");
     if (!putInputs(a, t.pre, o)) {
       return;
     }
@@ -486,6 +575,7 @@ class Harness {
                                     {std::string("the entry point of ") + to_string(trigger) + " did not run"});
       return;
     }
+    mark("post");
     if (!readPost(a, t.post, Phase::Post, o)) {
       return;
     }

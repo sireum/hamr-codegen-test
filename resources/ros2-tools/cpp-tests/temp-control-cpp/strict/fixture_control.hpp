@@ -4,6 +4,9 @@
 // code through these globals.
 #pragma once
 
+#include <cstdlib>
+#include <string>
+
 namespace fixture {
 
 enum class Fault {
@@ -19,10 +22,33 @@ enum class Fault {
     SensorInit,           // initialize sends 73, not defaultTempDegrees(): initializes broken
     SensorRange,          // timeTriggered sends 130: Sensor_Temperature_Range broken
     // opInterface
-    OpInvalidSetPoint     // sends a set point with low 40: SetPoint_Data_Invariant broken
+    OpInvalidSetPoint,    // sends a set point with low 40: SetPoint_Data_Invariant broken
+    // 3g: crashes, for the crash supervisor of the generated property test (selected by HAMR_FIXTURE_FAULT, below)
+    CrashInHandler,       // handle_tempChanged raises SIGSEGV for a reading above 100
+    CrashWhileShrinking,  // a reading above 110 first leaves the fan Off (TC_Req_02 broken), then raises SIGSEGV
+    CrashInInitialize,    // initialize aborts
+    CrashInTeardown,      // the node's context aborts as it shuts down
+    ExitInHandler,        // handle_tempChanged exits with status 0 (std::_Exit) for a reading above 100
+    CrashAtExit           // the test process aborts in its exit (a static destructor)
 };
 
-inline Fault fault = Fault::None;
+/// The fault named by HAMR_FIXTURE_FAULT, for a process that cannot set fixture::fault itself (the generated property
+/// test, run by the fixture's Supervisor tests); None without it
+inline Fault faultFromEnvironment() {
+    const char *e = std::getenv("HAMR_FIXTURE_FAULT");
+    const std::string s = e != nullptr ? e : "";
+    if (s == "CrashInHandler") return Fault::CrashInHandler;
+    if (s == "CrashWhileShrinking") return Fault::CrashWhileShrinking;
+    if (s == "CrashInInitialize") return Fault::CrashInInitialize;
+    if (s == "CrashInTeardown") return Fault::CrashInTeardown;
+    if (s == "ExitInHandler") return Fault::ExitInHandler;
+    if (s == "CrashAtExit") return Fault::CrashAtExit;
+    return Fault::None;
+}
+
+inline Fault fault = faultFromEnvironment();
+
+inline bool failedOnce = false;  // CrashWhileShrinking: the first hot reading has broken the contract
 
 inline bool has(Fault f) {
     return fault == f || (fault == Fault::TwoFaults && (f == Fault::Boundary || f == Fault::MissedStateUpdate));

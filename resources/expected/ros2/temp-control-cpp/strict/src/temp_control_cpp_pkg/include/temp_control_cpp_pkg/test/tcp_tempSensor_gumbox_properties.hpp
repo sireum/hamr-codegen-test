@@ -273,8 +273,18 @@ inline PropertyReport runProperty(const Configuration &c, Trigger trigger, Optio
   s.maxSuccess = c.numTests;
   s.maxDiscardRatio = c.numTestVectorGenRetries;
   const bool p = c.form == "P";
+  // the crash supervisor's record of each case: the property, the case, a shrink candidate once it failed
+  Context ctx;
+  ctx.property = r.property;
+  ctx.configuration = c.name;
+  ctx.profile = c.profile;
+  ctx.seed = c.seed;
+  ctx.fingerprint = fingerprint();
   r.rc = hamr::rc_compat::check(r.property, s, [&] {
     const PreState pre = *vectors;
+    ctx.shrinking = r.hasFailure;
+    ctx.ordinal = r.trials + 1;
+    h.setContext(ctx);
     Trial t = p ? h.testComputeP(trigger, pre) : h.testComputePS(trigger, pre);
     ++r.trials;
     if (t.outcome.discarded()) {
@@ -307,6 +317,10 @@ inline PropertyReport runProperty(const Configuration &c, Trigger trigger, Optio
 /// The initialization's property: one trial (the initialization has no inputs)
 inline Trial runInitialize(Options options = Options()) {
   Harness h(options);
+  Context ctx;
+  ctx.property = "tcp_tempSensor.initialize";
+  ctx.fingerprint = fingerprint();
+  h.setContext(ctx);
   return h.testInitialize();
 }
 

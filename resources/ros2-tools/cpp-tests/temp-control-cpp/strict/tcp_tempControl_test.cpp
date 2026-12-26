@@ -5,8 +5,16 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <csignal>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
+
+#include <sys/wait.h>
+#include <unistd.h>
 
 #include "temp_control_cpp_pkg/test/tcp_tempControl_test_api.hpp"
 #include "temp_control_cpp_pkg/test/tcp_tempSensor_test_api.hpp"
@@ -367,4 +375,233 @@ TEST_F(ControllerHarness, PropertiesFindEachFault) {
         EXPECT_NE(std::find(k.ids.begin(), k.ids.end(), r.failure.outcome.clauseId), k.ids.end()) << r.describe();
         EXPECT_EQ(r.failure.outcome.identity(), r.identity);
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3g: the crash supervisor.  The generated property test tcp_tempControl_gumbox_test (beside this binary) runs with a
+// crash fault that HAMR_FIXTURE_FAULT selects (fixture_control.hpp): its supervisor reports the crash -- how the child
+// died, the test, the property, the case, the phase, the unminimized vector and its replay test --, writes a result
+// file with the tests the child completed and the crash, and exits with 1.  Without a crash it passes the child's
+// status and result file on; without a supervisor (HAMR_GUMBOX_NO_SUPERVISOR) the process just dies.
+
+namespace supervised {
+
+std::string slurp(const std::string &path) {
+    std::ifstream in(path);
+    std::stringstream s;
+    s << in.rdbuf();
+    return s.str();
+}
+
+// the directory of this test binary, where colcon builds the property tests too
+std::string binDir() {
+    char buf[4096];
+    const ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
+    const std::string self = n > 0 ? std::string(buf, static_cast<std::size_t>(n)) : std::string();
+    return self.substr(0, self.find_last_of('/'));
+}
+
+struct Run {
+    int status = -1;  // std::system's
+    std::string out;  // the property test's output
+    std::string xml;  // its result file
+    bool has(const std::string &s) const { return out.find(s) != std::string::npos; }
+    bool xmlHas(const std::string &s) const { return xml.find(s) != std::string::npos; }
+    bool exitedWith(int code) const { return WIFEXITED(status) && WEXITSTATUS(status) == code; }
+};
+
+// (its result file and output go to a temporary directory, removed afterwards: a result file left in the build
+// directory would be counted by colcon test-result)
+Run run(const std::string &fault, const std::string &env = "") {
+    const std::string bin = binDir() + "/tcp_tempControl_gumbox_test";
+    const char *tmp = std::getenv("TMPDIR");
+    std::string dir = std::string(tmp != nullptr && *tmp != 0 ? tmp : "/tmp") + "/hamr_supervisor_XXXXXX";
+    Run r;
+    if (mkdtemp(&dir[0]) == nullptr) {
+        r.out = "no temporary directory";
+        return r;
+    }
+    const std::string xml = dir + "/result.xml", log = dir + "/output.log";
+    const std::string cmd = env + " HAMR_FIXTURE_FAULT=" + fault + " '" + bin + "' --gtest_output=xml:" + xml + " > " +
+                            log + " 2>&1";
+    r.status = std::system(cmd.c_str());
+    r.out = slurp(log);
+    r.xml = slurp(xml);
+    std::remove(xml.c_str());
+    std::remove(log.c_str());
+    rmdir(dir.c_str());
+    std::cout << "---- " << fault << " (" << env << "): status " << r.status << " ----\n" << r.out
+              << "\n---- result file ----\n" << r.xml << "---- end ----" << std::endl;
+    return r;
+}
+
+}  // namespace supervised
+
+TEST(Supervisor, APassingRunKeepsTheChildsStatusAndResult) {
+    const supervised::Run r = supervised::run("None");
+    EXPECT_TRUE(r.exitedWith(0)) << r.status;
+    EXPECT_FALSE(r.has("[HAMR supervisor]"));
+    EXPECT_TRUE(r.xmlHas("<testsuites tests=\"4\" failures=\"0\" disabled=\"0\" errors=\"0\""));  // gtest's own
+}
+
+TEST(Supervisor, ACrashInATrial) {
+    const supervised::Run r = supervised::run("CrashInHandler");
+    EXPECT_TRUE(r.exitedWith(1)) << r.status;
+    for (const char *part : {"[HAMR supervisor] CRASH: the test process killed by signal 11", "during an invocation",
+                             "  test: tcp_tempControl_gumbox.compute_tempChanged\n",
+                             "  during: tcp_tempControl.tempChanged[default], case ", ", phase call\n",
+                             "  form PS, trigger tempChanged, seed 0, configuration default, profile Profile\n",
+                             "model TempControlSystem_Instance, thread TempControlSystem_Instance.tcp.tempControl",
+                             "the vector (unminimized):\nhamr-replay 1\n", "\nform PS\n",
+                             "#include \"temp_control_cpp_pkg/test/tcp_tempControl_gumbox_harness.hpp\"",
+                             "TEST(Replay, tcp_tempControl_tempChanged_crash_",
+                             "h.testReplay(tcp_tempControl_gumbox::Trigger::tempChanged,",
+                             "EXPECT_EXIT(replay(), ::testing::ExitedWithCode(0), \"\")"}) {
+        EXPECT_TRUE(r.has(part)) << part;
+    }
+    EXPECT_FALSE(r.has("(a shrink candidate)"));
+    // the result file: the initialization passed, the trigger's test crashed, the others never ran
+    EXPECT_TRUE(r.xmlHas("<testsuites tests=\"2\" failures=\"1\""));
+    EXPECT_TRUE(r.xmlHas("<testcase name=\"initialize\" status=\"run\" result=\"completed\""));
+    EXPECT_TRUE(r.xmlHas("<testcase name=\"compute_tempChanged\""));
+    EXPECT_TRUE(r.xmlHas("<failure message=\"CRASH: the test process killed by signal 11"));
+    EXPECT_FALSE(r.xmlHas("compute_fanAck"));
+}
+
+// P form: the vector recorded before the call is the inputs with the state the trial observed (the initialized
+// controller's: a reading of 72, the set point 70..80, the fan Off), not the generated pre-state
+TEST(Supervisor, ACrashInAPFormTrialRecordsTheObservedState) {
+    const supervised::Run r = supervised::run("CrashInHandler", "HAMR_FIXTURE_FORM=P");
+    EXPECT_TRUE(r.exitedWith(1)) << r.status;
+    EXPECT_TRUE(r.has("killed by signal 11"));
+    EXPECT_TRUE(r.has("  form P, trigger tempChanged, seed 0, configuration default, profile Profile\n"));
+    EXPECT_TRUE(r.has("\nform P\n"));  // the record's form
+    EXPECT_TRUE(r.has("\"In_latestTemp\" : { \"type\" : \"TempControl.Temperature\",\"degrees\" : 72,"));
+    EXPECT_TRUE(r.has("\"In_currentFanState\" : { \"type\" : \"TempControl.FanCmd\",\"value\" : \"Off\"}"));
+    EXPECT_TRUE(r.has("\"degrees\" : 70,"));
+}
+
+TEST(Supervisor, ACrashWhileShrinking) {
+    const supervised::Run r = supervised::run("CrashWhileShrinking");
+    EXPECT_TRUE(r.exitedWith(1)) << r.status;
+    EXPECT_TRUE(r.has("killed by signal 11"));
+    EXPECT_TRUE(r.has("  test: tcp_tempControl_gumbox.compute_tempChanged\n"));
+    EXPECT_TRUE(r.has(" (a shrink candidate), phase call\n"));
+}
+
+TEST(Supervisor, ACrashInTheConstruction) {
+    const supervised::Run r = supervised::run("CrashInInitialize");
+    EXPECT_TRUE(r.exitedWith(1)) << r.status;
+    EXPECT_TRUE(r.has("killed by signal 6"));
+    EXPECT_TRUE(r.has("  test: tcp_tempControl_gumbox.initialize\n"));
+    EXPECT_TRUE(r.has("  during: tcp_tempControl.initialize, phase construction\n"));
+    EXPECT_TRUE(r.has("const tcp_tempControl_gumbox::Trial t = h.testInitialize();"));
+    EXPECT_FALSE(r.has("the vector (unminimized)"));  // the initialization has no vector
+    EXPECT_TRUE(r.xmlHas("<testsuites tests=\"1\" failures=\"1\""));
+}
+
+TEST(Supervisor, ACrashInTheTeardown) {
+    const supervised::Run r = supervised::run("CrashInTeardown");
+    EXPECT_TRUE(r.exitedWith(1)) << r.status;
+    EXPECT_TRUE(r.has("killed by signal 6"));
+    EXPECT_TRUE(r.has("  during: tcp_tempControl.initialize, phase teardown\n"));
+}
+
+TEST(Supervisor, AnExitDuringAnInvocation) {
+    const supervised::Run r = supervised::run("ExitInHandler");
+    EXPECT_TRUE(r.exitedWith(1)) << r.status;  // the child exited with 0: still a crash
+    EXPECT_TRUE(r.has("CRASH: the test process exited with status 0 during an invocation"));
+    EXPECT_TRUE(r.has("  test: tcp_tempControl_gumbox.compute_tempChanged\n"));
+    EXPECT_TRUE(r.has(", phase call\n"));
+}
+
+TEST(Supervisor, ACrashAfterTheTestsFinished) {
+    const supervised::Run r = supervised::run("CrashAtExit");
+    EXPECT_TRUE(r.exitedWith(1)) << r.status;
+    EXPECT_TRUE(r.has("CRASH: the test process killed by signal 6"));
+    EXPECT_TRUE(r.has(" after its tests finished (in its exit: static destructors, atexit handlers)\n"));
+    EXPECT_TRUE(r.has("  the last invocation (completed): tcp_tempControl.setPoint[default], case "));
+    EXPECT_TRUE(r.has(", phase after completion\n"));
+    EXPECT_TRUE(r.has("(the crash happened after this invocation: its replay may not reproduce it)"));
+    // the four tests passed; the crash is a case of its own
+    EXPECT_TRUE(r.xmlHas("<testsuites tests=\"5\" failures=\"1\""));
+    EXPECT_TRUE(r.xmlHas("<testsuite name=\"hamr_supervisor\""));
+}
+
+TEST(Supervisor, UnsupervisedTheProcessJustDies) {
+    const supervised::Run r = supervised::run("CrashInHandler", "HAMR_GUMBOX_NO_SUPERVISOR=1");
+    EXPECT_TRUE((WIFSIGNALED(r.status) && WTERMSIG(r.status) == SIGSEGV) || r.exitedWith(128 + SIGSEGV)) << r.status;
+    EXPECT_FALSE(r.has("[HAMR supervisor]"));
+    EXPECT_TRUE(r.xml.empty());
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3g: a crash's replay test as the supervisor printed it (Supervisor.ACrashInATrial, Jazzy), pasted verbatim: on the
+// correct controller the vector runs and meets its contract, so it passes (as it will once a crash is fixed)
+// The replay of a crash of tcp_tempControl.tempChanged[default]: killed by signal 11 (Segmentation fault), phase call
+// (unminimized; seed 0, configuration default, profile Profile, form PS;
+//  model TempControlSystem_Instance, thread TempControlSystem_Instance.tcp.tempControl, contract b978e7286130a4a8, hamr-gumbox-c semantics 1; hamr-schema 1 sha3-256, pre-state schema 696fd99b1c5256d4, implementation 9cf048bb3d26da61)
+// The trial runs in a child process (a gtest death test): this test fails while the crash reproduces and passes
+// once the vector runs and meets its contract.
+#include "temp_control_cpp_pkg/test/tcp_tempControl_gumbox_harness.hpp"
+TEST(Replay, tcp_tempControl_tempChanged_crash_55a7ff88) {
+  ::testing::FLAGS_gtest_death_test_style = "threadsafe";
+  const auto replay = [] {
+    tcp_tempControl_gumbox::Harness h;
+    const tcp_tempControl_gumbox::Trial t = h.testReplay(tcp_tempControl_gumbox::Trigger::tempChanged,
+        R"hamr(hamr-replay 1
+model TempControlSystem_Instance
+thread TempControlSystem_Instance.tcp.tempControl
+contract b978e7286130a4a8b7f0f60162260d57c585c2ad392d6e7e81e5b6c1c6f73e3c
+semantics hamr-gumbox-c semantics 1; hamr-schema 1 sha3-256
+form PS
+schedule none (unit)
+configuration default seed=0 profile=Profile
+implementation 9cf048bb3d26da617a1cfd0ce34e94441ef7001a81ee73967d726b110b2afda2
+envelope {
+  "envelope" : 1,
+  "codec" : { "id" : "sergen-json", "version" : 1, "annotations" : { "pre" : "beb876545b4c733e8cc7ea178955448a3e482dbc47f0198b8ae4209a0e407516" } },
+  "thread" : "TempControlSystem_Instance.tcp.tempControl",
+  "predicate" : "CEP-Pre",
+  "schema" : { "pre" : "696fd99b1c5256d4b0af2035ba26cb75293b42765352fd71c3325c095ca43044" },
+  "pre" : {  "type" : "TempControl.TempControl_tcp_tempControl_PreState_Container_PS","In_currentFanState" : { "type" : "TempControl.FanCmd","value" : "Off"},"In_currentSetPoint" : { "type" : "TempControl.SetPoint","low" : { "type" : "TempControl.Temperature","degrees" : 104.765602,"unit" : { "type" : "TempControl.TempUnit","value" : "Fahrenheit"}},"high" : { "type" : "TempControl.Temperature","degrees" : 109.356293,"unit" : { "type" : "TempControl.TempUnit","value" : "Kelvin"}}},"In_latestTemp" : { "type" : "TempControl.Temperature","degrees" : -10,"unit" : { "type" : "TempControl.TempUnit","value" : "Fahrenheit"}},"api_tempChanged" : { "type" : "Some","value" : { "type" : "art.Empty"}},"api_fanAck" : { "type" : "None"},"api_setPoint" : { "type" : "None"},"api_currentTemp" : { "type" : "TempControl.Temperature","degrees" : 120,"unit" : { "type" : "TempControl.TempUnit","value" : "Fahrenheit"}}},
+  "rawBits" : {}
+}
+)hamr");
+    std::exit(t.outcome.passed() ? 0 : 1);
+  };
+  EXPECT_EXIT(replay(), ::testing::ExitedWithCode(0), "") << "the vector crashed (killed by signal 11 (Segmentation fault)) or did not meet its contract";
+}
+
+// and the same record with the crash fault, in a death test of the same form: the child dies of the crash
+static const char *const kPrintedCrashRecord = R"hamr(hamr-replay 1
+model TempControlSystem_Instance
+thread TempControlSystem_Instance.tcp.tempControl
+contract b978e7286130a4a8b7f0f60162260d57c585c2ad392d6e7e81e5b6c1c6f73e3c
+semantics hamr-gumbox-c semantics 1; hamr-schema 1 sha3-256
+form PS
+schedule none (unit)
+configuration default seed=0 profile=Profile
+implementation 9cf048bb3d26da617a1cfd0ce34e94441ef7001a81ee73967d726b110b2afda2
+envelope {
+  "envelope" : 1,
+  "codec" : { "id" : "sergen-json", "version" : 1, "annotations" : { "pre" : "beb876545b4c733e8cc7ea178955448a3e482dbc47f0198b8ae4209a0e407516" } },
+  "thread" : "TempControlSystem_Instance.tcp.tempControl",
+  "predicate" : "CEP-Pre",
+  "schema" : { "pre" : "696fd99b1c5256d4b0af2035ba26cb75293b42765352fd71c3325c095ca43044" },
+  "pre" : {  "type" : "TempControl.TempControl_tcp_tempControl_PreState_Container_PS","In_currentFanState" : { "type" : "TempControl.FanCmd","value" : "Off"},"In_currentSetPoint" : { "type" : "TempControl.SetPoint","low" : { "type" : "TempControl.Temperature","degrees" : 104.765602,"unit" : { "type" : "TempControl.TempUnit","value" : "Fahrenheit"}},"high" : { "type" : "TempControl.Temperature","degrees" : 109.356293,"unit" : { "type" : "TempControl.TempUnit","value" : "Kelvin"}}},"In_latestTemp" : { "type" : "TempControl.Temperature","degrees" : -10,"unit" : { "type" : "TempControl.TempUnit","value" : "Fahrenheit"}},"api_tempChanged" : { "type" : "Some","value" : { "type" : "art.Empty"}},"api_fanAck" : { "type" : "None"},"api_setPoint" : { "type" : "None"},"api_currentTemp" : { "type" : "TempControl.Temperature","degrees" : 120,"unit" : { "type" : "TempControl.TempUnit","value" : "Fahrenheit"}}},
+  "rawBits" : {}
+}
+)hamr";
+
+TEST(Replay, TheCrashReproducesWithItsFault) {
+  ::testing::FLAGS_gtest_death_test_style = "threadsafe";
+  ASSERT_EQ(setenv("HAMR_FIXTURE_FAULT", "CrashInHandler", 1), 0);  // read by the re-executed child (fixture_control.hpp)
+  const auto replay = [] {
+    tcp_tempControl_gumbox::Harness h;
+    const tcp_tempControl_gumbox::Trial t = h.testReplay(tcp_tempControl_gumbox::Trigger::tempChanged, kPrintedCrashRecord);
+    std::exit(t.outcome.passed() ? 0 : 1);
+  };
+  EXPECT_EXIT(replay(), ::testing::KilledBySignal(SIGSEGV), "");
+  unsetenv("HAMR_FIXTURE_FAULT");
 }
