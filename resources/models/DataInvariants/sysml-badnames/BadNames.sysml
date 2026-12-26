@@ -1,9 +1,9 @@
 // Regression model for the names the generated Rust can't use (name audit, 2026-12-26; the
 // Microkit linter's checkNames): a port of a Rust component that is a Rust keyword (impl) and one
 // the component's generated code uses itself (api), a GUMBO state variable that is a Rust keyword
-// (dyn) and one named like a function of its GUMBOX module (initialize_start, for the initialize
-// guarantee start), and a field of a data type that is a Rust keyword (unsafe).  Each is a
-// positioned linter error.  See DataInvariantTests.
+// (dyn), one that is a Verus keyword (tracked) and one named like a function of its GUMBOX module
+// (initialize_start, for the initialize guarantee start), and a field of a data type that is a Rust
+// keyword (unsafe).  Each is a positioned linter error.  See DataInvariantTests.
 
 package BadNames {
 
@@ -27,10 +27,11 @@ package BadNames {
         language "GUMBO" /*{
             state
                 dyn: Base_Types::Integer_32;
+                tracked: Base_Types::Integer_32;
                 initialize_start: Base_Types::Integer_32;
 
             initialize
-                modifies dyn, initialize_start;
+                modifies dyn, tracked, initialize_start;
 
                 guarantee start:
                     initialize_start == 0 [i32];

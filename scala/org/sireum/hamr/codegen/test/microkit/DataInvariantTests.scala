@@ -1891,7 +1891,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     }
   }
 
-  "names the generated Rust can't use are positioned linter errors (name audit F3-F5)" in {
+  "names the generated Rust or Verus can't use are positioned linter errors (name audit F3-F5)" in {
     val dir = modelDir / "sysml-badnames"
     val r = runCodegen(dir = dir, packageName = "dibn", out = scratch / "badnames")
     val lines = (dir / "BadNames.sysml").read.value.split('\n').toList
@@ -1911,7 +1911,8 @@ class DataInvariantTests extends TestSuite with TestScratch {
     has("'dyn' is a Rust keyword, so it can't name a GUMBO state variable of bad", "dyn: Base_Types::Integer_32;")
     has("The GUMBO state variable 'initialize_start' of bad has the name of a function of its GUMBOX module", "initialize_start: Base_Types::Integer_32;")
     has("'unsafe' is a Rust keyword, so it can't name a field of the data type BadNames::Rec", "part unsafe:")
-    assert(errs.size == 5, errs.mkString("\n"))
+    has("'tracked' is a Verus keyword, so it can't name a GUMBO state variable of bad", "tracked: Base_Types::Integer_32;")
+    assert(errs.size == 6, errs.mkString("\n"))
   }
 
   // with runtime monitoring: the observers crate the monitors and the test controller share
