@@ -30,6 +30,9 @@ static void recordTrials(int i, const tcp_tempSensor_gumbox::Configuration &c, c
 
 TEST(tcp_tempSensor_gumbox, initialize) {
   const tcp_tempSensor_gumbox::Trial t = tcp_tempSensor_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << tcp_tempSensor_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << tcp_tempSensor_gumbox::encodePost(t.post);
 }
 

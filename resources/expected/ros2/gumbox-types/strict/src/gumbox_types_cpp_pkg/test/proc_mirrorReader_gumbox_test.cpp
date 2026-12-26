@@ -30,6 +30,9 @@ static void recordTrials(int i, const proc_mirrorReader_gumbox::Configuration &c
 
 TEST(proc_mirrorReader_gumbox, initialize) {
   const proc_mirrorReader_gumbox::Trial t = proc_mirrorReader_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << proc_mirrorReader_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << proc_mirrorReader_gumbox::encodePost(t.post);
 }
 

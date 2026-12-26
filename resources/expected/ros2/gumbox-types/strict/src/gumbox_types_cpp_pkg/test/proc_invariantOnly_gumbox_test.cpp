@@ -30,6 +30,9 @@ static void recordTrials(int i, const proc_invariantOnly_gumbox::Configuration &
 
 TEST(proc_invariantOnly_gumbox, initialize) {
   const proc_invariantOnly_gumbox::Trial t = proc_invariantOnly_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << proc_invariantOnly_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << proc_invariantOnly_gumbox::encodePost(t.post);
 }
 

@@ -5,7 +5,8 @@ doc/CppPythonTestingAndMonitoring-design.md) after colcon test.
     check_property_trials.py <workspace> <package>
 
 Every <node>_gumbox_test's gtest result (build/<package>/test_results/<package>/<node>_gumbox_test.gtest.xml)
-must exist, and each of its compute_<trigger> tests must record, per configuration, its passing trials
+must exist and hold every compute_<trigger> test its generated source (src/<package>/test/<node>_gumbox_test.cpp)
+declares, and each of them must record, per configuration, its passing trials
 (hamr_trials_<i> = "<configuration>: <passed> of <wanted> passing trials, <RapidCheck outcome>"), with as many
 passing trials as wanted and the outcome Success: a property that passed having given up (fewer trials, its
 configuration's failOnUnsatPreconditions off) fails the check.  gtest 1.10 (Humble) writes the properties as
@@ -44,6 +45,11 @@ def main(ws, pkg):
             problems.append(f"{target}: no gtest result {xml}")
             continue
         cases = [c for c in ET.parse(xml).getroot().iter("testcase") if c.get("name", "").startswith("compute_")]
+        expected = re.findall(r"^TEST\((\w+), (compute_\w+)\)", open(test).read(), re.M)
+        ran = {(c.get("classname", "").split(".")[-1], c.get("name")) for c in cases}
+        for suite, name in expected:
+            if (suite, name) not in ran:
+                problems.append(f"{target}: {suite}.{name} did not run")
         if not cases:
             problems.append(f"{target}: no compute_ property ran")
         for case in cases:

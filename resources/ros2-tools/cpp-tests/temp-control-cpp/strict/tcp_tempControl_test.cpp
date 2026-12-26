@@ -523,9 +523,12 @@ TEST(Supervisor, ACrashAfterTheTestsFinished) {
     EXPECT_TRUE(r.has("  the last invocation (completed): tcp_tempControl.setPoint[default], case "));
     EXPECT_TRUE(r.has(", phase after completion\n"));
     EXPECT_TRUE(r.has("(the crash happened after this invocation: its replay may not reproduce it)"));
-    // the four tests passed; the crash is a case of its own
+    // the four tests passed; the crash is a case of its own, appended to gtest's own file (milestone review P2-8):
+    // its timestamp and the properties' recorded trials are kept
     EXPECT_TRUE(r.xmlHas("<testsuites tests=\"5\" failures=\"1\""));
     EXPECT_TRUE(r.xmlHas("<testsuite name=\"hamr_supervisor\""));
+    EXPECT_TRUE(r.xmlHas("timestamp=\""));
+    EXPECT_TRUE(r.xmlHas("hamr_trials_0"));
 }
 
 TEST(Supervisor, UnsupervisedTheProcessJustDies) {
@@ -533,6 +536,112 @@ TEST(Supervisor, UnsupervisedTheProcessJustDies) {
     EXPECT_TRUE((WIFSIGNALED(r.status) && WTERMSIG(r.status) == SIGSEGV) || r.exitedWith(128 + SIGSEGV)) << r.status;
     EXPECT_FALSE(r.has("[HAMR supervisor]"));
     EXPECT_TRUE(r.xml.empty());
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Milestone review (P1-3): a printed replay test runs the configuration's test_reset() before its trial, as the property
+// did.  ResetDependent breaks the contract only after the reset has run: the property finds it, the printed replay's
+// way (the reset, then the record) reproduces it, a harness without the reset does not.
+#include "tcp_tempControl_gumbox_configs.hpp"
+
+TEST(ReplayReset, APrintedReplayRunsTheConfigurationsReset) {
+    namespace tg = tcp_tempControl_gumbox;
+    fixture::fault = Fault::ResetDependent;
+    fixture::armed = false;
+    tg::Options o;
+    o.testReset = tcp_tempControl_gumbox_configs::test_reset;
+    const tg::PropertyReport r =
+        tg::runProperty(tcp_tempControl_gumbox_configs::configurations().front(), tg::Trigger::tempChanged, o);
+    ASSERT_TRUE(r.hasFailure) << r.describe();
+    const std::string text = r.replayTest();
+    EXPECT_NE(text.find("#include \"tcp_tempControl_gumbox_configs.hpp\""), std::string::npos) << text;
+    EXPECT_NE(text.find("o.testReset = tcp_tempControl_gumbox_configs::test_reset;"), std::string::npos) << text;
+    EXPECT_NE(text.find("tcp_tempControl_gumbox::Harness h(o);"), std::string::npos) << text;
+    fixture::armed = false;
+    {
+        tg::Harness h(o);  // what the printed test does
+        const tg::Trial t = h.testReplay(tg::Trigger::tempChanged, r.replayRecord());
+        EXPECT_EQ(t.outcome.identity(), r.identity) << t.outcome.describe();
+    }
+    fixture::armed = false;
+    {
+        tg::Harness h;  // without the reset: the failure is gone
+        const tg::Trial t = h.testReplay(tg::Trigger::tempChanged, r.replayRecord());
+        EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe();
+    }
+    // the crash supervisor's replay test of a trial runs it too
+    hamr::gumbox::supervisor::Invocation v;
+    v.property = r.property;
+    v.phase = "call";
+    v.form = "PS";
+    v.trigger = "tempChanged";
+    v.harness = "tcp_tempControl_gumbox";
+    v.include = "temp_control_cpp_pkg/test/tcp_tempControl_gumbox_harness.hpp";
+    v.record = r.replayRecord();
+    const std::string crash = hamr::gumbox::supervisor::replayTest(v, "killed by signal 11");
+    EXPECT_NE(crash.find("#include \"tcp_tempControl_gumbox_configs.hpp\""), std::string::npos) << crash;
+    EXPECT_NE(crash.find("o.testReset = tcp_tempControl_gumbox_configs::test_reset;"), std::string::npos) << crash;
+    EXPECT_NE(crash.find("tcp_tempControl_gumbox::Harness h(o);"), std::string::npos) << crash;
+    fixture::fault = Fault::None;
+    fixture::armed = false;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Milestone review (the plan's generator checks): the shrink domain stays in range -- every reading RapidCheck makes,
+// the shrink candidates of a failure included, lies in currentTempRange (-40..122), which narrows the generator -- and
+// the distribution at fixed seeds: every enum literal, both ends of the narrowed range, exactly the trigger's event.
+#include <set>
+
+namespace shrinkdomain {
+inline std::vector<float> readings;
+struct Recording : tcp_tempControl_gumbox_profiles::Profile {
+    static rc::Gen<hamr_TempControl_Temperature> api_currentTemp() {
+        return rc::gen::map(tcp_tempControl_gumbox_profiles::Profile::api_currentTemp(), [](hamr_TempControl_Temperature t) {
+            readings.push_back(t.degrees);
+            return t;
+        });
+    }
+};
+}  // namespace shrinkdomain
+
+TEST(Generators, ShrinkCandidatesStayInTheirDomain) {
+    namespace tg = tcp_tempControl_gumbox;
+    fixture::fault = Fault::Boundary;  // broken at latest == low: found, then shrunk
+    shrinkdomain::readings.clear();
+    const tg::Configuration c = tg::Configuration::of<shrinkdomain::Recording>("recording", "Recording");
+    const tg::PropertyReport r = tg::runProperty(c, tg::Trigger::tempChanged);
+    fixture::fault = Fault::None;
+    ASSERT_TRUE(r.hasFailure) << r.describe();
+    EXPECT_GT(r.trials, r.passed) << "no shrinking";
+    ASSERT_FALSE(shrinkdomain::readings.empty());
+    for (float d : shrinkdomain::readings) {
+        EXPECT_TRUE(d >= -40.0f && d <= 122.0f) << d;
+    }
+}
+
+TEST(Generators, DistributionAtFixedSeeds) {
+    namespace tg = tcp_tempControl_gumbox;
+    std::set<uint32_t> fans, units;
+    int low = 0, high = 0;
+    for (tg::Trigger trig : tg::triggers()) {
+        const rc::Gen<tg::PreState> g = tg::preState<tg::DefaultProfile>(trig);
+        for (int i = 0; i < 2000; i++) {
+            const tg::PreState p = g(rc::Random(rc::Random::Key{{static_cast<uint64_t>(i) + 1u, 7u, 7u, 7u}}), i % 101).value();
+            EXPECT_EQ(p.api_tempChanged_present, trig == tg::Trigger::tempChanged);
+            EXPECT_EQ(p.api_fanAck_present, trig == tg::Trigger::fanAck);
+            EXPECT_EQ(p.api_setPoint_present, trig == tg::Trigger::setPoint);
+            fans.insert(p.In_currentFanState);
+            units.insert(static_cast<uint32_t>(p.api_currentTemp.unit));
+            const float d = p.api_currentTemp.degrees;
+            EXPECT_TRUE(d >= -40.0f && d <= 122.0f) << d;
+            low += d == -40.0f;
+            high += d == 122.0f;
+        }
+    }
+    EXPECT_EQ(fans.size(), 2u);
+    EXPECT_EQ(units.size(), 3u);
+    EXPECT_GT(low, 0);
+    EXPECT_GT(high, 0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -659,6 +768,29 @@ TEST(SupervisorFrames, AFieldOverrunningItsFrameAndAnUnknownTypeAreMalformed) {
         (void) frames::judged(w, frames::statusOf(0), &code);
         EXPECT_EQ(code, 1);
     }
+}
+
+TEST(SupervisorFrames, ACompleteRunFollowedByACutRecordOrABadResultIsMalformed) {
+    // (milestone review P2-7) a whole run, then the start of another record, and a clean exit: not a pass
+    const std::string run = frames::wholeRun();
+    const std::string extra = hamr::gumbox::supervisor::frame::make('T', {"late"});
+    hamr::gumbox::supervisor::Watch w;
+    const std::string bytes = run + extra.substr(0, extra.size() - 3);
+    w.take(bytes.data(), bytes.size());
+    EXPECT_TRUE(w.finished);
+    EXPECT_FALSE(w.malformed);  // nothing wrong yet: the record may still come
+    int code = -1;
+    const std::string report = frames::judged(w, frames::statusOf(0), &code);
+    EXPECT_EQ(code, 1);
+    EXPECT_TRUE(frames::has(report, "could not read (one cut short at its end)")) << report;
+    // the tests' end with a result that is not a number
+    hamr::gumbox::supervisor::Watch g;
+    const std::string garbage = hamr::gumbox::supervisor::frame::make('X', {"garbage"});
+    g.take(garbage.data(), garbage.size());
+    EXPECT_TRUE(g.malformed);
+    EXPECT_FALSE(g.finished);
+    (void) frames::judged(g, frames::statusOf(0), &code);
+    EXPECT_EQ(code, 1);
 }
 
 TEST(SupervisorFrames, AChildThatEndsBeforeWritingAnythingIsReported) {

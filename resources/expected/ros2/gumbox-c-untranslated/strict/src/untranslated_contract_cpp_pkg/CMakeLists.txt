@@ -138,9 +138,10 @@ if(BUILD_TESTING)
     if(DEFINED proc_sender_TEST_LIBRARIES)
         target_link_libraries(proc_sender_gumbox_test ${proc_sender_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/proc_sender_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/proc_sender_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/proc_sender_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET proc_sender_test)
-        target_link_libraries(proc_sender_test untranslated_contract_cpp_pkg_gumbox)
+        target_link_libraries(proc_sender_test untranslated_contract_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of proc_sender for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)

@@ -597,6 +597,40 @@ TEST_F(HarnessFixture, ComponentFailuresAreNeverPasses) {
     ASSERT_EQ(t.outcome.failures.size(), 1u);
 }
 
+// Milestone review (P2-6): a P-form trial constructs before it checks the precondition, so a construction failure
+// happens whatever the candidate state; its record replays through the P path and fails the same way, even when the
+// candidate state would not meet the assumes (roomToCount: In(seen) < 1000000), which the PS path checks first
+TEST_F(HarnessFixture, APFormConstructionFailureReplaysAsItself) {
+    fixture::fault = Fault::InitThrows;
+    cg::PreState k = pre0();
+    k.api_tick_present = true;
+    k.In_seen = 2000000u;
+    const cg::Trial t = h.testComputeP(cg::Trigger::tick, k);
+    EXPECT_EQ(t.outcome.identity(), "Component_Failure|construction|tick|threw") << t.outcome.describe();
+    const cg::Trial back = h.testReplay(cg::Trigger::tick, cg::replayRecord(t.pre, "P", "test"));
+    EXPECT_EQ(back.outcome.identity(), t.outcome.identity()) << back.outcome.describe();
+    EXPECT_EQ(back.outcome.form, "P");
+    // the same vector as PS: discarded by the assume before any construction
+    const cg::Trial ps = h.testReplay(cg::Trigger::tick, cg::replayRecord(t.pre, "PS", "test"));
+    EXPECT_EQ(ps.outcome.kind, Kind::Pre_Condition_Unsat) << ps.outcome.describe();
+}
+
+// Milestone review (P2-10): a failing initialization prints a pasteable replay test, with the configuration's reset,
+// asserting the failure's identity
+TEST_F(HarnessFixture, AFailingInitializationPrintsItsReplay) {
+    fixture::fault = Fault::InitThrows;
+    const cg::Trial t = cg::runInitialize();
+    ASSERT_FALSE(t.outcome.passed());
+    const std::string text = cg::initializeReplayTest(t);
+    EXPECT_NE(text.find("TEST(Replay, proc_consumer_initialize_"), std::string::npos) << text;
+    EXPECT_NE(text.find("#include \"proc_consumer_gumbox_configs.hpp\""), std::string::npos) << text;
+    EXPECT_NE(text.find("o.testReset = proc_consumer_gumbox_configs::test_reset;"), std::string::npos) << text;
+    EXPECT_NE(text.find("h.testInitialize();"), std::string::npos) << text;
+    EXPECT_NE(text.find("\"" + t.outcome.identity() + "\""), std::string::npos) << text;
+    fixture::fault = Fault::None;
+    EXPECT_EQ(cg::initializeReplayTest(cg::runInitialize()), "");
+}
+
 TEST_F(HarnessFixture, DataOutputsKeepTheirLastValue) {
     fixture::fault = Fault::TextSilent;            // handle_text writes neither seenOut nor echo
     cg::PreState p = pre0();

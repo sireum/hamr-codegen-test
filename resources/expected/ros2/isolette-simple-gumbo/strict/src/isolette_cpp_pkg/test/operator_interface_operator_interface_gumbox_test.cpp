@@ -30,6 +30,9 @@ static void recordTrials(int i, const operator_interface_operator_interface_gumb
 
 TEST(operator_interface_operator_interface_gumbox, initialize) {
   const operator_interface_operator_interface_gumbox::Trial t = operator_interface_operator_interface_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << operator_interface_operator_interface_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << operator_interface_operator_interface_gumbox::encodePost(t.post);
 }
 

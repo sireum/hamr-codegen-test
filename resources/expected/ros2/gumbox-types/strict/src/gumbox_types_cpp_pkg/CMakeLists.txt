@@ -197,9 +197,10 @@ if(BUILD_TESTING)
     if(DEFINED proc_producer_TEST_LIBRARIES)
         target_link_libraries(proc_producer_gumbox_test ${proc_producer_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/proc_producer_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/proc_producer_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/proc_producer_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET proc_producer_test)
-        target_link_libraries(proc_producer_test gumbox_types_cpp_pkg_gumbox)
+        target_link_libraries(proc_producer_test gumbox_types_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of proc_producer for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)
@@ -222,9 +223,10 @@ if(BUILD_TESTING)
     if(DEFINED proc_consumer_TEST_LIBRARIES)
         target_link_libraries(proc_consumer_gumbox_test ${proc_consumer_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/proc_consumer_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/proc_consumer_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/proc_consumer_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET proc_consumer_test)
-        target_link_libraries(proc_consumer_test gumbox_types_cpp_pkg_gumbox)
+        target_link_libraries(proc_consumer_test gumbox_types_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of proc_consumer for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)
@@ -247,9 +249,10 @@ if(BUILD_TESTING)
     if(DEFINED proc_invariantOnly_TEST_LIBRARIES)
         target_link_libraries(proc_invariantOnly_gumbox_test ${proc_invariantOnly_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/proc_invariantOnly_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/proc_invariantOnly_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/proc_invariantOnly_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET proc_invariantOnly_test)
-        target_link_libraries(proc_invariantOnly_test gumbox_types_cpp_pkg_gumbox)
+        target_link_libraries(proc_invariantOnly_test gumbox_types_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of proc_invariantOnly for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)
@@ -272,9 +275,10 @@ if(BUILD_TESTING)
     if(DEFINED proc_mirrorReader_TEST_LIBRARIES)
         target_link_libraries(proc_mirrorReader_gumbox_test ${proc_mirrorReader_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/proc_mirrorReader_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/proc_mirrorReader_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/proc_mirrorReader_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET proc_mirrorReader_test)
-        target_link_libraries(proc_mirrorReader_test gumbox_types_cpp_pkg_gumbox)
+        target_link_libraries(proc_mirrorReader_test gumbox_types_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of proc_mirrorReader for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)

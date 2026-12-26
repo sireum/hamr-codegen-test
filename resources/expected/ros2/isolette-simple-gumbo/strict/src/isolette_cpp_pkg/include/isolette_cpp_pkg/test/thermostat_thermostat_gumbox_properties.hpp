@@ -195,8 +195,9 @@ struct PropertyReport {
   }
 
   /// A replay test of the failure to paste into test/thermostat_thermostat_test.cpp: its replay record through the same harness,
-  /// asserting the same identity ("" without a failure).  A P-form vector replays as PS: its pre-state is the one the
-  /// trial observed.  The record's envelope carries the bits the JSON cannot (rawBits), so the replay is exact.
+  /// asserting the same identity ("" without a failure), with the configuration's test_reset() before the trial as
+  /// the property ran it.  A P-form record replays through the P path.  The record's envelope carries the bits the
+  /// JSON cannot (rawBits), so the replay is exact.
   std::string replayTest() const {
     if (!hasFailure) {
       return "";
@@ -216,8 +217,11 @@ struct PropertyReport {
                     profile + ", form " + form + ";\n//  RapidCheck token " + rc.token + ";\n//  " +
                     fingerprint() + ")\n";
     s += "#include \"isolette_cpp_pkg/test/thermostat_thermostat_gumbox_harness.hpp\"\n"
+         "#include \"thermostat_thermostat_gumbox_configs.hpp\"\n"
          "TEST(Replay, thermostat_thermostat_" + trigger + "_" + tag + ") {\n"
-         "  thermostat_thermostat_gumbox::Harness h;\n"
+         "  thermostat_thermostat_gumbox::Options o;\n"
+         "  o.testReset = thermostat_thermostat_gumbox_configs::test_reset;\n"
+         "  thermostat_thermostat_gumbox::Harness h(o);\n"
          "  const thermostat_thermostat_gumbox::Trial t = h.testReplay(thermostat_thermostat_gumbox::Trigger::" + trigger + ",\n"
          "      " + cppLiteral(json) + ");\n"
          "  EXPECT_EQ(t.outcome.identity(), " + cppEscaped(identity) + ") << t.outcome.describe();\n"
@@ -342,6 +346,34 @@ inline Trial runInitialize(Options options = Options()) {
   ctx.fingerprint = fingerprint();
   h.setContext(ctx);
   return h.testInitialize();
+}
+
+/// A replay test of a failing initialization (runInitialize) to paste into test/thermostat_thermostat_test.cpp: the initialization
+/// again, with the configuration's test_reset() before it, asserting the same identity ("" if it passed)
+inline std::string initializeReplayTest(const Trial &t) {
+  if (t.outcome.passed()) {
+    return "";
+  }
+  const std::string identity = t.outcome.identity();
+  std::uint32_t h = 2166136261u;
+  for (char c : identity) {
+    h = (h ^ static_cast<std::uint8_t>(c)) * 16777619u;
+  }
+  static const char *hex = "0123456789abcdef";
+  std::string tag;
+  for (int i = 7; i >= 0; i--) {
+    tag += hex[(h >> (4 * i)) & 0xF];
+  }
+  return "// The replay of thermostat_thermostat.initialize: " + identity + "\n// (" + fingerprint() + ")\n" +
+         "#include \"isolette_cpp_pkg/test/thermostat_thermostat_gumbox_harness.hpp\"\n"
+         "#include \"thermostat_thermostat_gumbox_configs.hpp\"\n"
+         "TEST(Replay, thermostat_thermostat_initialize_" + tag + ") {\n"
+         "  thermostat_thermostat_gumbox::Options o;\n"
+         "  o.testReset = thermostat_thermostat_gumbox_configs::test_reset;\n"
+         "  thermostat_thermostat_gumbox::Harness h(o);\n"
+         "  const thermostat_thermostat_gumbox::Trial t = h.testInitialize();\n"
+         "  EXPECT_EQ(t.outcome.identity(), " + cppEscaped(identity) + ") << t.outcome.describe();\n"
+         "}\n";
 }
 
 }  // namespace thermostat_thermostat_gumbox

@@ -85,7 +85,9 @@ void tcp_tempControl::handle_tempChanged()
     }
     const FanCmd previous = currentFanState;
     if (controlLaw(latestTemp, currentSetPoint, currentFanState)) {
-        put_fanCmd(fixture::has(fixture::Fault::WrongOutput) ? previous : currentFanState);
+        const bool wrong = fixture::has(fixture::Fault::WrongOutput) ||
+                           (fixture::fault == fixture::Fault::ResetDependent && fixture::armed);
+        put_fanCmd(wrong ? previous : currentFanState);
     }
 }
 
@@ -105,7 +107,9 @@ void tcp_tempControl::handle_setPoint(const temp_control_cpp_pkg_interfaces::msg
     if (!fixture::has(fixture::Fault::GeneralBroken)) {
         const FanCmd previous = currentFanState;
         if (controlLaw(latestTemp, currentSetPoint, currentFanState)) {
-            put_fanCmd(fixture::has(fixture::Fault::WrongOutput) ? previous : currentFanState);
+            const bool wrong = fixture::has(fixture::Fault::WrongOutput) ||
+                               (fixture::fault == fixture::Fault::ResetDependent && fixture::armed);
+            put_fanCmd(wrong ? previous : currentFanState);
         }
     }
 }

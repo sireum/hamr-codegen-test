@@ -30,6 +30,9 @@ static void recordTrials(int i, const thermostat_thermostat_gumbox::Configuratio
 
 TEST(thermostat_thermostat_gumbox, initialize) {
   const thermostat_thermostat_gumbox::Trial t = thermostat_thermostat_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << thermostat_thermostat_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << thermostat_thermostat_gumbox::encodePost(t.post);
 }
 

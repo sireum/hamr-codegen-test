@@ -145,9 +145,10 @@ if(BUILD_TESTING)
     if(DEFINED tcp_opInterface_TEST_LIBRARIES)
         target_link_libraries(tcp_opInterface_gumbox_test ${tcp_opInterface_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/tcp_opInterface_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/tcp_opInterface_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/tcp_opInterface_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET tcp_opInterface_test)
-        target_link_libraries(tcp_opInterface_test temp_control_mixed_u_ros_cpp_pkg_gumbox)
+        target_link_libraries(tcp_opInterface_test temp_control_mixed_u_ros_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of tcp_opInterface for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)

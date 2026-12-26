@@ -30,6 +30,9 @@ static void recordTrials(int i, const tcp_opInterface_gumbox::Configuration &c, 
 
 TEST(tcp_opInterface_gumbox, initialize) {
   const tcp_opInterface_gumbox::Trial t = tcp_opInterface_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << tcp_opInterface_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << tcp_opInterface_gumbox::encodePost(t.post);
 }
 

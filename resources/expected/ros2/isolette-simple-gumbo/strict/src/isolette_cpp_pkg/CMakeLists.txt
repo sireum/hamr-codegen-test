@@ -194,9 +194,10 @@ if(BUILD_TESTING)
     if(DEFINED temp_sensor_temp_sensor_TEST_LIBRARIES)
         target_link_libraries(temp_sensor_temp_sensor_gumbox_test ${temp_sensor_temp_sensor_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/temp_sensor_temp_sensor_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/temp_sensor_temp_sensor_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/temp_sensor_temp_sensor_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET temp_sensor_temp_sensor_test)
-        target_link_libraries(temp_sensor_temp_sensor_test isolette_cpp_pkg_gumbox)
+        target_link_libraries(temp_sensor_temp_sensor_test isolette_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of temp_sensor_temp_sensor for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)
@@ -219,9 +220,10 @@ if(BUILD_TESTING)
     if(DEFINED operator_interface_operator_interface_TEST_LIBRARIES)
         target_link_libraries(operator_interface_operator_interface_gumbox_test ${operator_interface_operator_interface_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/operator_interface_operator_interface_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/operator_interface_operator_interface_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/operator_interface_operator_interface_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET operator_interface_operator_interface_test)
-        target_link_libraries(operator_interface_operator_interface_test isolette_cpp_pkg_gumbox)
+        target_link_libraries(operator_interface_operator_interface_test isolette_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of operator_interface_operator_interface for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)
@@ -244,9 +246,10 @@ if(BUILD_TESTING)
     if(DEFINED thermostat_thermostat_TEST_LIBRARIES)
         target_link_libraries(thermostat_thermostat_gumbox_test ${thermostat_thermostat_TEST_LIBRARIES})
     endif()
-    # a replay test pasted into test/thermostat_thermostat_test.cpp runs the C GUMBOX harness
+    # a replay test pasted into test/thermostat_thermostat_test.cpp runs the C GUMBOX harness, with the configurations' reset
+    # (test/thermostat_thermostat_gumbox_configs.hpp, which includes the properties and RapidCheck)
     if(TARGET thermostat_thermostat_test)
-        target_link_libraries(thermostat_thermostat_test isolette_cpp_pkg_gumbox)
+        target_link_libraries(thermostat_thermostat_test isolette_cpp_pkg_gumbox rapidcheck)
     endif()
     # the implementation identity of thermostat_thermostat for its replay records (a mismatch only warns): its user source and
     # header's SHA-256, computed when CMake configures (editing either reconfigures)

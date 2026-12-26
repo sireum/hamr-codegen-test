@@ -30,6 +30,9 @@ static void recordTrials(int i, const proc_producer_gumbox::Configuration &c, co
 
 TEST(proc_producer_gumbox, initialize) {
   const proc_producer_gumbox::Trial t = proc_producer_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << proc_producer_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << proc_producer_gumbox::encodePost(t.post);
 }
 

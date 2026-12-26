@@ -30,6 +30,9 @@ static void recordTrials(int i, const temp_sensor_temp_sensor_gumbox::Configurat
 
 TEST(temp_sensor_temp_sensor_gumbox, initialize) {
   const temp_sensor_temp_sensor_gumbox::Trial t = temp_sensor_temp_sensor_gumbox::runInitialize(options());
+  if (!t.outcome.passed()) {
+    std::cout << temp_sensor_temp_sensor_gumbox::initializeReplayTest(t) << std::endl;
+  }
   EXPECT_TRUE(t.outcome.passed()) << t.outcome.describe() << "\n  post-state: " << temp_sensor_temp_sensor_gumbox::encodePost(t.post);
 }
 

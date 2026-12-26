@@ -23,6 +23,8 @@ enum class Fault {
     SensorRange,          // timeTriggered sends 130: Sensor_Temperature_Range broken
     // opInterface
     OpInvalidSetPoint,    // sends a set point with low 40: SetPoint_Data_Invariant broken
+    // milestone review: a fault that needs the configuration's test_reset() to show
+    ResetDependent,       // after test_reset() (fixture::armed), a fan change sends the previous state, as WrongOutput
     // 3g: crashes, for the crash supervisor of the generated property test (selected by HAMR_FIXTURE_FAULT, below)
     CrashInHandler,       // handle_tempChanged raises SIGSEGV for a reading above 100
     CrashWhileShrinking,  // a reading above 110 first leaves the fan Off (TC_Req_02 broken), then raises SIGSEGV
@@ -48,7 +50,9 @@ inline Fault faultFromEnvironment() {
 
 inline Fault fault = faultFromEnvironment();
 
-inline bool failedOnce = false;  // CrashWhileShrinking: the first hot reading has broken the contract
+inline bool failedOnce = false;
+
+inline bool armed = false;  // ResetDependent: set by the configuration's test_reset() (tcp_tempControl_gumbox_configs.hpp)  // CrashWhileShrinking: the first hot reading has broken the contract
 
 inline bool has(Fault f) {
     return fault == f || (fault == Fault::TwoFaults && (f == Fault::Boundary || f == Fault::MissedStateUpdate));
