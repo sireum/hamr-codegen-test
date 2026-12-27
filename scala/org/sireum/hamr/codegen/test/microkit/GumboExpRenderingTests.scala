@@ -125,8 +125,13 @@ class GumboExpRenderingTests extends TestSuite with TestScratch {
       "ensures r == (exists|i:int| 0 <= i <= 3 && ((#[trigger] v[i] == 1u8) || (v[i] == 2u8))),")
   }
 
-  "Rust: a Z literal beyond Int renders as a number, not Slang's z\"...\"" in {
-    assertRendered(rustText, "Rust", "bigLit", "(4294967295..=4294967296).all(|i| v[i - 4294967295] == 0u8)")
+  "exec: a Z literal beyond Int renders as a number, not Slang's z\"...\"" in {
+    // (the library's plain-Rust rendering is its verified exec code since plan step 8b: the bounds,
+    // the index and the helper's postcondition)
+    assertRendered(execText, "exec", "bigLit__q0", "let q__lo: i128 = 4294967295i128; let q__hi: i128 = 4294967296i128;")
+    assertRendered(execText, "exec", "bigLit__q0", "if !(v[((q__i - 4294967295i128)) as usize] == 0u8) { return false; }")
+    assertRendered(execText, "exec", "bigLit__q0",
+      "ensures r == (forall|i:int| 4294967295 <= i <= 4294967296 ==> #[trigger] v[i - 4294967295] == 0u8),")
   }
 
   // ------------------------------------------------------------------------------------------
