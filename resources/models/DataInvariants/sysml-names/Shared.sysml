@@ -15,7 +15,7 @@ package Shared {
 
     part def Item :> Struct {
         attribute kind : Kind;
-        part count: Base_Types::Integer_32;
+        part count: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -25,7 +25,7 @@ package Shared {
     }
 
     part def Child :> Struct {
-        part size: Base_Types::Integer_32;
+        part size: HAMR_Base_Types::Integer_32;
     }
 
     part def Parent :> Struct {
@@ -42,7 +42,7 @@ package Shared {
         library
 
         functions
-            def isPositive(x: Base_Types::Integer_32): Base_Types::Boolean :=
+            def isPositive(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 x > 0 [i32];
     }*/
 

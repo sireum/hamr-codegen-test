@@ -13,7 +13,7 @@ package Indexed {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -24,7 +24,7 @@ package Indexed {
 
     part def Reading :> Struct {
         part temps: Temps;
-        part count: Base_Types::Integer_32;
+        part count: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -157,7 +157,7 @@ package IdxLib {
         library
 
         functions
-            def firstNonNeg(ts: Indexed::Temps): Base_Types::Boolean :=
+            def firstNonNeg(ts: Indexed::Temps): HAMR_Base_Types::Boolean :=
                 ts#(0).degrees >= 0 [i32];
     }*/
 }

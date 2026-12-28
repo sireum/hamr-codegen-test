@@ -12,7 +12,7 @@ package DataInvariants {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -30,7 +30,7 @@ package DataInvariants {
 
     part def Reading :> Struct {
         part temps: Temps;
-        part count: Base_Types::Integer_32;
+        part count: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants

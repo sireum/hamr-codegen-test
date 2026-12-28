@@ -11,7 +11,7 @@ package BadNames {
     private import HAMR::*;
 
     part def Rec :> Struct {
-        part unsafe: Base_Types::Integer_32;
+        part unsafe: HAMR_Base_Types::Integer_32;
     }
 
     part def Bad :> Thread {
@@ -21,16 +21,16 @@ package BadNames {
         attribute :>> Implementation_Language = Rust;
         attribute :>> Stack_Size = 1048576[byte] as Size;
 
-        port impl: DataPort { out :>> type : Base_Types::Integer_32; }
-        port api: DataPort { out :>> type : Base_Types::Integer_32; }
+        port impl: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        port api: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         port r: DataPort { out :>> type : Rec; }
-        port r_num_invalid: DataPort { out :>> type : Base_Types::Integer_32; }
+        port r_num_invalid: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         language "GUMBO" /*{
             state
-                dyn: Base_Types::Integer_32;
-                tracked: Base_Types::Integer_32;
-                initialize_start: Base_Types::Integer_32;
+                dyn: HAMR_Base_Types::Integer_32;
+                tracked: HAMR_Base_Types::Integer_32;
+                initialize_start: HAMR_Base_Types::Integer_32;
 
             initialize
                 modifies dyn, tracked, initialize_start;
@@ -41,10 +41,10 @@ package BadNames {
     }
 
     part def Bad_p :> Process {
-        port impl: DataPort { out :>> type : Base_Types::Integer_32; }
-        port api: DataPort { out :>> type : Base_Types::Integer_32; }
+        port impl: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        port api: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         port r: DataPort { out :>> type : Rec; }
-        port r_num_invalid: DataPort { out :>> type : Base_Types::Integer_32; }
+        port r_num_invalid: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         part bad: Bad;
         connection c1: PortConnection connect bad.impl to impl;
         connection c2: PortConnection connect bad.api to api;

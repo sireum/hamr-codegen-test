@@ -8,7 +8,7 @@ package LibExec {
     private import HAMR::*;
 
     part def Level :> Struct {
-        part amount: Base_Types::Integer_32;
+        part amount: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -83,7 +83,7 @@ package LevelOps {
 
         functions
             // can't overflow: the parameter's invariant bounds it
-            def next(l: LibExec::Level): Base_Types::Integer_32 :=
+            def next(l: LibExec::Level): HAMR_Base_Types::Integer_32 :=
                 l.amount + 1 [s32];
 
             // a result whose type has an invariant
@@ -91,35 +91,35 @@ package LevelOps {
                 l;
 
             // a quantifier whose body calls a function that requires the elements' invariant
-            def allNext(ls: LibExec::Levels): Base_Types::Boolean :=
+            def allNext(ls: LibExec::Levels): HAMR_Base_Types::Boolean :=
                 (0 .. 3) -> forAll {in i; next(ls#(i)) > 0 [s32]};
 
             // the guard keeps the divisor nonzero
-            def ratio(a: Base_Types::Unsigned_32, b: Base_Types::Unsigned_32): Base_Types::Boolean :=
+            def ratio(a: HAMR_Base_Types::Unsigned_32, b: HAMR_Base_Types::Unsigned_32): HAMR_Base_Types::Boolean :=
                 b != 0 [u32] implies a / b <= a;
 
             // a parameter named r and a quantified variable named lo: the helper's own names avoid them
-            def renamed(r: LibExec::Levels): Base_Types::Boolean :=
+            def renamed(r: LibExec::Levels): HAMR_Base_Types::Boolean :=
                 (0 .. 3) -> forAll {in lo; next(r#(lo)) > 0 [s32]};
 
             // a nested quantifier: its helper requires the enclosing range, which keeps i in bounds
             // (the outer body also indexes ls by i: Verus's spec needs a trigger for i outside the inner one)
-            def nested(ls: LibExec::Levels): Base_Types::Boolean :=
+            def nested(ls: LibExec::Levels): HAMR_Base_Types::Boolean :=
                 (0 .. 3) -> forAll {in i; ls#(i).amount >= 0 [s32] and (0 .. i) -> exists {in j; ls#(j).amount <= ls#(i).amount}};
 
             // an inclusive range that ends at the largest value the helper computes in (i128::MAX)
-            def lastValue(ls: LibExec::Levels): Base_Types::Boolean :=
+            def lastValue(ls: LibExec::Levels): HAMR_Base_Types::Boolean :=
                 (170141183460469231731687303715884105727 .. 170141183460469231731687303715884105727) -> forAll {in i; ls#(i - 170141183460469231731687303715884105727).amount >= 0 [s32]};
 
             // a spec method: the developer's realization may assume the parameter's invariant
-            @spec def acceptable(l: LibExec::Level): Base_Types::Boolean;
+            @spec def acceptable(l: LibExec::Level): HAMR_Base_Types::Boolean;
 
             // not verified: signed division
-            def half(x: Base_Types::Integer_32): Base_Types::Integer_32 :=
+            def half(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Integer_32 :=
                 x / 2 [s32];
 
             // not verified: it calls half
-            def halfPositive(x: Base_Types::Integer_32): Base_Types::Boolean :=
+            def halfPositive(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 half(x) > 0 [s32];
     }*/
 }

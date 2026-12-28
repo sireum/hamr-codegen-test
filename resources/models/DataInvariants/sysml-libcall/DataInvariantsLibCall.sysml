@@ -10,8 +10,8 @@ package DataInvariantsLibCall {
     private import HAMR::*;
 
     part def Level :> Struct {
-        part amount: Base_Types::Integer_32;
-        part count: Base_Types::Unsigned_32;
+        part amount: HAMR_Base_Types::Integer_32;
+        part count: HAMR_Base_Types::Unsigned_32;
 
         language "GUMBO" /*{
             invariants
@@ -91,21 +91,21 @@ package LevelLib {
 
         functions
             // calls another library function, which the checker inlines too
-            def nonNegative(x: Base_Types::Integer_32): Base_Types::Boolean :=
+            def nonNegative(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 atLeast(x, 0 [i32]);
 
-            def atLeast(x: Base_Types::Integer_32, lo: Base_Types::Integer_32): Base_Types::Boolean :=
+            def atLeast(x: HAMR_Base_Types::Integer_32, lo: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 x >= lo;
 
-            def perOk(x: Base_Types::Unsigned_32): Base_Types::Boolean :=
+            def perOk(x: HAMR_Base_Types::Unsigned_32): HAMR_Base_Types::Boolean :=
                 x == 0 [u32] or 100 [u32] / x <= 100 [u32];
 
-            def per(x: Base_Types::Unsigned_32): Base_Types::Unsigned_32 :=
+            def per(x: HAMR_Base_Types::Unsigned_32): HAMR_Base_Types::Unsigned_32 :=
                 100 [u32] / x;
 
-            @spec def acceptable(x: Base_Types::Integer_32): Base_Types::Boolean;
+            @spec def acceptable(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean;
 
-            def squareOk(x: Base_Types::Unsigned_32): Base_Types::Boolean :=
+            def squareOk(x: HAMR_Base_Types::Unsigned_32): HAMR_Base_Types::Boolean :=
                 x * x >= 0 [u32];
     }*/
 }

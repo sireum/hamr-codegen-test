@@ -13,7 +13,7 @@ package LibOverflow {
         attribute :>> Compute_Execution_Time = 10[ms] .. 10[ms] as Compute_Execution_Time;
         attribute :>> Stack_Size = 1048576[byte] as Size;
 
-        port value: DataPort { out :>> type : Base_Types::Integer_32; }
+        port value: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
     }
 
     part def Consumer :> Thread {
@@ -23,18 +23,18 @@ package LibOverflow {
         attribute :>> Compute_Execution_Time = 10[ms] .. 10[ms] as Compute_Execution_Time;
         attribute :>> Stack_Size = 1048576[byte] as Size;
 
-        port value: DataPort { in :>> type : Base_Types::Integer_32; }
+        port value: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
     }
 
     part def Producer_p :> Process {
-        port value: DataPort { out :>> type : Base_Types::Integer_32; }
+        port value: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         part producer: Producer;
         connection c1: PortConnection connect producer.value to value;
         attribute :>> Domain = 2;
     }
 
     part def Consumer_p :> Process {
-        port value: DataPort { in :>> type : Base_Types::Integer_32; }
+        port value: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         part consumer: Consumer;
         connection c1: PortConnection connect value to consumer.value;
         attribute :>> Domain = 3;
@@ -65,7 +65,7 @@ package Raw {
 
         functions
             // overflows at i32::MAX: nothing bounds x
-            def inc(x: Base_Types::Integer_32): Base_Types::Integer_32 :=
+            def inc(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Integer_32 :=
                 x + 1 [s32];
     }*/
 }

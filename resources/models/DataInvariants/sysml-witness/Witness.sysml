@@ -31,7 +31,7 @@ package Witness {
     }
 
     part def Neg :> Struct {
-        part m: Base_Types::Integer_32;
+        part m: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -40,8 +40,8 @@ package Witness {
     }
 
     part def Child :> Struct {
-        part n: Base_Types::Integer_32;
-        part k: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
+        part k: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -51,8 +51,8 @@ package Witness {
     }
 
     part def Flags :> Struct {
-        part armed: Base_Types::Boolean;
-        part ready: Base_Types::Boolean;
+        part armed: HAMR_Base_Types::Boolean;
+        part ready: HAMR_Base_Types::Boolean;
         attribute mode : Mode;
 
         language "GUMBO" /*{
@@ -64,8 +64,8 @@ package Witness {
     }
 
     part def Coupled :> Struct {
-        part x: Base_Types::Integer_32;
-        part y: Base_Types::Integer_32;
+        part x: HAMR_Base_Types::Integer_32;
+        part y: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -87,8 +87,8 @@ package Witness {
     }
 
     part def Range :> Struct {
-        part lo: Base_Types::Integer_32;
-        part hi: Base_Types::Integer_32;
+        part lo: HAMR_Base_Types::Integer_32;
+        part hi: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -98,8 +98,8 @@ package Witness {
     }
 
     part def Band :> Struct {
-        part lo: Base_Types::Integer_32;
-        part hi: Base_Types::Integer_32;
+        part lo: HAMR_Base_Types::Integer_32;
+        part hi: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -108,8 +108,8 @@ package Witness {
     }
 
     part def Partial :> Struct {
-        part lo: Base_Types::Integer_32;
-        part hi: Base_Types::Integer_32;
+        part lo: HAMR_Base_Types::Integer_32;
+        part hi: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -118,8 +118,8 @@ package Witness {
     }
 
     part def Pick :> Struct {
-        part a: Base_Types::Integer_32;
-        part b: Base_Types::Integer_32;
+        part a: HAMR_Base_Types::Integer_32;
+        part b: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -128,7 +128,7 @@ package Witness {
     }
 
     part def Grand :> Struct {
-        part n: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -150,7 +150,7 @@ package Witness {
     }
 
     part def Small :> Struct {
-        part n: Base_Types::Integer_8;
+        part n: HAMR_Base_Types::Integer_8;
     }
 
     part def Smalls :> Array {
@@ -161,8 +161,8 @@ package Witness {
     }
 
     part def Wide :> Struct {
-        part n: Base_Types::Integer_32;
-        part m: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
+        part m: HAMR_Base_Types::Integer_32;
         part items: Smalls;
 
         language "GUMBO" /*{

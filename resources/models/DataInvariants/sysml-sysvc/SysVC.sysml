@@ -14,7 +14,7 @@ package SysVC {
     private import HAMR::*;
 
     part def Level :> Struct {
-        part v: Base_Types::Integer_32;
+        part v: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants

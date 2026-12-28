@@ -14,7 +14,7 @@ package StubTypes {
     private import HAMR::*;
 
     part def Level :> Struct {
-        part v: Base_Types::Integer_32;
+        part v: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -29,7 +29,7 @@ package Stubs {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -46,15 +46,15 @@ package Stubs {
     }
 
     part def Big :> Array {
-        part :>> Base_Type : Base_Types::Unsigned_8;
+        part :>> Base_Type : HAMR_Base_Types::Unsigned_8;
         attribute :>> Dimensions = 65536;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
         attribute :>> Data_Size = 65536[byte];
     }
 
     part def Rec :> Struct {
-        part a: Base_Types::Integer_32;
-        part b: Base_Types::Boolean;
+        part a: HAMR_Base_Types::Integer_32;
+        part b: HAMR_Base_Types::Boolean;
     }
 
     part def CProducer :> Thread {
@@ -65,7 +65,7 @@ package Stubs {
 
         port big: DataPort { out :>> type : Big; }
         port rec: DataPort { out :>> type : Rec; }
-        port n: DataPort { out :>> type : Base_Types::Integer_8; }
+        port n: DataPort { out :>> type : HAMR_Base_Types::Integer_8; }
         port ev: EventDataPort { out :>> type : Rec; }
     }
 
@@ -78,8 +78,8 @@ package Stubs {
 
         port temps: DataPort { out :>> type : Temps; }
         port level: DataPort { out :>> type : StubTypes::Level; }
-        port mode: DataPort { out :>> type : Base_Types::Integer_32; }
-        port guarded: DataPort { out :>> type : Base_Types::Integer_32; }
+        port mode: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        port guarded: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         port alarm: EventDataPort { out :>> type : Temp; }
 
         language "GUMBO" /*{
@@ -101,19 +101,19 @@ package Stubs {
 
         port big: DataPort { in :>> type : Big; }
         port rec: DataPort { in :>> type : Rec; }
-        port n: DataPort { in :>> type : Base_Types::Integer_8; }
+        port n: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
         port ev: EventDataPort { in :>> type : Rec; }
         port temps: DataPort { in :>> type : Temps; }
         port level: DataPort { in :>> type : StubTypes::Level; }
-        port mode: DataPort { in :>> type : Base_Types::Integer_32; }
-        port guarded: DataPort { in :>> type : Base_Types::Integer_32; }
+        port mode: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port guarded: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         port alarm: EventDataPort { in :>> type : Temp; }
     }
 
     part def CProducer_p :> Process {
         port big: DataPort { out :>> type : Big; }
         port rec: DataPort { out :>> type : Rec; }
-        port n: DataPort { out :>> type : Base_Types::Integer_8; }
+        port n: DataPort { out :>> type : HAMR_Base_Types::Integer_8; }
         port ev: EventDataPort { out :>> type : Rec; }
         part cproducer: CProducer;
         connection c1: PortConnection connect cproducer.big to big;
@@ -126,8 +126,8 @@ package Stubs {
     part def RProducer_p :> Process {
         port temps: DataPort { out :>> type : Temps; }
         port level: DataPort { out :>> type : StubTypes::Level; }
-        port mode: DataPort { out :>> type : Base_Types::Integer_32; }
-        port guarded: DataPort { out :>> type : Base_Types::Integer_32; }
+        port mode: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
+        port guarded: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         port alarm: EventDataPort { out :>> type : Temp; }
         part rproducer: RProducer;
         connection c1: PortConnection connect rproducer.temps to temps;
@@ -141,12 +141,12 @@ package Stubs {
     part def CConsumer_p :> Process {
         port big: DataPort { in :>> type : Big; }
         port rec: DataPort { in :>> type : Rec; }
-        port n: DataPort { in :>> type : Base_Types::Integer_8; }
+        port n: DataPort { in :>> type : HAMR_Base_Types::Integer_8; }
         port ev: EventDataPort { in :>> type : Rec; }
         port temps: DataPort { in :>> type : Temps; }
         port level: DataPort { in :>> type : StubTypes::Level; }
-        port mode: DataPort { in :>> type : Base_Types::Integer_32; }
-        port guarded: DataPort { in :>> type : Base_Types::Integer_32; }
+        port mode: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
+        port guarded: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         port alarm: EventDataPort { in :>> type : Temp; }
         part cconsumer: CConsumer;
         connection c1: PortConnection connect big to cconsumer.big;

@@ -7,7 +7,7 @@ package Infeasible {
     private import HAMR::*;
 
     part def Empty :> Struct {
-        part n: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants

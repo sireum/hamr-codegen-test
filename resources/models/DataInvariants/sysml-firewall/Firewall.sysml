@@ -22,7 +22,7 @@ package Firewall {
     part def StructuredEthernetMessage :> Struct {
         attribute frameProtocol : FrameProtocol;
         attribute arpType : ARP_Type;
-        part portIsWhitelisted: Base_Types::Boolean;
+        part portIsWhitelisted: HAMR_Base_Types::Boolean;
 
         language "GUMBO" /*{
             invariants

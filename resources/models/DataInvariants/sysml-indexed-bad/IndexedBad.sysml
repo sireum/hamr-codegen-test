@@ -7,7 +7,7 @@ package IndexedBad {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -18,7 +18,7 @@ package IndexedBad {
 
     part def Reading :> Struct {
         part temps: Temps;
-        part count: Base_Types::Integer_32;
+        part count: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -114,9 +114,9 @@ package IdxLib {
         library
 
         functions
-            def allNonNeg(ts: IndexedBad::Temps): Base_Types::Boolean :=
+            def allNonNeg(ts: IndexedBad::Temps): HAMR_Base_Types::Boolean :=
                 (0 .. 2) -> forAll {in k; ts#(k).degrees >= 0 [i32]};
-            def small(x: Base_Types::Integer_32): Base_Types::Boolean :=
+            def small(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 x <= 134 [i32];
     }*/
 }

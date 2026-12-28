@@ -7,8 +7,8 @@ package DataInvariantsLibCallBad {
     private import HAMR::*;
 
     part def Level :> Struct {
-        part amount: Base_Types::Integer_32;
-        part count: Base_Types::Unsigned_32;
+        part amount: HAMR_Base_Types::Integer_32;
+        part count: HAMR_Base_Types::Unsigned_32;
 
         language "GUMBO" /*{
             invariants
@@ -79,10 +79,10 @@ package BadLib {
         library
 
         functions
-            def nonNegative(x: Base_Types::Integer_32): Base_Types::Boolean :=
+            def nonNegative(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 x >= 0 [i32];
 
-            def spin(x: Base_Types::Integer_32): Base_Types::Boolean :=
+            def spin(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 spin(x);
     }*/
 }

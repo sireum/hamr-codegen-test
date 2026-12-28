@@ -8,7 +8,7 @@ package ArrayInv {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants

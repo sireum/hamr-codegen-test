@@ -2031,10 +2031,10 @@ class DataInvariantTests extends TestSuite with TestScratch {
     }
     has("'impl' is a Rust keyword, so it can't name a port of the Rust component bad", "port impl:")
     has("A port of the Rust component bad can't be named 'api'", "port api:")
-    has("'dyn' is a Rust keyword, so it can't name a GUMBO state variable of bad", "dyn: Base_Types::Integer_32;")
-    has("The GUMBO state variable 'initialize_start' of bad has the name of a function of its GUMBOX module", "initialize_start: Base_Types::Integer_32;")
+    has("'dyn' is a Rust keyword, so it can't name a GUMBO state variable of bad", "dyn: HAMR_Base_Types::Integer_32;")
+    has("The GUMBO state variable 'initialize_start' of bad has the name of a function of its GUMBOX module", "initialize_start: HAMR_Base_Types::Integer_32;")
     has("'unsafe' is a Rust keyword, so it can't name a field of the data type BadNames::Rec", "part unsafe:")
-    has("'tracked' is a Verus keyword, so it can't name a GUMBO state variable of bad", "tracked: Base_Types::Integer_32;")
+    has("'tracked' is a Verus keyword, so it can't name a GUMBO state variable of bad", "tracked: HAMR_Base_Types::Integer_32;")
     has("can't be named 'r_num_invalid': the generated API's get_r_num_invalid() is the count accessor of its port r", "port r_num_invalid:")
     assert(errs.size == 7, errs.mkString("\n"))
   }

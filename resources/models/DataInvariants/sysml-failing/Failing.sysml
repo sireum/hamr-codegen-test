@@ -27,7 +27,7 @@ package Failing {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -37,7 +37,7 @@ package Failing {
     }
 
     part def Pair :> Array {
-        part :>> Base_Type : Base_Types::Integer_32;
+        part :>> Base_Type : HAMR_Base_Types::Integer_32;
         attribute :>> Dimensions = 2;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
         attribute :>> Data_Size = 8[byte];
@@ -67,13 +67,13 @@ package Failing {
 
     part def Sender :> Periodic_Rust_Thread {
         port cmd: EventDataPort { out :>> type : Temp; }
-        port level: DataPort { out :>> type : Base_Types::Integer_32; }
+        port level: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         port t: DataPort { out :>> type : Temp; }
 
         language "GUMBO" /*{
             state
-                x: Base_Types::Integer_32;
-                count: Base_Types::Integer_32;
+                x: HAMR_Base_Types::Integer_32;
+                count: HAMR_Base_Types::Integer_32;
 
             integration
                 guarantee CmdWarm:
@@ -113,7 +113,7 @@ package Failing {
 
     part def Receiver :> Periodic_Rust_Thread {
         port cmd: EventDataPort { in :>> type : Temp; }
-        port level: DataPort { in :>> type : Base_Types::Integer_32; }
+        port level: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
 
         language "GUMBO" /*{
             state
@@ -144,7 +144,7 @@ package Failing {
     part def Many :> Periodic_Rust_Thread {
         language "GUMBO" /*{
             state
-                n: Base_Types::Integer_32;
+                n: HAMR_Base_Types::Integer_32;
 
             initialize
                 modifies n;
@@ -181,9 +181,9 @@ package Failing {
     part def Odd :> Periodic_Rust_Thread {
         language "GUMBO" /*{
             state
-                failing_names: Base_Types::Integer_32;
-                failing_n: Base_Types::Integer_32;
-                failing_message: Base_Types::Integer_32;
+                failing_names: HAMR_Base_Types::Integer_32;
+                failing_n: HAMR_Base_Types::Integer_32;
+                failing_message: HAMR_Base_Types::Integer_32;
 
             initialize
                 modifies failing_names, failing_n, failing_message;
@@ -210,7 +210,7 @@ package Failing {
     part def Shadow :> Periodic_Rust_Thread {
         language "GUMBO" /*{
             state
-                r0: Base_Types::Boolean;
+                r0: HAMR_Base_Types::Boolean;
 
             initialize
                 modifies r0;
@@ -238,11 +238,11 @@ package Failing {
     }
 
     part def Getter :> Periodic_Rust_Thread {
-        port o: DataPort { out :>> type : Base_Types::Integer_32; }
+        port o: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
 
         language "GUMBO" /*{
             state
-                get_o: Base_Types::Integer_32;
+                get_o: HAMR_Base_Types::Integer_32;
 
             initialize
                 modifies get_o;
@@ -258,7 +258,7 @@ package Failing {
 
     part def Sender_p :> Process {
         port cmd: EventDataPort { out :>> type : Temp; }
-        port level: DataPort { out :>> type : Base_Types::Integer_32; }
+        port level: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         port t: DataPort { out :>> type : Temp; }
         part sender: Sender;
         connection c1: PortConnection connect sender.cmd to cmd;
@@ -269,7 +269,7 @@ package Failing {
 
     part def Receiver_p :> Process {
         port cmd: EventDataPort { in :>> type : Temp; }
-        port level: DataPort { in :>> type : Base_Types::Integer_32; }
+        port level: DataPort { in :>> type : HAMR_Base_Types::Integer_32; }
         part receiver: Receiver;
         connection c1: PortConnection connect cmd to receiver.cmd;
         connection c2: PortConnection connect level to receiver.level;
@@ -306,7 +306,7 @@ package Failing {
     }
 
     part def Getter_p :> Process {
-        port o: DataPort { out :>> type : Base_Types::Integer_32; }
+        port o: DataPort { out :>> type : HAMR_Base_Types::Integer_32; }
         part getter: Getter;
         connection c1: PortConnection connect getter.o to o;
         attribute :>> Domain = 9;
@@ -361,7 +361,7 @@ package FailLib {
         library
 
         functions
-            def okPair(a: Base_Types::Integer_32, b: Base_Types::Integer_32): Base_Types::Boolean :=
+            def okPair(a: HAMR_Base_Types::Integer_32, b: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 (a >= 0 [i32]) & (b >= 0 [i32]);
     }*/
 }

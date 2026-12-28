@@ -7,7 +7,7 @@ package DataInvariantsFloats {
     private import HAMR::*;
 
     part def Level :> Struct {
-        part temperature: Base_Types::Float_32;
+        part temperature: HAMR_Base_Types::Float_32;
 
         language "GUMBO" /*{
             invariants

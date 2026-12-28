@@ -10,7 +10,7 @@ package Clash {
     private import HAMR::*;
 
     part def T :> Struct {
-        part n: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -82,7 +82,7 @@ package data_inv {
         library
 
         functions
-            def isSmall(x: Base_Types::Integer_32): Base_Types::Boolean :=
+            def isSmall(x: HAMR_Base_Types::Integer_32): HAMR_Base_Types::Boolean :=
                 x < 10 [i32];
     }*/
 }
@@ -91,7 +91,7 @@ package DInvFailure {
     private import HAMR::*;
 
     part def U :> Struct {
-        part n: Base_Types::Integer_32;
+        part n: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants

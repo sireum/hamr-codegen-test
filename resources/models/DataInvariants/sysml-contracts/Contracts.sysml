@@ -14,7 +14,7 @@ package Contracts {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -32,7 +32,7 @@ package Contracts {
 
     part def Reading :> Struct {
         part t: Temp;
-        part count: Base_Types::Integer_32;
+        part count: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -44,7 +44,7 @@ package Contracts {
     // plan step 5: a guarded unsigned division, whose checker verifies only because the guard
     // short-circuits (the witness, d == 0, comes from the recognized disjunct)
     part def Ratio :> Struct {
-        part d: Base_Types::Unsigned_32;
+        part d: HAMR_Base_Types::Unsigned_32;
 
         language "GUMBO" /*{
             invariants
@@ -70,8 +70,8 @@ package Contracts {
     // plan step 5 implementation review: an equality between full-range fields, which a filter
     // would almost never meet (the generator copies one side to the other instead)
     part def Same :> Struct {
-        part x: Base_Types::Integer_32;
-        part y: Base_Types::Integer_32;
+        part x: HAMR_Base_Types::Integer_32;
+        part y: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants

@@ -7,13 +7,13 @@ package Unsupported {
     private import HAMR::*;
 
     part def Temp :> Struct {
-        part degrees: Base_Types::Integer_32;
+        part degrees: HAMR_Base_Types::Integer_32;
     }
 
     // signed division: Verus specs round it differently from Rust and Slang for negative operands
     part def SignedDiv :> Struct {
-        part a: Base_Types::Integer_32;
-        part b: Base_Types::Integer_32;
+        part a: HAMR_Base_Types::Integer_32;
+        part b: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
@@ -24,8 +24,8 @@ package Unsupported {
 
     // a product that may exceed the 128-bit range the checker computes in
     part def BigMul :> Struct {
-        part x: Base_Types::Unsigned_64;
-        part y: Base_Types::Unsigned_64;
+        part x: HAMR_Base_Types::Unsigned_64;
+        part y: HAMR_Base_Types::Unsigned_64;
 
         language "GUMBO" /*{
             invariants
@@ -48,8 +48,8 @@ package Unsupported {
 
     // an integer-valued conditional (its spec rendering mixes int and i32 branches)
     part def Cond :> Struct {
-        part c: Base_Types::Boolean;
-        part x: Base_Types::Integer_32;
+        part c: HAMR_Base_Types::Boolean;
+        part x: HAMR_Base_Types::Integer_32;
 
         language "GUMBO" /*{
             invariants
