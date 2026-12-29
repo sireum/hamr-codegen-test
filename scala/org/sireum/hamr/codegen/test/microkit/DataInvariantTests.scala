@@ -21,7 +21,9 @@ package org.sireum.hamr.codegen.test.microkit
 // contracts (plan step 3): a GUMBO component, one without a subclause and an R2U2-monitored one,
 // with data and event data ports and state variables of D-Inv types.  sysml-sysvc covers the
 // data invariants in the system VCs (plan step 6): a GUMBO composition of a C sender, a Rust
-// producer and a Rust consumer with an environment input and a state variable.
+// producer and a Rust consumer with an environment input and a state variable.  sysml-widen and
+// sysml-widen-inv cover width conversions after an index (e.g. `a#(0).toS16`), in thread contracts and
+// a library function, and in data invariants (JVM; for Microkit, positioned checker errors).
 //
 // The tests check the generated Verus text (whitespace-normalized), verify the crate with Verus
 // when cargo-verus is on the PATH (cancelled otherwise), together with a small proof that
@@ -449,8 +451,9 @@ class DataInvariantTests extends TestSuite with TestScratch {
     }
   }
 
-  // codegen for the JVM platform (Slang)
-  def runJvmCodegen(dir: Os.Path, packageName: Predef.String, out: Os.Path): Reporter = {
+  // codegen for the JVM platform (Slang); slangTools: also generate the sergen and SlangCheck code, as codegen's
+  // tests do in their sergen and slangcheck modes (the project's test utilities need SlangCheck's RandomLib)
+  def runJvmCodegen(dir: Os.Path, packageName: Predef.String, out: Os.Path, slangTools: Boolean = false): Reporter = {
     out.removeAll()
     val opts = MicrokitTests.baseOptions(
       workspaceRootDir = Some(dir.canon.value), packageName = Some(packageName), outputDir = Some(out.canon.value),
@@ -459,7 +462,9 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val reporter = Reporter.create
     val store: Store = CodegenReporting.addCodegenReport(CodegenReporting.KEY_TOOL_REPORT, CodegenReporting.emptyToolReport, Map.empty)
     CodeGen.codeGen(loadModel(dir, packageName), T, opts, ArsitPlugin.gumboEnhancedPlugins ++ MicrokitPlugins.defaultMicrokitPlugins,
-      store, reporter, (_, _) => 0, _ => 0, (_, _) => 0, (_, _) => 0)
+      store, reporter, (_, _) => 0, _ => 0,
+      if (slangTools) TestUtil.sergen(opts) _ else (_, _) => 0,
+      if (slangTools) TestUtil.slangcheck(opts) _ else (_, _) => 0)
     return reporter
   }
 
@@ -516,6 +521,142 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(errs.size == 1, errs)
     assert(errs(0)._1.contains("A data invariant on the array type ArrayInv::Temps is not supported; put it on a record that holds the array"), errs)
     assert(errs(0)._2.nonEmpty && errs(0)._2.get.beginLine == Z(24), errs)
+  }
+
+  // ---- width conversions after an index (Codex's review of the rebase, 2026-12-28) ----
+
+  // models/DataInvariants/sysml-widen (see Widen.sysml): conversions after an index in thread contracts
+  lazy val widenRun: (Reporter, Os.Path) = {
+    val out = scratch / "widen"
+    val r = runCodegen(modelDir / "sysml-widen", "widen", out)
+    r.printMessages()
+    (r, out / "microkit" / "crates")
+  }
+
+  "conversions after an index in thread contracts: casts of the element in the contracts, the GUMBOX checks and a library function" in {
+    val (r, crates) = widenRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val app = squash(crates / "producer_producer" / "src" / "component" / "producer_producer_app.rs")
+    // a constant index, a quantified one, an unsigned element, an index into an array inside an array's element;
+    // i32 and u16 are named although no port or field is an Integer_32 or an Unsigned_16
+    assert(app.contains("// guarantee Widen ((final(api).bytes[1]) as i16) >= -128i16,"), app)
+    assert(app.contains("// guarantee AllWiden forall|i:int| 0 <= i <= 2 ==> #[trigger] ((final(api).bytes[i]) as i32) <= 127i32,"), app)
+    assert(app.contains("// guarantee Unsigned ((final(api).ubytes[0]) as u16) <= 255u16,"), app)
+    assert(app.contains("// guarantee Chained ((final(api).holder.rs[1].a[2]) as i16) >= -128i16,"), app)
+    // an index of a library function's result, a state variable's pre-state, MustSend's value
+    assert(app.contains("// guarantee FromCall ((::WidenLib::bytesOf_spec(final(api).holder.rs[0])[0]) as i16) >= -128i16,"), app)
+    assert(app.contains("// guarantee Old ((old(self).last[0]) as i16) >= -128i16,"), app)
+    assert(app.contains("// guarantee Sent (((final(api).bytes[0]) as i16) > 127i16) ==> final(api).wide.is_some() && (final(api).wide.unwrap() == ((final(api).bytes[0]) as i16)),"), app)
+    // an integration assume: a compute requires and the getter's ensures
+    val capp = squash(crates / "consumer_consumer" / "src" / "component" / "consumer_consumer_app.rs")
+    assert(capp.contains("// assume InWiden ((old(api).bytes[0]) as i32) >= -128i32,"), capp)
+    val capi = squash(crates / "consumer_consumer" / "src" / "bridge" / "consumer_consumer_api.rs")
+    assert(capi.contains("// assume InWiden ((res[0]) as i32) >= -128i32,"), capi)
+    // a parameter's index in a library function body, in its spec and its exec function
+    val spec = squash(crates / "data_inv" / "src" / "libraries" / "WidenLib.rs")
+    assert(spec.contains("pub open spec fn firstWide_spec(b: Widen::Bytes) -> bool { ((b[0]) as i16) >= -128i16 }"), spec)
+    val lib = squash(crates / "WidenLib" / "src" / "lib.rs")
+    assert(lib.contains("pub fn firstWide(b: Widen::Bytes) -> (res: bool) ensures res == firstWide_spec(b), { (((b[(0i128) as usize]) as i16) >= (-128i16)) }"), lib)
+    // the GUMBOX checks
+    val gumbox = squash(crates / "producer_producer" / "src" / "bridge" / "producer_producer_GUMBOX.rs")
+    for (c <- Seq("((api_bytes[1]) as i16) >= -128i16", "(0..=2).all(|i| ((api_bytes[i]) as i32) <= 127i32)",
+                  "((api_ubytes[0]) as u16) <= 255u16", "((api_holder.rs[1].a[2]) as i16) >= -128i16",
+                  "((::WidenLib::bytesOf(api_holder.rs[0])[0]) as i16) >= -128i16", "((In_last[0]) as i16) >= -128i16")) {
+      assert(gumbox.contains(c), s"$c is not in the GUMBOX checks:\n$gumbox")
+    }
+  }
+
+  "Verus: the contracts with conversions after an index verify; a bound the conversion doesn't give doesn't" in {
+    if (!proc"which cargo-verus".run().ok) cancel("cargo-verus is not on the PATH")
+    val (r, generated) = widenRun
+    assert(!r.hasError, s"codegen reported errors: ${r.errors}")
+    val crates = scratch / "widen-verify" / "crates"
+    crates.removeAll()
+    crates.up.mkdirAll()
+    generated.copyOverTo(crates)
+    try {
+      for (c <- Seq("data_inv", "WidenLib", "producer_producer", "consumer_consumer")) {
+        val (ok, text) = make(crates / c, "verus")
+        assert(ok, s"make verus failed in $c:\n$text")
+      }
+      // an S8 widened to S16 is at least -128, not at least -127
+      edit(crates / "producer_producer" / "src" / "component" / "producer_producer_app.rs",
+        "((final(api).bytes[1]) as i16) >= -128i16,", "((final(api).bytes[1]) as i16) >= -127i16,")
+      val (badOk, badText) = make(crates / "producer_producer", "verus")
+      assert(!badOk && badText.contains("postcondition not satisfied"), s"a guarantee the conversion doesn't give verified:\n$badText")
+    } finally {
+      crates.up.removeAll()
+    }
+  }
+
+  "conversions after an index in thread contracts on the JVM platform: the resolver writes them as conversions" in {
+    val out = scratch / "widen-jvm"
+    val reporter = runJvmCodegen(modelDir / "sysml-widen", "widen", out)
+    assert(!reporter.hasError, s"codegen reported errors: ${reporter.errors}")
+    val gumbox = squash(out / "slang" / "src" / "main" / "bridge" / "widen" / "Widen" / "Producer_producer_producer_GumboX.scala")
+    for (c <- Seq("conversions.S8.toS16(api_bytes.value(I900CCE(1))) >= s16\"-128\"",
+                  "\u2200(0 to 2)(i => conversions.S8.toS32(api_bytes.value(I900CCE(i))) <= s32\"127\")",
+                  "conversions.U8.toU16(api_ubytes.value(I83F6AA(0))) <= u16\"255\"",
+                  "conversions.S8.toS16(api_holder.rs.value(I65E969(1)).a.value(I900CCE(2))) >= s16\"-128\"",
+                  "conversions.S8.toS16(WidenLib.GUMBO__Library.bytesOf(api_holder.rs.value(I65E969(0))).value(I900CCE(0))) >= s16\"-128\"",
+                  "conversions.S8.toS16(In_last.value(I900CCE(0))) >= s16\"-128\"",
+                  "api_wide.get == conversions.S8.toS16(api_bytes.value(I900CCE(0)))")) {
+      assert(gumbox.contains(c), s"$c is not in the producer's GumboX:\n$gumbox")
+    }
+    val lib = squash(out / "slang" / "src" / "main" / "component" / "widen" / "WidenLib" / "GUMBO__Library.scala")
+    assert(lib.contains("@strictpure def firstWide(b: Widen.Bytes): Base_Types.Boolean = conversions.S8.toS16(b.value(I900CCE(0))) >= s16\"-128\""), lib)
+    val capi = squash(out / "slang" / "src" / "main" / "bridge" / "widen" / "Widen" / "Consumer_Api.scala")
+    assert(capi.contains("conversions.S8.toS32(bytes.value(I900CCE(0))) >= s32\"-128\""), capi)
+  }
+
+  "the JVM project of the contracts with conversions after an index type-checks and compiles" in {
+    val out = scratch / "widen-jvm-build"
+    val reporter = runJvmCodegen(modelDir / "sysml-widen", "widen", out, slangTools = true)
+    assert(!reporter.hasError, s"codegen reported errors: ${reporter.errors}")
+    val slang = out / "slang"
+    try {
+      for (task <- Seq("tipe", "compile")) {
+        val r = Os.proc(ISZ[String](TestUtil.getSireum.value, "proyek", String(task), "--par", slang.value)).at(slang).run()
+        assert(r.ok, s"proyek $task of the generated JVM project failed:\n${r.out}\n${r.err}")
+      }
+    } finally {
+      out.removeAll()
+    }
+  }
+
+  // models/DataInvariants/sysml-widen-inv (see WidenInv.sysml): conversions after an index in data invariants
+  "conversions after an index in data invariants on the JVM platform; a literal's toZ after an indexed operand stays its own" in {
+    val out = scratch / "widen-inv-jvm"
+    val reporter = runJvmCodegen(modelDir / "sysml-widen-inv", "dwi", out)
+    assert(!reporter.hasError, s"codegen reported errors: ${reporter.errors}")
+    val rec = squash(out / "slang" / "src" / "main" / "data" / "dwi" / "WidenInv" / "Rec.scala")
+    assert(rec.contains("@strictpure def Widen_Invariant(value: WidenInv.Rec): B = conversions.S8.toS16(value.a.value(I8F1C74(0))) >= s16\"-128\""), rec)
+    assert(rec.contains("@strictpure def AllWiden_Invariant(value: WidenInv.Rec): B = \u2200(0 to 2)(i => conversions.S8.toS32(value.a.value(I8F1C74(i))) >= s32\"-128\")"), rec)
+    assert(rec.contains("@strictpure def Unsigned_Invariant(value: WidenInv.Rec): B = conversions.U8.toU16(value.u.value(I11D2A3(0))) <= u16\"255\""), rec)
+    assert(rec.contains("@strictpure def ToZ_Invariant(value: WidenInv.Rec): B = conversions.S8.toZ(value.a.value(I8F1C74(1))) >= -128"), rec)
+    // the S8 of a(2) does not reach the literal's selection
+    assert(rec.contains("@strictpure def Leak_Invariant(value: WidenInv.Rec): B = value.a.value(I8F1C74(2)) >= s8\"-128\" & (u8\"0\").toZ >= 0"), rec)
+    val holder = squash(out / "slang" / "src" / "main" / "data" / "dwi" / "WidenInv" / "Holder.scala")
+    assert(holder.contains("@strictpure def Chained_Invariant(value: WidenInv.Holder): B = conversions.S8.toS16(value.rs.value(I89E0AC(1)).a.value(I8F1C74(2))) >= s16\"-128\""), holder)
+  }
+
+  "conversions after an index in data invariants: Microkit's positioned checker errors, not type errors" in {
+    val r = runCodegen(modelDir / "sysml-widen-inv", "dwi", scratch / "widen-inv")
+    val errs = r.errors.elements.map(m => (m.text.value, m.posOpt))
+    assert(errs.forall(_._2.nonEmpty), errs)
+    assert(!errs.exists(_._1.contains("is not a member of type")), errs)
+    def has(owner: Predef.String, clause: Predef.String, why: Predef.String): Boolean =
+      errs.exists(_._1.contains(s"Data invariant $clause of WidenInv::$owner can't be checked at run time yet: $why"))
+    for (c <- Seq("Widen", "AllWiden", "Unsigned", "ToZ")) {
+      assert(has("Rec", c, "a call of anything but a GUMBO library function"), errs)
+    }
+    assert(has("Holder", "Chained", "a call of anything but a GUMBO library function"), errs)
+    assert(has("Rec", "Leak", "the expression (u8\"0\").toZ"), errs)
+    // data_inv can't state a conversion to Z: the error is on the ToZ clause's line
+    val toZLine = (modelDir / "sysml-widen-inv" / "WidenInv.sysml").read.value.split('\n').indexWhere(_.contains("a#(1).toZ")) + 1
+    assert(toZLine > 0, "a#(1).toZ is not in WidenInv.sysml")
+    assert(errs.exists(m => m._1.contains("Unbounded integer string interpolates are not supported for Microkit") && m._2.get.beginLine == Z(toZLine)), errs)
+    assert(errs.size == 7, errs)
   }
 
   // ---- generated initialize stubs (O3, "Generated initialize stubs", revised 2026-12-24) ----
