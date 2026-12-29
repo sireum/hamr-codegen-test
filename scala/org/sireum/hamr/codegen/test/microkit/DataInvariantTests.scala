@@ -381,6 +381,9 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(pred.contains("pub open spec fn Reading_FirstNonNeg_spec(value: data::Indexed::Reading) -> bool { value.temps[0].degrees >= 0i32 }"), pred)
     assert(pred.contains("forall|i:int| 0 <= i <= value.temps.len() - 2 ==> #[trigger] value.temps[i].degrees <= value.temps[i + 1].degrees"), pred)
     assert(pred.contains("pub open spec fn Grid_Corner_spec(value: data::Indexed::Grid) -> bool { value.rows[1].temps[2].degrees >= -128i32 }"), pred)
+    // Grid's lemma hides Rows' D-Inv: unfolded down to Reading's quantified clauses, it crashed Z3
+    // (the Verus test below checks the crates; 2026-12-29)
+    assert(pred.contains("pub proof fn lemma_Grid_witness_inv() ensures D_Inv_Grid_spec(data::Indexed::Grid_WITNESS), { hide(crate::Indexed::D_Inv_Rows_spec); crate::Indexed::lemma_Rows_witness_inv(); lemma_Grid_witness_hint(); }"), pred)
     // an array's witness lemma hides its element's D-Inv, whose quantifiers would exhaust Z3's resources
     assert(pred.contains("pub proof fn lemma_Rows_witness_inv() ensures D_Inv_Rows_spec(data::Indexed::Rows_WITNESS), { hide(crate::Indexed::D_Inv_Reading_spec); crate::Indexed::lemma_Reading_witness_inv(); }"), pred)
     // the indexed clauses get a witness candidate (step 2's fallback), with a warning
@@ -851,8 +854,9 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(temps.contains("pub fn Temps_default() -> (r: Temps) ensures r == Temps_WITNESS, { Temps_WITNESS }"), temps)
     val reading = squash(data / "Reading.rs")
     assert(reading.contains("pub const Reading_WITNESS: Reading = DataInvariants::Reading { temps: DataInvariants::Temps_WITNESS, count: 0 };"), reading)
-    assert(predicates.contains("pub proof fn lemma_Reading_witness_inv() ensures D_Inv_Reading_spec(data::DataInvariants::Reading_WITNESS), { crate::DataInvariants::lemma_Temps_witness_inv(); }"),
-      "lemma_Reading_witness_inv does not call the lemma of the witness it uses")
+    // a record's lemma hides its field's D-Inv, which the field's lemma gives whole
+    assert(predicates.contains("pub proof fn lemma_Reading_witness_inv() ensures D_Inv_Reading_spec(data::DataInvariants::Reading_WITNESS), { hide(crate::DataInvariants::D_Inv_Temps_spec); crate::DataInvariants::lemma_Temps_witness_inv(); }"),
+      "lemma_Reading_witness_inv does not hide Temps' D-Inv and call the lemma of the witness it uses")
     // the system target verifies data (the Defaults' ensures) before data_inv
     val mk = (generated / "system.mk").read.value
     val iData = mk.indexOf("make -C ${CRATES_DIR}/data verus")
@@ -887,16 +891,19 @@ class DataInvariantTests extends TestSuite with TestScratch {
   "a parent clause on a nested path solves the child with the child's own clauses" in {
     val parent = squash(witnessData / "Parent.rs")
     // child.n <= 7 with Child's 5 <= n <= 9: 5, not 0; k keeps Child's k >= 2; other is untouched
-    assert(parent.contains("pub const Parent_WITNESS: Parent = Witness::Parent { child: Witness::Child { n: 5, k: 2 }, other: Witness::Child_WITNESS };"), parent)
+    // third.n >= 7: a Child unlike Child_WITNESS
+    assert(parent.contains("pub const Parent_WITNESS: Parent = Witness::Parent { child: Witness::Child { n: 5, k: 2 }, other: Witness::Child_WITNESS, third: Witness::Child { n: 7, k: 2 } };"), parent)
     val lemmas = squash(witnessRun._2 / "crates" / "data_inv" / "src" / "Witness.rs")
+    // Child's D-Inv stays visible: lemma_Child_witness_inv gives it for Child_WITNESS only, not for
+    // the written-out third (with the hide, the Verus test below fails: postcondition not satisfied)
     assert(lemmas.contains("pub proof fn lemma_Parent_witness_inv() ensures D_Inv_Parent_spec(data::Witness::Parent_WITNESS), { crate::Witness::lemma_Child_witness_inv(); }"), lemmas)
   }
 
   "an unrecognized clause gives a candidate in an editable file, with a proof hint and a warning" in {
     val all = witnessRun._1.warnings.elements.filter(m => m.text.value.contains("The witness default of"))
     val names = all.map(m => m.text.value.split(" ")(4)).toSet
-    assert(names == scala.collection.immutable.Set("Witness::Range", "Witness::Partial"),
-      s"expected candidate warnings for Range and Partial only: $all")
+    assert(names == scala.collection.immutable.Set("Witness::Range", "Witness::Partial", "Witness::Wrapper"),
+      s"expected candidate warnings for Range, Partial and Wrapper only: $all")
     val warns = all.filter(m => m.text.value.contains("Witness::Range"))
     assert(warns.size == 1 && warns(0).text.value.contains("invariant Ordered"),
       s"expected one candidate warning for Range's Ordered: $warns")
@@ -909,6 +916,14 @@ class DataInvariantTests extends TestSuite with TestScratch {
     val lemmas = squash(dataInvSrc / "Witness.rs")
     assert(lemmas.contains("""include!("Witness/Range.witness_hint.rs");"""), "Witness.rs does not include the hint")
     assert(lemmas.contains("pub proof fn lemma_Range_witness_inv() ensures D_Inv_Range_spec(data::Witness::Range_WITNESS), { lemma_Range_witness_hint(); }"), lemmas)
+    // a candidate that uses a witness constant: its lemma hides the constant's D-Inv, and its comment and
+    // the hint file say what a value the developer writes out instead needs
+    assert(squash(witnessData / "Wrapper.witness.rs").contains("pub const Wrapper_WITNESS: Wrapper = Witness::Wrapper { child: Witness::Child_WITNESS };"))
+    assert(lemmas.contains("// the witness default of Witness::Wrapper satisfies its D-Inv. It hides the D-Invs of // Witness::Child, which their lemmas give for their witness constants only: a value of // those types that the editable Wrapper.witness.rs writes out itself needs its D-Inv from // lemma_Wrapper_witness_hint's ensures pub proof fn lemma_Wrapper_witness_inv() ensures D_Inv_Wrapper_spec(data::Witness::Wrapper_WITNESS), { hide(crate::Witness::D_Inv_Child_spec); crate::Witness::lemma_Child_witness_inv(); lemma_Wrapper_witness_hint(); }"), lemmas)
+    // a solved witness's lemma has no such note
+    assert(lemmas.contains("// the witness default of Witness::Extra satisfies its D-Inv pub proof fn lemma_Extra_witness_inv()"), lemmas)
+    val hint = squash(dataInvSrc / "Witness" / "Wrapper.witness_hint.rs")
+    assert(hint.contains("if you write out a // value of such a type in Wrapper.witness.rs instead, ensure its D-Inv here"), hint)
   }
 
   "relations between fields are met; a clause recognized in part still constrains the candidate" in {
@@ -921,7 +936,7 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(squash(witnessData / "Pick.rs").contains("pub const Pick_WITNESS: Pick = Witness::Pick { a: 7, b: 0 };"))
     assert(!(witnessData / "Pick.witness.rs").exists, "Pick got a candidate file")
     // no clauses of its own: the fields' witnesses
-    assert(squash(witnessData / "Extra.rs").contains("pub const Extra_WITNESS: Extra = Witness::Extra { band: Witness::Band_WITNESS, pick: Witness::Pick_WITNESS, partial: Witness::Partial_WITNESS, top3: Witness::Top3_WITNESS, wide: Witness::Wide_WITNESS };"))
+    assert(squash(witnessData / "Extra.rs").contains("pub const Extra_WITNESS: Extra = Witness::Extra { band: Witness::Band_WITNESS, pick: Witness::Pick_WITNESS, partial: Witness::Partial_WITNESS, top3: Witness::Top3_WITNESS, wide: Witness::Wide_WITNESS, wrapper: Witness::Wrapper_WITNESS };"))
   }
 
   // Codex step 2 implementation review
@@ -955,6 +970,24 @@ class DataInvariantTests extends TestSuite with TestScratch {
     assert(dataOk, s"make verus in data failed:\n$dataOut")
     val (invOk, invOut) = make(crates / "data_inv", "verus")
     assert(invOk, s"make verus in data_inv failed:\n$invOut")
+
+    // a valid edited candidate that writes out a Child unlike Child_WITNESS: Wrapper's lemma hides Child's
+    // D-Inv, so it fails until the hint ensures that value's D-Inv (Codex's review, 2026-12-29)
+    val ww = crates / "data" / "src" / "Witness" / "Wrapper.witness.rs"
+    val wwText = ww.read.value
+    val wwEdited = wwText.replace("Witness::Wrapper { child: Witness::Child_WITNESS }", "Witness::Wrapper { child: Witness::Child { n: 7, k: 2 } }")
+    assert(wwEdited != wwText, s"unexpected Wrapper candidate:\n$wwText")
+    ww.writeOver(String(wwEdited))
+    val (wrapOk, wrapOut) = make(crates / "data_inv", "verus")
+    assert(!wrapOk && wrapOut.contains("postcondition not satisfied"), s"the written-out Child verified without the hint:\n$wrapOut")
+    val wh = crates / "data_inv" / "src" / "Witness" / "Wrapper.witness_hint.rs"
+    val whText = wh.read.value
+    val whEdited = whText.replace("pub proof fn lemma_Wrapper_witness_hint()\n  {",
+      "pub proof fn lemma_Wrapper_witness_hint()\n    ensures D_Inv_Child_spec(data::Witness::Child { n: 7, k: 2 }),\n  {")
+    assert(whEdited != whText, s"unexpected Wrapper hint:\n$whText")
+    wh.writeOver(String(whEdited))
+    val (hintOk, hintOut) = make(crates / "data_inv", "verus")
+    assert(hintOk, s"the hint's ensures did not give the written-out Child's D-Inv:\n$hintOut")
 
     // a bad edited candidate: lemma_Range_witness_inv fails
     val w = crates / "data" / "src" / "Witness" / "Range.witness.rs"

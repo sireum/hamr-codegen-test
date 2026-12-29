@@ -6,7 +6,9 @@
 //  - Flags: bool and enum equalities (armed, not ready, mode == Run);
 //  - Coupled: disjunctions chosen together across clauses, in either clause order (x = y = 1);
 //  - Parent: its own clause constrains child.n, so child is solved together with Child's
-//    clauses (n = 5, not 0; k keeps Child's 2), while other keeps Child_WITNESS;
+//    clauses (n = 5, not 0; k keeps Child's 2), while other keeps Child_WITNESS; third.n >= 7
+//    writes out a Child unlike Child_WITNESS (n = 7), so Parent's witness lemma must not hide
+//    Child's D-Inv, whose lemma covers only Child_WITNESS;
 //  - Range: an arithmetic clause the derivation doesn't recognize: a candidate (lo = 0, hi = 1,
 //    which satisfies it) in the editable Range.witness.rs, with a warning;
 //  - Band: bounds and a relation between fields (temp-control's SetPoint shape): solved, the
@@ -18,7 +20,10 @@
 //  - Top3: a clause on mid.grand.n, two levels down, brings in Grand's clauses (n = 5, not 0);
 //  - Wide: n = m = 300 meets n <= m, but the array of Small (whose own n is an i8) keeps its
 //    elements' default n = 0;
-//  - Extra: no clauses of its own, only fields with witnesses (one of them a candidate).
+//  - Wrapper: a clause on child.n the derivation doesn't recognize: a candidate that keeps
+//    Child_WITNESS; the Verus test writes out another Child in Wrapper.witness.rs, which needs
+//    Child's D-Inv from the hint's ensures (Wrapper's lemma hides it);
+//  - Extra: no clauses of its own, only fields with witnesses (two of them candidates).
 
 package Witness {
 
@@ -79,10 +84,21 @@ package Witness {
     part def Parent :> Struct {
         part child: Child;
         part other: Child;
+        part third: Child;
 
         language "GUMBO" /*{
             invariants
                 inv ChildN: child.n <= 7 [i32];
+                inv ThirdN: third.n >= 7 [i32];
+        }*/
+    }
+
+    part def Wrapper :> Struct {
+        part child: Child;
+
+        language "GUMBO" /*{
+            invariants
+                inv Shifted: child.n + 1 [i32] >= 6 [i32];
         }*/
     }
 
@@ -177,6 +193,7 @@ package Witness {
         part partial: Partial;
         part top3: Top3;
         part wide: Wide;
+        part wrapper: Wrapper;
     }
 
     part def Producer :> Thread {

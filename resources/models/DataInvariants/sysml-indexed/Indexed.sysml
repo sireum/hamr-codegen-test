@@ -3,10 +3,11 @@
 // constant and by a quantified variable, with `size`, a guard that keeps the index in bounds, an
 // empty range, sibling quantifiers that reuse a name, a nested quantifier, `exists`, an index
 // into an array inside an array's element, guards from `|` and from both branches of `if`, an
-// indexed field in a library function the checker inlines, and a clause named like a quantifier
-// helper.  Reading is declared before the array it indexes (the order the indexing type's
-// fingerprint import must survive).  Every clause holds for all-zero values, so the witness
-// candidates verify.
+// indexed field in a library function the checker inlines, a clause named like a quantifier
+// helper, and a doubly quantified clause on Grid over Rows' Readings (Grid's witness lemma must
+// hide Rows' D-Inv: unfolded, Reading's quantified clauses crashed Z3).  Reading is declared before
+// the array it indexes (the order the indexing type's fingerprint import must survive).  Every
+// clause holds for all-zero values, so the witness candidates verify.
 
 package Indexed {
 
@@ -96,6 +97,11 @@ package Indexed {
                 // drops the first index and the field of an unparenthesized rows#(1).temps#(2))
                 inv Corner:
                     (rows#(1)).temps#(2).degrees >= -128 [i32];
+                // every cell of every row (the outer quantifier indexes by its own variable too, for
+                // its trigger)
+                inv AllCells:
+                    (0 .. 1) -> forAll {in i; rows#(i).temps#(0).degrees <= 134 [i32] &
+                        (0 .. 2) -> forAll {in j; rows#(i).temps#(j).degrees <= 134 [i32]}};
         }*/
     }
 
